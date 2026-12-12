@@ -6,7 +6,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"net"
 	"net/netip"
 	"os/exec"
 	"slices"
@@ -82,20 +81,8 @@ func ReadHostStats(ctx context.Context, t config.Target) (*HostStats, error) {
 	s := parseHostStats(string(out))
 	// A name the node announces (the mirror's PUBLIC_HOST), or failing all
 	// else the server's own, says where it is.
-	names := s.selfNames
-	if t.Mode == "ssh" {
-		names = append(names, t.Host)
-	}
-	for _, n := range names {
-		if len(s.Self) > 0 {
-			break
-		}
-		if a, err := netip.ParseAddr(n); err == nil {
-			s.Self = append(s.Self, a)
-			continue
-		}
-		ips, _ := net.DefaultResolver.LookupNetIP(ctx, "ip", n)
-		s.Self = append(s.Self, ips...)
+	if len(s.Self) == 0 {
+		s.Self = SelfAddrs(ctx, t, s.selfNames...)
 	}
 	return s, nil
 }

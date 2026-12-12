@@ -1,0 +1,166 @@
+package deploy
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"fmt"
+	"net"
+	"net/netip"
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+
+	"interzone/internal/config"
+)
+
+// Live traffic for the maps, from Synapse's units in journald: Synapse's
+// own access log when it's on (each request with the user or server that
+// made it), else the nginx in front of it (each request with the client's
+// address only; user_ips says whose an address is).
+
+// AccessLogVar and AccessLogValue turn on Synapse's access log alone, as
+// a Fine-tune override: the rest of Synapse stays at WARNING.
+const (
+	AccessLogVar   = "matrix_synapse_additional_loggers"
+	AccessLogValue = `[{"name": "synapse.access", "level": "INFO"}]`
+)
+
+// Hit is one request to the homeserver.
+type Hit struct {
+	At  time.Time
+	IP  netip.Addr // the client's (or calling server's) address
+	Who string     // "@user:domain", a server's name, or "" when unknown
+	Fed bool       // from another server
+}
+
+// TrafficRead is what came since the last read.
+type TrafficRead struct {
+	Hits   []Hit
+	Cursor string // where the next read starts
+	Exact  bool   // Synapse's access log is on: Who is known
+	// Seen is who used which address in the last week (user_ips), when
+	// asked: the newest first, so a user's first address is their latest.
+	Seen []UserIP
+}
+
+type UserIP struct {
+	User string
+	IP   netip.Addr
+}
+
+var (
+	// 2026-12-12 10:00:00,123 - synapse.access.http.8008 - 465 - INFO - GET-12 - 203.0.113.9 - 8008 - {@alice:example.org} Processed request: …
+	synapseHit = regexp.MustCompile(`synapse\.access\.http\.\d+ - \d+ - INFO - \S+ - (\S+) - \d+ - \{([^}]*)\} Processed request`)
+	// 172.18.0.5 - - [12/Dec/2026:10:00:00 +0000] "GET /_matrix/client/v3/sync HTTP/1.1" 200 12 "-" "Element" "203.0.113.9" …
+	nginxHit = regexp.MustCompile(`^(\S+) - \S+ \[[^\]]*\] "\S+ (\S+)[^"]*" \d+ \d+ "[^"]*" "[^"]*" "([^"]*)"`)
+)
+
+// ReadTraffic reads the requests since cursor ("" for the last minute),
+// and with ips whose each address has been.
+func ReadTraffic(ctx context.Context, t config.Target, cursor string, ips bool) (*TrafficRead, error) {
+	script := `if [ -n "$IZ_CUR" ]; then set -- --after-cursor="$IZ_CUR"; else set -- --since=-60s; fi
+journalctl -q -u 'matrix-synapse*' -o short-unix --show-cursor "$@" 2>/dev/null || journalctl -q -u 'matrix-synapse*' -o short-unix --show-cursor --since=-60s
+if [ "$IZ_IPS" = 1 ]; then
+  echo '== ips'
+  docker exec --env-file=/matrix/postgres/env-postgres-psql matrix-postgres psql -h matrix-postgres -d synapse -AtF ' ' \
+    -c "SELECT user_id, ip FROM user_ips WHERE last_seen > (extract(epoch FROM now()) - 7 * 86400) * 1000 GROUP BY 1, 2 ORDER BY max(last_seen) DESC LIMIT 20000" 2>/dev/null
+fi`
+	pre := "IZ_CUR=" + shellQuote(cursor) + " IZ_IPS=" + map[bool]string{true: "1", false: "0"}[ips] + "\nexport IZ_CUR IZ_IPS\n"
+	cmd := targetCmd(ctx, t, asRoot("sh -c "+shellQuote(pre+script)))
+	cmd.Stdin = strings.NewReader(t.BecomePass + "\n")
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		return nil, fmt.Errorf("%s", lastLine(stderr.String(), err))
+	}
+	return parseTraffic(out), nil
+}
+
+func parseTraffic(out []byte) *TrafficRead {
+	r := &TrafficRead{}
+	var nginx []Hit
+	inIPs := false
+	sc := bufio.NewScanner(bytes.NewReader(out))
+	sc.Buffer(make([]byte, 64<<10), 1<<20)
+	for sc.Scan() {
+		line := sc.Text()
+		switch {
+		case strings.HasPrefix(line, "-- cursor: "):
+			r.Cursor = strings.TrimPrefix(line, "-- cursor: ")
+			continue
+		case line == "== ips":
+			inIPs, r.Seen = true, []UserIP{}
+			continue
+		case inIPs:
+			user, ip, ok := strings.Cut(line, " ")
+			if a, err := netip.ParseAddr(ip); ok && err == nil {
+				r.Seen = append(r.Seen, UserIP{user, a.Unmap()})
+			}
+			continue
+		}
+		// 1765533600.123456 host matrix-synapse[123]: message
+		stamp, rest, _ := strings.Cut(line, " ")
+		secs, err := strconv.ParseFloat(stamp, 64)
+		if err != nil {
+			continue
+		}
+		at := time.Unix(0, int64(secs*1e9))
+		_, msg, ok := strings.Cut(rest, ": ")
+		if !ok {
+			continue
+		}
+		if m := synapseHit.FindStringSubmatch(msg); m != nil {
+			r.Exact = true
+			who, _, _ := strings.Cut(m[2], " ") // "@puppet:x via @bot:x"
+			if who == "None" || who == "" {
+				continue
+			}
+			ip, _ := netip.ParseAddr(m[1])
+			r.Hits = append(r.Hits, Hit{At: at, IP: ip.Unmap(), Who: who, Fed: !strings.HasPrefix(who, "@")})
+			continue
+		}
+		if m := nginxHit.FindStringSubmatch(msg); m != nil {
+			addr := m[1]
+			if first, _, _ := strings.Cut(m[3], ","); first != "-" && first != "" {
+				addr = strings.TrimSpace(first) // the client, as Traefik forwards it
+			}
+			ip, err := netip.ParseAddr(addr)
+			if err != nil {
+				continue
+			}
+			path := m[2]
+			fed := strings.HasPrefix(path, "/_matrix/federation/") || strings.HasPrefix(path, "/_matrix/key/")
+			if !fed && !strings.HasPrefix(path, "/_matrix/client/") && !strings.HasPrefix(path, "/_matrix/media/") {
+				continue // health checks, well-known, the admin API
+			}
+			nginx = append(nginx, Hit{At: at, IP: ip.Unmap(), Fed: fed})
+		}
+	}
+	if !r.Exact { // with both, nginx's lines are the same requests again
+		r.Hits = nginx
+	}
+	return r
+}
+
+// SelfAddrs is where the target is: its address, or its name's.
+func SelfAddrs(ctx context.Context, t config.Target, names ...string) []netip.Addr {
+	if t.Mode == "ssh" {
+		names = append(names, t.Host)
+	}
+	var out []netip.Addr
+	for _, n := range names {
+		if len(out) > 0 {
+			break
+		}
+		if a, err := netip.ParseAddr(n); err == nil {
+			out = append(out, a)
+			continue
+		}
+		ips, _ := net.DefaultResolver.LookupNetIP(ctx, "ip", n)
+		out = append(out, ips...)
+	}
+	return out
+}
