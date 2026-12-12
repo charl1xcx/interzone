@@ -117,7 +117,7 @@ func (s *roomsScreen) enter(c *config.Config) tea.Cmd {
 	if srv := config.Active(); srv != s.server {
 		s.server, s.all, s.list, s.loaded, s.cursor = srv, nil, nil, false, 0
 	}
-	if !deploy.HasAdminAPI(c) {
+	if !deploy.HasAdminAPI(c) && !deploy.RoomAdmin(c) {
 		return nil
 	}
 	return s.reload()
@@ -277,7 +277,7 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		return nil
 	}
 	s.cursor = cursorKey(k.String(), s.cursor, len(s.list))
-	if s.busy || !deploy.HasAdminAPI(s.cfg) {
+	if s.busy || !deploy.HasAdminAPI(s.cfg) && !deploy.RoomAdmin(s.cfg) {
 		return nil
 	}
 	_, ok = s.current()
@@ -366,7 +366,7 @@ func (s *roomsScreen) click(id string) (tea.Cmd, bool) {
 }
 
 func (s *roomsScreen) view(w, h int) string {
-	if !deploy.HasAdminAPI(s.cfg) {
+	if !deploy.HasAdminAPI(s.cfg) && !deploy.RoomAdmin(s.cfg) {
 		return sMuted.Width(min(w, 70)).Render("Room admin uses Synapse's admin API, and this server runs " + homeserverName(s.cfg.Homeserver) + ".")
 	}
 	if s.form != nil {
@@ -572,7 +572,11 @@ func (s *roomsScreen) card(r deploy.Room, w int) string {
 	}
 	lines = append(lines, "")
 	kv := func(k, v string) { lines = append(lines, sMuted.Render(fmt.Sprintf("%-11s", k))+v) }
-	kv("Members", sTitle.Render(fmt.Sprint(r.Members))+sMuted.Render(fmt.Sprintf("  %d from here", r.Local)))
+	here := sMuted.Render(fmt.Sprintf("  %d from here", r.Local))
+	if r.Local < 0 {
+		here = ""
+	}
+	kv("Members", sTitle.Render(fmt.Sprint(r.Members))+here)
 	if r.DataBytes >= 0 {
 		size := sTitle.Render(humanBytes(r.Bytes())) + sMuted.Render(" on disk")
 		if r.Encrypted {

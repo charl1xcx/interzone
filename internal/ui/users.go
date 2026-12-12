@@ -143,7 +143,7 @@ func (s *usersScreen) keys() [][2]string {
 	if s.search.Value() != "" {
 		keys = append(keys, [2]string{"esc", "clear search"})
 	}
-	if deploy.HasAdminAPI(s.cfg) {
+	if deploy.HasAdminAPI(s.cfg) || deploy.RoomAdmin(s.cfg) {
 		keys = append(keys, [2]string{"k", "admin API"})
 	}
 	return append(keys, [2]string{"r", "reload"})
@@ -161,11 +161,20 @@ func (s *usersScreen) apiForm() {
 		"An admin account's token: sign in with it in Element and copy it from Settings › Help & About › Access token, and don't sign that session out. Kept in this computer's config.")
 	s.form, s.mode = newForm(on, tok), usersAPI
 	tok.hidden = func() bool { return !on.on }
+	if deploy.RoomAdmin(s.cfg) {
+		// No admin API: commands go to its admin room, as this account.
+		on.on, on.hidden = true, func() bool { return true }
+		tok.label = "Token of an account in the admin room"
+		tok.help = "Continuwuity is run with !admin commands in its admin room (#admins:" + s.cfg.Domain + "), which interzone sends as this account and reads the bot's answers to. Sign in with an admin in Element, copy the token from Settings › Help & About › Access token, and don't sign that session out."
+	}
 }
 
 // saveAPI keeps the admin API settings; exposing it waits for an Update.
 func (s *usersScreen) saveAPI() {
 	on, was := s.form.get("open").on, deploy.AdminAPIOpen(s.cfg)
+	if deploy.RoomAdmin(s.cfg) {
+		was = true // nothing to serve
+	}
 	if on && !was {
 		if s.cfg.Overrides == nil {
 			s.cfg.Overrides = map[string]string{}
@@ -187,6 +196,8 @@ func (s *usersScreen) saveAPI() {
 		s.info = "✓ Saved: the admin API is served from the next Update (Manage › Update); SSH does the work until then."
 	case on && s.cfg.APIToken == "":
 		s.info = "✓ Saved, but without a token SSH still does the work."
+	case on && deploy.RoomAdmin(s.cfg):
+		s.info = "✓ Saved: Users and Rooms go through the admin room."
 	case on && s.cfg.Homeserver != "synapse":
 		s.info = "✓ Saved: Users, Rooms and Federations go through the admin API."
 	case on:
@@ -505,7 +516,7 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 		s.searching = true
 		return s.search.Focus()
 	case "k":
-		if deploy.HasAdminAPI(s.cfg) {
+		if deploy.HasAdminAPI(s.cfg) || deploy.RoomAdmin(s.cfg) {
 			s.apiForm()
 		}
 		return nil
@@ -609,6 +620,12 @@ func (s *usersScreen) view(w, h int) string {
 		return s.form.View(w, h)
 	case usersAPI:
 		head := sSub.Render("With the admin API reachable and a token here, Users, Rooms, Federations and Media talk to Synapse over HTTPS, and SSH only reads its database's figures. If the API doesn't answer, SSH does it all, as before.")
+		switch {
+		case deploy.RoomAdmin(s.cfg):
+			head = sSub.Render("Continuwuity has no admin API. Users and Rooms send !admin commands to its admin room over HTTPS and read its bot's answers; you'll see them in the room.")
+		case s.cfg.Homeserver != "synapse":
+			head = sSub.Render(homeserverName(s.cfg.Homeserver) + " serves Synapse's admin API: with it reachable and a token here, Users, Rooms and Federations talk to it over HTTPS.")
+		}
 		return sMuted.Width(min(w, maxFormWidth)).Render(head) + "\n\n" + s.form.View(w, h-5)
 	}
 	foot := s.footer(w)

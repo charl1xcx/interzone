@@ -442,6 +442,9 @@ const adminPlay = `- name: interzone admin
 `
 
 func adminCall(ctx context.Context, c *config.Config, login *AdminLogin, req map[string]any) (json.RawMessage, error) {
+	if RoomAdmin(c) {
+		return adminRoomCall(ctx, c, req)
+	}
 	if !HasAdminAPI(c) {
 		return nil, fmt.Errorf("user admin needs Synapse's admin API")
 	}

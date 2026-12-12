@@ -318,6 +318,12 @@ The short list is in the [README](../README.md).
     Federations work on it too, through the API alone once `k` has set it
     up (without Synapse's database figures; Media and Live map need
     Synapse).
+    **Continuwuity** has no admin API, so with the token of an account in
+    its admin room (`k`), Users and Rooms send `!admin` commands there over
+    HTTPS and read its bot's answers: the accounts, which are deactivated,
+    and who's an admin (the admin room's members); creating accounts,
+    passwords, admin rights, signing out and deactivating (it can't
+    reactivate); the rooms with their members, and banning them.
   - **Rooms** (Synapse): every room the server knows of, biggest first,
     with its members (and how many are from this server), size, alias,
     creator, when it was created, and all it takes on the server's disk:

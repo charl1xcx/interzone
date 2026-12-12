@@ -255,7 +255,8 @@ func (s *manageScreen) actions() []manageAction {
 		switch {
 		case acts[i].id == "user" && c.Homeserver != "synapse" && c.Homeserver != "dendrite":
 			acts[i].disabled = "Only Synapse and Dendrite can register users from Ansible; use a registration token or open registration instead."
-		case (acts[i].id == "users" || acts[i].id == "rooms" || acts[i].id == "federations") && !deploy.HasAdminAPI(c):
+		case (acts[i].id == "users" || acts[i].id == "rooms") && !deploy.HasAdminAPI(c) && !deploy.RoomAdmin(c),
+			acts[i].id == "federations" && !deploy.HasAdminAPI(c):
 			acts[i].disabled = "Needs Synapse's admin API; " + homeserverName(c.Homeserver) + " doesn't have one."
 		case (acts[i].id == "live" || acts[i].id == "media") && c.Homeserver != "synapse":
 			acts[i].disabled = "Reads Synapse's logs and database; this server runs " + homeserverName(c.Homeserver) + "."
