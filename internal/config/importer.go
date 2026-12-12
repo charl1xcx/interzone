@@ -750,7 +750,7 @@ func (im *Import) Update(name string) error {
 		c.AdminUser, c.AdminPassword = old.AdminUser, old.AdminPassword
 	}
 	if c.AdminUser == old.AdminUser {
-		c.AdminToken = old.AdminToken
+		c.AdminToken, c.APIToken = old.AdminToken, old.APIToken
 	}
 	if b, err := os.ReadFile(path); err == nil {
 		if err := WriteSecret(path+".before-import", b); err != nil {

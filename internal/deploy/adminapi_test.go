@@ -1,0 +1,109 @@
+package deploy
+
+import (
+	"context"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os/exec"
+	"strings"
+	"testing"
+
+	"interzone/internal/config"
+)
+
+// With the admin API exposed and a token pasted, calls go to it from
+// here; when it isn't there, they're left to SSH, and a refused token
+// says so.
+func TestAdminOverAPI(t *testing.T) {
+	if _, err := exec.LookPath("python3"); err != nil {
+		t.Skip("python3 isn't installed")
+	}
+	t.Setenv("no_proxy", "127.0.0.1")
+	var got []string
+	answer := `{"block": true}`
+	code := 200
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = append(got, r.Method+" "+r.URL.Path+" "+r.Header.Get("Authorization"))
+		w.WriteHeader(code)
+		_, _ = io.WriteString(w, answer)
+	}))
+	defer srv.Close()
+	old := adminAPIBase
+	adminAPIBase = func(*config.Config) string { return srv.URL }
+	defer func() { adminAPIBase = old }()
+
+	c := &config.Config{Homeserver: "synapse", APIToken: "pasted", Overrides: map[string]string{SynapseAdminAPIVar: "true"}}
+	ctx := context.Background()
+	login := &AdminLogin{Token: "session"}
+	out, _, err, ok := adminOverAPI(ctx, c, login, map[string]any{"op": "call", "method": "GET", "path": "/_synapse/admin/v1/rooms/!r:x/block"})
+	if !ok || err != nil || !strings.Contains(string(out), `"block": true`) || len(got) != 1 || got[0] != "GET /_synapse/admin/v1/rooms/!r:x/block Bearer pasted" {
+		t.Fatalf("ok %v err %v out %s requests %q", ok, err, out, got)
+	}
+	if login.Token != "session" {
+		t.Error("the pasted token replaced the saved session")
+	}
+	if _, _, _, ok := adminOverAPI(ctx, c, login, map[string]any{"op": "media"}); ok {
+		t.Error("media's figures went to the API")
+	}
+	code, answer = 401, `{"errcode": "M_UNKNOWN_TOKEN", "error": "Invalid access token"}`
+	if _, _, err, ok := adminOverAPI(ctx, c, login, map[string]any{"op": "call", "method": "GET", "path": "/x"}); !ok || err == nil || !strings.Contains(err.Error(), "pasted in Users was refused") {
+		t.Errorf("a refused token: ok %v err %v", ok, err)
+	}
+	code, answer = 404, `<html>404 page not found</html>`
+	if _, _, _, ok := adminOverAPI(ctx, c, login, map[string]any{"op": "call", "method": "GET", "path": "/x"}); ok {
+		t.Error("not exposed, yet not left to SSH")
+	}
+	n := len(got)
+	if _, _, _, ok := adminOverAPI(ctx, c, login, map[string]any{"op": "call", "method": "GET", "path": "/x"}); ok || len(got) != n {
+		t.Error("asked again right after it didn't answer")
+	}
+	c.APIToken = ""
+	if _, _, _, ok := adminOverAPI(ctx, c, login, map[string]any{"op": "call"}); ok {
+		t.Error("used the API without a token")
+	}
+}
+
+// On this computer, the list takes the bridges' registrations fetched
+// over SSH, so their puppets are still grouped under the bridge.
+func TestAdminScriptWithParts(t *testing.T) {
+	if _, err := exec.LookPath("python3"); err != nil {
+		t.Skip("python3 isn't installed")
+	}
+	t.Setenv("no_proxy", "127.0.0.1")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/_synapse/admin/v2/users":
+			_, _ = io.WriteString(w, `{"users": [{"name": "@telegram_1:x"}, {"name": "@alice:x"}]}`)
+		case strings.HasPrefix(r.URL.Path, "/_synapse/admin/v1/statistics"):
+			_, _ = io.WriteString(w, `{"users": [{"user_id": "@alice:x", "media_count": 2, "media_length": 9}]}`)
+		default:
+			_, _ = io.WriteString(w, `{"total": 1, "total_rooms": 3}`)
+		}
+	}))
+	defer srv.Close()
+	cmd := exec.Command("python3", "-c", adminScript)
+	cmd.Stdin = strings.NewReader(`{"op": "list", "base": "` + srv.URL + `", "token": "t", "mas": true,
+		"db": {"appservices": [["telegram", "telegrambot", ["@telegram_.*:x"]]]}}`)
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	l, err := parseUsers(out, nil)
+	if err != nil {
+		t.Fatalf("%v: %s", err, out)
+	}
+	var bridge string
+	var alice MatrixUser
+	for _, u := range l.Users {
+		if u.ID == "@telegram_1:x" {
+			bridge = u.Bridge
+		}
+		if u.ID == "@alice:x" {
+			alice = u
+		}
+	}
+	if bridge != "telegram" || alice.Bridge != "" || alice.MediaBytes != 9 || l.Rooms != 3 {
+		t.Errorf("bridge %q, alice %+v, rooms %d: %s", bridge, alice, l.Rooms, out)
+	}
+}

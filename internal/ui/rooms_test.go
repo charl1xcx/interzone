@@ -158,3 +158,28 @@ func TestLiveReplay(t *testing.T) {
 		t.Error("esc didn't go back to live")
 	}
 }
+
+// k on Users exposes the admin API from the next Update and keeps the
+// pasted token; off forgets the token.
+func TestUsersAdminAPI(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	a.jump(a.index("Users"))
+	us := a.cur().(*usersScreen)
+	us.mode = usersList
+	us.update(runes("k"))
+	if us.mode != usersAPI || us.form.get("token").visible() {
+		t.Fatalf("k: mode %v, token shown before turning it on", us.mode)
+	}
+	us.form.get("open").on = true
+	us.form.get("token").input.SetValue(" syt_abc ")
+	us.update(formDoneMsg{})
+	if a.cfg.Overrides[deploy.SynapseAdminAPIVar] != "true" || a.cfg.APIToken != "syt_abc" || !strings.Contains(us.info, "next Update") {
+		t.Errorf("saved %q %q, said %q", a.cfg.Overrides[deploy.SynapseAdminAPIVar], a.cfg.APIToken, us.info)
+	}
+	us.update(runes("k"))
+	us.form.get("open").on = false
+	us.update(formDoneMsg{})
+	if _, on := a.cfg.Overrides[deploy.SynapseAdminAPIVar]; on || a.cfg.APIToken != "" {
+		t.Error("turning it off kept it")
+	}
+}

@@ -306,6 +306,14 @@ The short list is in the [README](../README.md).
     With MAS (Matrix Authentication Service), accounts are changed with
     `mas-cli` in its container instead, and signing in needs only the
     admin's username: MAS issues the session.
+    `k` sets up the **admin API over HTTPS**: it serves `/_synapse/admin`
+    on the homeserver's hostname from the next Update (already served
+    when Ketesa or Element Admin runs), with an admin's access token
+    pasted there. Users, Rooms, Federations and Media's changes then go
+    from this computer straight to the API; SSH only reads what the API
+    hasn't (the bridges' registrations, room sizes and activity, who
+    shares rooms with each server, Media's figures). When the API doesn't
+    answer, SSH does it all, as before.
   - **Rooms** (Synapse): every room the server knows of, biggest first,
     with its members (and how many are from this server), size, alias,
     creator, when it was created, and all it takes on the server's disk:

@@ -1,10 +1,14 @@
 package deploy
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
+	"os/exec"
 	"strings"
+	"sync"
 	"time"
 
 	"interzone/internal/config"
@@ -66,23 +70,45 @@ func (e ErrAdminLogin) Error() string { return "the admin login was refused: " +
 const adminScript = `
 import json, sys, urllib.request, urllib.parse, urllib.error
 req = json.load(sys.stdin)
-base = "http://127.0.0.1:8008"
+# In the Synapse container, or on the admin's computer through the public
+# admin API (base given), with the database's parts fetched before.
+base = req.get("base") or "http://127.0.0.1:8008"
 class Failed(Exception):
     pass
+tls = None
+if req.get("insecure"):
+    import ssl
+    tls = ssl._create_unverified_context()
 def call(method, path, body=None, token=None):
     data = None if body is None else json.dumps(body).encode()
-    r = urllib.request.Request(base + path, data=data, method=method, headers={"Content-Type": "application/json"})
+    r = urllib.request.Request(base + path, data=data, method=method, headers={"Content-Type": "application/json", "User-Agent": "interzone"})
     if token:
         r.add_header("Authorization", "Bearer " + token)
     try:
-        with urllib.request.urlopen(r, timeout=60) as resp:
+        with urllib.request.urlopen(r, timeout=60, context=tls) as resp:
             return json.load(resp)
     except urllib.error.HTTPError as e:
         try:
             err = json.load(e)
         except Exception:
             err = {}
+            if req.get("base") and e.code in (404, 502, 503, 504):
+                # Not Synapse answering: the admin API isn't exposed (yet).
+                raise Failed({"error": "the admin API doesn't answer at " + base, "errcode": "IZ_UNREACHABLE", "path": path.split("?")[0]})
         raise Failed({"error": err.get("error") or ("HTTP %d" % e.code), "errcode": err.get("errcode", ""), "path": path.split("?")[0]})
+    except (urllib.error.URLError, OSError) as e:
+        if not req.get("base"):
+            raise
+        raise Failed({"error": "the admin API doesn't answer at %s: %s" % (base, getattr(e, "reason", e)), "errcode": "IZ_UNREACHABLE", "path": path.split("?")[0]})
+def part(name, fn):
+    # A part only the database or the server's files have: fetched over
+    # SSH beforehand on the API path.
+    if "db" not in req:
+        return fn()
+    v = req["db"].get(name)
+    if v is None:
+        raise Exception("no " + name)
+    return v
 def login():
     if req.get("mas"):
         raise Failed({"error": "the session was refused", "errcode": "M_UNKNOWN_TOKEN", "path": "/token"})
@@ -102,7 +128,7 @@ def appservices():
         for path in cfg.get("app_service_config_files") or []:
             try:
                 reg = yaml.safe_load(open(path))
-                regexes = [re.compile(n["regex"]) for n in (reg.get("namespaces") or {}).get("users") or [] if n.get("regex") and n.get("exclusive")]
+                regexes = [n["regex"] for n in (reg.get("namespaces") or {}).get("users") or [] if n.get("regex") and n.get("exclusive")]
                 out.append((str(reg.get("id", path)), str(reg.get("sender_localpart", "")), regexes))
             except Exception:
                 pass
@@ -117,6 +143,20 @@ def database():
     db = psycopg2.connect(**args)
     db.set_session(readonly=True)
     return db, cfg
+def shared():
+    # Who of each server's shares rooms with this server's people.
+    db, cfg = database()
+    me = cfg["server_name"]
+    cur = db.cursor()
+    cur.execute("""
+SELECT substring(state_key from position(':' in state_key) + 1), count(DISTINCT room_id), count(DISTINCT state_key)
+FROM current_state_events
+WHERE type = 'm.room.member' AND membership = 'join' AND room_id IN (
+  SELECT room_id FROM current_state_events WHERE type = 'm.room.member' AND membership = 'join' AND state_key LIKE %(local)s)
+GROUP BY 1""", {"local": "%:" + me})
+    out = {name: [rooms, users] for name, rooms, users in cur.fetchall()}
+    db.close()
+    return {"me": me, "servers": out}
 def federation(tok):
     # Every server Synapse has sent to, with how that's going; who of
     # theirs shares rooms with this server's people (from the database);
@@ -134,19 +174,11 @@ def federation(tok):
         frm = page.get("next_token")
     me = ""
     try:
-        db, cfg = database()
-        me = cfg["server_name"]
-        cur = db.cursor()
-        cur.execute("""
-SELECT substring(state_key from position(':' in state_key) + 1), count(DISTINCT room_id), count(DISTINCT state_key)
-FROM current_state_events
-WHERE type = 'm.room.member' AND membership = 'join' AND room_id IN (
-  SELECT room_id FROM current_state_events WHERE type = 'm.room.member' AND membership = 'join' AND state_key LIKE %(local)s)
-GROUP BY 1""", {"local": "%:" + me})
-        for name, rooms, users in cur.fetchall():
+        sh = part("shared", shared)
+        me = sh["me"]
+        for name, (rooms, users) in sh["servers"].items():
             servers.setdefault(name, {"name": name})
             servers[name]["rooms"], servers[name]["users"] = rooms, users
-        db.close()
     except Exception:
         pass  # the list without shared rooms
     servers.pop(me, None)
@@ -268,7 +300,11 @@ def run(tok):
             page = call("GET", "/_synapse/admin/v2/users?guests=false&deactivated=true&limit=500&from=" + urllib.parse.quote(str(frm)), token=tok)
             users += page.get("users", [])
             frm = page.get("next_token")
-        services = appservices()
+        import re
+        try:
+            services = [(sid, sender, [re.compile(x) for x in regexes]) for sid, sender, regexes in part("appservices", appservices)]
+        except Exception:
+            services = []
         people = []
         for u in users:
             u["appservice"], u["bot"] = "", False
@@ -330,7 +366,7 @@ def run(tok):
         with ThreadPoolExecutor(8) as pool:
             list(pool.map(blocked, rooms[:300]))
         try:
-            stats = room_stats()
+            stats = part("room_stats", room_stats)
             for r in rooms:
                 if r["room_id"] in stats:
                     r["created"], r["media"], r["data"], r["active"] = stats[r["room_id"]]
@@ -355,6 +391,16 @@ def run(tok):
         return {"result": call(req["method"], req["path"], req.get("body"), token=tok)}
     call("PUT", "/_synapse/admin/v2/users/" + urllib.parse.quote(req["user"]), req["body"], token=tok)
     return {"ok": True}
+if req["op"] == "db":
+    # The parts the API path asks of the database and files, over SSH.
+    out = {}
+    for name in req["parts"]:
+        try:
+            out[name] = {"appservices": appservices, "room_stats": room_stats, "shared": shared}[name]()
+        except Exception:
+            out[name] = None
+    print(json.dumps({"db": out}))
+    sys.exit(0)
 try:
     tok = req.get("token") or login()
     try:
@@ -429,6 +475,91 @@ func adminCall(ctx context.Context, c *config.Config, login *AdminLogin, req map
 type adminError struct{ Error, Errcode, Path, Token string }
 
 func adminRun(ctx context.Context, c *config.Config, login *AdminLogin, req map[string]any, mas bool) (json.RawMessage, adminError, error) {
+	if out, e, err, ok := adminOverAPI(ctx, c, login, req); ok {
+		return out, e, err
+	}
+	return adminOverSSH(ctx, c, login, req, mas)
+}
+
+// SynapseAdminAPIVar exposes Synapse's admin API on its public hostname.
+const SynapseAdminAPIVar = "matrix_synapse_container_labels_public_client_synapse_admin_api_enabled"
+
+// AdminAPIOpen is whether the homeserver's admin API answers on its
+// public hostname: turned on in Users, or by an admin web app.
+func AdminAPIOpen(c *config.Config) bool {
+	return c.Homeserver == "synapse" && (c.Overrides[SynapseAdminAPIVar] == "true" || c.Components["ketesa"] || c.Components["element-admin"])
+}
+
+// adminParts are the ops the API path does, with what each needs from
+// the database and the server's files, which the API hasn't: fetched over
+// SSH first. Media's figures are all from the database, so it isn't here.
+var adminParts = map[string][]string{"list": {"appservices"}, "rooms": {"room_stats"}, "federation": {"shared"},
+	"call": nil, "calls": nil, "logout_all": nil, "delete_user_media": nil, "update": nil}
+
+// adminAPIBase is where the homeserver's public admin API is.
+var adminAPIBase = func(c *config.Config) string {
+	return map[bool]string{true: "http://", false: "https://"}[c.SSL.Mode == "none"] + c.HostName()
+}
+
+var (
+	apiDownMu sync.Mutex
+	apiDown   = map[string]time.Time{} // when each server's admin API last didn't answer
+)
+
+// adminOverAPI runs the admin script on this computer against the public
+// admin API with the pasted token. ok is false when that isn't set up or
+// doesn't answer, for SSH to do it.
+func adminOverAPI(ctx context.Context, c *config.Config, login *AdminLogin, req map[string]any) (json.RawMessage, adminError, error, bool) {
+	var e adminError
+	op, _ := req["op"].(string)
+	parts, known := adminParts[op]
+	if c.APIToken == "" || !AdminAPIOpen(c) || !known {
+		return nil, e, nil, false
+	}
+	base := adminAPIBase(c)
+	apiDownMu.Lock()
+	down := time.Since(apiDown[base]) < 5*time.Minute
+	apiDownMu.Unlock()
+	if down {
+		return nil, e, nil, false
+	}
+	local := maps.Clone(req)
+	if len(parts) > 0 {
+		out, _, err := adminOverSSH(ctx, c, login, map[string]any{"op": "db", "parts": parts}, false)
+		if err != nil {
+			return nil, e, err, true
+		}
+		var v struct{ DB json.RawMessage }
+		_ = json.Unmarshal(out, &v)
+		local["db"] = v.DB
+	}
+	local["base"], local["token"], local["mas"] = base, c.APIToken, true // the pasted token only: no logging in
+	local["insecure"] = c.SSL.Mode == "selfsigned"
+	body, _ := json.Marshal(local)
+	cmd := exec.CommandContext(ctx, "python3", "-c", adminScript)
+	cmd.Stdin = bytes.NewReader(body)
+	out, err := cmd.Output()
+	if err != nil {
+		return nil, e, nil, false // no python3 here, or it broke: SSH
+	}
+	out = bytes.TrimSpace(out)
+	if json.Unmarshal(out, &e) != nil {
+		return nil, e, fmt.Errorf("unexpected answer from the admin API: %.200s", out), true
+	}
+	switch {
+	case e.Errcode == "IZ_UNREACHABLE":
+		apiDownMu.Lock()
+		apiDown[base] = time.Now()
+		apiDownMu.Unlock()
+		return nil, e, nil, false
+	case e.Errcode == "M_UNKNOWN_TOKEN" || e.Path == "/token":
+		return nil, e, fmt.Errorf("the admin API token pasted in Users was refused: paste a new one (k in Users)"), true
+	}
+	e.Token = "" // the pasted token isn't a session to keep
+	return json.RawMessage(out), e, nil, true
+}
+
+func adminOverSSH(ctx context.Context, c *config.Config, login *AdminLogin, req map[string]any, mas bool) (json.RawMessage, adminError, error) {
 	var e adminError
 	req["admin"], req["password"], req["token"], req["mas"] = login.User, login.Password, login.Token, mas
 	res, err := runPlayJSON(ctx, c, "admin", adminPlay, map[string]any{"interzone_request": req, "interzone_script": adminScript})

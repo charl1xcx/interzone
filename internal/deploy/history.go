@@ -100,7 +100,7 @@ func RollbackConfig(cur *config.Config, d Deploy) (*config.Config, error) {
 	c.PlaybookDir = cur.PlaybookDir
 	c.Target = cur.Target // the server may have moved since
 	// Not part of what was deployed: keep today's.
-	c.Backups, c.AdminToken = cur.Backups, cur.AdminToken
+	c.Backups, c.AdminToken, c.APIToken = cur.Backups, cur.AdminToken, cur.APIToken
 	// What the server runs as stays: a rollback past it would break it.
 	c.Deployed = cur.Deployed
 	c.PinnedCommit = d.Commit

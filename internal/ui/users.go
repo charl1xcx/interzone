@@ -52,6 +52,7 @@ const (
 	usersLogin
 	usersConfirm
 	usersNew
+	usersAPI
 )
 
 type userOp struct {
@@ -123,6 +124,8 @@ func (s *usersScreen) keys() [][2]string {
 		return [][2]string{{"tab/↑↓", "move"}, {"ctrl+r", "reveal"}, {"enter", "sign in"}, {"esc", "cancel"}}
 	case s.mode == usersNew:
 		return [][2]string{{"tab/↑↓", "move"}, {"space", "toggle"}, {"ctrl+r", "reveal"}, {"enter", "create"}, {"esc", "cancel"}}
+	case s.mode == usersAPI:
+		return [][2]string{{"tab/↑↓", "move"}, {"space", "toggle"}, {"ctrl+r", "reveal"}, {"enter", "save"}, {"esc", "cancel"}}
 	case s.mode == usersConfirm:
 		return [][2]string{{"enter", "do it"}, {"esc", "cancel"}}
 	case s.searching:
@@ -140,7 +143,56 @@ func (s *usersScreen) keys() [][2]string {
 	if s.search.Value() != "" {
 		keys = append(keys, [2]string{"esc", "clear search"})
 	}
+	if s.cfg.Homeserver == "synapse" {
+		keys = append(keys, [2]string{"k", "admin API"})
+	}
 	return append(keys, [2]string{"r", "reload"})
+}
+
+// apiForm sets up reaching Synapse's admin API over HTTPS, so Users,
+// Rooms, Federations and Media's changes don't need SSH.
+func (s *usersScreen) apiForm() {
+	help := "Serves /_synapse/admin on " + s.cfg.HostName() + " from the next Update. Anyone can reach it then, but nothing works there without an admin's token."
+	if s.cfg.Components["ketesa"] || s.cfg.Components["element-admin"] {
+		help = "Already served on " + s.cfg.HostName() + " for the admin web app you run."
+	}
+	on := toggleField("open", "Reach the admin API over HTTPS", deploy.AdminAPIOpen(s.cfg), help)
+	tok := secretField("token", "Admin access token", s.cfg.APIToken,
+		"An admin account's token: sign in with it in Element and copy it from Settings › Help & About › Access token, and don't sign that session out. Kept in this computer's config.")
+	s.form, s.mode = newForm(on, tok), usersAPI
+	tok.hidden = func() bool { return !on.on }
+}
+
+// saveAPI keeps the admin API settings; exposing it waits for an Update.
+func (s *usersScreen) saveAPI() {
+	on, was := s.form.get("open").on, deploy.AdminAPIOpen(s.cfg)
+	if on && !was {
+		if s.cfg.Overrides == nil {
+			s.cfg.Overrides = map[string]string{}
+		}
+		s.cfg.Overrides[deploy.SynapseAdminAPIVar] = "true"
+	} else if !on {
+		delete(s.cfg.Overrides, deploy.SynapseAdminAPIVar)
+	}
+	s.cfg.APIToken = ""
+	if on {
+		s.cfg.APIToken = strings.TrimSpace(s.form.value("token"))
+	}
+	s.mode, s.err = usersList, nil
+	s.info = "✓ Saved."
+	switch {
+	case on && !was:
+		s.info = "✓ Saved: the admin API is served from the next Update (Manage › Update); SSH does the work until then."
+	case on && s.cfg.APIToken == "":
+		s.info = "✓ Saved, but without a token SSH still does the work."
+	case on:
+		s.info = "✓ Saved: changes go through the admin API, and the database's figures still come over SSH."
+	case !on && was && deploy.AdminAPIOpen(s.cfg):
+		s.info = "✓ Saved: interzone uses SSH; the admin web app still serves the API."
+	}
+	if err := s.cfg.Save(); err != nil {
+		s.info, s.err = "", err
+	}
 }
 
 func (s *usersScreen) enter(c *config.Config) tea.Cmd {
@@ -383,6 +435,8 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 			return s.reload()
 		case usersNew:
 			return s.create()
+		case usersAPI:
+			s.saveAPI()
 		}
 		return nil
 	}
@@ -401,7 +455,7 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 	}
 	rows := s.rows()
 	switch s.mode {
-	case usersLogin, usersNew:
+	case usersLogin, usersNew, usersAPI:
 		return s.form.Update(msg)
 	case usersConfirm:
 		switch {
@@ -446,6 +500,11 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 	case "/":
 		s.searching = true
 		return s.search.Focus()
+	case "k":
+		if s.cfg.Homeserver == "synapse" {
+			s.apiForm()
+		}
+		return nil
 	case "f":
 		s.filter = (s.filter + 1) % len(userFilters)
 		s.cursor = 0
@@ -544,6 +603,9 @@ func (s *usersScreen) view(w, h int) string {
 		return head + s.form.View(w, h-4)
 	case usersNew:
 		return s.form.View(w, h)
+	case usersAPI:
+		head := sSub.Render("With the admin API reachable and a token here, Users, Rooms, Federations and Media talk to Synapse over HTTPS, and SSH only reads its database's figures. If the API doesn't answer, SSH does it all, as before.")
+		return sMuted.Width(min(w, maxFormWidth)).Render(head) + "\n\n" + s.form.View(w, h-5)
 	}
 	foot := s.footer(w)
 	if s.list == nil {

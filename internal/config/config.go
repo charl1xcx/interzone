@@ -85,6 +85,9 @@ type Config struct {
 	// AdminToken is the Synapse session interzone's user admin reuses, so
 	// it doesn't log in (and hit the login rate limit) for every change.
 	AdminToken string
+	// APIToken is an admin's access token, pasted in Users, for reaching
+	// the homeserver's admin API over HTTPS instead of through SSH.
+	APIToken string `json:",omitempty"`
 	// CloseRegistration turns off the open registration Conduit, Continuwuity
 	// and Tuwunel need for creating the first account.
 	CloseRegistration bool
