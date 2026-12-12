@@ -7,11 +7,11 @@
    ctrl+k   go to a screen or action            
    ctrl+b   the menu                            
    ctrl+s   save answers                        
+   ctrl+g   simple or advanced mode             
    ctrl+l   layout: auto (compact)              
    ctrl+y   theme: interzone                    
    q        quit, when not typing               
    ctrl+c   quit                                
-                                                
                                                 
                                                 
                                                 

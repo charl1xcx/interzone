@@ -200,8 +200,10 @@ func (a *App) compactHeader(w int) string {
 		where = sAccent.Render("Go to")
 	case a.sheetOpen:
 		where = sAccent.Render("Keys")
-	case a.step == 0:
+	case a.step == 0, a.cur().name() == "Home":
 		where = gradient("interzone")
+	case a.simple: // no steps to count
+		where = sAccent.Render(a.cur().title())
 	default:
 		where = a.compactWhere()
 	}
@@ -359,7 +361,7 @@ func (a *App) sheetLines(inner int) ([]string, int) {
 	mine := len(lines)
 	lines = append(lines, "", sSection.Render("Anywhere"))
 	anywhere := [][2]string{{"ctrl+k", "go to a screen or action"}, {"ctrl+b", "the menu"}, {"esc", "back"}, {"?", "these keys"}, {"ctrl+s", "save answers"},
-		{"ctrl+l", "layout: " + a.layoutName()}, {"ctrl+y", "theme: " + themeName}, {"q", "quit, when not typing"}, {"ctrl+c", "quit"}}
+		{"ctrl+g", "simple or advanced mode"}, {"ctrl+l", "layout: " + a.layoutName()}, {"ctrl+y", "theme: " + themeName}, {"q", "quit, when not typing"}, {"ctrl+c", "quit"}}
 	if a.compact() {
 		anywhere = slices.DeleteFunc(anywhere, func(k [2]string) bool { return k[0] == "esc" || k[0] == "?" })
 	}

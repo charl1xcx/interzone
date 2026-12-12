@@ -1,0 +1,36 @@
+ ◢◤ interzone  matrix, deployed anywhere                                                     ● up · cert 63d    ONLINE  
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                      │
+│   ✓ example.org is running fine.                                                                                     │
+│                                                                                                                      │
+│   ╭──────────────────────────────────╮  ╭──────────────────────────────────╮  ╭──────────────────────────────────╮   │
+│   │ @  People                    p   │  │ #  Rooms                     r   │  │ ↻  Updates                   u   │   │
+│   │                                  │  │                                  │  │                                  │   │
+│   │ Add someone, reset a password,   │  │ See the rooms, and close the     │  │ See what a new version brings,   │   │
+│   │ or remove an account.            │  │ ones that cause trouble.         │  │ and install it.                  │   │
+│   ╰──────────────────────────────────╯  ╰──────────────────────────────────╯  ╰──────────────────────────────────╯   │
+│   ╭──────────────────────────────────╮  ╭──────────────────────────────────╮  ╭──────────────────────────────────╮   │
+│   │ ◷  Backups                   b   │  │ ♥  Health                    h   │  │ ?  Help                      ?   │   │
+│   │                                  │  │                                  │  │                                  │   │
+│   │ Keep copies of everything, on a  │  │ Check that other servers and     │  │ Every key, and how to see all    │   │
+│   │ schedule.                        │  │ apps can reach yours.            │  │ the options.                     │   │
+│   ╰──────────────────────────────────╯  ╰──────────────────────────────────╯  ╰──────────────────────────────────╯   │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓←→ choose   ·   enter open   ·   ctrl+g show everything   ·   ? all keys   ·   ctrl+c quit                           

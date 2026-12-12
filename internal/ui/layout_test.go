@@ -74,6 +74,16 @@ func TestLayout(t *testing.T) {
 		{"components", func(a *App) { a.jump(a.index("Components")) }},
 		{"settings", func(a *App) { a.jump(a.index("Settings")) }},
 		{"review", func(a *App) { a.jump(a.index("Review")) }},
+		{"home", func(a *App) {
+			a.cfg.APIOnly = true // counts as a server to look after
+			a.health = &deploy.Health{Up: true, Trusted: true, CertLeft: 63*24*time.Hour + time.Hour}
+			a.simple = true
+			a.jump(a.index("Home"))
+		}},
+		{"home-new", func(a *App) {
+			a.simple = true
+			a.jump(a.index("Home"))
+		}},
 		{"manage", func(a *App) {
 			a.jump(a.index("Manage"))
 			a.health = &deploy.Health{Up: true, Trusted: true, CertLeft: 63*24*time.Hour + time.Hour}

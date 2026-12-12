@@ -56,6 +56,7 @@ type App struct {
 	deployBack  int // where esc leads from the Deploy screen
 	mirrorsBack int // and from Mirrors
 
+	simple        bool                 // Simple mode: Home's tiles, no menu; ctrl+g switches
 	sideCollapsed bool                 // the left menu is folded to its icon rail
 	sideOpen      map[sideSection]bool // which of its sections are unfolded
 	layout        string               // auto, compact or wide (layout.go)
@@ -132,10 +133,14 @@ func New(cfg *config.Config, loaded bool) *App {
 		newMirrorsScreen(), // its own sidebar section
 		newProbeScreen(),   // so is this
 		newHostScreen(),    // and this
+		newHomeScreen(),    // Simple mode's start
 	}
 	a.deployBack = a.index("Review")
 	if cfg.Installed() || cfg.APIOnly {
 		a.step = a.index("Manage") // esc still leads to Welcome
+	}
+	if a.simple = loadSimple(); a.simple {
+		a.step = a.index("Home")
 	}
 	a.openSection(a.section())
 	return a
@@ -267,6 +272,10 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if a.gotoOpen {
 			return a.gotoKey(m)
 		}
+		if m.String() == "ctrl+g" && !(a.cur().name() == "Deploy" && a.cur().(*deployScreen).running) {
+			a.gotoOpen = false
+			return a, a.toggleMode()
+		}
 		if m.String() == "ctrl+k" {
 			a.openGoto()
 			return a, nil
@@ -365,6 +374,14 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 // back leaves the current screen: Deploy returns to where it was started
 // from and Manage to Welcome.
 func (a *App) back() tea.Cmd {
+	if a.simple {
+		switch _, tool := a.cur().(toolScreen); {
+		case a.cur().name() == "Home":
+			return nil
+		case tool, a.step == 0, a.cur().name() == "Manage":
+			return a.jump(a.index("Home"))
+		}
+	}
 	switch a.cur().name() {
 	case "Deploy":
 		return a.jump(a.deployBack)
@@ -404,18 +421,24 @@ func (a *App) frame() (out string) {
 		return ""
 	}
 	marked = marked[:0]
-	if a.compact() {
+	if a.compact() && !a.simple { // Simple has no menu to fold away
 		return a.compactView()
 	}
 	a.menuOpen = false // the compact layout's; ? opens the sheet here too
 	header := a.header(a.w)
+	if a.compact() { // only Simple gets here narrow
+		header = a.compactHeader(a.w)
+	}
 	footer := a.footer(a.w)
 	// With the menu open, it shows the steps; the stepper line is only
 	// needed beside the folded rail.
 	sideW := a.sidebarWidth()
+	if a.simple {
+		sideW = 0
+	}
 	w := a.w - sideW
 	stepper := ""
-	if a.sidebarRail() {
+	if a.sidebarRail() && !a.simple {
 		stepper = a.stepper(w)
 	}
 
@@ -435,6 +458,9 @@ func (a *App) frame() (out string) {
 	}
 	inner := w - 2 - 2*padX
 	title := sTitle.Render(a.cur().title())
+	if a.cur().name() == "Home" {
+		title = a.healthSentence()
+	}
 	contentH := max(3, bodyH-2*padY-2)
 	var content string
 	if a.gotoOpen {
@@ -452,7 +478,9 @@ func (a *App) frame() (out string) {
 		panel = sPanel
 	}
 	body := panel.Padding(padY, padX).Width(w).Height(max(3, bodyH) + 2).Render(title + "\n\n" + content)
-	body = lipgloss.JoinHorizontal(lipgloss.Top, a.sidebar(max(3, bodyH)), body)
+	if !a.simple {
+		body = lipgloss.JoinHorizontal(lipgloss.Top, a.sidebar(max(3, bodyH)), body)
+	}
 
 	parts := []string{header}
 	if stepper != "" {
@@ -548,7 +576,7 @@ func (a *App) footer(w int) string {
 	keys := slices.Clone(a.cur().keys())
 	if a.sideFocus {
 		keys = a.menuKeyHints()
-	} else if a.step > 0 && !a.escListed() {
+	} else if a.step > 0 && !a.escListed() && a.cur().name() != "Home" {
 		keys = append(keys, [2]string{"esc", "back"})
 	}
 	if !a.cur().typing() {
