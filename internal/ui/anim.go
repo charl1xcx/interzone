@@ -8,6 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/harmonica"
 	"github.com/lucasb-eyer/go-colorful"
 )
 
@@ -48,7 +49,7 @@ func flowBar(frac float64, w int, running bool) string {
 	stops := gradientStops()
 	hi := -100.0
 	if running && n > 0 {
-		hi = float64(animFrame%(n+12) - 6) // starts off the bar, so frame 0 is plain
+		hi = cycle(float64(animFrame), float64(n+12))*float64(n+12) - 6 // starts off the bar, so frame 0 is plain
 	}
 	white, _ := colorful.Hex("#FFFFFF")
 	var b strings.Builder
@@ -60,4 +61,42 @@ func flowBar(frac float64, w int, running bool) string {
 		b.WriteString(lipgloss.NewStyle().Foreground(lipgloss.Color(c.Clamped().Hex())).Render("█"))
 	}
 	return b.String() + sFaint.Render(strings.Repeat("░", w-n))
+}
+
+// Every motion moves on a Harmonica spring: springCurve is one going from 0
+// to 1, sampled once, and ease reads it, so a sweep, ping or trip starts
+// quick and settles. Drawing stays a function of the phase alone, and
+// frame 0 still the still picture.
+var springCurve = func() []float64 {
+	s := harmonica.NewSpring(harmonica.FPS(60), 6, 1)
+	pos, vel, out := 0.0, 0.0, []float64{0}
+	for range 600 {
+		pos, vel = s.Update(pos, vel, 1)
+		out = append(out, pos)
+		if 1-pos < 1e-2 && math.Abs(vel) < 1e-2 {
+			break
+		}
+	}
+	out[len(out)-1] = 1
+	return out
+}()
+
+// ease is t (0 to 1) along the spring.
+func ease(t float64) float64 {
+	t = min(1, max(0, t)) * float64(len(springCurve)-1)
+	i := min(int(t), len(springCurve)-2)
+	return springCurve[i] + (springCurve[i+1]-springCurve[i])*(t-float64(i))
+}
+
+// cycle is how far through the current one of cycles every seconds long
+// phase is, on the spring.
+func cycle(phase, every float64) float64 { return ease(phase/every - math.Floor(phase/every)) }
+
+// swing goes 0 to 1 and back every seconds, on the spring each way.
+func swing(phase, every float64) float64 {
+	f := 2 * (phase/every - math.Floor(phase/every))
+	if f < 1 {
+		return ease(f)
+	}
+	return 1 - ease(f-1)
 }

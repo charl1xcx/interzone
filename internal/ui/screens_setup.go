@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"strconv"
 	"strings"
@@ -71,7 +72,7 @@ func (s *welcomeScreen) view(w, h int) string {
 	feature := func(icon, title, text string) string {
 		return sPink.Render(icon) + "  " + sTitle.Render(title) + "\n   " + wrap(sMuted, "   ", text)
 	}
-	brand := gradientLinesAt(strings.TrimPrefix(logo, "\n"), float64(animFrame)*0.03)
+	brand := gradientLinesAt(strings.TrimPrefix(logo, "\n"), math.Floor(float64(animFrame)/33)+cycle(float64(animFrame), 33))
 	if lipgloss.Width(brand) > w || plain {
 		brand = gradient("◢◤ interzone")
 	}

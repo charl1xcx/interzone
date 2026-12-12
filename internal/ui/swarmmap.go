@@ -481,7 +481,7 @@ func swarmMap(sc mapScene, w, h int) []string {
 	}
 	c := landCanvas(w, h, sc.big, sc.world && sc.big)
 	st := sc.st
-	breath := (1 + math.Sin(sc.phase*2*math.Pi/3)) / 2 // 0 to 1, every 3 seconds
+	breath := swing(sc.phase, 3) // 0 to 1 and back, every 3 seconds
 
 	// Where the node is, and its peers, grouped by town or country.
 	var self *mapNode
@@ -552,7 +552,7 @@ func swarmMap(sc mapScene, w, h int) []string {
 	if sc.big && sc.fx&fxSonar != 0 {
 		const every = 4.0
 		reach := math.Hypot(float64(2*w), float64(4*h)) * 0.6
-		frac := math.Mod(sc.phase/every, 1)
+		frac := cycle(sc.phase, every)
 		rad := frac * reach                      // dots
 		for i, lag := range []float64{0, 2, 5} { // the ping, and fainter echoes behind it
 			r := rad - lag
@@ -613,7 +613,7 @@ func swarmMap(sc mapScene, w, h int) []string {
 		if rate := n.rate.in + n.rate.out; rate > 0 {
 			// Brighter toward white with more traffic, shimmering a little.
 			shine := math.Min(1, math.Max(0, math.Log10(rate/1e3))/3)
-			shine *= 0.75 + 0.25*math.Sin(sc.phase*4+n.x/7)
+			shine *= 0.5 + 0.5*swing(sc.phase+n.x/28, math.Pi/2)
 			layer, style = layerLive, c.style(mix(cPurple, cText, shine), shine > 0.5)
 		}
 		c.curve(self.x, self.y, n.x, n.y, layer, style)
@@ -627,7 +627,7 @@ func swarmMap(sc mapScene, w, h int) []string {
 			length := math.Max(1, math.Hypot(toX-fromX, toY-fromY))
 			speed := 18 + 8*size // dots a second
 			for i := range k {
-				t := math.Mod(sc.phase*speed/length+float64(i)/float64(k), 1)
+				t := cycle(sc.phase*speed/length+float64(i)/float64(k), 1)
 				for j := tail; j >= 0; j-- {
 					tt := t - float64(j)/length
 					if tt < 0 {
@@ -659,7 +659,8 @@ func swarmMap(sc mapScene, w, h int) []string {
 			col = cRed
 		}
 		for ring := range 2 {
-			rad := (age - float64(ring)*0.5) * 9 // dots
+			span := rippleSecs - float64(ring)*0.5
+			rad := ease((age-float64(ring)*0.5)/span) * span * 9 // dots
 			if rad <= 0 {
 				continue
 			}

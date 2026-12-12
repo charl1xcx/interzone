@@ -153,7 +153,7 @@ func (c *mapCanvas) radarGrid(x, y, phase float64) {
 	}
 	// The scanline, a bright row and a fainter one above it.
 	rows := float64(4 * c.h)
-	sy := math.Mod(phase*rows/8, rows) // down the map every 8 seconds
+	sy := cycle(phase, 8) * rows // down the map every 8 seconds
 	for i, col := range []ac{mix(cMint, cFaint, 0.55), mix(cMint, cFaint, 0.8)} {
 		st := c.style(col, false)
 		for sx := 0; sx < 2*c.w; sx += 2 {
@@ -165,7 +165,7 @@ func (c *mapCanvas) radarGrid(x, y, phase float64) {
 // radarSweep draws the beam from x, y, and lights the nodes it has just
 // passed over.
 func (c *mapCanvas) radarSweep(x, y, phase float64, nodes []*mapNode) {
-	ang := math.Mod(phase/sweepSecs, 1) * 2 * math.Pi
+	ang := cycle(phase, sweepSecs) * 2 * math.Pi
 	reach := math.Hypot(float64(2*c.w), float64(4*c.h))
 	const trail = 16
 	for k := trail - 1; k >= 0; k-- { // the faint end first, so the beam is on top
@@ -189,7 +189,7 @@ func (c *mapCanvas) radarSweep(x, y, phase float64, nodes []*mapNode) {
 func (c *mapCanvas) brackets(cx, cy int, age float64, style int) {
 	d := 1
 	if age >= 0 && age < 0.6 {
-		d += int(math.Round(2 * (1 - age/0.6)))
+		d += int(math.Round(2 * (1 - ease(age/0.6))))
 	}
 	c.put(cx-d, cy, "[", layerPulseOut, style)
 	c.put(cx+d, cy, "]", layerPulseOut, style)

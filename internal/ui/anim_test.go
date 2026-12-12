@@ -42,3 +42,19 @@ func TestFlowBar(t *testing.T) {
 		t.Errorf("bar is %d wide, want 17", w)
 	}
 }
+
+// The spring every motion rides goes 0 to 1 without going back, and
+// cycles join up.
+func TestEase(t *testing.T) {
+	if ease(0) != 0 || ease(1) != 1 || cycle(0, 3) != 0 || swing(0, 3) != 0 || swing(1.5, 3) != 1 {
+		t.Fatalf("ends: %v %v %v %v %v", ease(0), ease(1), cycle(0, 3), swing(0, 3), swing(1.5, 3))
+	}
+	prev := 0.0
+	for i := 1; i <= 100; i++ {
+		e := ease(float64(i) / 100)
+		if e < prev {
+			t.Fatalf("goes back at %d: %v < %v", i, e, prev)
+		}
+		prev = e
+	}
+}
