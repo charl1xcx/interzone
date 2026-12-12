@@ -6,9 +6,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-	"time"
 
-	"charm.land/bubbles/v2/spinner"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/huh/v2"
 	"charm.land/lipgloss/v2"
@@ -23,56 +21,25 @@ import (
 // someone, give someone a new password, remove someone. Each is a short
 // Huh form in plain words; Users in Advanced mode does everything else.
 
-type peopleMsg struct {
-	gen   int
-	list  *deploy.UserList
-	token string
-	err   error
-}
-
-func (peopleMsg) owner() string { return "People" }
-
-type peopleOpMsg struct {
-	done, who, password string
-	token               string
-	err                 error
-}
-
-func (peopleOpMsg) owner() string { return "People" }
-
 type peopleScreen struct {
-	cfg   *config.Config
-	login deploy.AdminLogin
-	list  *deploy.UserList
-	gen   int
-	busy  bool
-	spin  spinner.Model
-
-	form *huh.Form
-	step string // menu, add, reset, remove or login: what form is showing
-	// What the form fills in.
-	choice, uname, who, pass string
-	sure, admin              bool
-
-	done, who2, password string // the last change, and a new password to hand over
-	err                  error
+	simpleBase
+	list *deploy.UserList
+	// What the forms fill in.
+	choice, uname, picked string
+	sure, admin           bool
 }
 
 // The server calls; tests swap them out.
 var listUsers, updateUser = deploy.ListUsers, deploy.UpdateUser
 
-func newPeopleScreen() *peopleScreen { return &peopleScreen{spin: newSpinner()} }
-
-func (s *peopleScreen) tool()                {}
-func (s *peopleScreen) name() string         { return "People" }
-func (s *peopleScreen) title() string        { return "People on " + s.cfg.Domain }
-func (s *peopleScreen) leave(*config.Config) {}
-func (s *peopleScreen) typing() bool         { return s.step == "add" || s.step == "login" }
-func (s *peopleScreen) handlesEsc() bool     { return s.step != "menu" }
-func (s *peopleScreen) keys() [][2]string {
-	return [][2]string{{"↑↓", "choose"}, {"enter", "next"}}
+func newPeopleScreen() *peopleScreen {
+	return &peopleScreen{simpleBase: simpleBase{spin: newSpinner()}}
 }
-func (s *peopleScreen) setCompact(bool) {}
+
+func (s *peopleScreen) name() string  { return "People" }
+func (s *peopleScreen) title() string { return "People on " + s.cfg.Domain }
+func (s *peopleScreen) typing() bool  { return s.step == "add" || s.step == "login" }
+
 func (s *peopleScreen) people() []deploy.MatrixUser {
 	if s.list == nil {
 		return nil
@@ -88,9 +55,7 @@ func (s *peopleScreen) people() []deploy.MatrixUser {
 }
 
 func (s *peopleScreen) enter(c *config.Config) tea.Cmd {
-	s.cfg = c
-	s.login = deploy.AdminLogin{User: c.AdminUser, Password: c.AdminPassword, Token: c.AdminToken}
-	s.done, s.password, s.err = "", "", nil
+	s.begin(c)
 	if s.list == nil {
 		if list, _, ok := loadCache[deploy.UserList]("userlist"); ok {
 			s.list = &list // shown while the fresh list loads
@@ -100,30 +65,9 @@ func (s *peopleScreen) enter(c *config.Config) tea.Cmd {
 }
 
 func (s *peopleScreen) reload() tea.Cmd {
-	s.busy = true
-	s.gen++
-	cfg, login, gen := *s.cfg.Clone(), s.login, s.gen
-	return tea.Batch(s.spin.Tick, func() tea.Msg {
-		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
-		defer cancel()
-		list, err := listUsers(ctx, &cfg, &login)
-		return peopleMsg{gen, list, login.Token, err}
+	return s.load("People", func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) (any, error) {
+		return listUsers(ctx, c, login)
 	})
-}
-
-func (s *peopleScreen) saveToken(t string) {
-	s.login.Token = t
-	if s.cfg.AdminToken != t {
-		s.cfg.AdminToken = t
-		_ = s.cfg.Save()
-	}
-}
-
-// show puts up a form; the fields write into s.
-func (s *peopleScreen) show(step string, fields ...huh.Field) tea.Cmd {
-	s.step = step
-	s.form = huh.NewForm(huh.NewGroup(fields...)).WithTheme(huhTheme()).WithShowHelp(false).WithWidth(60)
-	return s.form.Init()
 }
 
 func (s *peopleScreen) menu() tea.Cmd {
@@ -140,8 +84,8 @@ func (s *peopleScreen) pick(title string) huh.Field {
 	for _, u := range s.people() {
 		opts = append(opts, huh.NewOption(personName(u), u.ID))
 	}
-	s.who = ""
-	return huh.NewSelect[string]().Title(title).Options(opts...).Value(&s.who)
+	s.picked = ""
+	return huh.NewSelect[string]().Title(title).Options(opts...).Value(&s.picked)
 }
 
 var simpleUserName = regexp.MustCompile(`^[a-z0-9._=/+-]+$`)
@@ -179,19 +123,14 @@ func (s *peopleScreen) next() tea.Cmd {
 	case "reset":
 		if s.sure {
 			pw := config.RandomPassword(16)
-			return s.run(s.who+" has a new password", s.who, map[string]any{"password": pw, "logout_devices": true}, pw)
+			return s.run(s.picked+" has a new password", s.picked, map[string]any{"password": pw, "logout_devices": true}, pw)
 		}
 	case "remove":
 		if s.sure {
-			return s.run(s.who+" was removed", s.who, map[string]any{"deactivated": true}, "")
+			return s.run(s.picked+" was removed", s.picked, map[string]any{"deactivated": true}, "")
 		}
 	case "login":
-		s.login.Password, s.login.Token = s.pass, ""
-		s.pass = ""
-		if s.cfg.AdminUser == "" && s.login.User != "" {
-			s.cfg.AdminUser = s.login.User
-			_ = s.cfg.Save()
-		}
+		s.loggedIn()
 		return tea.Batch(s.reload(), s.menu())
 	}
 	return s.menu()
@@ -211,68 +150,32 @@ func (s *peopleScreen) validName(v string) error {
 }
 
 func (s *peopleScreen) run(done, who string, body map[string]any, pw string) tea.Cmd {
-	s.busy, s.done, s.password, s.err = true, "", "", nil
-	cfg, login := *s.cfg.Clone(), s.login
-	return tea.Batch(s.spin.Tick, s.menu(), func() tea.Msg {
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
-		defer cancel()
-		err := updateUser(ctx, &cfg, &login, who, body)
-		return peopleOpMsg{done: done, who: who, password: pw, token: login.Token, err: err}
-	})
-}
-
-func (s *peopleScreen) askLogin() tea.Cmd {
-	s.login.User, s.pass = s.cfg.AdminUser, ""
-	return s.show("login",
-		huh.NewInput().Title("Your admin username").Value(&s.login.User),
-		huh.NewInput().Title("Your password").Description("Used once to sign in; interzone keeps the session, not the password.").
-			EchoMode(huh.EchoModePassword).Value(&s.pass))
+	return tea.Batch(s.menu(), s.change("People", done, who, pw, func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) error {
+		return updateUser(ctx, c, login, who, body)
+	}))
 }
 
 func (s *peopleScreen) update(msg tea.Msg) tea.Cmd {
 	switch m := msg.(type) {
-	case peopleMsg:
-		if m.gen != s.gen {
+	case simpleMsg:
+		cmd, use := s.result(m)
+		switch {
+		case !use:
+			return cmd
+		case m.gen != 0:
+			list := m.data.(*deploy.UserList)
+			saveCache("userlist", *list)
+			s.list = list
 			return nil
 		}
-		s.busy = false
-		s.saveToken(m.token)
-		s.err = m.err
-		if _, bad := m.err.(deploy.ErrAdminLogin); bad && !deploy.UsesMAS(s.cfg) {
-			s.err = nil
-			return s.askLogin()
-		}
-		if m.err == nil {
-			saveCache("userlist", *m.list)
-			s.list = m.list
-		}
-		return nil
-	case peopleOpMsg:
-		s.busy = false
-		s.saveToken(m.token)
-		if m.err != nil {
-			s.err = m.err
-			if _, bad := m.err.(deploy.ErrAdminLogin); bad && !deploy.UsesMAS(s.cfg) {
-				s.err = nil
-				return s.askLogin()
-			}
-			return nil
-		}
-		s.done, s.who2, s.password = m.done, m.who, m.password
 		return s.reload()
-	case spinner.TickMsg:
-		return spinning(s.busy, &s.spin, m)
 	case tea.KeyPressMsg:
 		if m.String() == "esc" && s.step != "menu" {
 			return s.menu()
 		}
 	}
-	if s.form == nil {
-		return nil
-	}
-	f, cmd := s.form.Update(msg)
-	s.form = f.(*huh.Form)
-	if s.form.State == huh.StateCompleted {
+	cmd, filled := s.formUpdate(msg)
+	if filled {
 		return tea.Batch(cmd, s.next())
 	}
 	return cmd
@@ -302,17 +205,7 @@ func (s *peopleScreen) view(w, h int) string {
 		}
 		b.WriteString(line + "\n")
 	}
-	if s.err != nil {
-		b.WriteString("\n" + sBad.Render("Something went wrong: "+s.err.Error()) + "\n")
-	}
-	if s.done != "" {
-		b.WriteString("\n" + sGood.Render("✓ "+s.done) + "\n")
-		if s.password != "" {
-			card := sTitle.Render(s.password) + "\n" + sMuted.Width(min(56, w-6)).Render(
-				"Give this password to "+s.who2+" in person or by a private message. It's shown only now; they can change it in their app.")
-			b.WriteString(sPanelFocus.Padding(0, 2).Render(card) + "\n")
-		}
-	}
+	b.WriteString(s.status(w))
 	b.WriteString("\n" + s.form.View())
 	// Who's here, under the form while there's room.
 	used := lipgloss.Height(b.String()) + 2
@@ -331,28 +224,4 @@ func (s *peopleScreen) view(w, h int) string {
 		}
 	}
 	return strings.TrimRight(b.String(), "\n")
-}
-
-// huhTheme is Huh's look in interzone's colours, so forms match the theme.
-func huhTheme() huh.Theme {
-	return huh.ThemeFunc(func(isDark bool) *huh.Styles {
-		t := huh.ThemeBase(isDark)
-		t.Focused.Base = t.Focused.Base.BorderForeground(cPurple)
-		t.Focused.Title = t.Focused.Title.Foreground(cPurple).Bold(true)
-		t.Focused.Description = t.Focused.Description.Foreground(cMuted)
-		t.Focused.ErrorIndicator = t.Focused.ErrorIndicator.Foreground(cRed)
-		t.Focused.ErrorMessage = t.Focused.ErrorMessage.Foreground(cRed)
-		t.Focused.SelectSelector = t.Focused.SelectSelector.Foreground(cPink)
-		t.Focused.Option = t.Focused.Option.Foreground(cText)
-		t.Focused.SelectedOption = t.Focused.SelectedOption.Foreground(cMint)
-		t.Focused.FocusedButton = t.Focused.FocusedButton.Foreground(cOnAccent).Background(cPurple)
-		t.Focused.BlurredButton = t.Focused.BlurredButton.Foreground(cText).Background(cFaint)
-		t.Focused.TextInput.Cursor = t.Focused.TextInput.Cursor.Foreground(cMint)
-		t.Focused.TextInput.Placeholder = t.Focused.TextInput.Placeholder.Foreground(cFaint)
-		t.Focused.TextInput.Prompt = t.Focused.TextInput.Prompt.Foreground(cPink)
-		t.Blurred = t.Focused
-		t.Blurred.Base = t.Focused.Base.BorderStyle(lipgloss.HiddenBorder())
-		t.Group.Title, t.Group.Description = t.Focused.Title, t.Focused.Description
-		return t
-	})
 }

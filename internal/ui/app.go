@@ -135,6 +135,7 @@ func New(cfg *config.Config, loaded bool) *App {
 		newHostScreen(),    // and this
 		newHomeScreen(),    // Simple mode's start
 		newPeopleScreen(),  // and its screens
+		newSimpleRoomsScreen(),
 	}
 	a.deployBack = a.index("Review")
 	if cfg.Installed() || cfg.APIOnly {
@@ -219,10 +220,17 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.PasteMsg:
 		// Pasted text goes where text is typed, never to keys: a pasted
 		// "x" mustn't delete anything.
-		if r := []rune(m.Content); len(r) > 0 && (a.gotoOpen || a.cur().typing()) {
-			return a.Update(tea.KeyPressMsg{Code: r[0], Text: m.Content})
+		// One character at a time: as one message, a pasted "delete" or
+		// "enter" would read as that key.
+		var cmds []tea.Cmd
+		for _, r := range m.Content {
+			if !(a.gotoOpen || a.cur().typing()) {
+				break
+			}
+			_, cmd := a.Update(tea.KeyPressMsg{Code: r, Text: string(r)})
+			cmds = append(cmds, cmd)
 		}
-		return a, nil
+		return a, tea.Batch(cmds...)
 	case ownedMsg:
 		// A screen's result reaches it even when another one is showing by
 		// now, or the screen would wait for it forever.

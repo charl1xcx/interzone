@@ -8,8 +8,8 @@
 │ ╭────────────────────────────────────────╮ │
 │ │ #  Rooms                           r   │ │
 │ │                                        │ │
-│ │ See the rooms, and close the ones that │ │
-│ │ cause trouble.                         │ │
+│ │ See the rooms, and stop or delete one  │ │
+│ │ that causes trouble.                   │ │
 │ ╰────────────────────────────────────────╯ │
 │ ╭────────────────────────────────────────╮ │
 │ │ ↻  Updates                         u   │ │

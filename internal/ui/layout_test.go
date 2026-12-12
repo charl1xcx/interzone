@@ -92,8 +92,17 @@ func TestLayout(t *testing.T) {
 			ps.busy, ps.list = false, &deploy.UserList{Users: []deploy.MatrixUser{
 				{ID: "@anna:example.org", DisplayName: "Anna", Admin: true}, {ID: "@bob:example.org"},
 				{ID: "@whatsapp_123:example.org", Bridge: "whatsapp"}}}
-			ps.done, ps.who2, ps.password = "@bob:example.org can now sign in", "@bob:example.org", "Xq4-pTe9-wv2K-m7Ra"
+			ps.done, ps.who, ps.password = "@bob:example.org can now sign in", "@bob:example.org", "Xq4-pTe9-wv2K-m7Ra"
 			ps.menu()
+		}},
+		{"rooms-simple", func(a *App) {
+			a.cfg.APIOnly, a.simple = true, true
+			a.jump(a.index("RoomsSimple"))
+			rs := a.cur().(*simpleRoomsScreen)
+			rs.update(simpleMsg{to: "RoomsSimple", gen: rs.gen, data: []deploy.Room{
+				{ID: "!a:example.org", Name: "Book club", Members: 7},
+				{ID: "!b:example.org", Name: "Matrix HQ", Members: 1, Blocked: true},
+				{ID: "!c:example.org", Name: "Family", Members: 12}}})
 		}},
 		{"home-new", func(a *App) {
 			a.simple = true

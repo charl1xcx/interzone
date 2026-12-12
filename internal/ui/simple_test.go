@@ -2,8 +2,11 @@ package ui
 
 import (
 	"context"
+	"fmt"
 	"interzone/internal/config"
 	"interzone/internal/deploy"
+	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -69,14 +72,8 @@ func TestSimplePeople(t *testing.T) {
 		return nil
 	}
 	defer func() { listUsers, updateUser = deploy.ListUsers, deploy.UpdateUser }()
-	var run func(msgs ...tea.Msg)
-	run = func(msgs ...tea.Msg) {
-		for _, m := range msgs {
-			_, cmd := a.Update(m)
-			run(quick(cmd)...)
-		}
-	}
-	run(peopleMsg{gen: ps.gen, list: list})
+	run := runner(a)
+	run(simpleMsg{to: "People", gen: ps.gen, data: list})
 	if v := a.frame(); !strings.Contains(v, "1 people") && !strings.Contains(v, "Only one person uses example.org.") {
 		t.Errorf("no head count:\n%s", v)
 	}
@@ -115,10 +112,11 @@ func quick(cmd tea.Cmd) []tea.Msg {
 	go func() { ch <- cmd() }()
 	select {
 	case m := <-ch:
-		if b, ok := m.(tea.BatchMsg); ok {
+		// A batch, or a sequence (its type isn't exported): run each.
+		if v := reflect.ValueOf(m); v.Kind() == reflect.Slice && v.Type().Elem() == reflect.TypeFor[tea.Cmd]() {
 			var out []tea.Msg
-			for _, c := range b {
-				out = append(out, quick(c)...)
+			for i := range v.Len() {
+				out = append(out, quick(v.Index(i).Interface().(tea.Cmd))...)
 			}
 			return out
 		}
@@ -128,5 +126,60 @@ func quick(cmd tea.Cmd) []tea.Msg {
 		return []tea.Msg{m}
 	case <-time.After(20 * time.Millisecond):
 		return nil
+	}
+}
+
+// runner delivers messages to a, and the quick ones their commands bring.
+func runner(a *App) func(...tea.Msg) {
+	var run func(msgs ...tea.Msg)
+	run = func(msgs ...tea.Msg) {
+		for _, m := range msgs {
+			_, cmd := a.Update(m)
+			run(quick(cmd)...)
+		}
+	}
+	return run
+}
+
+// Rooms stops people joining a room, and deletes one only once the word
+// is typed.
+func TestSimpleRooms(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	a.cfg.APIOnly, a.simple = true, true
+	rooms := []deploy.Room{{ID: "!a:example.org", Name: "Small", Members: 2}, {ID: "!b:example.org", Name: "Big", Members: 40}}
+	var blocked, deleted string
+	listRooms = func(context.Context, *config.Config, *deploy.AdminLogin) ([]deploy.Room, error) {
+		return slices.Clone(rooms), nil
+	}
+	blockRoom = func(_ context.Context, _ *config.Config, _ *deploy.AdminLogin, id string, block bool) error {
+		blocked = fmt.Sprintf("%s %v", id, block)
+		return nil
+	}
+	deleteRoom = func(_ context.Context, _ *config.Config, _ *deploy.AdminLogin, id string) error {
+		deleted = id
+		return nil
+	}
+	defer func() { listRooms, blockRoom, deleteRoom = deploy.ListRooms, deploy.BlockRoom, deploy.DeleteRoom }()
+	run := runner(a)
+	_, cmd := a.Update(gotoMsg("RoomsSimple"))
+	run(quick(cmd)...)
+	if v := a.frame(); !strings.Contains(v, "There are 2 rooms") || strings.Index(v, "Big · 40 people") > strings.Index(v, "Small · 2 people") {
+		t.Fatalf("rooms not listed biggest first:\n%s", v)
+	}
+	enter, down := tea.KeyPressMsg{Code: tea.KeyEnter}, tea.KeyPressMsg{Code: tea.KeyDown}
+	run(enter, enter, tea.KeyPressMsg{Code: tea.KeyLeft}, enter) // stop people joining Big: yes
+	if blocked != "!b:example.org true" {
+		t.Errorf("blocked %q", blocked)
+	}
+	run(down, enter, down, enter, tea.PasteMsg{Content: "nope"}, enter) // delete Small, the word wrong
+	if deleted != "" {
+		t.Fatalf("deleted %s without the word", deleted)
+	}
+	for range 4 {
+		run(tea.KeyPressMsg{Code: tea.KeyBackspace})
+	}
+	run(tea.PasteMsg{Content: "delete"}, enter) // a pasted word isn't the delete key
+	if deleted != "!a:example.org" {
+		t.Errorf("deleted %q", deleted)
 	}
 }

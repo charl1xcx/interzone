@@ -37,8 +37,8 @@ func (a *App) toggleMode() tea.Cmd {
 	}
 	_ = os.Remove(modeFile())
 	a.status = sMuted.Render("advanced mode: ") + sTitle.Render("ctrl+g goes back to simple")
-	if a.cur().name() == "People" {
-		return a.jump(a.index("Users")) // its full version
+	if full, ok := map[string]string{"People": "Users", "RoomsSimple": "Rooms"}[a.cur().name()]; ok {
+		return a.jump(a.index(full)) // its full version
 	}
 	if a.cur().name() != "Home" {
 		return nil
@@ -74,7 +74,7 @@ type homeTile struct{ key, icon, label, about, open string }
 
 var homeTiles = []homeTile{
 	{"p", "@", "People", "Add someone, give someone a new password, or remove someone.", "People"},
-	{"r", "#", "Rooms", "See the rooms, and close the ones that cause trouble.", "Rooms"},
+	{"r", "#", "Rooms", "See the rooms, and stop or delete one that causes trouble.", "RoomsSimple"},
 	{"u", "↻", "Updates", "See what a new version brings, and install it.", "Updates"},
 	{"b", "◷", "Backups", "Keep copies of everything, on a schedule.", "Backups"},
 	{"h", "♥", "Health", "Check that other servers and apps can reach yours.", "Outside"},
