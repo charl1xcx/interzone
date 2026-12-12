@@ -223,7 +223,7 @@ func (s *hostScreen) keys() [][2]string {
 		return [][2]string{{"enter", "pick"}, {"↑↓", "choose"}, {"esc", "cancel"}}
 	}
 	if s.mapMode() {
-		return [][2]string{{"l", "where this node is"}, {"s", "set up hosting elsewhere"}}
+		return append([][2]string{{"l", "where this node is"}, {"s", "set up hosting elsewhere"}}, fxKeys()...)
 	}
 	back := [][2]string{}
 	if localMirror.Load() {
@@ -424,6 +424,9 @@ func (s *hostScreen) update(msg tea.Msg) tea.Cmd {
 			if s.placing {
 				return s.placeKey(m)
 			}
+			if fxKey(m.String()) {
+				return nil
+			}
 			if m.String() == "l" {
 				s.placing, s.placeSel = true, 0
 				s.placeIn.SetValue("")
@@ -520,7 +523,7 @@ func (s *hostScreen) view(w, h int) string {
 	// The swarm map, below the numbers, if it still leaves the form 8 rows.
 	if room := h - lipgloss.Height(intro) - len(status) - 3 - 8 - 1; s.statsActive() && room >= 12 {
 		status = append(status, "")
-		status = append(status, swarmMap(mapScene{st: s.stats, rates: s.rates, phase: s.phase, ripples: s.ripples}, min(w, maxFormWidth), min(room, 24))...)
+		status = append(status, swarmMap(mapScene{st: s.stats, rates: s.rates, phase: s.phase, ripples: s.ripples, fx: mapEffects() &^ fxGrid}, min(w, maxFormWidth), min(room, 24))...)
 	}
 	bottom := strings.Join(status, "\n")
 	formH := max(6, h-lipgloss.Height(intro)-lipgloss.Height(bottom)-3)

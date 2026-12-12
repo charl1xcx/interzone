@@ -7,18 +7,19 @@
 │   @ Users              ││                                                                                            │
 │ ▌ # Rooms              ││   ▌ #  Matrix HQ                  2.3 GB  ╭────────────────────────────────────────────╮   │
 │   ⇄ Federations        ││     #  Lounge                     334 MB  │ #  Matrix HQ                               │   │
-│   ▦ Dashboard          ││     #  Book club                  4.0 MB  │    #matrix:matrix.org                      │   │
-│   ↻ What's new         ││     ⊘  free crypto             3 members  │                                            │   │
-│   ◷ Backups            ││                                           │ Members    9120  2 from here               │   │
-│   ⚑ Alerts             ││                                           │ Size       2.3 GB on disk                  │   │
-│   ↺ Restore            ││                                           │ History    2.2 GB in the database          │   │
-│   ↶ Roll back          ││                                           │ Created    0000-00-00                      │   │
-│   ✎ Fine-tune          ││                                           │ Media      6.0 MB in 31 files              │   │
-│   ⚒ Maintenance        ││                                           │            public                          │   │
-│   ⇢ Move server        ││                                           │ ID         !Hw2:matrix.org                 │   │
-│   ▤ Servers            ││                                           │                                            │   │
-│                        ││                                           │  b  block    h  old history    x  delete   │   │
-│ ▸ Mirrors              ││                                           ╰────────────────────────────────────────────╯   │
+│   ◉ Live map           ││     #  Book club                  4.0 MB  │    #matrix:matrix.org                      │   │
+│   ▦ Dashboard          ││     ⊘  free crypto             3 members  │                                            │   │
+│   ↻ What's new         ││                                           │ Members    9120  2 from here               │   │
+│   ◷ Backups            ││                                           │ Size       2.3 GB on disk                  │   │
+│   ⚑ Alerts             ││                                           │ History    2.2 GB in the database          │   │
+│   ↺ Restore            ││                                           │ Created    0000-00-00                      │   │
+│   ↶ Roll back          ││                                           │ Media      6.0 MB in 31 files              │   │
+│   ✎ Fine-tune          ││                                           │            public                          │   │
+│   ⚒ Maintenance        ││                                           │ ID         !Hw2:matrix.org                 │   │
+│   ⇢ Move server        ││                                           │                                            │   │
+│   ▤ Servers            ││                                           │  b  block    h  old history    x  delete   │   │
+│                        ││                                           ╰────────────────────────────────────────────╯   │
+│ ▸ Mirrors              ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Test                 ││                                                                                            │
 │                        ││                                                                                            │
@@ -26,7 +27,6 @@
 │                        ││                                                                                            │
 │ ▾ Servers              ││                                                                                            │
 │   ● example.org        ││                                                                                            │
-│                        ││                                                                                            │
 │                        ││                                                                                            │
 │                        ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │

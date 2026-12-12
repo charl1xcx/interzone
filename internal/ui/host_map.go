@@ -25,7 +25,7 @@ func (s *hostScreen) mapView(w, h int) string {
 	if st == nil || s.statsFor != targetKey(s.target()) {
 		st = &deploy.HostStats{}
 	}
-	sc := mapScene{st: st, rates: s.rates, phase: s.phase, ripples: s.ripples, big: true, home: s.home}
+	sc := mapScene{st: st, rates: s.rates, phase: s.phase, ripples: s.ripples, big: true, home: s.home, fx: mapEffects()}
 	join := func(rows []string) string { return strings.Join(rows, "\n") }
 	if w >= 84 {
 		sw := clampInt(w*38/100, 34, 50)

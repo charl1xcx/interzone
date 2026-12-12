@@ -1,0 +1,40 @@
+ ◢◤ ◆ Manage › Live                           
+ Who's using example.org, live                
+                                              
+ ⠁⢁⠁⠁⠉⣉⠧⣯⡝⡥⢁⡣⣅⠁Caspian Sea⠁⠁⣁⠁⠁⡁⠁⡑⠁⡙⠁⡉⡁⠣⡑⢁⠉⠑⡁ 
+ ⢀    ⢙⡀⠽⠚⠿⠿⡥⠻Ardabil  ⡇   ⠄⡀⢀⢐ ⠠ ⠐ ⠂⠄⡀⠁⠌⠒⡦⡰  
+ [◂]⣀⡀⠐⡄⣭⠄TabrizRasht⠠ ⢱⣀⡔⢉⠭⠎⠵⠲⡤⢅⠌⢄⠁⠢⠠⡐ ⠅⠐⡀⠩⢌ 
+ @tom⠉⠙⢻⡮⢵⣖⣶⡌⡈⠽⡮⡄⠕⠦⢤⡠⠤Sari⢄⠿⣔⡃⠾⢆⠅⢫Mashhad ⡎⡙⣈ 
+ ⠸    ⠐ ⠑⢤⠄⠍⢑⡷⡤⣎[●]Tehran⢕⢅⡮⡏⡆⡙⡜⡅⣥⢘⢜⣷⢨⠄⡥⠗⠇⣓⢐⣐ 
+ ⡎⠄ ⠄ ⠤ ⢄⡞⠥⠔⢷⡇⢄⣺⣄⡽⣽◆you⠿⠿⠾⢾⠾⠿⡵⠯⠬⠧⠭⠥⣭⠯⠭⠭⠥⠭⠥⠤⠤⠤ 
+      ⢀⣀⣘⣦⠦⡼⠟⢞⠻⣧⣀⡥⠞⠄ ⠭⠉⠍⠈⠍⡏⠄⠐⣄ ⢔⡆⠕⠰⣍  ⠠     ⠠ 
+  ◂@ana  ⠸⠇⣀⠦⡆⠖⣴⣆⡀⡄⢈Isfahan ⠄ ⢦⡆⠤Birjand    ⢀ 
+ ⡁     ⠈   ⠈⢳⠄⠁⠄⠱⡆⢑⢬⣀⣼⡀⠄⠌Yazd⠄⡐⠅ ⠄ ⢼          
+ ⠘⠒⢄    ⠈  ⠐⠨⡄⠅Ahvaz⠄ ⠔⡀⡤⠔⠔⠂⠄ ⠅⠉⠖⡀⠤⡨⢍⠅      ⠁ 
+   ⠂⠑⠤⡀ ⢀ ⠉⡠⢔⣿⠞⠳⠰⡖⢎⠍ Shiraz⠄⠈Kerman⢬Zahedan⢂⡠ 
+    ⠂ ⠈⠖⠒⠒⠲⠥⠌⢑⠐  ⡘Bushehr⢡⢄⠄⠄ ⠄⠠⠤⡁⠔⠈⢥⡈⠁⠉⠁⠉⠅⠁  
+    ⢀⠐⠂     ⠈⠉⢆   ⠘⡌⡑⡄ ⠄ ⢄⡅⠷⠲⡄ ⠄⡇⠆⡀⠄ ⠍⢳⡀⠠     
+   ⠄   ⠈ Persian Gulf⠓⠶⡜⡍⢉⣤⡶Bandar Abbas      
+ ⠰          ⠂ ⢀ ⠠⣲⡤⡈    ⢉⠉⠑⡴ ⡆⣐⠶⣅⠄ ⠄ ⡶⠃⠉      
+   ⠂             ⢡⠆⠩  ⠁ ⢀⠠⢊⡸⡀ ⠉⠉⠓⠓⠒⠳⠸⠤⠨⠔⡂⠒⠆⢒⠚ 
+ ◆ this server  ● people, where they last co… 
+ IP locations by DB-IP.com · borders by Natu… 
+                                              
+ 3 active of 6 this week · 154 requests a mi… 
+ who's who guessed from nginx's log and the   
+ addresses Synapse saw them at                
+  n  hide names   e  access log               
+  1  sweep   2  sonar   3  blips   4  grid    
+                                              
+ ● @sara                      120/min  Tehran 
+ ● @reza                       30/min  Tehran 
+ ● @tom                             4/min  DE 
+ ○ @ana                              idle  US 
+ ○ @nika                         idle  Tehran 
+ ○ @telegram_42           idle  local network 
+                                              
+                                              
+                                              
+                                              
+                                              
+       ‹ back             ≡ menu          ⋯  

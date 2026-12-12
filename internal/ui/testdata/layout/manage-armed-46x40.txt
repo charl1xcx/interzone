@@ -19,6 +19,7 @@
    @  Manage users                       m    
    #  Manage rooms                       R    
    ⇄  Federations                        F    
+   ◉  Live map                           L    
                                               
  Data ─────────────────────────────────────── 
    ⇩  Back up the database               b    
@@ -35,6 +36,5 @@
    ≡  View logs                          l    
    ✎  Fine-tune the roles                f    
    $  Database shell                     $    
-   #  Run playbook tags                  x    
    ▼ more below                               
     ‹ back       ≡ menu       run ›       ⋯  

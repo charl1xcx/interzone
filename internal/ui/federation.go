@@ -5,6 +5,8 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"math"
+	"net/netip"
 	"slices"
 	"strings"
 	"time"
@@ -63,11 +65,13 @@ type fedScreen struct {
 	software  string // "" for all
 	sortBy    int
 
-	busy bool
-	gen  int
-	err  error
-	info string
-	spin spinner.Model
+	busy   bool
+	gen    int
+	err    error
+	info   string
+	spin   spinner.Model
+	live   live
+	byAddr map[netip.Addr][]string // the servers at each address, for nginx's lines
 }
 
 func newFedScreen() *fedScreen {
@@ -76,7 +80,7 @@ func newFedScreen() *fedScreen {
 	in.PromptStyle = sAccent
 	in.Placeholder = "server name…"
 	in.PlaceholderStyle = sFaint
-	return &fedScreen{spin: newSpinner(), search: in}
+	return &fedScreen{spin: newSpinner(), search: in, live: live{to: "Federations"}}
 }
 
 func (s *fedScreen) tool()                {}
@@ -84,7 +88,8 @@ func (s *fedScreen) name() string         { return "Federations" }
 func (s *fedScreen) title() string        { return "Servers " + s.cfg.Domain + " federates with" }
 func (s *fedScreen) typing() bool         { return s.searching }
 func (s *fedScreen) handlesEsc() bool     { return s.searching || s.search.Value() != "" }
-func (s *fedScreen) leave(*config.Config) {}
+func (s *fedScreen) leave(*config.Config) { s.live.close() }
+func (s *fedScreen) animating() bool      { return s.fed != nil && !s.searching }
 func (s *fedScreen) setCompact(on bool)   { s.narrow = on }
 
 func (s *fedScreen) keys() [][2]string {
@@ -95,7 +100,7 @@ func (s *fedScreen) keys() [][2]string {
 	if s.retryable() {
 		keys = append(keys, [2]string{"t", "try again now"})
 	}
-	return append(keys, [2]string{"r", "reload"})
+	return append(append(keys, [2]string{"r", "reload"}), fxKeys()...)
 }
 
 func (s *fedScreen) enter(c *config.Config) tea.Cmd {
@@ -104,10 +109,14 @@ func (s *fedScreen) enter(c *config.Config) tea.Cmd {
 	if srv := config.Active(); srv != s.server {
 		s.server, s.fed, s.cursor, s.country, s.software = srv, nil, 0, "", ""
 	}
-	if c.Homeserver != "synapse" || s.fed != nil {
+	if c.Homeserver != "synapse" {
 		return nil
 	}
-	return s.reload()
+	poll := s.live.open(c, s.server)
+	if s.fed != nil {
+		return poll
+	}
+	return tea.Batch(poll, s.reload())
 }
 
 func (s *fedScreen) login() deploy.AdminLogin {
@@ -219,7 +228,30 @@ func (s *fedScreen) next(cur string, key func(deploy.FedServer) string) string {
 	return vals[i+1]
 }
 
+// fedKey says which server a hit came from: its name in Synapse's own
+// log, else whichever server's name points at the address.
+func (s *fedScreen) fedKey(h deploy.Hit) []string {
+	if !h.Fed || s.fed == nil {
+		return nil
+	}
+	if h.Who != "" {
+		return []string{h.Who}
+	}
+	if s.byAddr == nil {
+		s.byAddr = map[netip.Addr][]string{}
+		for _, r := range s.fed.Servers {
+			if r.Addr.IsValid() {
+				s.byAddr[r.Addr] = append(s.byAddr[r.Addr], r.Name)
+			}
+		}
+	}
+	return s.byAddr[h.IP]
+}
+
 func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
+	if cmd, ok := s.live.update(s.cfg, msg, s.fedKey); ok {
+		return cmd
+	}
 	switch m := msg.(type) {
 	case fedMsg:
 		if m.server != s.server || m.gen != s.gen {
@@ -228,7 +260,7 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		s.busy, s.err = false, m.err
 		s.saveToken(m.token)
 		if m.err == nil {
-			s.fed = m.fed
+			s.fed, s.byAddr = m.fed, nil
 			s.cursor = min(s.cursor, max(0, len(s.rows())-1))
 		}
 		return nil
@@ -294,6 +326,8 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		if i := slices.IndexFunc(s.rows(), func(x deploy.FedServer) bool { return x.Name == r.Name }); i >= 0 {
 			s.cursor = i
 		}
+	case "1", "2", "3", "4":
+		fxKey(k.String())
 	case "r":
 		if !s.busy {
 			return s.reload()
@@ -329,7 +363,11 @@ func (s *fedScreen) view(w, h int) string {
 	for _, r := range rows {
 		st.PeerList = append(st.PeerList, deploy.Peer{ID: r.Name, Addr: r.Addr})
 	}
-	sc := mapScene{st: st, big: true, fed: true}
+	rates := map[string]peerRate{}
+	for name, n := range s.live.rpm(s.fedKey) {
+		rates[name] = peerRate{in: rpmRate(n)}
+	}
+	sc := mapScene{st: st, rates: rates, ripples: s.live.ripples, phase: livePhase(), big: true, fed: "servers it federates with", fx: mapEffects()}
 	join := func(l []string) string { return strings.Join(l, "\n") }
 	if w >= 100 && !s.narrow {
 		sw := clampInt(w*40/100, 40, 60)
@@ -365,6 +403,7 @@ func (s *fedScreen) side(rows []deploy.FedServer, w, h int, foot string) []strin
 		sTitle.Render(plural(len(rows), "server")) + sMuted.Render(fmt.Sprintf(" of %d", len(s.fed.Servers))) + "   " + search,
 		chip("s", "status", fedStatuses[s.status]) + "  " + chip("c", "country", s.country),
 		chip("v", "software", s.software) + "  " + mark("key:o", keyChip("o")+sMuted.Render(" by ")+sAccent.Render(fedSorts[s.sortBy])),
+		fxChips(),
 		"",
 	}
 	for i := range head {
@@ -446,6 +485,14 @@ func (s *fedScreen) card(r deploy.FedServer, w int) string {
 	case r.Failing.IsZero():
 		kv("Runs", sFaint.Render("didn't say, or wasn't asked"))
 	}
+	if s.live.read {
+		n := s.live.rpm(s.fedKey)[r.Name]
+		v := sFaint.Render("nothing in the last minute")
+		if n > 0 {
+			v = sGood.Render(fmt.Sprintf("%.0f requests a minute", math.Ceil(n)))
+		}
+		kv("To us", v)
+	}
 	if r.Addr.IsValid() {
 		where, isp := peerWhere(r.Addr)
 		if isp == "abroad" {
@@ -475,6 +522,8 @@ func (s *fedScreen) footer() string {
 		return out
 	case s.info != "":
 		return sGood.Render(s.info)
+	case s.live.err != nil:
+		return sFaint.Render("Live traffic: " + s.live.err.Error())
 	}
 	return ""
 }

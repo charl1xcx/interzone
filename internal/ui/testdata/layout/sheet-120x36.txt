@@ -7,26 +7,26 @@
 │   @ Users              ││     ↑↓       select                            C        Compress Synapse's state           │
 │   # Rooms              ││     enter    run                               d        Server dashboard                   │
 │   ⇄ Federations        ││     a–z      shortcuts                         l        View logs                          │
-│   ▦ Dashboard          ││     u        Update the server                 f        Fine-tune the roles                │
-│   ↻ What's new         ││     c        Check services                    $        Database shell                     │
-│   ◷ Backups            ││     r        Restart all services              x        Run playbook tags                  │
-│   ⚑ Alerts             ││     n        What's new                        w        Change the setup                   │
-│   ↺ Restore            ││     i        Check container images            v        Move to another server             │
-│   ↶ Roll back          ││     A        Alerts                            o        Other servers                      │
-│   ✎ Fine-tune          ││     p        Start, stop or reinstall serv…    X        Uninstall everything               │
-│   ⚒ Maintenance        ││     U        Update interzone                                                              │
-│   ⇢ Move server        ││     a        Add a user                      Anywhere                                      │
-│   ▤ Servers            ││     m        Manage users                      ctrl+k   go to a screen or action           │
-│                        ││     R        Manage rooms                      ctrl+b   the menu                           │
-│ ▸ Mirrors              ││     F        Federations                       esc      back                               │
-│                        ││     b        Back up the database              ?        these keys                         │
-│ ▸ Test                 ││     s        Backups                           ctrl+s   save answers                       │
-│                        ││     e        Restore a backup                  ctrl+l   layout: auto (wide)                │
-│ ▸ Host                 ││     z        Roll back                         ctrl+y   theme: interzone                   │
-│                        ││     D        Disk space                        q        quit, when not typing              │
-│ ▾ Servers              ││     V        Vacuum the database               ctrl+c   quit                               │
+│   ◉ Live map           ││     u        Update the server                 f        Fine-tune the roles                │
+│   ▦ Dashboard          ││     c        Check services                    $        Database shell                     │
+│   ↻ What's new         ││     r        Restart all services              x        Run playbook tags                  │
+│   ◷ Backups            ││     n        What's new                        w        Change the setup                   │
+│   ⚑ Alerts             ││     i        Check container images            v        Move to another server             │
+│   ↺ Restore            ││     A        Alerts                            o        Other servers                      │
+│   ↶ Roll back          ││     p        Start, stop or reinstall serv…    X        Uninstall everything               │
+│   ✎ Fine-tune          ││     U        Update interzone                                                              │
+│   ⚒ Maintenance        ││     a        Add a user                      Anywhere                                      │
+│   ⇢ Move server        ││     m        Manage users                      ctrl+k   go to a screen or action           │
+│   ▤ Servers            ││     R        Manage rooms                      ctrl+b   the menu                           │
+│                        ││     F        Federations                       esc      back                               │
+│ ▸ Mirrors              ││     L        Live map                          ?        these keys                         │
+│                        ││     b        Back up the database              ctrl+s   save answers                       │
+│ ▸ Test                 ││     s        Backups                           ctrl+l   layout: auto (wide)                │
+│                        ││     e        Restore a backup                  ctrl+y   theme: interzone                   │
+│ ▸ Host                 ││     z        Roll back                         q        quit, when not typing              │
+│                        ││     D        Disk space                        ctrl+c   quit                               │
+│ ▾ Servers              ││     V        Vacuum the database                                                           │
 │   ● example.org        ││                                                                                            │
-│                        ││                                                                                            │
 │                        ││                                                                                            │
 │                        ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │

@@ -100,6 +100,7 @@ func TestLayout(t *testing.T) {
 		{"tokens", openTokens},
 		{"rooms", openRooms},
 		{"federations", openFederations},
+		{"live", openLive},
 		{"test", openTest},
 		{"host", func(a *App) {
 			a.jump(a.index("Host"))
@@ -238,6 +239,38 @@ func openFederations(a *App) {
 		{Name: "gone.example.jp", Addr: ip("133.242.0.1"), Rooms: 1, Users: 1, Failing: since, NextTry: time.Now().Add(3 * time.Hour)},
 		{Name: "old.example.au", Addr: ip("1.1.1.1"), Failing: since.Add(-90 * 24 * time.Hour), NextTry: since},
 	}}
+	now := time.Now()
+	var hits []deploy.Hit
+	for i := range 40 {
+		hits = append(hits, deploy.Hit{At: now, IP: ip("5.9.10.1"), Fed: true})
+		if i < 5 {
+			hits = append(hits, deploy.Hit{At: now, IP: ip("2.144.0.1"), Fed: true})
+		}
+	}
+	fs.live.add(&deploy.TrafficRead{Hits: hits}, now, fs.fedKey)
+}
+
+// openLive shows people in Iran and abroad, guessed from addresses.
+func openLive(a *App) {
+	a.jump(a.index("Live"))
+	ls := a.cur().(*liveScreen)
+	ip := netip.MustParseAddr
+	now := time.Now()
+	ls.live.self = []netip.Addr{ip("5.160.10.1")}
+	seen := []deploy.UserIP{{User: "@sara:example.org", IP: ip("2.176.0.9")}, {User: "@reza:example.org", IP: ip("5.200.64.3")},
+		{User: "@nika:example.org", IP: ip("2.144.0.7")}, {User: "@tom:example.org", IP: ip("5.9.10.20")}, {User: "@telegram_42:example.org", IP: ip("172.18.0.9")},
+		{User: "@ana:example.org", IP: ip("8.8.4.4")}}
+	var hits []deploy.Hit
+	for i := range 120 {
+		hits = append(hits, deploy.Hit{At: now, IP: ip("2.176.0.9")})
+		if i%4 == 0 {
+			hits = append(hits, deploy.Hit{At: now, IP: ip("5.200.64.3")})
+		}
+		if i%30 == 0 {
+			hits = append(hits, deploy.Hit{At: now, IP: ip("5.9.10.20")})
+		}
+	}
+	ls.live.add(&deploy.TrafficRead{Hits: hits, Seen: seen}, now, ls.userKey)
 }
 
 // o sorts the rooms, keeping the cursor on the same room.

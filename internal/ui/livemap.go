@@ -1,0 +1,251 @@
+package ui
+
+import (
+	"cmp"
+	"fmt"
+	"math"
+	"net/netip"
+	"slices"
+	"strings"
+
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
+
+	"interzone/internal/config"
+	"interzone/internal/deploy"
+)
+
+// ── Manage › Live ──────────────────────────────────────────────────
+//
+// The homeserver's people on the map, each at the address they last used,
+// with a line to the server that shines and runs faster the more requests
+// they make a minute. Who made a request is Synapse's own access log when
+// it's on (e switches it, from the next Update), else guessed from nginx's
+// log and the addresses Synapse saw each user at. n hides the names.
+
+type liveScreen struct {
+	cfg     *config.Config
+	server  string
+	live    live
+	hide    bool // names hidden
+	confirm bool // e pressed: y switches the access log
+	info    string
+}
+
+func newLiveScreen() *liveScreen { return &liveScreen{live: live{to: "Live"}} }
+
+func (s *liveScreen) tool()                {}
+func (s *liveScreen) name() string         { return "Live" }
+func (s *liveScreen) title() string        { return "Who's using " + s.cfg.Domain + ", live" }
+func (s *liveScreen) typing() bool         { return false }
+func (s *liveScreen) handlesEsc() bool     { return s.confirm }
+func (s *liveScreen) leave(*config.Config) { s.live.close() }
+func (s *liveScreen) animating() bool      { return s.cfg.Homeserver == "synapse" }
+
+func (s *liveScreen) keys() [][2]string {
+	if s.confirm {
+		return [][2]string{{"y", "save it"}, {"esc", "cancel"}}
+	}
+	names := "hide names"
+	if s.hide {
+		names = "show names"
+	}
+	return append([][2]string{{"n", names}, {"e", "Synapse's access log"}}, fxKeys()...)
+}
+
+func (s *liveScreen) enter(c *config.Config) tea.Cmd {
+	s.cfg = c
+	s.server = config.Active()
+	return s.live.open(c, s.server)
+}
+
+// exactLog is whether Synapse's access log is set to be on.
+func (s *liveScreen) exactLog() bool { return s.cfg.Overrides[deploy.AccessLogVar] != "" }
+
+// userKey says whose a request was: the user Synapse logged, else everyone
+// lately at its address.
+func (s *liveScreen) userKey(h deploy.Hit) []string {
+	switch {
+	case h.Fed:
+		return nil
+	case h.Who != "":
+		return []string{h.Who}
+	}
+	return s.live.ipUsers[h.IP]
+}
+
+type liveUser struct {
+	id  string
+	ip  netip.Addr
+	rpm float64
+}
+
+// users is everyone seen in the last week, at their latest address, the
+// busiest first.
+func (s *liveScreen) users() []liveUser {
+	at := map[string]netip.Addr{}
+	for _, u := range s.live.seenIPs {
+		if _, ok := at[u.User]; !ok {
+			at[u.User] = u.IP
+		}
+	}
+	for _, h := range s.live.hits { // the newest last
+		if !h.Fed && h.Who != "" && h.IP.IsValid() {
+			at[h.Who] = h.IP
+		}
+	}
+	rpm := s.live.rpm(s.userKey)
+	out := make([]liveUser, 0, len(at))
+	for id, ip := range at {
+		out = append(out, liveUser{id, ip, rpm[id]})
+	}
+	slices.SortFunc(out, func(a, b liveUser) int { return cmp.Or(cmp.Compare(b.rpm, a.rpm), cmp.Compare(a.id, b.id)) })
+	return out
+}
+
+// shown is how a user is named: the local part alone for this server's.
+func (s *liveScreen) shown(id string) string {
+	return strings.TrimSuffix(id, ":"+s.cfg.Domain)
+}
+
+func (s *liveScreen) update(msg tea.Msg) tea.Cmd {
+	if cmd, ok := s.live.update(s.cfg, msg, s.userKey); ok {
+		return cmd
+	}
+	k, ok := msg.(tea.KeyMsg)
+	if !ok || s.cfg.Homeserver != "synapse" {
+		return nil
+	}
+	if s.confirm {
+		switch k.String() {
+		case "y":
+			s.confirm = false
+			if s.exactLog() {
+				delete(s.cfg.Overrides, deploy.AccessLogVar)
+				s.info = "✓ Saved: Synapse stops logging each request at the next Update."
+			} else {
+				if s.cfg.Overrides == nil {
+					s.cfg.Overrides = map[string]string{}
+				}
+				s.cfg.Overrides[deploy.AccessLogVar] = deploy.AccessLogValue
+				s.info = "✓ Saved: Synapse logs each request, with who made it, from the next Update (Manage › Update; it restarts Synapse)."
+			}
+			if err := s.cfg.Save(); err != nil {
+				s.info = "✗ " + err.Error()
+			}
+		case "esc", "n":
+			s.confirm = false
+		}
+		return nil
+	}
+	switch k.String() {
+	case "n":
+		s.hide = !s.hide
+	case "e":
+		s.confirm, s.info = true, ""
+	default:
+		fxKey(k.String())
+	}
+	return nil
+}
+
+func (s *liveScreen) view(w, h int) string {
+	if s.cfg.Homeserver != "synapse" {
+		return sMuted.Width(min(w, 70)).Render("Who made each request comes from Synapse's logs and database, and this server runs " + homeserverName(s.cfg.Homeserver) + ".")
+	}
+	users := s.users()
+	st := &deploy.HostStats{Self: s.live.self}
+	rates := map[string]peerRate{}
+	for _, u := range users {
+		if u.ip.IsValid() && u.ip.IsGlobalUnicast() && !u.ip.IsPrivate() {
+			st.PeerList = append(st.PeerList, deploy.Peer{ID: s.shown(u.id), Addr: u.ip})
+			rates[s.shown(u.id)] = peerRate{in: rpmRate(u.rpm)}
+		}
+	}
+	sc := mapScene{st: st, rates: rates, ripples: s.live.ripples, phase: livePhase(), big: true, fed: "people, where they last connected from", fx: mapEffects(), names: !s.hide}
+	join := func(l []string) string { return strings.Join(l, "\n") }
+	if w >= 100 {
+		sw := clampInt(w*36/100, 38, 56)
+		side := s.side(users, sw, h)
+		rows := swarmMap(sc, w-sw-2, h)
+		for i := range rows {
+			rows[i] += "  "
+			if i < len(side) {
+				rows[i] += side[i]
+			}
+		}
+		return join(rows)
+	}
+	mh := clampInt(h/2, 9, 18)
+	return join(swarmMap(sc, w, mh)) + "\n\n" + join(s.side(users, w, h-mh-1))
+}
+
+func (s *liveScreen) side(users []liveUser, w, h int) []string {
+	active, total := 0, 0.0
+	for _, u := range users {
+		if u.rpm > 0 {
+			active++
+			total += u.rpm
+		}
+	}
+	src := sMuted.Render("who's who guessed from nginx's log and the addresses Synapse saw them at")
+	switch {
+	case s.live.exact:
+		src = sGood.Render("exact") + sMuted.Render(": from Synapse's access log")
+	case s.exactLog():
+		src = sMuted.Render("Synapse's access log is set to come on at the next Update; until then guessed from addresses")
+	}
+	names := "hide names"
+	if s.hide {
+		names = "show names"
+	}
+	out := []string{
+		sTitle.Render(fmt.Sprintf("%d active", active)) + sMuted.Render(fmt.Sprintf(" of %d this week · %.0f requests a minute", len(users), math.Ceil(total))),
+	}
+	out = append(out, strings.Split(sMuted.Width(w).Render(src), "\n")...)
+	out = append(out,
+		mark("key:n", keyChip("n")+" "+sMuted.Render(names))+"  "+mark("key:e", keyChip("e")+" "+sMuted.Render("access log")),
+		fxChips(), "")
+	for i := range out {
+		out[i] = truncate(out[i], w)
+	}
+	var tail []string
+	switch {
+	case s.confirm && s.exactLog():
+		tail = []string{sWarn.Render("Stop Synapse's access log at the next Update? y saves it")}
+	case s.confirm:
+		tail = strings.Split(sWarn.Width(w).Render("Have Synapse log every request with who made it, from the next Update (which restarts Synapse)? Its log grows with your traffic. y saves it"), "\n")
+	case s.info != "":
+		tail = strings.Split(sMuted.Width(w).Render(s.info), "\n")
+	case s.live.err != nil:
+		tail = strings.Split(sBad.Width(w).Render("✗ "+s.live.err.Error()), "\n")
+	case !s.live.read:
+		tail = []string{sMuted.Render("reading the server's logs…")}
+	}
+	if len(tail) > 0 {
+		tail = append([]string{""}, tail...)
+	}
+	room := max(0, h-len(out)-len(tail))
+	for i, u := range users {
+		if i == room {
+			break
+		}
+		if i == room-1 && len(users) > room {
+			out = append(out, sFaint.Render(fmt.Sprintf("  … %d more", len(users)-i)))
+			break
+		}
+		name := s.shown(u.id)
+		if s.hide {
+			name = "someone"
+		}
+		where, _ := peerWhere(u.ip)
+		dot, rate := sFaint.Render("○"), sFaint.Render("idle")
+		if u.rpm > 0 {
+			dot, rate = sGood.Render("●"), sTitle.Render(fmt.Sprintf("%.0f/min", math.Ceil(u.rpm)))
+		}
+		left := dot + " " + truncate(name, max(8, w/2-2))
+		right := rate + "  " + sMuted.Render(truncate(where, 14))
+		out = append(out, left+strings.Repeat(" ", max(1, w-lipgloss.Width(left)-lipgloss.Width(right)))+right)
+	}
+	return append(out, tail...)
+}

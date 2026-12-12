@@ -7,18 +7,19 @@
 │ ▌ @ Users              ││   │ 4       │ │ 2       │ │ 1       │ │ 1       │ │ 31      │ │ 396 MB  │ │ 4          │   │
 │   # Rooms              ││   │ people  │ │ active  │ │ admin   │ │ new     │ │ rooms   │ │ media   │ │ bridged    │   │
 │   ⇄ Federations        ││   ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰────────────╯   │
-│   ▦ Dashboard          ││    /  search    f  everyone    o  by last seen                                             │
-│   ↻ What's new         ││                                                                                            │
-│   ◷ Backups            ││     ●  Alice Liddell  admin       2h ago  ╭────────────────────────────────────────────╮   │
-│   ⚑ Alerts             ││     ●  Bob                        3d ago  │ ⇄  Telegram  bridge                        │   │
-│   ↺ Restore            ││     ●  Carol                     45d ago  │                                            │   │
-│   ↶ Roll back          ││     ○  eve                         never  │ Accounts   3  1 active this month          │   │
-│   ✎ Fine-tune          ││     ⊘  dave                  deactivated  │ Bot        @telegrambot:example.org        │   │
-│   ⚒ Maintenance        ││   ▌ ⇄  Telegram  3 accounts           ▾   │ Media      4.0 MB                          │   │
-│   ⇢ Move server        ││        ●  Telegram bridge…  bot   1h ago  │                                            │   │
-│   ▤ Servers            ││        ○  Nikolai (Telegram)       never  │ Puppets stand in for people on the other n │   │
-│                        ││        ○  Pavel (Telegram)         never  │ the bridge creates and manages them.       │   │
-│ ▸ Mirrors              ││     ⇄  WhatsApp  1 account            ▸   ╰────────────────────────────────────────────╯   │
+│   ◉ Live map           ││    /  search    f  everyone    o  by last seen                                             │
+│   ▦ Dashboard          ││                                                                                            │
+│   ↻ What's new         ││     ●  Alice Liddell  admin       2h ago  ╭────────────────────────────────────────────╮   │
+│   ◷ Backups            ││     ●  Bob                        3d ago  │ ⇄  Telegram  bridge                        │   │
+│   ⚑ Alerts             ││     ●  Carol                     45d ago  │                                            │   │
+│   ↺ Restore            ││     ○  eve                         never  │ Accounts   3  1 active this month          │   │
+│   ↶ Roll back          ││     ⊘  dave                  deactivated  │ Bot        @telegrambot:example.org        │   │
+│   ✎ Fine-tune          ││   ▌ ⇄  Telegram  3 accounts           ▾   │ Media      4.0 MB                          │   │
+│   ⚒ Maintenance        ││        ●  Telegram bridge…  bot   1h ago  │                                            │   │
+│   ⇢ Move server        ││        ○  Nikolai (Telegram)       never  │ Puppets stand in for people on the other n │   │
+│   ▤ Servers            ││        ○  Pavel (Telegram)         never  │ the bridge creates and manages them.       │   │
+│                        ││     ⇄  WhatsApp  1 account            ▸   ╰────────────────────────────────────────────╯   │
+│ ▸ Mirrors              ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Test                 ││                                                                                            │
 │                        ││                                                                                            │
@@ -26,7 +27,6 @@
 │                        ││                                                                                            │
 │ ▾ Servers              ││                                                                                            │
 │   ● example.org        ││                                                                                            │
-│                        ││                                                                                            │
 │                        ││                                                                                            │
 │                        ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │

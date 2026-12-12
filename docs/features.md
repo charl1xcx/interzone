@@ -113,6 +113,11 @@ The short list is in the [README](../README.md).
   at its head office, often Tehran; interzone moves such ranges of
   regional providers to their province, and `l` sets the node's town by
   hand (enter with nothing typed goes back to the address's).
+  The big maps here, on Federations and on Live have four radar effects,
+  each switched with its number and remembered: `1` a sweeping beam that
+  lights what it passes, `2` the sonar rings, `3` brackets locking onto
+  new and busy contacts with a ripple where they appear, `4` range rings,
+  bearings and a drifting scanline.
   interzone won't set up a second node there: Host refuses, and an IPFS
   deploy to it uses the mirror's node.
 
@@ -313,7 +318,20 @@ The short list is in the [README](../README.md).
     asks the 400 working servers sharing the most users for, following
     `.well-known` delegation. `/` searches the names, `s`, `c` and `v`
     filter by status, country and software, `o` sorts by users, rooms or
-    name, and `t` has Synapse try a failing server again at once.
+    name, and `t` has Synapse try a failing server again at once. The
+    map is live: comets run from each server as it sends requests, read
+    every five seconds from the server's logs, and its card says how many
+    a minute.
+  - **Live map** (Synapse): the server's people on the map, each at the
+    address they last used, with a line to the server that shines and
+    runs faster the more requests a minute they make, and the busiest
+    named on the map (`n` hides the names, on the map and in the list).
+    By default who made a request is guessed from nginx's access log and
+    the addresses Synapse saw each user at in the last week, so people
+    behind one address share its requests. `e` turns on Synapse's own
+    access log (`synapse.access` at INFO, the rest stays at WARNING),
+    which says exactly who made each request, from the next Update;
+    `e` again turns it off.
   - **Dashboard:** tiles for CPU, memory, disk and containers; the OS,
     kernel, Docker version and uptime; load, swap, every disk and the
     backup timer; the containers using the most; certificate expiry for

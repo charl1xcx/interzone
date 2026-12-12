@@ -3,34 +3,34 @@
 │ ▸ Setup                ││                                                                                            │
 │                        ││   Servers example.org federates with                                                       │
 │ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││                         ⣳⠉      ▴NL⡀ ⠸⣷⢷Tabriz ⣀   ⠈⠠⢀⣀⠰⡜⠁⣉                                │
-│   @ Users              ││                         ⠈⠧⢄⡠⢄⣀⠠⢤⡤⠤▴DE⣚FI▴●Tehran⠿⢗Mashhad⠚⢸⠴⠶⠦⡄                            │
-│   # Rooms              ││    ◂US⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢬⡤⠤⢤⠬⠤⠤⢤⣿⣿⣽⣿◆you⢾⢦⣤⡼⠽⠧⠤⠤⠤⠤⢤⡼⠤⢤⠤⠭⠦⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤JP▸    │
-│ ▌ ⇄ Federations        ││                                ⠸⠔⣊⠅⡀   ⠛⢵⠞⢧⣖⣰⢕⢇⡌⡻⠇Birjand⡎  ⠘⡦                             │
-│   ▦ Dashboard          ││                               ⢀ ⠥⠂ ⠈⠑⢆  ⢼⡵⢿⣟⡍⢶⡌⠩⠮⣑⢮Zahedan  ⠴⠁                             │
-│   ↻ What's new         ││                               ⠰⡌      ⠉⠉⠑⢆⠈⠧⣄⡄⡿⣶ ⡟▾AU    ⡠⠄⠎                               │
-│   ◷ Backups            ││                                ⠈⢄Persian Gulf⠙⢫⡿⠽⣧⣄⣞⢉⣀⡠⡀ ⠱⡄                                │
-│   ⚑ Alerts             ││   ◆ this server  ● servers it federates with, by their name's address                      │
-│   ↺ Restore            ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
-│   ↶ Roll back          ││                                                                                            │
-│   ✎ Fine-tune          ││   7 servers of 7    /  search                                                              │
-│   ⚒ Maintenance        ││    s  status any   c  country any                                                          │
-│   ⇢ Move server        ││    v  software any   o  by users                                                           │
+│   ⌂ Overview           ││   ⠁⠁⠁⠁⠁⠑⠁⠁⠁⠁⠁⢁⠁⠁⠁⠁⠁⠉⠁⠁⠁⠁⣳⢉⠁⠁⠁⠁⠁⠁▴NL⡁⠁⠹⣿⢷Tabriz⠁⣅⠁⡹⢁⠝⡱⣁⣋⢵⡝⢣⣉⠇⠩⡁⡃⠡⠩⠁⡃⡑⡉⠡⠡⠡⠡⡑⠁⠃⢃⢁⢁⡅⡁⡁⡁⠥⠡⠥⠡⠡   │
+│   @ Users              ││        ⠠           ⠐    ⠈⠧⢄⡠⢄⣀⠠⢴⡤[▴]⠿⣚FI▴●]⣬TehranMashhad⣻⢸⢼⠶⠮⡄⠅⠅⠅⣒⢐⣐⢐⡂⣁⡁⣁⢉⣈⢀⠄⠤⡄⠤⠠⠤⠠⠄⡤⠄⠤   │
+│   # Rooms              ││   ⠠◂US⠤⢤⠤⠤⠤⠤⠤⠬⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠬⠤⠤⠤⠤⠤⢬⡤DE⠬⠤⠤⢤⣿⣿⣽⣿◆you⢿⢿⣮⡾⠿⠿⠵⠯⠮⠥⢭⡽⠭⢬⠭⠭⠧⠭⠥⠤⠥⠤⠤⠤⠤⠤⠥⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤JP▸⠤   │
+│ ▌ ⇄ Federations        ││              ⠐     ⢀     ⠐     ⢸⠔⣊⠅⡀ ⠈ ⠛⢵⠞⢧⣖⣰⢵⢇⡌⡻⠇Birjand⡎  ⠘⡦     ⠄     ⠄     ⠄     ⠄     │
+│   ◉ Live map           ││        ⠈     ⠠           ⠠    ⢀ ⠥⠂ ⠈⠑⢆⢐⠐⢼⡵⢿⣟⡍⢶⡌⠫⡮⣑⢮Zahedan  ⢴⠁    ⢀      ⡀     ⡀     ⡀     │
+│   ▦ Dashboard          ││   ⡀    ⠐      ⡀     ⠁     ⠠   ⠰⡌⠈    ⠄⠉⠉⠙⢆⠘⠯⣄⡆⡿⣶ ⡿▾AU    ⡠⠄⠎                               │
+│   ↻ What's new         ││         ⠄           ⠐      ⢀   ⠈⢄Persian Gulf⠙⢫⡿⠽⣧⣄⣞⢉⣁⡠⡀ ⠱⡄⠈      ⠁     ⠈     ⠈     ⠈      │
+│   ◷ Backups            ││   ◆ this server  ● servers it federates with  ⠒ requests to it                             │
+│   ⚑ Alerts             ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
+│   ↺ Restore            ││                                                                                            │
+│   ↶ Roll back          ││   7 servers of 7    /  search                                                              │
+│   ✎ Fine-tune          ││    s  status any   c  country any                                                          │
+│   ⚒ Maintenance        ││    v  software any   o  by users                                                           │
+│   ⇢ Move server        ││    1  sweep   2  sonar   3  blips   4  grid                                                │
 │   ▤ Servers            ││                                                                                            │
 │                        ││   ▌ ● matrix.example.de                                                        340 users   │
 │ ▸ Mirrors              ││     ● chat.example.nl                                                           61 users   │
 │                        ││     ● talk.example.ir                                                           25 users   │
-│ ▸ Test                 ││     ● tuwunel.example.com                                                       18 users   │
-│                        ││     ● home.example.fi                                                            3 users   │
-│ ▸ Host                 ││     ▼ more below                                                                           │
+│ ▸ Test                 ││     ▼ more below                                                                           │
 │                        ││                                                                                            │
-│ ▾ Servers              ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
-│   ● example.org        ││   │ ●  matrix.example.de                                                               │   │
-│                        ││   │ Sending   works                                                                    │   │
-│                        ││   │ Shares    12 rooms, 340 users of theirs                                            │   │
+│ ▸ Host                 ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
+│                        ││   │ ●  matrix.example.de                                                               │   │
+│ ▾ Servers              ││   │ Sending   works                                                                    │   │
+│   ● example.org        ││   │ Shares    12 rooms, 340 users of theirs                                            │   │
 │                        ││   │ Runs      Synapse 1.142.0                                                          │   │
+│                        ││   │ To us     40 requests a minute                                                     │   │
 │ ◫ auto (wide)  ctrl+l  ││   │ Address   5.9.10.1  DE                                                             │   │
 │ ◐ interzone  ctrl+y    ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- ↑↓ select · / search · s status · c country · v software · o sort · r reload · esc back · ? all keys · ctrl+c quit     
+ / search · s status · c country · v software · o sort · r reload · 1-4 radar effects · esc back · ? all keys           

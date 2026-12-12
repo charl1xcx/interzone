@@ -7,12 +7,13 @@
 │   @ Users              ││   ▌   ○ Services    ○ Disk space    ◉ Vacuum    ○ Upgrade    ○ Compress    ○ Tags          │
 │   # Rooms              ││   ▌   ○ Uninstall                                                                          │
 │   ⇄ Federations        ││   ▌  Give the disk space of deleted rows back (Postgres VACUUM). Do it after deleting      │
-│   ▦ Dashboard          ││   ▌  a lot, e.g. after compressing Synapse's state.                                        │
-│   ↻ What's new         ││                                                                                            │
-│   ◷ Backups            ││      Kind of vacuum                                                                        │
-│   ⚑ Alerts             ││       ◉ Complete (FULL, ANALYZE; services stop)    ○ Full (services stop)                  │
-│   ↺ Restore            ││       ○ Plain (services keep running)    ○ Plain + ANALYZE (services keep running)         │
-│   ↶ Roll back          ││       ○ ANALYZE only (fastest)                                                             │
+│   ◉ Live map           ││   ▌  a lot, e.g. after compressing Synapse's state.                                        │
+│   ▦ Dashboard          ││                                                                                            │
+│   ↻ What's new         ││      Kind of vacuum                                                                        │
+│   ◷ Backups            ││       ◉ Complete (FULL, ANALYZE; services stop)    ○ Full (services stop)                  │
+│   ⚑ Alerts             ││       ○ Plain (services keep running)    ○ Plain + ANALYZE (services keep running)         │
+│   ↺ Restore            ││       ○ ANALYZE only (fastest)                                                             │
+│   ↶ Roll back          ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │ ▌ ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
@@ -26,7 +27,6 @@
 │                        ││                                                                                            │
 │ ▾ Servers              ││                                                                                            │
 │   ● example.org        ││                                                                                            │
-│                        ││                                                                                            │
 │                        ││                                                                                            │
 │                        ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │

@@ -43,7 +43,8 @@ var mapKx = math.Cos(32.4 * math.Pi / 180) // a degree of longitude is shorter h
 
 // Layers: a cell takes the colour of the highest one drawn into it.
 const (
-	layerFill = iota + 1
+	layerGrid = iota + 1 // under the land: only the sea shows it
+	layerFill
 	layerProvince
 	layerNeighbour
 	layerSonar
@@ -78,7 +79,9 @@ type mapScene struct {
 	ripples []ripple
 	big     bool       // the full-screen map: details and every animation
 	home    *geo.Place // where the user says the node is, over its address's place
-	fed     bool       // Federations' map: servers, not peers; no guessed links
+	fed     string     // what the dots are when they aren't IPFS peers; no guessed links then
+	fx      mapFX      // the radar effects that are on
+	names   bool       // label each spot with its busiest peer's ID, not its place
 }
 
 type mapCell struct {
@@ -283,11 +286,14 @@ func inIran(lon, lat float64) bool {
 // or one country abroad.
 type mapNode struct {
 	x, y   float64 // dots
+	key    string  // its group: country/town
 	label  string
 	abroad bool
 	edge   string // the arrow an abroad marker points with
 	peers  int
 	rate   peerRate
+	top    string  // its busiest peer
+	topAt  float64 // and that one's rate
 	lit    float64 // how brightly the sonar lights it, 0 to 1
 }
 
@@ -448,11 +454,15 @@ func swarmMap(sc mapScene, w, h int) []string {
 		n := groups[key]
 		if n == nil {
 			n = n0
+			n.key = key
 			groups[key] = n
 			nodes = append(nodes, n)
 		}
 		n.peers++
 		r := sc.rates[p.ID]
+		if n.top == "" || r.in+r.out > n.topAt {
+			n.top, n.topAt = p.ID, r.in+r.out
+		}
 		n.rate.in += r.in
 		n.rate.out += r.out
 	}
@@ -477,9 +487,15 @@ func swarmMap(sc mapScene, w, h int) []string {
 		}
 	}
 
+	if sc.fx&fxGrid != 0 {
+		c.radarGrid(self.x, self.y, sc.phase)
+	}
+	if sc.fx&fxSweep != 0 {
+		c.radarSweep(self.x, self.y, sc.phase, nodes)
+	}
 	// The sonar: every 4 seconds a ping spreads from the node, a dotted
 	// ring fading as it grows; a peer lights up as it reaches it, and dims.
-	if sc.big {
+	if sc.big && sc.fx&fxSonar != 0 {
 		const every = 4.0
 		reach := math.Hypot(float64(2*w), float64(4*h)) * 0.6
 		frac := math.Mod(sc.phase/every, 1)
@@ -497,7 +513,7 @@ func swarmMap(sc mapScene, w, h int) []string {
 		for _, n := range nodes {
 			since := rad - math.Hypot(n.x-self.x, n.y-self.y) // dots since the ping passed
 			if since >= 0 {
-				n.lit = math.Max(0, 1-since/(reach*0.3))
+				n.lit = math.Max(n.lit, 1-since/(reach*0.3))
 			}
 		}
 	}
@@ -515,7 +531,7 @@ func swarmMap(sc mapScene, w, h int) []string {
 	// to its two nearest.
 	guess := c.style(mix(cAmber, cFaint, 0.25), false)
 	for i, a := range nodes {
-		if sc.fed {
+		if sc.fed != "" {
 			break
 		}
 		var near []*mapNode
@@ -538,11 +554,13 @@ func swarmMap(sc mapScene, w, h int) []string {
 	// The node's own links, and comets along them as data moves: more,
 	// longer and faster with more traffic, their tails fading.
 	link := c.style(mix(cPurple, cFaint, 0.35), false)
-	live := c.style(cPurple, false)
 	for _, n := range nodes {
 		layer, style := layerLink, link
-		if n.rate.in+n.rate.out > 0 {
-			layer, style = layerLive, live
+		if rate := n.rate.in + n.rate.out; rate > 0 {
+			// Brighter toward white with more traffic, shimmering a little.
+			shine := math.Min(1, math.Max(0, math.Log10(rate/1e3))/3)
+			shine *= 0.75 + 0.25*math.Sin(sc.phase*4+n.x/7)
+			layer, style = layerLive, c.style(mix(cPurple, cText, shine), shine > 0.5)
 		}
 		c.line(self.x, self.y, n.x, n.y, 1, layer, style)
 		comets := func(rate float64, fromX, fromY, toX, toY float64, layer int, col ac) {
@@ -571,12 +589,16 @@ func swarmMap(sc mapScene, w, h int) []string {
 	}
 
 	// Ripples where peers came (mint) or went (red): two rings, fading.
+	lockedAt := map[string]float64{} // when each group last had a newcomer
 	for _, r := range sc.ripples {
 		age := sc.phase - r.start
-		if age < 0 || age > rippleSecs {
+		if sc.fx&fxBlips == 0 || age < 0 || age > rippleSecs {
 			continue
 		}
-		n, _ := c.placeAddr(r.addr)
+		n, key := c.placeAddr(r.addr)
+		if r.join {
+			lockedAt[key] = math.Max(lockedAt[key], r.start)
+		}
 		col := cMint
 		if !r.join {
 			col = cRed
@@ -619,7 +641,20 @@ func swarmMap(sc mapScene, w, h int) []string {
 			glyph = n.edge
 		}
 		cx, cy := mark(n, glyph, c.style(col, bold))
+		if sc.fx&fxBlips != 0 {
+			at, fresh := lockedAt[n.key]
+			if fresh || n.rate.in+n.rate.out > 0 {
+				age := -1.0
+				if fresh {
+					age = sc.phase - at
+				}
+				c.brackets(cx, cy, age, c.style(mix(cMint, cFaint, glow), true))
+			}
+		}
 		text := n.label
+		if sc.names {
+			text = n.top
+		}
 		if n.peers > 1 {
 			text += fmt.Sprintf(" ×%d", n.peers)
 		}
@@ -654,8 +689,8 @@ func swarmMap(sc mapScene, w, h int) []string {
 	}
 	legend := key(cPurple, "◆", "this node") + "  " + key(cMuted, "●", "peer") + "  " + key(cMint, "⠒", "coming in") + "  " +
 		key(cPink, "⠒", "going out") + "  " + key(cAmber, "⠂⠂", "guessed links")
-	if sc.fed {
-		legend = key(cPurple, "◆", "this server") + "  " + key(cMuted, "●", "servers it federates with, by their name's address")
+	if sc.fed != "" {
+		legend = key(cPurple, "◆", "this server") + "  " + key(cMuted, "●", sc.fed) + "  " + key(cMint, "⠒", "requests to it")
 	}
 	rows = append(rows, truncate(legend, w), truncate(sFaint.Render(geo.Credit+" · borders by Natural Earth"), w))
 	for _, i := range []int{len(rows) - 2, len(rows) - 1} {
