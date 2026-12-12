@@ -93,7 +93,8 @@ def total(path, user, tok):
     except Failed:
         return -1
 def appservices():
-    # The bridges' registrations name the accounts they own.
+    # The bridges' registrations name the accounts they own: exclusive
+    # namespaces only, as LiveKit's and Double Puppet's cover every user.
     out = []
     try:
         import re, yaml
@@ -101,7 +102,7 @@ def appservices():
         for path in cfg.get("app_service_config_files") or []:
             try:
                 reg = yaml.safe_load(open(path))
-                regexes = [re.compile(n["regex"]) for n in (reg.get("namespaces") or {}).get("users") or [] if n.get("regex")]
+                regexes = [re.compile(n["regex"]) for n in (reg.get("namespaces") or {}).get("users") or [] if n.get("regex") and n.get("exclusive")]
                 out.append((str(reg.get("id", path)), str(reg.get("sender_localpart", "")), regexes))
             except Exception:
                 pass
