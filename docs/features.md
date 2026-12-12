@@ -114,10 +114,13 @@ The short list is in the [README](../README.md).
   regional providers to their province, and `l` sets the node's town by
   hand (enter with nothing typed goes back to the address's).
   The big maps here, on Federations and on Live have four radar effects,
-  each switched with its number and remembered: `1` a sweeping beam that
-  lights what it passes, `2` the sonar rings, `3` brackets locking onto
-  new and busy contacts with a ripple where they appear, `4` range rings,
-  bearings and a drifting scanline. `w` switches each of them, and
+  each switched with its number and remembered: `1` a beam turning
+  steadily, once every 10 seconds, lighting what it passes, `2` sonar
+  rings gliding out every 6 seconds, `3` brackets closing onto new and
+  busy contacts with a ripple where they appear, `4` range rings, bearings
+  and a drifting scanline. Everything that moves in interzone, these
+  included, moves on Harmonica springs: it starts and comes to rest
+  smoothly, without wobbling. `w` switches each of them, and
   remembers it, between Iran's map and the whole world's (from 75°N to
   56°S, Natural Earth's 1:110m countries): there servers and people abroad
   sit in their country's middle, Iran's still in their town, and links
@@ -377,7 +380,9 @@ The short list is in the [README](../README.md).
     name, and `t` has Synapse try a failing server again at once. The
     map is live: comets run from each server as it sends requests, read
     every five seconds from the server's logs, and its card says how many
-    a minute.
+    a minute. Finding every server's software takes minutes, so the list
+    is kept: it opens at once with the last one, and an update only asks
+    the servers it doesn't know yet, and all of them again once a day.
   - **Live map** (Synapse): the server's people on the map, each at the
     address they last used, with a line to the server that shines and
     runs faster the more requests a minute they make, and the busiest
@@ -434,7 +439,12 @@ The short list is in the [README](../README.md).
     installed the first time the Dashboard opens, notes them on the server
     every 10 minutes. Wide terminals get the cards side by
     side, the compact layout stacks them. While it's open it refreshes
-    itself every 5 seconds (certificates every 5 minutes, or on `r`).
+    itself every 5 seconds (certificates every 5 minutes, or on `r`), the
+    meters springing to each new reading. Each card is a panel: `tab`
+    (or `←→`) moves between them, `enter` or a click on the one in focus
+    zooms it across the screen with what goes with it (CPU with the
+    heaviest containers and the history, the containers tile with every
+    container), and `esc` shows them all again.
     The Dashboard, Users and the logs' service list open with what they
     showed last time and refresh in the background.
   - **Health in the header:** once a server is installed, a dot says

@@ -92,6 +92,8 @@ if sys.argv[1] == "--join":
 lines = open(sys.argv[1], encoding="utf-8").read().rstrip("\n").split("\n")
 cells = []  # rows of (ch, fg, bg, bold)
 sgr = re.compile(r"\x1b\[([0-9;]*)m")
+# The screen's width, from the rows without tabs: a tab stops at its last column.
+WIDTH = max((len(re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", l)) for l in lines if "\t" not in l), default=0)
 for line in lines:
     fg, bg, b = FG, None, False
     row, i = [], 0
@@ -119,6 +121,10 @@ for line in lines:
         if line[i] == "\x1b":  # other escapes
             m2 = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]").match(line, i)
             i = m2.end() if m2 else i + 1; continue
+        if line[i] == "\t":  # the renderer moves the cursor with tabs; tmux keeps them
+            stop = len(row) + 8 - len(row) % 8
+            row.extend([(" ", fg, bg, b)] * max(1, min(stop, WIDTH - 1) - len(row)))
+            i += 1; continue
         row.append((line[i], fg, bg, b))
         if unicodedata.east_asian_width(line[i]) in "WF":
             row.append(("", fg, bg, b))  # it takes two cells, as in the terminal

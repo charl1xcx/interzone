@@ -10,7 +10,7 @@ The short version is in the [README](../README.md).
 ./interzone -no-mouse # leave the mouse to the terminal
 ./interzone -layout compact # phone layout, whatever the size (or wide, or auto)
 ./interzone -theme nord     # colours for one run (ctrl+y switches and remembers them)
-INTERZONE_MOTION=off ./interzone # keep the logo and progress bars still
+INTERZONE_MOTION=off ./interzone # keep the logo, bars, meters and maps still
 ./interzone -plain          # no colours, ASCII boxes and bars, no animation: for screen
                             # readers and logs (or INTERZONE_PLAIN=1)
 ```
@@ -22,6 +22,22 @@ where downloads come from, HTTPS certificates, networking), **Homeserver**
 account and each component's address, with Advanced beside it: hand-written
 vars.yml lines in a box per playbook role they belong to, or as plain text
 with `ctrl+o`; tab across) and **Review**.
+
+interzone has two modes, and `ctrl+g` switches between them at any time
+(it remembers the last one):
+
+- **Simple** is for running a server without knowing Matrix's insides:
+  a sentence saying how the server is, then six big tiles, **People**,
+  **Rooms**, **Updates**, **Backups**, **Health** and **Help**, each a
+  short form in plain words. Before a server is set up it offers only
+  setting one up, and Help. It never picks mirrors or blackout settings
+  by itself; it asks.
+- **Advanced** is everything below: the menu, every screen and every key.
+  Screens you open from Manage stay open as tabs above the page:
+  `alt+1`…`alt+9` go to one, `ctrl+w` closes the one you're on (a click
+  works too). While an action runs (an update, a restart, a deploy), a
+  drawer at the bottom of every screen shows its last lines, so you can
+  keep working; `ctrl+e` opens the full log and `ctrl+c` stops it.
 
 The menu on the left shows where you are: the setup steps, the Manage
 screens (with the action running, if any), the mirror checks and your
@@ -64,6 +80,9 @@ and a dark variant that follows the terminal's background.
 | `ctrl+l` | next layout: auto, compact, wide |
 | `ctrl+y` | next theme |
 | `ctrl+k` | go to: type part of a screen's or Manage action's name, `enter` goes there |
+| `ctrl+g` | switch between Simple and Advanced |
+| `alt+1`…`alt+9` / `ctrl+w` | go to a tab / close the tab you're on |
+| `ctrl+e` | open the running action's full log, from its drawer |
 | `?` | every key of the screen you're on, and the ones that work anywhere (not while typing) |
 | `esc` | back |
 

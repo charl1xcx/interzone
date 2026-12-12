@@ -58,11 +58,11 @@ interzone servers over IPFS.
 <td width="50%" valign="top"><p align="center"><a href="docs/screenshots/manage.png"><img src="docs/screenshots/manage.png" alt="The Manage menu" width="400"></a></p>
 <b>Manage the server:</b> updates, users, backups, rollback, logs and more.</td>
 <td width="50%" valign="top"><p align="center"><a href="docs/screenshots/users.png"><img src="docs/screenshots/users.png" alt="Managing the server's users" width="400"></a></p>
-<b>Users:</b> totals, a card per person, search, filter and sort.</td>
+<b>Users:</b> totals, a table of people with a card for the one selected, search, filter and sort.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><p align="center"><a href="docs/screenshots/dashboard.png"><img src="docs/screenshots/dashboard.png" alt="The server's dashboard" width="400"></a></p>
-<b>Dashboard:</b> CPU, memory, disk, containers and certificates, live.</td>
+<b>Dashboard:</b> CPU, memory, disk, containers and certificates as live panels to focus and zoom.</td>
 <td width="50%" valign="top"><p align="center"><a href="docs/screenshots/host-map.png"><img src="docs/screenshots/host-map.png" alt="The IPFS swarm's map of Iran" width="400"></a></p>
 <b>IPFS swarm:</b> every node sharing the mirror, placed on a map of Iran, with what each sends and receives.</td>
 </tr>
@@ -111,8 +111,11 @@ tests: [docs/usage.md](docs/usage.md#building-and-testing).
 ```
 
 The wizard walks through **Server**, **Homeserver**, **Components**,
-**Settings** and **Review**; `?` lists every key of the screen you're on, and
-everything works with the mouse too. Options, keys, the command line, offline
+**Settings** and **Review**. `ctrl+g` switches between
+**Simple** mode (six big tiles: people, rooms, updates, backups, health, help)
+and **Advanced** (every screen, with tabs and `ctrl+k` to go anywhere); `?`
+lists every key of the screen you're on, and everything works with the mouse
+too. Options, keys, the command line, offline
 bundles and where files live: [docs/usage.md](docs/usage.md).
 
 ## License
