@@ -285,6 +285,14 @@ The short list is in the [README](../README.md).
     a test message. Once a day it also looks at the playbook's changelog
     and sends the entries newer than your last update, marking with ★
     those about your homeserver or enabled components.
+    On Synapse it also watches the requests (its access log when Live map
+    turned it on, nginx's otherwise): one person, address or server
+    suddenly making ten times its usual (60 a minute at least), and no
+    requests from other servers for 15 minutes after steady traffic, as
+    filtering or a cut-off looks. A **report** goes out weekly (or daily,
+    or never): accounts, active and new people, rooms, federation servers
+    and failing ones, requests, database and media size, disk use beside
+    the last report's, and the age of the newest backup.
   - **Users** (Synapse): totals at the top (people, active in the last
     30 days, admins, new, rooms, media), then everyone with how recently
     they were seen; the one selected opens into a card with when they

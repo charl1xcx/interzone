@@ -135,3 +135,94 @@ func TestAlertsProblem(t *testing.T) {
 		}
 	}
 }
+
+// Traffic alerts: a sender far above its usual rate, and other servers
+// falling silent. Reports: the first run takes the figures, the next due
+// one sends them beside it.
+func TestAlertsTrafficAndReport(t *testing.T) {
+	for _, bin := range []string{"bash", "python3"} {
+		if _, err := exec.LookPath(bin); err != nil {
+			t.Skip(bin + " isn't installed")
+		}
+	}
+	dir := t.TempDir()
+	_ = os.MkdirAll(filepath.Join(dir, "bin"), 0o755)
+	_ = os.MkdirAll(filepath.Join(dir, "backups"), 0o755)
+	stub := func(name, body string) {
+		_ = os.WriteFile(filepath.Join(dir, "bin", name), []byte("#!/bin/bash\n"+body), 0o755)
+	}
+	stub("systemctl", "true")
+	stub("curl", `for a; do [ "$a" = '%{http_code}' ] && { echo 401; exit 0; }; [ "$a" = --resolve ] && exit 0; done
+printf '%s\n' "${@: -2:1}" >> "$IZ_DIR/sent"`)
+	stub("df", `echo "Filesystem 1024-blocks Used Available Capacity Mounted"; echo "/dev/sda 100 50 50 $(cat "$IZ_DIR/disk" 2>/dev/null || echo 50)% /"`)
+	stub("journalctl", `cat "$IZ_DIR/journal" 2>/dev/null; echo "-- cursor: c1"`)
+	stub("docker", `echo "10|3|1|5|40|2|1000000000|2000|3000"`)
+	env := filepath.Join(dir, "env")
+	_ = os.WriteFile(env, []byte("IZ_DOMAIN=example.org\nIZ_HOST=matrix.example.org\nIZ_SCHEME=http\nIZ_PORT=80\nIZ_URL=https://ntfy.example/t\nIZ_JSON=false\n"+
+		"IZ_TRAFFIC=true\nIZ_REPORT=weekly\nIZ_BACKUPS="+filepath.Join(dir, "backups")+"\n"), 0o600)
+	script := filepath.Join(dir, "interzone-alerts")
+	_ = os.WriteFile(script, []byte(alertsScript), 0o755)
+	tstate, rstate := filepath.Join(dir, "traffic"), filepath.Join(dir, "report")
+	run := func() string {
+		cmd := exec.Command("bash", script)
+		cmd.Env = append(os.Environ(), "PATH="+filepath.Join(dir, "bin")+":"+os.Getenv("PATH"), "IZ_DIR="+dir, "IZ_ENV="+env,
+			"IZ_STATE="+filepath.Join(dir, "state"), "IZ_NEWS="+filepath.Join(dir, "news"), "IZ_TSTATE="+tstate, "IZ_RSTATE="+rstate)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("%v: %s", err, out)
+		}
+		b, _ := os.ReadFile(filepath.Join(dir, "sent"))
+		_ = os.Remove(filepath.Join(dir, "sent"))
+		return string(b)
+	}
+	journal := func(who string, n int) {
+		var b strings.Builder
+		for range n {
+			b.WriteString("1765533603.000000 vps matrix-synapse[7]: 2026-12-12 10:00:03,123 - synapse.access.http.8008 - 465 - INFO - GET-12 - 203.0.113.9 - 8008 - {" + who + "} Processed request: 0.002sec 2B 200 \"GET /x HTTP/1.1\" \"x\" [0 dbevts]\n")
+		}
+		_ = os.WriteFile(filepath.Join(dir, "journal"), []byte(b.String()), 0o644)
+	}
+	journal("@alice:example.org", 3)
+	if got := run(); got != "" {
+		t.Errorf("first run sent %q", got)
+	}
+	if _, err := os.Stat(rstate); err != nil {
+		t.Error("the first report's figures weren't kept")
+	}
+	journal("@alice:example.org", 200)
+	if got := run(); !strings.Contains(got, "unusually many requests from @alice:example.org") {
+		t.Errorf("a burst sent as %q", got)
+	}
+	journal("matrix.org", 2)
+	if got := run(); !strings.Contains(got, "fine again") {
+		t.Errorf("the burst ending sent as %q", got)
+	}
+
+	// Other servers went quiet a while ago, after talking steadily.
+	var st map[string]any
+	b, _ := os.ReadFile(tstate)
+	_ = json.Unmarshal(b, &st)
+	st["fed"], st["quiet_since"] = 20.0, float64(time.Now().Add(-20*time.Minute).Unix())
+	b, _ = json.Marshal(st)
+	_ = os.WriteFile(tstate, b, 0o644)
+	journal("@alice:example.org", 1)
+	if got := run(); !strings.Contains(got, "no requests from other servers") {
+		t.Errorf("silence sent as %q", got)
+	}
+
+	// A week later, the report.
+	old := time.Now().Add(-8 * 24 * time.Hour)
+	_ = os.Chtimes(rstate, old, old)
+	_ = os.WriteFile(filepath.Join(dir, "disk"), []byte("57"), 0o644)
+	_ = os.WriteFile(filepath.Join(dir, "backups", "2026-12-01-0300.sql.gz"), nil, 0o644)
+	_ = os.Chtimes(filepath.Join(dir, "backups", "2026-12-01-0300.sql.gz"), old, old)
+	got := run()
+	for _, want := range []string{"Weekly report for example.org", "• People: 10 accounts, 3 active, 1 new", "• Federation: 40 servers, 2 failing",
+		"• Requests: 202 from people, 2 from other servers", "• Database 1.0 GB", "• Disk /: 57% full (+7 points)", "★ Last backup: 8 days ago"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("report lacks %q:\n%s", want, got)
+		}
+	}
+	if got := run(); strings.Contains(got, "report") {
+		t.Errorf("report sent twice: %q", got)
+	}
+}

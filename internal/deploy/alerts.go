@@ -136,6 +136,169 @@ PY
   rm -rf "$tmp"
 fi
 
+# Traffic, from Synapse's units in journald (its access log when on, else
+# nginx's): a user, address or server making far more requests than it
+# usually does, and other servers falling silent. Each run's counts go
+# into a slow moving average per sender, in $tstate.
+tstate=${IZ_TSTATE:-/var/lib/interzone-alerts.traffic}
+if [ "${IZ_TRAFFIC:-false}" = true ]; then
+  while IFS= read -r p; do
+    [ -n "$p" ] && problems+=("$p")
+  done < <(python3 - "$tstate" <<'PY'
+import json, re, subprocess, sys, time
+path = sys.argv[1]
+try:
+    st = json.load(open(path))
+except Exception:
+    st = {}
+now = time.time()
+args = ["journalctl", "-q", "-u", "matrix-synapse*", "-o", "short-unix", "--show-cursor"]
+args += ["--after-cursor=" + st["cursor"]] if st.get("cursor") else ["--since=-5min"]
+out = subprocess.run(args, capture_output=True, text=True).stdout
+exact_re = re.compile(r"synapse\.access\.http\.\d+ - \d+ - INFO - \S+ - (\S+) - \d+ - \{([^}]*)\} Processed request")
+nginx_re = re.compile(r'^(\S+) - \S+ \[[^\]]*\] "\S+ (\S+)[^"]*" \d+ \d+ "[^"]*" "[^"]*" "([^"]*)"')
+exact, nginx = [], []
+for line in out.splitlines():
+    if line.startswith("-- cursor: "):
+        st["cursor"] = line[11:]
+        continue
+    msg = line.split(": ", 1)[-1]
+    m = exact_re.search(msg)
+    if m:
+        who = m.group(2).split(" ")[0]
+        if who and who != "None":
+            exact.append((who, not who.startswith("@")))
+        continue
+    m = nginx_re.search(msg)
+    if m:
+        addr = m.group(3).split(",")[0].strip()
+        addr = addr if addr not in ("", "-") else m.group(1)
+        path = m.group(2)
+        fed = path.startswith("/_matrix/federation/") or path.startswith("/_matrix/key/")
+        if fed or path.startswith("/_matrix/client/") or path.startswith("/_matrix/media/"):
+            nginx.append(("the address " + addr.replace("::ffff:", ""), fed))
+hits = exact or nginx
+counts, fed = {}, 0
+for who, f in hits:
+    key = ("the server " + who if exact else who) if f else who
+    counts[key] = counts.get(key, 0) + 1
+    fed += f
+tot = st.setdefault("total", {"since": now, "people": 0, "servers": 0})
+tot["servers"] += fed
+tot["people"] += len(hits) - fed
+first = "at" not in st
+mins = max(1.0, (now - st.get("at", now)) / 60)
+st["at"] = now
+ew, flagged = st.setdefault("ewma", {}), set(st.get("flagged", []))
+keep = 1 - (1 - 0.005) ** mins  # half of it changes in about 2 hours
+problems = []
+for key in set(ew) | set(counts):
+    rate, usual = counts.get(key, 0) / mins, ew.get(key, 0.0)
+    loud = rate >= 60 and rate >= 10 * max(usual, 1) or key in flagged and rate >= 30
+    if loud and not first:
+        flagged.add(key)
+        problems.append("unusually many requests from " + key)
+        continue
+    flagged.discard(key)
+    ew[key] = usual + (rate - usual) * keep
+    if ew[key] < 0.02:
+        del ew[key]
+if len(ew) > 3000:
+    st["ewma"] = dict(sorted(ew.items(), key=lambda kv: -kv[1])[:3000])
+st["flagged"] = sorted(flagged)
+fed_rate, fed_usual = fed / mins, st.get("fed", 0.0)
+if fed_rate > 0 or fed_usual < 2:
+    st.pop("quiet_since", None)
+else:
+    st.setdefault("quiet_since", now - mins * 60)
+if not first and now - st.get("quiet_since", now) >= 15 * 60:
+    problems.append("no requests from other servers for 15 minutes or more: federation may be blocked or cut off")
+if "quiet_since" not in st:
+    st["fed"] = fed_usual + (fed_rate - fed_usual) * keep
+json.dump(st, open(path + ".new", "w"))
+import os
+os.replace(path + ".new", path)
+for p in sorted(problems)[:10]:
+    print(p)
+PY
+)
+fi
+
+# A report every day or week, the figures beside the last report's.
+rstate=${IZ_RSTATE:-/var/lib/interzone-alerts.report}
+case "${IZ_REPORT:-off}" in daily) every=1380 ;; weekly) every=10020 ;; *) every= ;; esac
+if [ -n "$every" ] && [ -z "$(find "$rstate" -mmin -"$every" 2>/dev/null)" ]; then
+  figures=$(docker exec --env-file=/matrix/postgres/env-postgres-psql matrix-postgres psql -h matrix-postgres -d synapse -AtF '|' -c "
+    SELECT (SELECT count(*) FROM users WHERE deactivated = 0 AND is_guest = 0 AND appservice_id IS NULL),
+      (SELECT count(DISTINCT user_id) FROM user_ips WHERE last_seen > (extract(epoch FROM now()) - $every * 60) * 1000),
+      (SELECT count(*) FROM users WHERE creation_ts > extract(epoch FROM now()) - $every * 60 AND appservice_id IS NULL),
+      (SELECT count(*) FROM rooms), (SELECT count(*) FROM destinations),
+      (SELECT count(*) FROM destinations WHERE failure_ts IS NOT NULL), pg_database_size(current_database()),
+      (SELECT coalesce(sum(media_length), 0) FROM local_media_repository),
+      (SELECT coalesce(sum(media_length), 0) FROM remote_media_cache)" 2>/dev/null)
+  disk=$(df -P / /matrix 2>/dev/null | awk 'NR > 1 && !seen[$6]++ { print $6 "=" $5 }' | tr '\n' ' ')
+  backup=$(ls -1t "${IZ_BACKUPS:-/matrix/interzone-backups}"/*.sql.gz 2>/dev/null | head -1)
+  msg=$(python3 - "$rstate" "$tstate" "$every" "$figures" "$disk" "$backup" <<'PY'
+import json, os, sys, time
+path, tpath, every, figures, disk, backup = sys.argv[1:7]
+try:
+    last = json.load(open(path))
+except Exception:
+    last = None
+now = {}
+names = ["people", "active", "new", "rooms", "servers", "failing", "db", "media", "cached"]
+parts = figures.strip().split("|")
+if len(parts) == len(names):
+    now = dict(zip(names, map(int, parts)))
+now["disk"] = {d.split("=")[0]: int(d.split("=")[1].rstrip("%")) for d in disk.split() if "=" in d}
+try:
+    t = json.load(open(tpath))
+    tot = t.get("total") or {}
+    now["requests"] = [tot.get("people", 0), tot.get("servers", 0)]
+    t["total"] = {"since": time.time(), "people": 0, "servers": 0}
+    json.dump(t, open(tpath, "w"))
+except Exception:
+    pass
+def size(n):
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if abs(n) < 1000 or unit == "TB":
+            return ("%.0f %s" if unit == "B" else "%.1f %s") % (n, unit)
+        n /= 1000
+def change(key, fmt=str):
+    if not last or key not in last or key not in now or now[key] == last[key]:
+        return ""
+    d = now[key] - last[key]
+    return " (%s%s)" % ("+" if d > 0 else "-", fmt(abs(d)))
+def count(n):
+    return "%.1fM" % (n / 1e6) if n >= 1e6 else "%.1fk" % (n / 1e3) if n >= 1e4 else str(n)
+lines = []
+if "people" in now:
+    lines.append("• People: %d accounts%s, %d active, %d new" % (now["people"], change("people"), now["active"], now["new"]))
+    lines.append("• Rooms: %d%s" % (now["rooms"], change("rooms")))
+    lines.append("• Federation: %d servers, %d failing" % (now["servers"], now["failing"]))
+if "requests" in now:
+    lines.append("• Requests: %s from people, %s from other servers" % (count(now["requests"][0]), count(now["requests"][1])))
+if "db" in now:
+    lines.append("• Database %s%s · media %s uploaded here, %s cached" % (size(now["db"]), change("db", size), size(now["media"]), size(now["cached"])))
+for mount, use in sorted(now["disk"].items()):
+    was = (last or {}).get("disk", {}).get(mount)
+    lines.append("• Disk %s: %d%% full%s" % (mount, use, " (%+d points)" % (use - was) if was is not None and was != use else ""))
+if backup:
+    days = (time.time() - os.path.getmtime(backup)) / 86400
+    lines.append(("★ " if days > 2 else "• ") + "Last backup: %s" % ("today" if days < 1 else "%d days ago" % days))
+else:
+    lines.append("• No database backups on the server (Backups schedules them)")
+json.dump(now, open(path + ".new", "w"))
+if last is not None:  # the first run only takes the figures to compare with
+    print(("Weekly" if int(every) > 2000 else "Daily") + " report for " + os.environ["IZ_DOMAIN"])
+    print("\n".join(lines))
+PY
+)
+  if [ -z "$msg" ] || send "$msg"; then
+    mv -f "$rstate.new" "$rstate" 2>/dev/null
+  fi
+fi
+
 now=$(printf '%s\n' "${problems[@]+"${problems[@]}"}")
 before=$(cat "$state" 2>/dev/null || true)
 [ "$now" = "$before" ] && exit 0
@@ -186,6 +349,9 @@ const alertsPlay = `- name: Set up alerts
           IZ_PLAYBOOK={{ interzone_playbook | quote }}
           IZ_HOMESERVER={{ interzone_homeserver | quote }}
           IZ_WATCH={{ interzone_watch | join('|') | quote }}
+          IZ_TRAFFIC={{ interzone_traffic | bool | lower }}
+          IZ_REPORT={{ interzone_report | quote }}
+          IZ_BACKUPS={{ interzone_backups | quote }}
       no_log: true
       when: interzone_enabled | bool
 
@@ -265,6 +431,8 @@ const alertsPlay = `- name: Set up alerts
         - /etc/interzone-alerts.env
         - /var/lib/interzone-alerts.state
         - /var/lib/interzone-alerts.news
+        - /var/lib/interzone-alerts.traffic
+        - /var/lib/interzone-alerts.report
       when: not interzone_enabled | bool
 `
 
@@ -368,7 +536,9 @@ func (r *Runner) alerts(ctx context.Context) error {
 		"interzone_host": r.cfg.HostName(), "interzone_scheme": scheme, "interzone_port": port,
 		"interzone_script": alertsScript, "interzone_mirrors": alertMirrors(r.cfg),
 		"interzone_playbook": r.cfg.Sources.PlaybookGit, "interzone_homeserver": hsName(r.cfg.Homeserver),
-		"interzone_watch": watchWords(r.cfg), "interzone_seen": seenTitles(r.cfg)})
+		"interzone_watch": watchWords(r.cfg), "interzone_seen": seenTitles(r.cfg),
+		"interzone_traffic": !a.NoTraffic && r.cfg.Homeserver == "synapse", "interzone_report": a.ReportEvery(),
+		"interzone_backups": ServerBackupDir})
 	dir := filepath.Join(r.cfg.PlaybookDir, "inventory")
 	varsFile := filepath.Join(dir, "interzone-alerts-vars.json")
 	if err := os.WriteFile(varsFile, vars, 0o600); err != nil {

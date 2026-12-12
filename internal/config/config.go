@@ -126,6 +126,18 @@ type Alerts struct {
 	Homeserver string `json:",omitempty"` // e.g. https://matrix.example.org
 	Room       string `json:",omitempty"` // !id:server or #alias:server
 	Token      string `json:",omitempty"`
+	// NoTraffic turns off the alerts about requests (Synapse only).
+	NoTraffic bool `json:",omitempty"`
+	// Report is "weekly" (also when empty), "daily" or "off".
+	Report string `json:",omitempty"`
+}
+
+// ReportEvery is how often a report is sent: weekly, daily or off.
+func (a Alerts) ReportEvery() string {
+	if a.Report == "" {
+		return "weekly"
+	}
+	return a.Report
 }
 
 // BackupSchedule configures the database backups the server makes itself.

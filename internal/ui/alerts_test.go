@@ -17,6 +17,9 @@ func TestAlerts(t *testing.T) {
 		t.Fatalf("on %s", a.cur().name())
 	}
 	s.form.get("on").on = true
+	if v := s.view(120, 60); !strings.Contains(v, "Traffic alerts") || !strings.Contains(v, "Weekly") {
+		t.Errorf("no traffic or report settings: %s", v)
+	}
 	s.form.get("url").input.SetValue("ntfy.sh/topic")
 	deliver(a, formDoneMsg{})
 	if s.err == "" || a.cfg.Alerts.Enabled {
@@ -24,7 +27,7 @@ func TestAlerts(t *testing.T) {
 	}
 	s.form.get("url").input.SetValue("https://ntfy.sh/a-long-random-topic")
 	deliver(a, formDoneMsg{})
-	want := config.Alerts{Enabled: true, URL: "https://ntfy.sh/a-long-random-topic", Every: "*:0/5"}
+	want := config.Alerts{Enabled: true, URL: "https://ntfy.sh/a-long-random-topic", Every: "*:0/5", Report: "weekly"}
 	if a.cfg.Alerts != want {
 		t.Errorf("saved %+v", a.cfg.Alerts)
 	}

@@ -67,11 +67,17 @@ func (s *alertsScreen) enter(c *config.Config) tea.Cmd {
 		secretField("token", "Access token", a.Token,
 			"Make an account just for alerts, sign in with it in Element, and copy its token from Settings › Help & About › Access token. Don't sign it out: that ends the token."),
 		textField("every", "Check", a.Every, "*:0/5", "A systemd calendar time: *:0/5 is every 5 minutes, hourly, daily …"),
+		toggleField("traffic", "Traffic alerts", !a.NoTraffic,
+			"From the homeserver's requests: one person, address or server suddenly making ten times its usual, and other servers going silent for 15 minutes, which is how filtering or a cut-off often looks."),
+		choiceField("report", "Report", []string{"weekly", "daily", "off"}, []string{"Weekly", "Daily", "Off"}, a.ReportEvery(),
+			"A summary sent the same way: people, active and new, rooms, federation, requests, database and media size, disk use and the last backup, each beside the last report's."),
 	)
 	off := func() bool { return !s.form.get("on").on }
 	matrix := func() bool { return !off() && s.form.value("format") == "matrix" }
 	notMatrix := func() bool { return off() || matrix() }
 	s.form.get("url").hidden, s.form.get("format").hidden, s.form.get("every").hidden = notMatrix, off, off
+	s.form.get("report").hidden = off
+	s.form.get("traffic").hidden = func() bool { return off() || c.Homeserver != "synapse" }
 	for _, k := range []string{"hs", "room", "token"} {
 		s.form.get(k).hidden = func() bool { return !matrix() }
 	}
@@ -92,7 +98,8 @@ func (s *alertsScreen) apply() tea.Cmd {
 	a := config.Alerts{Enabled: s.form.get("on").on, URL: strings.TrimSpace(s.form.value("url")),
 		JSON: s.form.value("format") == "json", Every: strings.TrimSpace(s.form.value("every")),
 		Matrix: s.form.value("format") == "matrix", Homeserver: strings.TrimSpace(s.form.value("hs")),
-		Room: strings.TrimSpace(s.form.value("room")), Token: strings.TrimSpace(s.form.value("token"))}
+		Room: strings.TrimSpace(s.form.value("room")), Token: strings.TrimSpace(s.form.value("token")),
+		NoTraffic: !s.form.get("traffic").on, Report: s.form.value("report")}
 	if !a.Matrix {
 		a.Homeserver, a.Room, a.Token = "", "", ""
 	}
