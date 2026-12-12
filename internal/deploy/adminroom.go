@@ -17,23 +17,42 @@ import (
 	"interzone/internal/config"
 )
 
-// Continuwuity has no admin API: it's run with !admin commands in its
-// admin room (#admins:domain), answered by its bot in a reply. These turn
-// the admin ops Users and Rooms use into those commands, and the bot's
-// replies into what Synapse's admin script returns, so the rest is the same.
+// Continuwuity and Conduit have no admin API: they're run with commands in
+// their admin room (#admins:domain), answered by their bot
+// (@conduit:domain): "!admin users list" on Continuwuity,
+// "@conduit:domain: list-local-users" on Conduit. These turn the admin ops
+// Users and Rooms use into those commands, and the bot's replies into what
+// Synapse's admin script returns, so the rest is the same.
 
 // RoomAdmin is whether the homeserver is administered through its admin room.
-func RoomAdmin(c *config.Config) bool { return c.Homeserver == "continuwuity" }
+func RoomAdmin(c *config.Config) bool {
+	return c.Homeserver == "continuwuity" || c.Homeserver == "conduit"
+}
 
 type adminRoom struct {
-	c     *config.Config
-	base  string
-	http  *http.Client
-	room  string
-	since string
+	c       *config.Config
+	conduit bool // Conduit's commands, else Continuwuity's
+	base    string
+	http    *http.Client
+	room    string
+	since   string
+}
+
+func (a *adminRoom) bot() string { return "@conduit:" + a.c.Domain }
+
+// cmd is a command in the server's own words.
+func (a *adminRoom) cmd(continuwuity, conduit string) string {
+	if a.conduit {
+		return conduit
+	}
+	return continuwuity
 }
 
 func (a *adminRoom) call(ctx context.Context, method, path string, body any, out any) error {
+	return a.callAs(ctx, a.c.APIToken, method, path, body, out)
+}
+
+func (a *adminRoom) callAs(ctx context.Context, token, method, path string, body any, out any) error {
 	var rd io.Reader
 	if body != nil {
 		b, _ := json.Marshal(body)
@@ -43,7 +62,9 @@ func (a *adminRoom) call(ctx context.Context, method, path string, body any, out
 	if err != nil {
 		return err
 	}
-	req.Header.Set("Authorization", "Bearer "+a.c.APIToken)
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := a.http.Do(req)
 	if err != nil {
@@ -74,13 +95,13 @@ func cmpOr(a, b string) string {
 
 func openAdminRoom(ctx context.Context, c *config.Config) (*adminRoom, error) {
 	if c.APIToken == "" {
-		return nil, fmt.Errorf("Continuwuity is run from its admin room: press k on Users and paste the token of an account in it")
+		return nil, fmt.Errorf("%s is run from its admin room: press k on Users and paste the token of an account in it", hsName(c.Homeserver))
 	}
 	tr := http.DefaultTransport.(*http.Transport).Clone()
 	if c.SSL.Mode == "selfsigned" {
 		tr.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
 	}
-	a := &adminRoom{c: c, base: adminAPIBase(c), http: &http.Client{Transport: tr, Timeout: 60 * time.Second}}
+	a := &adminRoom{c: c, conduit: c.Homeserver == "conduit", base: adminAPIBase(c), http: &http.Client{Transport: tr, Timeout: 60 * time.Second}}
 	var dir struct {
 		RoomID string `json:"room_id"`
 	}
@@ -113,10 +134,15 @@ func (a *adminRoom) run(ctx context.Context, cmd string) (string, error) {
 		EventID string `json:"event_id"`
 	}
 	txn := "interzone" + strconv.FormatInt(time.Now().UnixNano(), 36)
+	prefix := "!admin "
+	if a.conduit {
+		prefix = a.bot() + ": "
+	}
 	if err := a.call(ctx, "PUT", "/_matrix/client/v3/rooms/"+url.PathEscape(a.room)+"/send/m.room.message/"+txn,
-		map[string]string{"msgtype": "m.text", "body": "!admin " + cmd}, &sent); err != nil {
+		map[string]string{"msgtype": "m.text", "body": prefix + cmd}, &sent); err != nil {
 		return "", err
 	}
+	after := false // our command has come by: Conduit's bot answers next, though not as a reply
 	deadline := time.Now().Add(2 * time.Minute)
 	for time.Now().Before(deadline) {
 		var s struct {
@@ -126,6 +152,8 @@ func (a *adminRoom) run(ctx context.Context, cmd string) (string, error) {
 					Timeline struct {
 						Events []struct {
 							Type    string `json:"type"`
+							Sender  string `json:"sender"`
+							EventID string `json:"event_id"`
 							Content struct {
 								Body      string `json:"body"`
 								RelatesTo struct {
@@ -144,12 +172,16 @@ func (a *adminRoom) run(ctx context.Context, cmd string) (string, error) {
 		}
 		a.since = s.NextBatch
 		for _, e := range s.Rooms.Join[a.room].Timeline.Events {
-			if e.Type == "m.room.message" && e.Content.RelatesTo.InReplyTo.EventID == sent.EventID {
+			if e.EventID == sent.EventID {
+				after = true
+				continue
+			}
+			if e.Type == "m.room.message" && (e.Content.RelatesTo.InReplyTo.EventID == sent.EventID || after && e.Sender == a.bot()) {
 				return botReply(e.Content.Body)
 			}
 		}
 	}
-	return "", fmt.Errorf("Continuwuity's bot didn't answer %q", cmd)
+	return "", fmt.Errorf("%s's bot didn't answer %q", hsName(a.c.Homeserver), cmd)
 }
 
 // botReply is a reply's code block, or its text; a failed command is an error.
@@ -158,8 +190,8 @@ func botReply(body string) (string, error) {
 	if m := codeBlock.FindStringSubmatch(body); m != nil {
 		text = m[1]
 	}
-	if strings.HasPrefix(body, "Command failed") {
-		return "", fmt.Errorf("Continuwuity: %s", strings.TrimSpace(text))
+	if strings.HasPrefix(body, "Command failed") || strings.HasPrefix(body, "error:") {
+		return "", fmt.Errorf("the admin room: %s", strings.TrimSpace(text))
 	}
 	return text, nil
 }
@@ -178,7 +210,7 @@ func lines(s string) []string {
 // safeArg is a word the bot's command line takes as one argument.
 func safeArg(s string) error {
 	if s == "" || strings.ContainsAny(s, " \t\n\"'`\\") {
-		return fmt.Errorf("Continuwuity's admin commands can't take %q: no spaces or quotes", s)
+		return fmt.Errorf("the admin room's commands can't take %q: no spaces or quotes", s)
 	}
 	return nil
 }
@@ -208,6 +240,9 @@ func adminRoomCall(ctx context.Context, c *config.Config, req map[string]any) (j
 		if err := safeArg(user); err != nil {
 			return nil, err
 		}
+		if a.conduit {
+			break
+		}
 		return do("users logout " + user)
 	case "update":
 		body, _ := req["body"].(map[string]any)
@@ -215,7 +250,7 @@ func adminRoomCall(ctx context.Context, c *config.Config, req map[string]any) (j
 	case "call":
 		path, _ := req["path"].(string)
 		body, _ := req["body"].(map[string]any)
-		if id, ok := strings.CutSuffix(strings.TrimPrefix(path, "/_synapse/admin/v1/rooms/"), "/block"); ok && req["method"] == "PUT" {
+		if id, ok := strings.CutSuffix(strings.TrimPrefix(path, "/_synapse/admin/v1/rooms/"), "/block"); ok && req["method"] == "PUT" && !a.conduit {
 			id, _ = url.PathUnescape(id)
 			if body["block"] == true {
 				return do("rooms moderation ban-room " + id)
@@ -223,41 +258,42 @@ func adminRoomCall(ctx context.Context, c *config.Config, req map[string]any) (j
 			return do("rooms moderation unban-room " + id)
 		}
 	}
-	return nil, fmt.Errorf("Continuwuity's admin room can't do that")
+	return nil, fmt.Errorf("%s's admin room can't do that", hsName(c.Homeserver))
 }
 
 func (a *adminRoom) users(ctx context.Context) (json.RawMessage, error) {
-	all, err := a.run(ctx, "users list")
+	all, err := a.run(ctx, a.cmd("users list", "list-local-users"))
 	if err != nil {
 		return nil, err
 	}
-	dead, err := a.run(ctx, "query raw raw-keys userid_deactivated")
-	if err != nil {
-		return nil, err
+	isDead := map[string]bool{}
+	if !a.conduit { // Conduit's list leaves deactivated accounts out
+		dead, err := a.run(ctx, "query raw raw-keys userid_deactivated")
+		if err != nil {
+			return nil, err
+		}
+		for _, l := range lines(dead) {
+			isDead[l] = true
+		}
 	}
-	admins, err := a.run(ctx, "rooms info list-joined-members "+a.room)
-	if err != nil {
+	// Server admins are the admin room's members.
+	var members struct {
+		Joined map[string]any `json:"joined"`
+	}
+	if err := a.call(ctx, "GET", "/_matrix/client/v3/rooms/"+url.PathEscape(a.room)+"/joined_members", nil, &members); err != nil {
 		return nil, err
 	}
 	rooms, err := a.roomList(ctx)
 	if err != nil {
 		return nil, err
 	}
-	isDead, isAdmin := map[string]bool{}, map[string]bool{}
-	for _, l := range lines(dead) {
-		isDead[l] = true
-	}
-	for _, l := range lines(admins) {
-		id, _, _ := strings.Cut(l, " | ")
-		isAdmin[id] = true
-	}
-	bot := "@conduit:" + a.c.Domain
 	var users []map[string]any
 	for _, id := range lines(all) {
-		if id == bot {
-			continue // the server's own bot
+		if !strings.HasPrefix(id, "@") || id == a.bot() {
+			continue // the reply's heading, or the server's own bot
 		}
-		users = append(users, map[string]any{"name": id, "admin": isAdmin[id], "deactivated": isDead[id], "rooms": -1, "devices": -1})
+		_, admin := members.Joined[id]
+		users = append(users, map[string]any{"name": id, "admin": admin, "deactivated": isDead[id], "rooms": -1, "devices": -1})
 	}
 	return json.Marshal(map[string]any{"users": users, "rooms": len(rooms)})
 }
@@ -267,7 +303,7 @@ func (a *adminRoom) roomList(ctx context.Context) ([]map[string]any, error) {
 	var out []map[string]any
 	seen := map[string]bool{}
 	for page := 1; page <= 100; page++ {
-		got, err := a.run(ctx, "rooms list --include-empty "+strconv.Itoa(page)) // banned rooms are empty
+		got, err := a.run(ctx, a.cmd("rooms list --include-empty "+strconv.Itoa(page), "list-rooms")) // banned rooms are empty
 		if err != nil {
 			if strings.Contains(err.Error(), "No more rooms") {
 				break // past the last page
@@ -294,7 +330,7 @@ func (a *adminRoom) roomList(ctx context.Context) ([]map[string]any, error) {
 			out = append(out, r)
 			n++
 		}
-		if n == 0 {
+		if n == 0 || a.conduit { // Conduit lists them all at once
 			break
 		}
 	}
@@ -305,6 +341,9 @@ func (a *adminRoom) rooms(ctx context.Context) (json.RawMessage, error) {
 	rooms, err := a.roomList(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if a.conduit {
+		return json.Marshal(map[string]any{"rooms": rooms}) // Conduit can't ban rooms
 	}
 	banned, err := a.run(ctx, "rooms moderation list-banned-rooms")
 	if err != nil && !strings.Contains(err.Error(), "No rooms are banned") { // an empty list is a failure to the bot
@@ -329,10 +368,26 @@ func (a *adminRoom) update(ctx context.Context, user string, body map[string]any
 	pw, hasPW := body["password"].(string)
 	if hasPW {
 		if err := safeArg(pw); err != nil {
-			return nil, fmt.Errorf("Continuwuity's admin commands can't take a password with spaces or quotes")
+			return nil, fmt.Errorf("the admin room's commands can't take a password with spaces or quotes")
+		}
+	}
+	if a.conduit {
+		switch {
+		case hasPW && body["logout_devices"] != nil:
+			return nil, fmt.Errorf("Conduit's reset-password picks a password itself; set it in Element instead")
+		case hasPW:
+			if body["admin"] == true {
+				return nil, fmt.Errorf("Conduit can't make admins from its admin room: invite them to #admins:%s", a.c.Domain)
+			}
+			cmds = append(cmds, "create-user "+local+" "+pw)
+		case body["deactivated"] == true:
+			cmds = append(cmds, "deactivate-user "+user)
+		default:
+			return nil, fmt.Errorf("Conduit's admin room can't do that")
 		}
 	}
 	switch {
+	case a.conduit:
 	case hasPW && body["logout_devices"] != nil:
 		reset := "users reset-password "
 		if body["logout_devices"] == true {
@@ -352,7 +407,7 @@ func (a *adminRoom) update(ctx context.Context, user string, body map[string]any
 	case body["deactivated"] == true:
 		cmds = append(cmds, "users deactivate "+user)
 	case body["deactivated"] == false:
-		return nil, fmt.Errorf("Continuwuity can't reactivate an account")
+		return nil, fmt.Errorf("%s can't reactivate an account", hsName(a.c.Homeserver))
 	}
 	for _, cmd := range cmds {
 		if _, err := a.run(ctx, cmd); err != nil {

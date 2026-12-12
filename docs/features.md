@@ -324,6 +324,10 @@ The short list is in the [README](../README.md).
     and who's an admin (the admin room's members); creating accounts,
     passwords, admin rights, signing out and deactivating (it can't
     reactivate); the rooms with their members, and banning them.
+    **Conduit** works the same way with its own, smaller set of commands:
+    listing accounts (it leaves deactivated ones out) and rooms, creating
+    accounts and deactivating them. It can't set passwords, make admins,
+    sign people out or ban rooms from there.
   - **Rooms** (Synapse): every room the server knows of, biggest first,
     with its members (and how many are from this server), size, alias,
     creator, when it was created, and all it takes on the server's disk:

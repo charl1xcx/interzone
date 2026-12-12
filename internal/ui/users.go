@@ -165,7 +165,7 @@ func (s *usersScreen) apiForm() {
 		// No admin API: commands go to its admin room, as this account.
 		on.on, on.hidden = true, func() bool { return true }
 		tok.label = "Token of an account in the admin room"
-		tok.help = "Continuwuity is run with !admin commands in its admin room (#admins:" + s.cfg.Domain + "), which interzone sends as this account and reads the bot's answers to. Sign in with an admin in Element, copy the token from Settings › Help & About › Access token, and don't sign that session out."
+		tok.help = homeserverName(s.cfg.Homeserver) + " is run with commands in its admin room (#admins:" + s.cfg.Domain + "), which interzone sends as this account and reads the bot's answers to. Sign in with an admin in Element, copy the token from Settings › Help & About › Access token, and don't sign that session out."
 	}
 }
 
@@ -622,7 +622,7 @@ func (s *usersScreen) view(w, h int) string {
 		head := sSub.Render("With the admin API reachable and a token here, Users, Rooms, Federations and Media talk to Synapse over HTTPS, and SSH only reads its database's figures. If the API doesn't answer, SSH does it all, as before.")
 		switch {
 		case deploy.RoomAdmin(s.cfg):
-			head = sSub.Render("Continuwuity has no admin API. Users and Rooms send !admin commands to its admin room over HTTPS and read its bot's answers; you'll see them in the room.")
+			head = sSub.Render(homeserverName(s.cfg.Homeserver) + " has no admin API. Users and Rooms send commands to its admin room over HTTPS and read its bot's answers; you'll see them in the room.")
 		case s.cfg.Homeserver != "synapse":
 			head = sSub.Render(homeserverName(s.cfg.Homeserver) + " serves Synapse's admin API: with it reachable and a token here, Users, Rooms and Federations talk to it over HTTPS.")
 		}

@@ -31,7 +31,8 @@ func TestBotReply(t *testing.T) {
 }
 
 // Against a real Continuwuity: IZ_CW_BASE, IZ_CW_TOKEN (an account in the
-// admin room) and IZ_CW_DOMAIN. It creates, changes and deactivates users.
+// admin room) and IZ_CW_DOMAIN, plus IZ_CW_CONDUIT=1 for a Conduit. It
+// creates, changes and deactivates users.
 func TestAdminRoomLive(t *testing.T) {
 	base, tok, domain := os.Getenv("IZ_CW_BASE"), os.Getenv("IZ_CW_TOKEN"), os.Getenv("IZ_CW_DOMAIN")
 	if base == "" {
@@ -40,8 +41,16 @@ func TestAdminRoomLive(t *testing.T) {
 	old := adminAPIBase
 	adminAPIBase = func(*config.Config) string { return base }
 	defer func() { adminAPIBase = old }()
-	c := &config.Config{Homeserver: "continuwuity", Domain: domain, APIToken: tok}
+	hs := "continuwuity"
+	if os.Getenv("IZ_CW_CONDUIT") != "" {
+		hs = "conduit"
+	}
+	c := &config.Config{Homeserver: hs, Domain: domain, APIToken: tok}
 	ctx := context.Background()
+	if hs == "conduit" {
+		testConduitRoom(t, ctx, c)
+		return
+	}
 	login := &AdminLogin{}
 	run := strconv.FormatInt(time.Now().Unix()%1e6, 10) // fresh names each run
 	carol, dave := "@carol"+run+":"+domain, "@dave"+run+":"+domain
@@ -104,5 +113,33 @@ func TestAdminRoomLive(t *testing.T) {
 	}
 	if err := UpdateUser(ctx, c, login, dave, map[string]any{"deactivated": false}); err == nil {
 		t.Error("reactivating seemed to work")
+	}
+}
+
+func testConduitRoom(t *testing.T, ctx context.Context, c *config.Config) {
+	login := &AdminLogin{}
+	eve := "@eve" + strconv.FormatInt(time.Now().Unix()%1e6, 10) + ":" + c.Domain
+	if err := UpdateUser(ctx, c, login, eve, map[string]any{"password": "pw-eve-1", "admin": false}); err != nil {
+		t.Fatal(err)
+	}
+	l, err := ListUsers(ctx, c, login)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, u := range l.Users {
+		found = found || u.ID == eve && !u.Admin
+	}
+	if !found || l.Rooms < 1 {
+		t.Errorf("eve not listed: %+v", l)
+	}
+	if err := UpdateUser(ctx, c, login, eve, map[string]any{"deactivated": true}); err != nil {
+		t.Fatal(err)
+	}
+	if err := UpdateUser(ctx, c, login, eve, map[string]any{"admin": true}); err == nil {
+		t.Error("making an admin seemed to work")
+	}
+	if rooms, err := ListRooms(ctx, c, login); err != nil || len(rooms) == 0 || rooms[0].Local != -1 {
+		t.Errorf("rooms: %+v %v", rooms, err)
 	}
 }
