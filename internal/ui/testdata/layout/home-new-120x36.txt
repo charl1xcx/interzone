@@ -4,10 +4,10 @@
 │   You don't have a server yet.                                                                                       │
 │                                                                                                                      │
 │   ╭──────────────────────────────────╮  ╭──────────────────────────────────╮                                         │
-│   │ +  Set up a server           s   │  │ ?  Help                      ?   │                                         │
+│   │ +  Set up a server           s   │  │ ?  Help                          │                                         │
 │   │                                  │  │                                  │                                         │
-│   │ Answer a few questions, and      │  │ Every key, and how to see all    │                                         │
-│   │ interzone installs it for you.   │  │ the options.                     │                                         │
+│   │ Answer a few questions, and      │  │ How to get around, and what each │                                         │
+│   │ interzone installs it for you.   │  │ tile does.                       │                                         │
 │   ╰──────────────────────────────────╯  ╰──────────────────────────────────╯                                         │
 │                                                                                                                      │
 │                                                                                                                      │

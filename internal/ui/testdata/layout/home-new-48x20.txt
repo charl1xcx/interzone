@@ -9,10 +9,10 @@
 │ │ installs it for you.                     │ │
 │ ╰──────────────────────────────────────────╯ │
 │ ╭──────────────────────────────────────────╮ │
-│ │ ?  Help                              ?   │ │
+│ │ ?  Help                                  │ │
 │ │                                          │ │
-│ │ Every key, and how to see all the        │ │
-│ │ options.                                 │ │
+│ │ How to get around, and what each tile    │ │
+│ │ does.                                    │ │
 │ ╰──────────────────────────────────────────╯ │
 │                                              │
 │                                              │

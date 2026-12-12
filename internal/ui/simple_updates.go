@@ -149,6 +149,12 @@ func yourNotices(ch *deploy.Changes, w int) string {
 	if md.Len() == 0 {
 		return ""
 	}
+	return strings.Trim(markdown(md.String(), w), "\n")
+}
+
+// markdown renders md with Glamour in the terminal's light or dark, and
+// falls back to the text itself.
+func markdown(md string, w int) string {
 	style := "dark"
 	switch {
 	case plain:
@@ -158,11 +164,11 @@ func yourNotices(ch *deploy.Changes, w int) string {
 	}
 	r, err := glamour.NewTermRenderer(glamour.WithStandardStyle(style), glamour.WithWordWrap(min(w, 90)))
 	if err != nil {
-		return md.String()
+		return md
 	}
-	out, err := r.Render(md.String())
+	out, err := r.Render(md)
 	if err != nil {
-		return md.String()
+		return md
 	}
-	return strings.Trim(out, "\n")
+	return out
 }

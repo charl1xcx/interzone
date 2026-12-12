@@ -82,7 +82,7 @@ var homeTiles = []homeTile{
 	{"u", "↻", "Updates", "See whether there's a new version, and install it.", "UpdatesSimple", "Updates"},
 	{"b", "◷", "Backups", "Keep copies of everything, on a schedule.", "BackupsSimple", "Backups"},
 	{"h", "♥", "Health", "Check that other servers and apps can reach yours.", "HealthSimple", "Outside"},
-	{"?", "?", "Help", "Every key, and how to see all the options.", "", ""},
+	{"", "?", "Help", "How to get around, and what each tile does.", "HelpSimple", ""},
 }
 
 var setupTile = homeTile{"s", "+", "Set up a server", "Answer a few questions, and interzone installs it for you.", "Welcome", ""}
@@ -123,9 +123,6 @@ func (s *homeScreen) tiles() []homeTile {
 }
 
 func (s *homeScreen) open(t homeTile) tea.Cmd {
-	if t.open == "" { // Help: the keys sheet
-		return func() tea.Msg { return tea.KeyPressMsg{Code: '?', Text: "?"} }
-	}
 	return func() tea.Msg { return gotoMsg(t.open) }
 }
 
@@ -159,7 +156,7 @@ func (s *homeScreen) update(msg tea.Msg) tea.Cmd {
 		return s.open(ts[s.sel])
 	default:
 		for _, t := range ts {
-			if t.key == k && t.key != "?" {
+			if t.key == k {
 				return s.open(t)
 			}
 		}

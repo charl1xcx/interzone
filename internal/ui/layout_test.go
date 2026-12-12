@@ -137,6 +137,11 @@ func TestLayout(t *testing.T) {
 				{Group: "Certificates", Name: "element.example.org", Level: deploy.Warn, Detail: "11 days left: it should have been renewed by now"},
 				{Group: "Clients", Name: "Element"}, {Group: "Federation", Name: "Federation"}}})
 		}},
+		{"help-simple", func(a *App) {
+			installed(a)
+			a.simple = true
+			a.jump(a.index("HelpSimple"))
+		}},
 		{"home-new", func(a *App) {
 			a.simple = true
 			a.jump(a.index("Home"))

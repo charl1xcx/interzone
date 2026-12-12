@@ -10,10 +10,10 @@
 │   │ password, or remove someone.     │  │ delete one that causes trouble.  │  │ version, and install it.         │   │
 │   ╰──────────────────────────────────╯  ╰──────────────────────────────────╯  ╰──────────────────────────────────╯   │
 │   ╭──────────────────────────────────╮  ╭──────────────────────────────────╮  ╭──────────────────────────────────╮   │
-│   │ ◷  Backups                   b   │  │ ♥  Health                    h   │  │ ?  Help                      ?   │   │
+│   │ ◷  Backups                   b   │  │ ♥  Health                    h   │  │ ?  Help                          │   │
 │   │                                  │  │                                  │  │                                  │   │
-│   │ Keep copies of everything, on a  │  │ Check that other servers and     │  │ Every key, and how to see all    │   │
-│   │ schedule.                        │  │ apps can reach yours.            │  │ the options.                     │   │
+│   │ Keep copies of everything, on a  │  │ Check that other servers and     │  │ How to get around, and what each │   │
+│   │ schedule.                        │  │ apps can reach yours.            │  │ tile does.                       │   │
 │   ╰──────────────────────────────────╯  ╰──────────────────────────────────╯  ╰──────────────────────────────────╯   │
 │                                                                                                                      │
 │                                                                                                                      │

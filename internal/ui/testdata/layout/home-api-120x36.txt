@@ -4,10 +4,10 @@
 │   Checking on example.org…                                                                                           │
 │                                                                                                                      │
 │   ╭──────────────────────────────────╮  ╭──────────────────────────────────╮  ╭──────────────────────────────────╮   │
-│   │ @  People                    p   │  │ #  Rooms                     r   │  │ ?  Help                      ?   │   │
+│   │ @  People                    p   │  │ #  Rooms                     r   │  │ ?  Help                          │   │
 │   │                                  │  │                                  │  │                                  │   │
-│   │ Add someone, give someone a new  │  │ See the rooms, and stop or       │  │ Every key, and how to see all    │   │
-│   │ password, or remove someone.     │  │ delete one that causes trouble.  │  │ the options.                     │   │
+│   │ Add someone, give someone a new  │  │ See the rooms, and stop or       │  │ How to get around, and what each │   │
+│   │ password, or remove someone.     │  │ delete one that causes trouble.  │  │ tile does.                       │   │
 │   ╰──────────────────────────────────╯  ╰──────────────────────────────────╯  ╰──────────────────────────────────╯   │
 │                                                                                                                      │
 │                                                                                                                      │
