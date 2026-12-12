@@ -51,7 +51,7 @@ type Component struct {
 	Fields []Field
 	// Homeservers, when set, are the only homeservers it works with.
 	Homeservers []string
-	Status      string // "", "unmaintained" or "deprecated"
+	Status      string // "", "unmaintained", "deprecated" or "discontinued"
 	Doc         string
 	// Subdomain is the DNS label the component needs ("" if it lives on matrix.<domain>).
 	Subdomain string
@@ -390,8 +390,8 @@ var Components = []Component{
 			Default: "com.example.myapp.android:\n  type: gcm\n  api_key: your_api_key_for_gcm"}}},
 	{ID: "ntfy", Name: "ntfy push server", Category: "Calls & extras", EnableVar: "ntfy_enabled", Subdomain: "ntfy",
 		Description: "UnifiedPush notifications without Google. Very useful when Google services are blocked.", Doc: "configuring-playbook-ntfy.md"},
-	{ID: "corporal", Name: "Matrix Corporal", Category: "Calls & extras", EnableVar: "matrix_corporal_enabled", Homeservers: synapseOnly,
-		Description: "Manage users and rooms from a central policy (advanced).", Doc: "configuring-playbook-matrix-corporal.md",
+	{ID: "corporal", Name: "Matrix Corporal", Category: "Calls & extras", EnableVar: "matrix_corporal_enabled", Homeservers: synapseOnly, Status: "discontinued",
+		Description: "Manage users and rooms from a central policy (advanced). Discontinued: no more updates, not even security fixes; read its docs before turning it off.", Doc: "configuring-playbook-matrix-corporal.md",
 		Extra: map[string]string{
 			"matrix_synapse_ext_password_provider_rest_auth_enabled":  "true",
 			"matrix_synapse_ext_password_provider_rest_auth_endpoint": "\"http://matrix-corporal:41080/_matrix/corporal\"",
