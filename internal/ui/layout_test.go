@@ -127,6 +127,16 @@ func TestLayout(t *testing.T) {
 			a.cfg.Backups = config.BackupSchedule{Enabled: true, When: "daily", Keep: 7}
 			a.jump(a.index("BackupsSimple"))
 		}},
+		{"health-simple", func(a *App) {
+			installed(a)
+			a.simple = true
+			a.jump(a.index("HealthSimple"))
+			hs := a.cur().(*simpleHealthScreen)
+			hs.update(simpleMsg{to: "HealthSimple", gen: hs.gen, data: []deploy.Finding{
+				{Group: "DNS", Name: "matrix.example.org"}, {Group: "Ports", Name: "443"},
+				{Group: "Certificates", Name: "element.example.org", Level: deploy.Warn, Detail: "11 days left: it should have been renewed by now"},
+				{Group: "Clients", Name: "Element"}, {Group: "Federation", Name: "Federation"}}})
+		}},
 		{"home-new", func(a *App) {
 			a.simple = true
 			a.jump(a.index("Home"))

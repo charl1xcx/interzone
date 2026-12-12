@@ -81,7 +81,7 @@ var homeTiles = []homeTile{
 	{"r", "#", "Rooms", "See the rooms, and stop or delete one that causes trouble.", "RoomsSimple", "Rooms"},
 	{"u", "↻", "Updates", "See whether there's a new version, and install it.", "UpdatesSimple", "Updates"},
 	{"b", "◷", "Backups", "Keep copies of everything, on a schedule.", "BackupsSimple", "Backups"},
-	{"h", "♥", "Health", "Check that other servers and apps can reach yours.", "Outside", "Outside"},
+	{"h", "♥", "Health", "Check that other servers and apps can reach yours.", "HealthSimple", "Outside"},
 	{"?", "?", "Help", "Every key, and how to see all the options.", "", ""},
 }
 
