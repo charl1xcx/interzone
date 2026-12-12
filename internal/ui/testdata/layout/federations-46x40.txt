@@ -1,0 +1,40 @@
+ ◢◤ ◆ Manage › Federations                    
+ Servers example.org federates with           
+                                              
+    ▴NL⡀    ⢩⠷⣽⣦⣔⣄⡎Caspian Sea  ⠈⠂⢄   ⣆⠋⠁⠈⠉   
+      ▴DE⣒⢤⣄⣨⣖⡅⠋▴FIRasht⡤⢲⠖⠦⡤⡀     ⠉⡒⣂⣈⢂⡀⡌⢦ ⣀ 
+ ⠔⠁⢪⡶⠂⠑⠐⠁⠩⠋⠉⠚⠻⣶⣿⣯⣌●Tehran⠞⢟⠜⠃⠤Mashhad ⠈ ⠁ ⢜⠛⠉ 
+   ⠸⣄   ⢀⡸  ⣀⣀⣜⣢⣾⠯⡿⢿◆you⡤⣴⢎⣒⣄⣀⣤⣏⠙⠁        ⡜   
+  ◂US⣒⠶⡚⠉⠉⠉⠉  ⠹⣝⢡⠭⢻⡆⣁⠄⢑⣄⠔⠆⠘⢦⡔⡌⢸⠂⠉⠉⠉⠉⠉⠉⠒⠒⠞JP▸  
+    ⠩⢠⠒⠃⠒⢄⢀    ⠈⢻⢀Ahvaz⠐⠕⣄⠆⠤⢅⡀⠬⢤     ⢀⡔⠢⠃     
+    ⠠⠰⠂    ⠑⢄  ⢀⢼⡶⠦⢿⡟⢅ ⢽⡇⠄⠙⠦⡀⡌⢹Zahedan      ⡠ 
+  ⡸⡉         ⠉⠉⠑⠪⢇ ⠈Bushehr ⢬⠧⡄⠙⢬⡀⠈      ⡀⢀⠔⠂ 
+   ⠱⡀   Persian Gulf⠈⠙⠳⣖⣸⣵⣶⠥⣴⠄⠈▾AU      ⠎⡈⠁   
+    ⠘⡄             ⢹⢹   ⡠⣘⡂⠚⠿⠦⠤⢰⠥⠤⠄⡤⠴⡄   ⠲    
+ ◆ this server  ● servers it federates with,… 
+ IP locations by DB-IP.com · borders by Natu… 
+                                              
+ 7 servers of 7    /  search                  
+  s  status any   c  country any              
+  v  software any   o  by users               
+                                              
+ ▌ ● matrix.example.de              340 users 
+   ● chat.example.nl                 61 users 
+   ● talk.example.ir                 25 users 
+   ● tuwunel.example.com             18 users 
+   ● home.example.fi                  3 users 
+   ● gone.example.jp                   1 user 
+   ● old.example.au                   0 users 
+                                              
+ ╭──────────────────────────────────────────╮ 
+ │ ●  matrix.example.de                     │ 
+ │ Sending   works                          │ 
+ │ Shares    12 rooms, 340 users of theirs  │ 
+ │ Runs      Synapse 1.142.0                │ 
+ │ Address   5.9.10.1  DE                   │ 
+ ╰──────────────────────────────────────────╯ 
+                                              
+                                              
+                                              
+                                              
+       ‹ back             ≡ menu          ⋯  

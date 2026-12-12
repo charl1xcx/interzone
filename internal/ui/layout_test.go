@@ -99,6 +99,7 @@ func TestLayout(t *testing.T) {
 		{"users", openUsers},
 		{"tokens", openTokens},
 		{"rooms", openRooms},
+		{"federations", openFederations},
 		{"test", openTest},
 		{"host", func(a *App) {
 			a.jump(a.index("Host"))
@@ -220,6 +221,23 @@ func openRooms(a *App) {
 		{ID: "!sp4m:spam.example", Name: "free crypto", Members: 3, Local: 1, Events: 12, Federated: true, Blocked: true, MediaCount: -1, DataBytes: -1},
 	}
 	rs.sortRooms("") // as loading does
+}
+
+func openFederations(a *App) {
+	a.jump(a.index("Federations"))
+	fs := a.cur().(*fedScreen)
+	fs.busy = false
+	ip := netip.MustParseAddr
+	since := time.Now().Add(-26 * time.Hour)
+	fs.fed = &deploy.Federation{Self: ip("5.160.10.1"), Servers: []deploy.FedServer{
+		{Name: "matrix.example.de", Addr: ip("5.9.10.1"), Rooms: 12, Users: 340, Software: "Synapse", Version: "1.142.0"},
+		{Name: "chat.example.nl", Addr: ip("51.15.20.1"), Rooms: 4, Users: 61, Software: "Synapse", Version: "1.141.1"},
+		{Name: "tuwunel.example.com", Addr: ip("8.8.8.8"), Rooms: 3, Users: 18, Software: "Tuwunel", Version: "1.4.6"},
+		{Name: "talk.example.ir", Addr: ip("2.144.0.1"), Rooms: 6, Users: 25, Software: "Continuwuity", Version: "0.5.0"},
+		{Name: "home.example.fi", Addr: ip("95.216.0.1"), Rooms: 2, Users: 3, Software: "Conduit", Version: "0.10.9"},
+		{Name: "gone.example.jp", Addr: ip("133.242.0.1"), Rooms: 1, Users: 1, Failing: since, NextTry: time.Now().Add(3 * time.Hour)},
+		{Name: "old.example.au", Addr: ip("1.1.1.1"), Failing: since.Add(-90 * 24 * time.Hour), NextTry: since},
+	}}
 }
 
 // o sorts the rooms, keeping the cursor on the same room.

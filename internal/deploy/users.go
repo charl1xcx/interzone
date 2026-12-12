@@ -109,17 +109,92 @@ def appservices():
     except Exception:
         pass
     return out
+def database():
+    # Synapse's database, read only, and its config.
+    import yaml, psycopg2
+    cfg = yaml.safe_load(open("/data/homeserver.yaml"))
+    args = {k: v for k, v in cfg["database"]["args"].items() if k not in ("cp_min", "cp_max")}
+    db = psycopg2.connect(**args)
+    db.set_session(readonly=True)
+    return db, cfg
+def federation(tok):
+    # Every server Synapse has sent to, with how that's going; who of
+    # theirs shares rooms with this server's people (from the database);
+    # each name's address (DNS only, for the map); and the software of the
+    # working ones, as their federation API says (delegation followed,
+    # SRV records aside).
+    import re, socket, ssl
+    from concurrent.futures import ThreadPoolExecutor
+    servers, frm = {}, "0"
+    while frm is not None:
+        page = call("GET", "/_synapse/admin/v1/federation/destinations?limit=500&from=" + urllib.parse.quote(str(frm)), token=tok)
+        for d in page.get("destinations", []):
+            servers[d["destination"]] = {"name": d["destination"], "failure": d.get("failure_ts") or 0,
+                "retry_last": d.get("retry_last_ts") or 0, "retry_interval": d.get("retry_interval") or 0}
+        frm = page.get("next_token")
+    me = ""
+    try:
+        db, cfg = database()
+        me = cfg["server_name"]
+        cur = db.cursor()
+        cur.execute("""
+SELECT substring(state_key from position(':' in state_key) + 1), count(DISTINCT room_id), count(DISTINCT state_key)
+FROM current_state_events
+WHERE type = 'm.room.member' AND membership = 'join' AND room_id IN (
+  SELECT room_id FROM current_state_events WHERE type = 'm.room.member' AND membership = 'join' AND state_key LIKE %(local)s)
+GROUP BY 1""", {"local": "%:" + me})
+        for name, rooms, users in cur.fetchall():
+            servers.setdefault(name, {"name": name})
+            servers[name]["rooms"], servers[name]["users"] = rooms, users
+        db.close()
+    except Exception:
+        pass  # the list without shared rooms
+    servers.pop(me, None)
+    def host(name):
+        # A server name is a host, an IPv4 address or [IPv6], and maybe :port.
+        m = re.match(r"^(\[[^\]]+\]|[^:]+)(?::(\d+))?$", name)
+        return (m.group(1).strip("[]"), m.group(2)) if m else (name, None)
+    def addr(name):
+        try:
+            infos = socket.getaddrinfo(host(name)[0], 443, proto=socket.IPPROTO_TCP)
+            return sorted((i[4][0] for i in infos), key=lambda a: ":" in a)[0]
+        except Exception:
+            return ""
+    ctx = ssl.create_default_context()
+    def fetch(url):
+        # Python's own User-Agent is refused by some (matrix.org's .well-known).
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "interzone"}), timeout=8, context=ctx) as r:
+            return json.load(r)
+    def software(name):
+        h, port = host(name)
+        at = name if port else name + ":8448"
+        if not port and not re.search(r"^[0-9.]+$|:", h):
+            try:
+                at = fetch("https://%s/.well-known/matrix/server" % name)["m.server"]
+                if not re.search(r":\d+$", at):
+                    at += ":8448"
+            except Exception:
+                pass
+        try:
+            v = fetch("https://%s/_matrix/federation/v1/version" % at).get("server", {})
+            return [str(v.get("name", "")), str(v.get("version", ""))]
+        except Exception:
+            return None
+    ask = sorted((s for s in servers.values() if not s.get("failure")), key=lambda s: -s.get("users", 0))[:400]
+    with ThreadPoolExecutor(48) as pool:
+        for s, a in zip(servers.values(), pool.map(addr, list(servers))):
+            s["addr"] = a
+        for s, v in zip(ask, pool.map(software, [s["name"] for s in ask])):
+            if v:
+                s["software"] = v
+    return {"servers": list(servers.values()), "self": addr(me) if me else ""}
 def room_stats():
     # Each room's creation time; the files its messages link to, as count
     # and bytes on this server's disk (remote ones as far as they're
     # cached); and its share of the database. The admin API lists a room's
     # media but not their sizes, so this asks the database, read only.
     # Encrypted messages hide their files.
-    import yaml, psycopg2
-    cfg = yaml.safe_load(open("/data/homeserver.yaml"))
-    args = {k: v for k, v in cfg["database"]["args"].items() if k not in ("cp_min", "cp_max")}
-    db = psycopg2.connect(**args)
-    db.set_session(readonly=True)
+    db, cfg = database()
     cur = db.cursor()
     cur.execute("""
 WITH urls AS (
@@ -229,6 +304,8 @@ def run(tok):
         except Exception:
             pass  # the list without dates and media
         return {"rooms": rooms}
+    if req["op"] == "federation":
+        return federation(tok)
     if req["op"] == "call":
         return {"result": call(req["method"], req["path"], req.get("body"), token=tok)}
     call("PUT", "/_synapse/admin/v2/users/" + urllib.parse.quote(req["user"]), req["body"], token=tok)

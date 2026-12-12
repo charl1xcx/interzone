@@ -21,6 +21,7 @@
    +  Add a user                         a    
    @  Manage users                       m    
    #  Manage rooms                       R    
+   ⇄  Federations                        F    
                                               
  Data ─────────────────────────────────────── 
    ⇩  Back up the database               b    
@@ -35,6 +36,5 @@
  Look closer ──────────────────────────────── 
    ▦  Server dashboard                   d    
    ≡  View logs                          l    
-   ✎  Fine-tune the roles                f    
    ▼ more below                               
     ‹ back       ≡ menu       run ›       ⋯  

@@ -6,21 +6,22 @@
 │ ▌ ⌂ Overview           ││   Keep it running ──────────────────────────────────────────────────────────────────────   │
 │   @ Users              ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
 │   # Rooms              ││   │ ↻  Update the server                                                            u  │   │
-│   ▦ Dashboard          ││   │    Pull the latest playbook and roles, then re-run the install with your saved     │   │
-│   ↻ What's new         ││   │    answers. Also applies any changes you made in the setup.                        │   │
-│   ◷ Backups            ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
-│   ⚑ Alerts             ││     ✓  Check services                                                               c      │
-│   ↺ Restore            ││     ↯  Restart all services                                                         r      │
-│   ↶ Roll back          ││     ±  What's new                                                                   n      │
-│   ✎ Fine-tune          ││     ▣  Check container images                                                       i      │
-│   ⚒ Maintenance        ││     ⚑  Alerts                                                                       A      │
-│   ⇢ Move server        ││     ⏻  Start, stop or reinstall services                                            p      │
-│   ▤ Servers            ││     ⇪  Update interzone                                                             U      │
-│                        ││                                                                                            │
-│ ▸ Mirrors              ││   People ───────────────────────────────────────────────────────────────────────────────   │
-│                        ││     +  Add a user                                                                   a      │
-│ ▸ Test                 ││     @  Manage users                                                                 m      │
-│                        ││     #  Manage rooms                                                                 R      │
+│   ⇄ Federations        ││   │    Pull the latest playbook and roles, then re-run the install with your saved     │   │
+│   ▦ Dashboard          ││   │    answers. Also applies any changes you made in the setup.                        │   │
+│   ↻ What's new         ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
+│   ◷ Backups            ││     ✓  Check services                                                               c      │
+│   ⚑ Alerts             ││     ↯  Restart all services                                                         r      │
+│   ↺ Restore            ││     ±  What's new                                                                   n      │
+│   ↶ Roll back          ││     ▣  Check container images                                                       i      │
+│   ✎ Fine-tune          ││     ⚑  Alerts                                                                       A      │
+│   ⚒ Maintenance        ││     ⏻  Start, stop or reinstall services                                            p      │
+│   ⇢ Move server        ││     ⇪  Update interzone                                                             U      │
+│   ▤ Servers            ││                                                                                            │
+│                        ││   People ───────────────────────────────────────────────────────────────────────────────   │
+│ ▸ Mirrors              ││     +  Add a user                                                                   a      │
+│                        ││     @  Manage users                                                                 m      │
+│ ▸ Test                 ││     #  Manage rooms                                                                 R      │
+│                        ││     ⇄  Federations                                                                  F      │
 │ ▸ Host                 ││                                                                                            │
 │                        ││   Data ─────────────────────────────────────────────────────────────────────────────────   │
 │ ▾ Servers              ││     ⇩  Back up the database                                                         b      │
@@ -28,8 +29,7 @@
 │                        ││     ↺  Restore a backup                                                             e      │
 │                        ││     ↶  Roll back                                                                    z      │
 │                        ││     ◔  Disk space                                                                   D      │
-│                        ││     ⌫  Vacuum the database                                                          V      │
-│ ◫ auto (wide)  ctrl+l  ││     ⇡  Upgrade Postgres                                                             P      │
+│ ◫ auto (wide)  ctrl+l  ││     ⌫  Vacuum the database                                                          V      │
 │ ◐ interzone  ctrl+y    ││     ▼ more below                                                                           │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯

@@ -6,20 +6,21 @@
 │ ▌ ⌂ Overview           ││   Keep it running ──────────────────────────────────────────────────────────────────────   │
 │   @ Users              ││     ↻  Update the server                                                            u      │
 │   # Rooms              ││     ✓  Check services                                                               c      │
-│   ▦ Dashboard          ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
-│   ↻ What's new         ││   │ ↯  Restart all services                                                         r  │   │
-│   ◷ Backups            ││   │    press r again to run                                                            │   │
-│   ⚑ Alerts             ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
-│   ↺ Restore            ││     ±  What's new                                                                   n      │
-│   ↶ Roll back          ││     ▣  Check container images                                                       i      │
-│   ✎ Fine-tune          ││     ⚑  Alerts                                                                       A      │
-│   ⚒ Maintenance        ││     ⏻  Start, stop or reinstall services                                            p      │
-│   ⇢ Move server        ││     ⇪  Update interzone                                                             U      │
-│   ▤ Servers            ││                                                                                            │
-│                        ││   People ───────────────────────────────────────────────────────────────────────────────   │
-│ ▸ Mirrors              ││     +  Add a user                                                                   a      │
-│                        ││     @  Manage users                                                                 m      │
-│ ▸ Test                 ││     #  Manage rooms                                                                 R      │
+│   ⇄ Federations        ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
+│   ▦ Dashboard          ││   │ ↯  Restart all services                                                         r  │   │
+│   ↻ What's new         ││   │    press r again to run                                                            │   │
+│   ◷ Backups            ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
+│   ⚑ Alerts             ││     ±  What's new                                                                   n      │
+│   ↺ Restore            ││     ▣  Check container images                                                       i      │
+│   ↶ Roll back          ││     ⚑  Alerts                                                                       A      │
+│   ✎ Fine-tune          ││     ⏻  Start, stop or reinstall services                                            p      │
+│   ⚒ Maintenance        ││     ⇪  Update interzone                                                             U      │
+│   ⇢ Move server        ││                                                                                            │
+│   ▤ Servers            ││   People ───────────────────────────────────────────────────────────────────────────────   │
+│                        ││     +  Add a user                                                                   a      │
+│ ▸ Mirrors              ││     @  Manage users                                                                 m      │
+│                        ││     #  Manage rooms                                                                 R      │
+│ ▸ Test                 ││     ⇄  Federations                                                                  F      │
 │                        ││                                                                                            │
 │ ▸ Host                 ││   Data ─────────────────────────────────────────────────────────────────────────────────   │
 │                        ││     ⇩  Back up the database                                                         b      │
@@ -28,8 +29,7 @@
 │                        ││     ↶  Roll back                                                                    z      │
 │                        ││     ◔  Disk space                                                                   D      │
 │                        ││     ⌫  Vacuum the database                                                          V      │
-│                        ││     ⇡  Upgrade Postgres                                                             P      │
-│ ◫ auto (wide)  ctrl+l  ││     ⇲  Compress Synapse's state                                                     C      │
+│ ◫ auto (wide)  ctrl+l  ││     ⇡  Upgrade Postgres                                                             P      │
 │ ◐ interzone  ctrl+y    ││     ▼ more below                                                                           │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯

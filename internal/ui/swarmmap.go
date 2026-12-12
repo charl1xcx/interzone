@@ -78,6 +78,7 @@ type mapScene struct {
 	ripples []ripple
 	big     bool       // the full-screen map: details and every animation
 	home    *geo.Place // where the user says the node is, over its address's place
+	fed     bool       // Federations' map: servers, not peers; no guessed links
 }
 
 type mapCell struct {
@@ -514,6 +515,9 @@ func swarmMap(sc mapScene, w, h int) []string {
 	// to its two nearest.
 	guess := c.style(mix(cAmber, cFaint, 0.25), false)
 	for i, a := range nodes {
+		if sc.fed {
+			break
+		}
 		var near []*mapNode
 		for j, b := range nodes {
 			if j != i && (len(nodes) <= 12 && j > i || len(nodes) > 12) {
@@ -648,10 +652,12 @@ func swarmMap(sc mapScene, w, h int) []string {
 	key := func(col ac, glyph, what string) string {
 		return lipgloss.NewStyle().Foreground(col).Bold(true).Render(glyph) + sFaint.Render(" "+what)
 	}
-	rows = append(rows,
-		truncate(key(cPurple, "◆", "this node")+"  "+key(cMuted, "●", "peer")+"  "+key(cMint, "⠒", "coming in")+"  "+
-			key(cPink, "⠒", "going out")+"  "+key(cAmber, "⠂⠂", "guessed links"), w),
-		truncate(sFaint.Render(geo.Credit+" · borders by Natural Earth"), w))
+	legend := key(cPurple, "◆", "this node") + "  " + key(cMuted, "●", "peer") + "  " + key(cMint, "⠒", "coming in") + "  " +
+		key(cPink, "⠒", "going out") + "  " + key(cAmber, "⠂⠂", "guessed links")
+	if sc.fed {
+		legend = key(cPurple, "◆", "this server") + "  " + key(cMuted, "●", "servers it federates with, by their name's address")
+	}
+	rows = append(rows, truncate(legend, w), truncate(sFaint.Render(geo.Credit+" · borders by Natural Earth"), w))
 	for _, i := range []int{len(rows) - 2, len(rows) - 1} {
 		rows[i] += strings.Repeat(" ", max(0, w-ansi.StringWidth(rows[i])))
 	}

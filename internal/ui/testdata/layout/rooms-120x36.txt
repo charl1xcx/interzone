@@ -6,26 +6,26 @@
 │   ⌂ Overview           ││   4 rooms · 2.6 GB on disk    o  by size                                                   │
 │   @ Users              ││                                                                                            │
 │ ▌ # Rooms              ││   ▌ #  Matrix HQ                  2.3 GB  ╭────────────────────────────────────────────╮   │
-│   ▦ Dashboard          ││     #  Lounge                     334 MB  │ #  Matrix HQ                               │   │
-│   ↻ What's new         ││     #  Book club                  4.0 MB  │    #matrix:matrix.org                      │   │
-│   ◷ Backups            ││     ⊘  free crypto             3 members  │                                            │   │
-│   ⚑ Alerts             ││                                           │ Members    9120  2 from here               │   │
-│   ↺ Restore            ││                                           │ Size       2.3 GB on disk                  │   │
-│   ↶ Roll back          ││                                           │ History    2.2 GB in the database          │   │
-│   ✎ Fine-tune          ││                                           │ Created    0000-00-00                      │   │
-│   ⚒ Maintenance        ││                                           │ Media      6.0 MB in 31 files              │   │
-│   ⇢ Move server        ││                                           │            public                          │   │
-│   ▤ Servers            ││                                           │ ID         !Hw2:matrix.org                 │   │
-│                        ││                                           │                                            │   │
-│ ▸ Mirrors              ││                                           │  b  block    h  old history    x  delete   │   │
-│                        ││                                           ╰────────────────────────────────────────────╯   │
+│   ⇄ Federations        ││     #  Lounge                     334 MB  │ #  Matrix HQ                               │   │
+│   ▦ Dashboard          ││     #  Book club                  4.0 MB  │    #matrix:matrix.org                      │   │
+│   ↻ What's new         ││     ⊘  free crypto             3 members  │                                            │   │
+│   ◷ Backups            ││                                           │ Members    9120  2 from here               │   │
+│   ⚑ Alerts             ││                                           │ Size       2.3 GB on disk                  │   │
+│   ↺ Restore            ││                                           │ History    2.2 GB in the database          │   │
+│   ↶ Roll back          ││                                           │ Created    0000-00-00                      │   │
+│   ✎ Fine-tune          ││                                           │ Media      6.0 MB in 31 files              │   │
+│   ⚒ Maintenance        ││                                           │            public                          │   │
+│   ⇢ Move server        ││                                           │ ID         !Hw2:matrix.org                 │   │
+│   ▤ Servers            ││                                           │                                            │   │
+│                        ││                                           │  b  block    h  old history    x  delete   │   │
+│ ▸ Mirrors              ││                                           ╰────────────────────────────────────────────╯   │
+│                        ││                                                                                            │
 │ ▸ Test                 ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Host                 ││                                                                                            │
 │                        ││                                                                                            │
 │ ▾ Servers              ││                                                                                            │
 │   ● example.org        ││                                                                                            │
-│                        ││                                                                                            │
 │                        ││                                                                                            │
 │                        ││                                                                                            │
 │                        ││                                                                                            │

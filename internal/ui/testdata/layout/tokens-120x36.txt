@@ -6,16 +6,17 @@
 │   ⌂ Overview           ││   ● Sign-up is open to anyone with an active token.                                        │
 │   @ Users              ││                                                                                            │
 │   # Rooms              ││   ▌ ●  q7KzR2mWx9P…  interzone   14 used  ╭────────────────────────────────────────────╮   │
-│ ▌ ⚿ Sign-up tokens     ││     ●  book-club               4/10 used  │ ●  q7KzR2mWx9PtL4vNb8Hc                    │   │
-│   ▦ Dashboard          ││     ⊘  family2025                used up  │    the token interzone made for sign-up    │   │
-│   ↻ What's new         ││     ⊘  old-link                  revoked  │                                            │   │
-│   ◷ Backups            ││                                           │ Used       14  no limit                    │   │
-│   ⚑ Alerts             ││                                           │ Last used  3h ago                          │   │
-│   ↺ Restore            ││                                           │ Made       0000-00-00  40d ago             │   │
-│   ↶ Roll back          ││                                           │ Expires    never                           │   │
-│   ✎ Fine-tune          ││                                           │                                            │   │
-│   ⚒ Maintenance        ││                                           │  x  revoke    n  new token                 │   │
-│   ⇢ Move server        ││                                           ╰────────────────────────────────────────────╯   │
+│   ⇄ Federations        ││     ●  book-club               4/10 used  │ ●  q7KzR2mWx9PtL4vNb8Hc                    │   │
+│ ▌ ⚿ Sign-up tokens     ││     ⊘  family2025                used up  │    the token interzone made for sign-up    │   │
+│   ▦ Dashboard          ││     ⊘  old-link                  revoked  │                                            │   │
+│   ↻ What's new         ││                                           │ Used       14  no limit                    │   │
+│   ◷ Backups            ││                                           │ Last used  3h ago                          │   │
+│   ⚑ Alerts             ││                                           │ Made       0000-00-00  40d ago             │   │
+│   ↺ Restore            ││                                           │ Expires    never                           │   │
+│   ↶ Roll back          ││                                           │                                            │   │
+│   ✎ Fine-tune          ││                                           │  x  revoke    n  new token                 │   │
+│   ⚒ Maintenance        ││                                           ╰────────────────────────────────────────────╯   │
+│   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Mirrors              ││                                                                                            │
@@ -26,7 +27,6 @@
 │                        ││                                                                                            │
 │ ▾ Servers              ││                                                                                            │
 │   ● example.org        ││                                                                                            │
-│                        ││                                                                                            │
 │                        ││                                                                                            │
 │                        ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │

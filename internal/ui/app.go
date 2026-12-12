@@ -119,6 +119,7 @@ func New(cfg *config.Config, loaded bool) *App {
 		newAlertsScreen(),
 		newUsersScreen(),
 		newRoomsScreen(),
+		newFedScreen(),
 		newTokensScreen(),
 		newDashboardScreen(),
 		newServersScreen(),

@@ -304,6 +304,16 @@ The short list is in the [README](../README.md).
     room: everyone here is made to leave, it's purged and blocked. That
     can't be undone, so it asks for the word `delete` to be typed. It
     signs in with the same admin account as Users.
+  - **Federations** (Synapse): every server this one federates with, on
+    the Host screen's map (placed by their name's DNS address, so a
+    delegated server shows where its domain points) and in a list:
+    whether sending to it works, fails, or Synapse is backing off, the
+    rooms and users of theirs it shares with this server's people (read
+    from the database), and its software and version, which the server
+    asks the 400 working servers sharing the most users for, following
+    `.well-known` delegation. `/` searches the names, `s`, `c` and `v`
+    filter by status, country and software, `o` sorts by users, rooms or
+    name, and `t` has Synapse try a failing server again at once.
   - **Dashboard:** tiles for CPU, memory, disk and containers; the OS,
     kernel, Docker version and uptime; load, swap, every disk and the
     backup timer; the containers using the most; certificate expiry for

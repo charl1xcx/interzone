@@ -98,6 +98,7 @@ func TestShot(t *testing.T) {
 		{"dashboard", openDashboard},
 		{"users", openUsers},
 		{"rooms", openRooms},
+		{"federations", openFederations},
 		{"tokens", openTokens},
 		{"updates", func(a *App) {
 			a.jump(a.index("Updates"))

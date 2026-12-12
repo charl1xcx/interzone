@@ -18,6 +18,7 @@
    +  Add a user                         a    
    @  Manage users                       m    
    #  Manage rooms                       R    
+   ⇄  Federations                        F    
                                               
  Data ─────────────────────────────────────── 
    ⇩  Back up the database               b    
@@ -35,6 +36,5 @@
    ✎  Fine-tune the roles                f    
    $  Database shell                     $    
    #  Run playbook tags                  x    
-                                              
    ▼ more below                               
     ‹ back       ≡ menu       run ›       ⋯  

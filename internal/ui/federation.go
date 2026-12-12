@@ -1,0 +1,480 @@
+package ui
+
+import (
+	"cmp"
+	"context"
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/charmbracelet/bubbles/spinner"
+	"github.com/charmbracelet/bubbles/textinput"
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
+
+	"interzone/internal/config"
+	"interzone/internal/deploy"
+	"interzone/internal/geo"
+)
+
+// ── Federations ────────────────────────────────────────────────────
+//
+// Every server Synapse federates with, on the Host screen's map and in a
+// list beside it: whether sending to it works, what its people share with
+// this server's, its software. / searches, s, c and v filter by status,
+// country and software, o sorts, t has Synapse try a failing one again.
+// It signs in with the admin account the Users screen uses.
+
+var (
+	fedStatuses = []string{"", "working", "backing off", "failing"}
+	fedSorts    = []string{"users", "rooms", "name"}
+)
+
+type fedMsg struct {
+	server string
+	gen    int
+	fed    *deploy.Federation
+	token  string
+	err    error
+}
+
+func (fedMsg) owner() string { return "Federations" }
+
+type fedOpMsg struct {
+	info, token string
+	err         error
+}
+
+func (fedOpMsg) owner() string { return "Federations" }
+
+type fedScreen struct {
+	cfg    *config.Config
+	server string
+	fed    *deploy.Federation
+	cursor int
+	narrow bool
+
+	search    textinput.Model
+	searching bool
+	status    int    // into fedStatuses
+	country   string // "" for all
+	software  string // "" for all
+	sortBy    int
+
+	busy bool
+	gen  int
+	err  error
+	info string
+	spin spinner.Model
+}
+
+func newFedScreen() *fedScreen {
+	in := textinput.New()
+	in.Prompt = "/ "
+	in.PromptStyle = sAccent
+	in.Placeholder = "server name…"
+	in.PlaceholderStyle = sFaint
+	return &fedScreen{spin: newSpinner(), search: in}
+}
+
+func (s *fedScreen) tool()                {}
+func (s *fedScreen) name() string         { return "Federations" }
+func (s *fedScreen) title() string        { return "Servers " + s.cfg.Domain + " federates with" }
+func (s *fedScreen) typing() bool         { return s.searching }
+func (s *fedScreen) handlesEsc() bool     { return s.searching || s.search.Value() != "" }
+func (s *fedScreen) leave(*config.Config) {}
+func (s *fedScreen) setCompact(on bool)   { s.narrow = on }
+
+func (s *fedScreen) keys() [][2]string {
+	if s.searching {
+		return [][2]string{{"enter", "done"}, {"esc", "clear"}}
+	}
+	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}, {"s", "status"}, {"c", "country"}, {"v", "software"}, {"o", "sort"}}
+	if s.retryable() {
+		keys = append(keys, [2]string{"t", "try again now"})
+	}
+	return append(keys, [2]string{"r", "reload"})
+}
+
+func (s *fedScreen) enter(c *config.Config) tea.Cmd {
+	s.cfg = c
+	s.info = ""
+	if srv := config.Active(); srv != s.server {
+		s.server, s.fed, s.cursor, s.country, s.software = srv, nil, 0, "", ""
+	}
+	if c.Homeserver != "synapse" || s.fed != nil {
+		return nil
+	}
+	return s.reload()
+}
+
+func (s *fedScreen) login() deploy.AdminLogin {
+	return deploy.AdminLogin{User: s.cfg.AdminUser, Password: s.cfg.AdminPassword, Token: s.cfg.AdminToken}
+}
+
+// saveToken keeps the session the admin script opened, as Users does.
+func (s *fedScreen) saveToken(t string) {
+	if t != "" && s.cfg.AdminToken != t {
+		s.cfg.AdminToken = t
+		_ = s.cfg.Save()
+	}
+}
+
+func (s *fedScreen) reload() tea.Cmd {
+	s.busy, s.err = true, nil
+	s.gen++
+	cfg, login, srv, gen := *s.cfg.Clone(), s.login(), s.server, s.gen
+	return tea.Batch(s.spin.Tick, func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+		defer cancel()
+		fed, err := deploy.ListFederation(ctx, &cfg, &login)
+		return fedMsg{srv, gen, fed, login.Token, err}
+	})
+}
+
+func (s *fedScreen) retry(name string) tea.Cmd {
+	s.busy, s.err, s.info = true, nil, ""
+	cfg, login := *s.cfg.Clone(), s.login()
+	return tea.Batch(s.spin.Tick, func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+		defer cancel()
+		err := deploy.RetryServer(ctx, &cfg, &login, name)
+		return fedOpMsg{"Synapse tries " + name + " again with its next message", login.Token, err}
+	})
+}
+
+// retryable reports whether t applies: the chosen server is failing.
+func (s *fedScreen) retryable() bool {
+	r, ok := s.current()
+	return ok && !r.Failing.IsZero()
+}
+
+// country is where a server's name points, "?" if nowhere known.
+func fedCountry(r deploy.FedServer) string {
+	if p, ok := geo.Locate(r.Addr); ok {
+		return p.Country
+	}
+	return "?"
+}
+
+// rows are the servers the search and filters leave, sorted.
+func (s *fedScreen) rows() []deploy.FedServer {
+	if s.fed == nil {
+		return nil
+	}
+	q, now := strings.ToLower(strings.TrimSpace(s.search.Value())), time.Now()
+	var out []deploy.FedServer
+	for _, r := range s.fed.Servers {
+		if q != "" && !strings.Contains(strings.ToLower(r.Name), q) ||
+			fedStatuses[s.status] != "" && r.Status(now) != fedStatuses[s.status] ||
+			s.country != "" && fedCountry(r) != s.country ||
+			s.software != "" && r.Software != s.software {
+			continue
+		}
+		out = append(out, r)
+	}
+	slices.SortStableFunc(out, func(a, b deploy.FedServer) int {
+		switch fedSorts[s.sortBy] {
+		case "rooms":
+			if c := cmp.Compare(b.Rooms, a.Rooms); c != 0 {
+				return c
+			}
+		case "users":
+			if c := cmp.Compare(b.Users, a.Users); c != 0 {
+				return c
+			}
+		}
+		return cmp.Compare(a.Name, b.Name)
+	})
+	return out
+}
+
+func (s *fedScreen) current() (deploy.FedServer, bool) {
+	rows := s.rows()
+	if s.cursor < 0 || s.cursor >= len(rows) {
+		return deploy.FedServer{}, false
+	}
+	return rows[s.cursor], true
+}
+
+// next is the value after cur in what the servers have of key, most
+// common first, then back to "" (all).
+func (s *fedScreen) next(cur string, key func(deploy.FedServer) string) string {
+	count := map[string]int{}
+	for _, r := range s.fed.Servers {
+		if k := key(r); k != "" {
+			count[k]++
+		}
+	}
+	vals := slices.Collect(maps.Keys(count))
+	slices.SortFunc(vals, func(a, b string) int {
+		return cmp.Or(cmp.Compare(count[b], count[a]), cmp.Compare(a, b))
+	})
+	i := slices.Index(vals, cur)
+	if i+1 >= len(vals) {
+		return ""
+	}
+	return vals[i+1]
+}
+
+func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
+	switch m := msg.(type) {
+	case fedMsg:
+		if m.server != s.server || m.gen != s.gen {
+			return nil
+		}
+		s.busy, s.err = false, m.err
+		s.saveToken(m.token)
+		if m.err == nil {
+			s.fed = m.fed
+			s.cursor = min(s.cursor, max(0, len(s.rows())-1))
+		}
+		return nil
+	case fedOpMsg:
+		s.busy = false
+		s.saveToken(m.token)
+		if m.err != nil {
+			s.err = m.err
+			return nil
+		}
+		s.info = "✓ " + m.info
+		return s.reload()
+	case spinner.TickMsg:
+		return spinning(s.busy, &s.spin, m)
+	}
+	k, ok := msg.(tea.KeyMsg)
+	if !ok {
+		if s.searching {
+			var cmd tea.Cmd
+			s.search, cmd = s.search.Update(msg)
+			return cmd
+		}
+		return nil
+	}
+	if s.searching {
+		switch k.String() {
+		case "enter", "esc", "up", "down":
+			s.searching = false
+			s.search.Blur()
+			if k.String() == "esc" {
+				s.search.SetValue("")
+			}
+			return nil
+		}
+		var cmd tea.Cmd
+		s.search, cmd = s.search.Update(msg)
+		s.cursor = 0
+		return cmd
+	}
+	if s.cfg.Homeserver != "synapse" || s.fed == nil {
+		if k.String() == "r" && !s.busy && s.cfg.Homeserver == "synapse" {
+			return s.reload()
+		}
+		return nil
+	}
+	s.cursor = cursorKey(k.String(), s.cursor, len(s.rows()))
+	switch k.String() {
+	case "esc":
+		s.search.SetValue("")
+		s.cursor = 0
+	case "/":
+		s.searching = true
+		return s.search.Focus()
+	case "s":
+		s.status, s.cursor = (s.status+1)%len(fedStatuses), 0
+	case "c":
+		s.country, s.cursor = s.next(s.country, fedCountry), 0
+	case "v":
+		s.software, s.cursor = s.next(s.software, func(r deploy.FedServer) string { return r.Software }), 0
+	case "o":
+		r, _ := s.current()
+		s.sortBy = (s.sortBy + 1) % len(fedSorts)
+		if i := slices.IndexFunc(s.rows(), func(x deploy.FedServer) bool { return x.Name == r.Name }); i >= 0 {
+			s.cursor = i
+		}
+	case "r":
+		if !s.busy {
+			return s.reload()
+		}
+	case "t":
+		if r, _ := s.current(); s.retryable() && !s.busy {
+			return s.retry(r.Name)
+		}
+	}
+	return nil
+}
+
+func (s *fedScreen) click(id string) (tea.Cmd, bool) {
+	if s.searching || s.busy {
+		return nil, false
+	}
+	return listClick(id, &s.cursor, len(s.rows()), s.update)
+}
+
+func (s *fedScreen) view(w, h int) string {
+	if s.cfg.Homeserver != "synapse" {
+		return sMuted.Width(min(w, 70)).Render("The list of servers comes from Synapse's admin API, and this server runs " + homeserverName(s.cfg.Homeserver) + ".")
+	}
+	foot := s.footer()
+	if s.fed == nil {
+		return foot
+	}
+	rows := s.rows()
+	st := &deploy.HostStats{}
+	if s.fed.Self.IsValid() {
+		st.Self = append(st.Self, s.fed.Self)
+	}
+	for _, r := range rows {
+		st.PeerList = append(st.PeerList, deploy.Peer{ID: r.Name, Addr: r.Addr})
+	}
+	sc := mapScene{st: st, big: true, fed: true}
+	join := func(l []string) string { return strings.Join(l, "\n") }
+	if w >= 100 && !s.narrow {
+		sw := clampInt(w*40/100, 40, 60)
+		side := s.side(rows, sw, h, foot)
+		mapRows := swarmMap(sc, w-sw-2, h)
+		for i := range mapRows {
+			mapRows[i] += "  "
+			if i < len(side) {
+				mapRows[i] += side[i]
+			}
+		}
+		return join(mapRows)
+	}
+	mh := clampInt(h/3, 9, 18)
+	return join(swarmMap(sc, w, mh)) + "\n\n" + join(s.side(rows, w, h-mh-1, foot))
+}
+
+// side is the filters, the list and the chosen server's card, in h rows.
+func (s *fedScreen) side(rows []deploy.FedServer, w, h int, foot string) []string {
+	chip := func(key, label, val string) string {
+		v := sMuted.Render("any")
+		if val != "" {
+			v = sAccent.Render(val)
+		}
+		return mark("key:"+key, keyChip(key)+sMuted.Render(" "+label+" ")+v)
+	}
+	search := mark("key:/", keyChip("/")+sMuted.Render(" search"))
+	if s.searching || s.search.Value() != "" {
+		s.search.Width = max(8, min(24, w/2))
+		search = s.search.View()
+	}
+	head := []string{
+		sTitle.Render(plural(len(rows), "server")) + sMuted.Render(fmt.Sprintf(" of %d", len(s.fed.Servers))) + "   " + search,
+		chip("s", "status", fedStatuses[s.status]) + "  " + chip("c", "country", s.country),
+		chip("v", "software", s.software) + "  " + mark("key:o", keyChip("o")+sMuted.Render(" by ")+sAccent.Render(fedSorts[s.sortBy])),
+		"",
+	}
+	for i := range head {
+		head[i] = truncate(head[i], w)
+	}
+	var card []string
+	if r, ok := s.current(); ok {
+		card = append([]string{""}, strings.Split(s.card(r, w), "\n")...)
+	}
+	var tail []string
+	if foot != "" {
+		tail = append([]string{""}, strings.Split(foot, "\n")...)
+	}
+	listH := max(3, h-len(head)-len(card)-len(tail))
+	var list []string
+	if len(rows) == 0 {
+		list = []string{sMuted.Render("No server matches.")}
+	} else {
+		cur := 0
+		for i, r := range rows {
+			id := "row:" + fmt.Sprint(i)
+			if i == s.cursor {
+				cur = len(list)
+				list = append(list, markRow(id, sAccent.Render("▌")+" "+s.rowLine(r, w-2, true), w))
+				continue
+			}
+			list = append(list, markRow(id, "  "+s.rowLine(r, w-2, false), w))
+		}
+		list = strings.Split(windowAround(strings.Join(list, "\n"), cur, listH), "\n")
+	}
+	out := append(append(append(head, list...), card...), tail...)
+	return out[:min(len(out), max(h, 0))]
+}
+
+func fedDot(r deploy.FedServer) string {
+	switch r.Status(time.Now()) {
+	case "working":
+		return sGood.Render("●")
+	case "backing off":
+		return sWarn.Render("●")
+	}
+	return sBad.Render("●")
+}
+
+func (s *fedScreen) rowLine(r deploy.FedServer, w int, on bool) string {
+	name := lipgloss.NewStyle().Foreground(cText)
+	if on {
+		name = sTitle
+	}
+	right := sMuted.Render(plural(r.Users, "user"))
+	switch fedSorts[s.sortBy] {
+	case "rooms":
+		right = sMuted.Render(plural(r.Rooms, "room"))
+	case "name":
+		right = sMuted.Render(fedCountry(r))
+	}
+	left := fedDot(r) + " " + name.Render(truncate(r.Name, max(6, w-lipgloss.Width(right)-4)))
+	return left + strings.Repeat(" ", max(1, w-lipgloss.Width(left)-lipgloss.Width(right))) + right
+}
+
+func (s *fedScreen) card(r deploy.FedServer, w int) string {
+	inner := w - 4
+	lines := []string{fedDot(r) + "  " + gradient(truncate(r.Name, inner-4))}
+	kv := func(k, v string) { lines = append(lines, truncate(sMuted.Render(fmt.Sprintf("%-10s", k))+v, inner)) }
+	switch st := r.Status(time.Now()); st {
+	case "working":
+		kv("Sending", sGood.Render("works"))
+	default:
+		v := sBad.Render("fails") + sMuted.Render(" since "+r.Failing.Format("2006-01-02 15:04"))
+		if st == "backing off" {
+			v += sMuted.Render(", next try " + r.NextTry.Format("01-02 15:04"))
+		}
+		kv("Sending", v)
+	}
+	kv("Shares", sTitle.Render(plural(r.Rooms, "room"))+sMuted.Render(", ")+sTitle.Render(plural(r.Users, "user"))+sMuted.Render(" of theirs"))
+	switch {
+	case r.Software != "":
+		kv("Runs", sTitle.Render(r.Software)+" "+sMuted.Render(r.Version))
+	case r.Failing.IsZero():
+		kv("Runs", sFaint.Render("didn't say, or wasn't asked"))
+	}
+	if r.Addr.IsValid() {
+		where, isp := peerWhere(r.Addr)
+		if isp == "abroad" {
+			isp = ""
+		}
+		kv("Address", r.Addr.String()+sMuted.Render("  "+strings.TrimSpace(where+" "+isp)))
+	} else {
+		kv("Address", sFaint.Render("its name has none"))
+	}
+	if !r.Failing.IsZero() {
+		lines = append(lines, mark("key:t", keyChip("t")+" "+sMuted.Render("try again now")))
+	}
+	return picked(lines, w)
+}
+
+func (s *fedScreen) footer() string {
+	switch {
+	case s.busy && s.fed == nil:
+		return s.spin.View() + sMuted.Render(" asking Synapse, and every server it federates with for its software; a minute or two…")
+	case s.busy:
+		return s.spin.View() + sMuted.Render(" talking to Synapse on the server…")
+	case s.err != nil:
+		out := sBad.Render("✗ " + s.err.Error())
+		if _, bad := s.err.(deploy.ErrAdminLogin); bad || s.cfg.AdminUser == "" {
+			out += "\n" + sMuted.Render("Sign in on Users first; Federations uses the same admin account.")
+		}
+		return out
+	case s.info != "":
+		return sGood.Render(s.info)
+	}
+	return ""
+}

@@ -6,26 +6,26 @@
 │   ⌂ Overview           ││   ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭────────────╮   │
 │ ▌ @ Users              ││   │ 4       │ │ 2       │ │ 1       │ │ 1       │ │ 31      │ │ 396 MB  │ │ 4          │   │
 │   # Rooms              ││   │ people  │ │ active  │ │ admin   │ │ new     │ │ rooms   │ │ media   │ │ bridged    │   │
-│   ▦ Dashboard          ││   ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰────────────╯   │
-│   ↻ What's new         ││    /  search    f  everyone    o  by last seen                                             │
-│   ◷ Backups            ││                                                                                            │
-│   ⚑ Alerts             ││     ●  Alice Liddell  admin       2h ago  ╭────────────────────────────────────────────╮   │
-│   ↺ Restore            ││     ●  Bob                        3d ago  │ ⇄  Telegram  bridge                        │   │
-│   ↶ Roll back          ││     ●  Carol                     45d ago  │                                            │   │
-│   ✎ Fine-tune          ││     ○  eve                         never  │ Accounts   3  1 active this month          │   │
-│   ⚒ Maintenance        ││     ⊘  dave                  deactivated  │ Bot        @telegrambot:example.org        │   │
-│   ⇢ Move server        ││   ▌ ⇄  Telegram  3 accounts           ▾   │ Media      4.0 MB                          │   │
-│   ▤ Servers            ││        ●  Telegram bridge…  bot   1h ago  │                                            │   │
-│                        ││        ○  Nikolai (Telegram)       never  │ Puppets stand in for people on the other n │   │
-│ ▸ Mirrors              ││        ○  Pavel (Telegram)         never  │ the bridge creates and manages them.       │   │
-│                        ││     ⇄  WhatsApp  1 account            ▸   ╰────────────────────────────────────────────╯   │
+│   ⇄ Federations        ││   ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰────────────╯   │
+│   ▦ Dashboard          ││    /  search    f  everyone    o  by last seen                                             │
+│   ↻ What's new         ││                                                                                            │
+│   ◷ Backups            ││     ●  Alice Liddell  admin       2h ago  ╭────────────────────────────────────────────╮   │
+│   ⚑ Alerts             ││     ●  Bob                        3d ago  │ ⇄  Telegram  bridge                        │   │
+│   ↺ Restore            ││     ●  Carol                     45d ago  │                                            │   │
+│   ↶ Roll back          ││     ○  eve                         never  │ Accounts   3  1 active this month          │   │
+│   ✎ Fine-tune          ││     ⊘  dave                  deactivated  │ Bot        @telegrambot:example.org        │   │
+│   ⚒ Maintenance        ││   ▌ ⇄  Telegram  3 accounts           ▾   │ Media      4.0 MB                          │   │
+│   ⇢ Move server        ││        ●  Telegram bridge…  bot   1h ago  │                                            │   │
+│   ▤ Servers            ││        ○  Nikolai (Telegram)       never  │ Puppets stand in for people on the other n │   │
+│                        ││        ○  Pavel (Telegram)         never  │ the bridge creates and manages them.       │   │
+│ ▸ Mirrors              ││     ⇄  WhatsApp  1 account            ▸   ╰────────────────────────────────────────────╯   │
+│                        ││                                                                                            │
 │ ▸ Test                 ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Host                 ││                                                                                            │
 │                        ││                                                                                            │
 │ ▾ Servers              ││                                                                                            │
 │   ● example.org        ││                                                                                            │
-│                        ││                                                                                            │
 │                        ││                                                                                            │
 │                        ││                                                                                            │
 │                        ││                                                                                            │

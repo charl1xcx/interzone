@@ -6,26 +6,26 @@
 │   ⌂ Overview           ││   ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭────────────╮   │
 │ ▌ @ Users              ││   │ 4       │ │ 2       │ │ 1       │ │ 1       │ │ 31      │ │ 396 MB  │ │ 4          │   │
 │   # Rooms              ││   │ people  │ │ active  │ │ admin   │ │ new     │ │ rooms   │ │ media   │ │ bridged    │   │
-│   ▦ Dashboard          ││   ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰────────────╯   │
-│   ↻ What's new         ││    /  search    f  everyone    o  by last seen                                             │
-│   ◷ Backups            ││                                                                                            │
-│   ⚑ Alerts             ││   ▌ ●  Alice Liddell  admin       2h ago  ╭────────────────────────────────────────────╮   │
-│   ↺ Restore            ││     ●  Bob                        3d ago  │ ●  Alice Liddell   admin                   │   │
-│   ↶ Roll back          ││     ●  Carol                     45d ago  │    @alice:example.org                      │   │
-│   ✎ Fine-tune          ││     ○  eve                         never  │                                            │   │
-│   ⚒ Maintenance        ││     ⊘  dave                  deactivated  │ Last seen  2h ago  0000-00-00 00:00        │   │
-│   ⇢ Move server        ││     ⇄  Telegram  3 accounts           ▸   │ Joined     0000-00-00  1y ago              │   │
-│   ▤ Servers            ││     ⇄  WhatsApp  1 account            ▸   │ Sessions   3 devices                       │   │
-│                        ││                                           │ Rooms      27                              │   │
-│ ▸ Mirrors              ││                                           │ Media      380 MB  142 files               │   │
-│                        ││                                           │ Email      alice@example.org               │   │
-│ ▸ Test                 ││                                           │ Picture    set                             │   │
-│                        ││                                           │                                            │   │
-│ ▸ Host                 ││                                           │  p  new password    a  remove admin        │   │
-│                        ││                                           │  s  sign out everywhere    d  deactivate   │   │
-│ ▾ Servers              ││                                           ╰────────────────────────────────────────────╯   │
+│   ⇄ Federations        ││   ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰────────────╯   │
+│   ▦ Dashboard          ││    /  search    f  everyone    o  by last seen                                             │
+│   ↻ What's new         ││                                                                                            │
+│   ◷ Backups            ││   ▌ ●  Alice Liddell  admin       2h ago  ╭────────────────────────────────────────────╮   │
+│   ⚑ Alerts             ││     ●  Bob                        3d ago  │ ●  Alice Liddell   admin                   │   │
+│   ↺ Restore            ││     ●  Carol                     45d ago  │    @alice:example.org                      │   │
+│   ↶ Roll back          ││     ○  eve                         never  │                                            │   │
+│   ✎ Fine-tune          ││     ⊘  dave                  deactivated  │ Last seen  2h ago  0000-00-00 00:00        │   │
+│   ⚒ Maintenance        ││     ⇄  Telegram  3 accounts           ▸   │ Joined     0000-00-00  1y ago              │   │
+│   ⇢ Move server        ││     ⇄  WhatsApp  1 account            ▸   │ Sessions   3 devices                       │   │
+│   ▤ Servers            ││                                           │ Rooms      27                              │   │
+│                        ││                                           │ Media      380 MB  142 files               │   │
+│ ▸ Mirrors              ││                                           │ Email      alice@example.org               │   │
+│                        ││                                           │ Picture    set                             │   │
+│ ▸ Test                 ││                                           │                                            │   │
+│                        ││                                           │  p  new password    a  remove admin        │   │
+│ ▸ Host                 ││                                           │  s  sign out everywhere    d  deactivate   │   │
+│                        ││                                           ╰────────────────────────────────────────────╯   │
+│ ▾ Servers              ││                                                                                            │
 │   ● example.org        ││                                                                                            │
-│                        ││                                                                                            │
 │                        ││                                                                                            │
 │                        ││                                                                                            │
 │                        ││                                                                                            │
