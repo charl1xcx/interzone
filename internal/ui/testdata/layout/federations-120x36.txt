@@ -18,10 +18,10 @@
 │   ↺ Restore            ││    v  software any   o  by users                                                           │
 │   ↶ Roll back          ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
 │   ✎ Fine-tune          ││                                                                                            │
-│   ⚒ Maintenance        ││     name                                        users   rooms  software            where   │
-│   ⇢ Move server        ││   ▌ ● matrix.example.de                           340      12  Synapse 1.142.0     DE      │
-│   ▤ Servers            ││     ● chat.example.nl                              61       4  Synapse 1.141.1     NL      │
-│                        ││     ▼ more below                                                                           │
+│   ⚒ Maintenance        ││   name                                        users   rooms  software            where     │
+│   ⇢ Move server        ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ▤ Servers            ││   ● matrix.example.de                           340      12  Synapse 1.142.0     DE        │
+│                        ││   ● chat.example.nl                              61       4  Synapse 1.141.1     NL        │
 │ ▸ Mirrors              ││                                                                                            │
 │                        ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
 │ ▸ Test                 ││   │ ●  matrix.example.de                                                               │   │

@@ -557,6 +557,14 @@ func (s *roomsScreen) footer(w int) string {
 }
 
 func (s *roomsScreen) listView(w, h int, inline bool) string {
+	if !inline || tight {
+		cols := s.cols(w - colGap)
+		rows := make([][]string, len(s.list))
+		for i, r := range s.list {
+			rows[i] = s.rowCells(r, cols, i == s.cursor)
+		}
+		return tableView(cols, roomSortCol(roomSorts[s.sortBy]), rows, s.cursor, h, w, func(i int) string { return "row:" + fmt.Sprint(i) })
+	}
 	var lines []string
 	cur := 0
 	for i, r := range s.list {
@@ -597,6 +605,10 @@ func (s *roomsScreen) cols(w int) []col {
 
 func (s *roomsScreen) rowLine(r deploy.Room, w int, on bool) string {
 	cols := s.cols(w)
+	return cells(cols, s.rowCells(r, cols, on)...)
+}
+
+func (s *roomsScreen) rowCells(r deploy.Room, cols []col, on bool) []string {
 	name := lipgloss.NewStyle().Foreground(cText)
 	if on {
 		name = sTitle
@@ -614,8 +626,8 @@ func (s *roomsScreen) rowLine(r deploy.Room, w int, on bool) string {
 	if r.DataBytes >= 0 {
 		size = sMuted.Render(humanBytes(r.Bytes()))
 	}
-	return cells(cols, roomDot(r)+"  "+name.Render(truncate(r.Title(), max(1, cols[0].w-3))),
-		sMuted.Render(fmt.Sprint(r.Members)), size, sMuted.Render(roomMedia(r, true)), date(r.Created), date(r.Active))
+	return []string{roomDot(r) + "  " + name.Render(truncate(r.Title(), max(1, cols[0].w-3))),
+		sMuted.Render(fmt.Sprint(r.Members)), size, sMuted.Render(roomMedia(r, true)), date(r.Created), date(r.Active)}
 }
 
 // roomFix is what helps with a room's problem.

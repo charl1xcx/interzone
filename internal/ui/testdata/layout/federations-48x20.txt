@@ -15,6 +15,6 @@
   v  software any   o  by users                 
   1  sweep   2  sonar   3  blips   4  grid   w… 
                                                 
-   name                           users   rooms 
- ▌ ● matrix.example.de              340      12 
+ name                           users   rooms   
+ ────────────────────────────────────────────── 
        ‹ back               ≡ menu          ⋯  

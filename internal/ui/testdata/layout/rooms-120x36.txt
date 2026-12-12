@@ -8,13 +8,13 @@
 │ ▌ # Rooms              ││   Database 18.0 GB · state_groups_state 11.0 GB · event_json 3.0 GB · events 1.0 GB        │
 │   ⇄ Federations        ││   Mostly room state: Manage › C compresses it, then V gives the space back.                │
 │   ◉ Live map           ││                                                                                            │
-│   ▧ Media              ││     name               members      size  ╭────────────────────────────────────────────╮   │
-│   ⚐ Reports            ││   ▌ !  Matrix HQ          9120    2.3 GB  │ !  Matrix HQ                               │   │
-│   ▦ Dashboard          ││     #  Lounge              214    334 MB  │    #matrix:matrix.org                      │   │
-│   ◎ Seen from outside  ││     #  Book club             7    4.0 MB  │                                            │   │
-│   ↻ What's new         ││     ⊘  free crypto           3         ?  │ Members    9120  2 from here               │   │
-│   ◷ Backups            ││     !  Old bridge po…       40         ?  │ Size       2.3 GB on disk                  │   │
-│   ⚑ Alerts             ││                                           │ History    2.2 GB in the database          │   │
+│   ▧ Media              ││   name               members      size    ╭────────────────────────────────────────────╮   │
+│   ⚐ Reports            ││   ──────────────────────────────────────  │ !  Matrix HQ                               │   │
+│   ▦ Dashboard          ││   !  Matrix HQ          9120    2.3 GB    │    #matrix:matrix.org                      │   │
+│   ◎ Seen from outside  ││   #  Lounge              214    334 MB    │                                            │   │
+│   ↻ What's new         ││   #  Book club             7    4.0 MB    │ Members    9120  2 from here               │   │
+│   ◷ Backups            ││   ⊘  free crypto           3         ?    │ Size       2.3 GB on disk                  │   │
+│   ⚑ Alerts             ││   !  Old bridge po…       40         ?    │ History    2.2 GB in the database          │   │
 │   ↺ Restore            ││                                           │ Created    0000-00-00                      │   │
 │   ↶ Roll back          ││                                           │ Active     0000-00-00                      │   │
 │   ✎ Fine-tune          ││                                           │ Media      6.0 MB in 31 files              │   │

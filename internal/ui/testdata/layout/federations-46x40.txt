@@ -19,14 +19,15 @@
   v  software any   o  by users               
   1  sweep   2  sonar   3  blips   4  grid  … 
                                               
-   name                         users   rooms 
- ▌ ● matrix.example.de            340      12 
-   ● chat.example.nl               61       4 
-   ● talk.example.ir               25       6 
-   ● tuwunel.example.com           18       3 
-   ● home.example.fi                3       2 
-   ● gone.example.jp                1       1 
-   ● old.example.au                 0       0 
+ name                         users   rooms   
+ ──────────────────────────────────────────── 
+ ● matrix.example.de            340      12   
+ ● chat.example.nl               61       4   
+ ● talk.example.ir               25       6   
+ ● tuwunel.example.com           18       3   
+ ● home.example.fi                3       2   
+ ● gone.example.jp                1       1   
+ ● old.example.au                 0       0   
                                               
  ╭──────────────────────────────────────────╮ 
  │ ●  matrix.example.de                     │ 
@@ -36,5 +37,4 @@
  │ To us     40 requests a minute           │ 
  │ Address   5.9.10.1  DE                   │ 
  ╰──────────────────────────────────────────╯ 
-                                              
        ‹ back             ≡ menu          ⋯  

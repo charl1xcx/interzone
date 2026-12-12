@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"charm.land/bubbles/v2/table"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -71,4 +72,52 @@ func colHeader(cols []col, sorted string) string {
 		}
 	}
 	return "  " + cells(cols, titles...)
+}
+
+// tableView draws rows with bubbles' table, h lines with its header, the
+// cursor's row picked; id names each row for clicks. The screen keeps
+// its own cursor and keys: the table is given the rows in view.
+func tableView(cols []col, sorted string, rows [][]string, cursor, h, w int, id func(int) string) string {
+	tc := make([]table.Column, len(cols))
+	for i, c := range cols {
+		t := c.title
+		if c.right {
+			t = strings.Repeat(" ", max(0, c.w-len(t))) + t
+		}
+		if c.title == sorted {
+			t = sAccent.Render(t)
+		}
+		tc[i] = table.Column{Title: t, Width: c.w}
+	}
+	n := max(1, h-2) // the header and its rule
+	start := max(0, min(cursor-n/3, len(rows)-n))
+	view := make([]table.Row, 0, n)
+	for i := start; i < min(len(rows), start+n); i++ {
+		r := make(table.Row, len(cols))
+		for j := range cols {
+			if j < len(rows[i]) {
+				r[j] = rows[i][j]
+			}
+			if cols[j].right {
+				r[j] = lipgloss.NewStyle().Width(cols[j].w).Align(lipgloss.Right).Render(r[j])
+			}
+			if i == cursor {
+				r[j] = ansi.Strip(r[j]) // the picked row's own colours
+			}
+		}
+		view = append(view, r)
+	}
+	pad := lipgloss.NewStyle().PaddingRight(colGap)
+	t := table.New(table.WithColumns(tc), table.WithRows(view), table.WithWidth(w), table.WithStyles(table.Styles{
+		Header:   pad.Foreground(cFaint).BorderStyle(lipgloss.NormalBorder()).BorderBottom(true).BorderForeground(cFaint),
+		Cell:     pad,
+		Selected: lipgloss.NewStyle().Background(cPurple).Foreground(cOnAccent).Bold(true),
+	}))
+	t.SetHeight(min(h, len(view)+2))
+	t.SetCursor(cursor - start)
+	lines := strings.Split(t.View(), "\n")
+	for i := 2; i < len(lines); i++ {
+		lines[i] = markRow(id(start+i-2), lines[i], w)
+	}
+	return strings.Join(lines, "\n")
 }

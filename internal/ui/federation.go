@@ -448,23 +448,17 @@ func (s *fedScreen) side(rows []deploy.FedServer, w, h int, foot string) []strin
 	if foot != "" {
 		tail = append([]string{""}, strings.Split(foot, "\n")...)
 	}
-	listH := max(3, h-len(head)-len(card)-len(tail)-1)
+	listH := max(3, h-len(head)-len(card)-len(tail))
 	var list []string
 	if len(rows) == 0 {
 		list = []string{sMuted.Render("No server matches.")}
 	} else {
-		head = append(head, colHeader(s.cols(w-2), fedSorts[s.sortBy]))
-		cur := 0
+		cols := s.cols(w - colGap)
+		cells := make([][]string, len(rows))
 		for i, r := range rows {
-			id := "row:" + fmt.Sprint(i)
-			if i == s.cursor {
-				cur = len(list)
-				list = append(list, markRow(id, sAccent.Render("▌")+" "+s.rowLine(r, w-2, true), w))
-				continue
-			}
-			list = append(list, markRow(id, "  "+s.rowLine(r, w-2, false), w))
+			cells[i] = s.rowCells(r, cols, i == s.cursor)
 		}
-		list = strings.Split(windowAround(strings.Join(list, "\n"), cur, listH), "\n")
+		list = strings.Split(tableView(cols, fedSorts[s.sortBy], cells, s.cursor, listH, w, func(i int) string { return "row:" + fmt.Sprint(i) }), "\n")
 	}
 	out := append(append(append(head, list...), card...), tail...)
 	return out[:min(len(out), max(h, 0))]
@@ -485,8 +479,7 @@ func (s *fedScreen) cols(w int) []col {
 		col{"software", 18, false}, col{"where", 5, false})
 }
 
-func (s *fedScreen) rowLine(r deploy.FedServer, w int, on bool) string {
-	cols := s.cols(w)
+func (s *fedScreen) rowCells(r deploy.FedServer, cols []col, on bool) []string {
 	name := lipgloss.NewStyle().Foreground(cText)
 	if on {
 		name = sTitle
@@ -495,8 +488,8 @@ func (s *fedScreen) rowLine(r deploy.FedServer, w int, on bool) string {
 	if r.Software != "" {
 		soft = sMuted.Render(r.Software + " " + r.Version)
 	}
-	return cells(cols, fedDot(r)+" "+name.Render(truncate(r.Name, max(1, cols[0].w-2))),
-		sMuted.Render(fmt.Sprint(r.Users)), sMuted.Render(fmt.Sprint(r.Rooms)), soft, sMuted.Render(fedCountry(r)))
+	return []string{fedDot(r) + " " + name.Render(truncate(r.Name, max(1, cols[0].w-2))),
+		sMuted.Render(fmt.Sprint(r.Users)), sMuted.Render(fmt.Sprint(r.Rooms)), soft, sMuted.Render(fedCountry(r))}
 }
 
 func (s *fedScreen) card(r deploy.FedServer, w int) string {

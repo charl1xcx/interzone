@@ -878,6 +878,14 @@ func (s *usersScreen) toolbar(w int) string {
 // listView draws rows w wide in h lines. inline puts the card of the row
 // under the cursor in the list itself, as on a phone.
 func (s *usersScreen) listView(rows []userRow, w, h int, inline bool) string {
+	if !inline || tight {
+		cols := s.cols(w - colGap)
+		cells := make([][]string, len(rows))
+		for i, r := range rows {
+			cells[i] = s.rowCells(r, cols, i == s.cursor)
+		}
+		return tableView(cols, userSorts[s.sortBy], cells, s.cursor, h, w, func(i int) string { return "row:" + fmt.Sprint(i) })
+	}
 	var lines []string
 	cur := 0
 	for i, r := range rows {
@@ -903,14 +911,24 @@ func (s *usersScreen) cols(w int) []col {
 }
 
 func (s *usersScreen) rowLine(r userRow, w int, on bool) string {
-	cols := s.cols(w)
 	if r.u == nil {
-		arrow := "▸"
-		if s.open[r.bridge] || s.search.Value() != "" {
-			arrow = "▾"
-		}
-		// A group row has no figures, so it spans the columns.
-		return truncateANSI(sFaint.Render(arrow)+" "+sPink.Render("⇄")+"  "+sTitle.Render(bridgeName(r.bridge))+sMuted.Render(fmt.Sprintf("  %d %s", r.n, noun(r.n, "account", "accounts"))), w)
+		return truncateANSI(s.groupLabel(r), w) // a group row has no figures, so it spans the columns
+	}
+	cols := s.cols(w)
+	return cells(cols, s.rowCells(r, cols, on)...)
+}
+
+func (s *usersScreen) groupLabel(r userRow) string {
+	arrow := "▸"
+	if s.open[r.bridge] || s.search.Value() != "" {
+		arrow = "▾"
+	}
+	return sFaint.Render(arrow) + " " + sPink.Render("⇄") + "  " + sTitle.Render(bridgeName(r.bridge)) + sMuted.Render(fmt.Sprintf("  %d %s", r.n, noun(r.n, "account", "accounts")))
+}
+
+func (s *usersScreen) rowCells(r userRow, cols []col, on bool) []string {
+	if r.u == nil {
+		return []string{s.groupLabel(r)}
 	}
 	u := r.u
 	indent := ""
@@ -943,8 +961,8 @@ func (s *usersScreen) rowLine(r userRow, w int, on bool) string {
 	if u.MediaCount > 0 {
 		media = sMuted.Render(humanBytes(u.MediaBytes))
 	}
-	return cells(cols, indent+activity(*u)+"  "+nameStyle.Render(truncate(userName(u), max(4, room)))+tags,
-		seen, joined, media, sMuted.Render(fmt.Sprint(u.Rooms)), sMuted.Render(fmt.Sprint(u.Devices)))
+	return []string{indent + activity(*u) + "  " + nameStyle.Render(truncate(userName(u), max(4, room))) + tags,
+		seen, joined, media, sMuted.Render(fmt.Sprint(u.Rooms)), sMuted.Render(fmt.Sprint(u.Devices))}
 }
 
 // card is everything about the row under the cursor, w wide.
