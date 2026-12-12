@@ -9,14 +9,14 @@
 │   ⇄ Federations        ││   ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰────────────╯   │
 │   ◉ Live map           ││    /  search    f  everyone    o  by last seen                                             │
 │   ▧ Media              ││                                                                                            │
-│   ⚐ Reports            ││   ▌ ●  Alice Liddell  admin       2h ago  ╭────────────────────────────────────────────╮   │
-│   ▦ Dashboard          ││     ●  Bob                        3d ago  │ ●  Alice Liddell   admin                   │   │
-│   ◎ Seen from outside  ││     ●  Carol                     45d ago  │    @alice:example.org                      │   │
-│   ↻ What's new         ││     ○  eve                         never  │                                            │   │
-│   ◷ Backups            ││     ⊘  dave                  deactivated  │ Last seen  2h ago  0000-00-00 00:00        │   │
-│   ⚑ Alerts             ││     ⇄  Telegram  3 accounts           ▸   │ Joined     0000-00-00  1y ago              │   │
-│   ↺ Restore            ││     ⇄  WhatsApp  1 account            ▸   │ Sessions   3 devices                       │   │
-│   ↶ Roll back          ││                                           │ Rooms      27                              │   │
+│   ⚐ Reports            ││     name                       last seen  ╭────────────────────────────────────────────╮   │
+│   ▦ Dashboard          ││   ▌ ●  Alice Liddell  admin    2h ago     │ ●  Alice Liddell   admin                   │   │
+│   ◎ Seen from outside  ││     ●  Bob                     3d ago     │    @alice:example.org                      │   │
+│   ↻ What's new         ││     ●  Carol                   45d ago    │                                            │   │
+│   ◷ Backups            ││     ○  eve                     never      │ Last seen  2h ago  0000-00-00 00:00        │   │
+│   ⚑ Alerts             ││     ⊘  dave                    gone       │ Joined     0000-00-00  1y ago              │   │
+│   ↺ Restore            ││     ▸ ⇄  Telegram  3 accounts             │ Sessions   3 devices                       │   │
+│   ↶ Roll back          ││     ▸ ⇄  WhatsApp  1 account              │ Rooms      27                              │   │
 │   ✎ Fine-tune          ││                                           │ Media      380 MB  142 files               │   │
 │   ⚒ Maintenance        ││                                           │ Email      alice@example.org               │   │
 │   ⇢ Move server        ││                                           │ Picture    set                             │   │

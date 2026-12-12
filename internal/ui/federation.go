@@ -448,11 +448,12 @@ func (s *fedScreen) side(rows []deploy.FedServer, w, h int, foot string) []strin
 	if foot != "" {
 		tail = append([]string{""}, strings.Split(foot, "\n")...)
 	}
-	listH := max(3, h-len(head)-len(card)-len(tail))
+	listH := max(3, h-len(head)-len(card)-len(tail)-1)
 	var list []string
 	if len(rows) == 0 {
 		list = []string{sMuted.Render("No server matches.")}
 	} else {
+		head = append(head, colHeader(s.cols(w-2), fedSorts[s.sortBy]))
 		cur := 0
 		for i, r := range rows {
 			id := "row:" + fmt.Sprint(i)
@@ -479,20 +480,23 @@ func fedDot(r deploy.FedServer) string {
 	return sBad.Render("●")
 }
 
+func (s *fedScreen) cols(w int) []col {
+	return fitCols(w, fedSorts[s.sortBy], col{title: "name"}, col{"users", 6, true}, col{"rooms", 6, true},
+		col{"software", 18, false}, col{"where", 5, false})
+}
+
 func (s *fedScreen) rowLine(r deploy.FedServer, w int, on bool) string {
+	cols := s.cols(w)
 	name := lipgloss.NewStyle().Foreground(cText)
 	if on {
 		name = sTitle
 	}
-	right := sMuted.Render(plural(r.Users, "user"))
-	switch fedSorts[s.sortBy] {
-	case "rooms":
-		right = sMuted.Render(plural(r.Rooms, "room"))
-	case "name":
-		right = sMuted.Render(fedCountry(r))
+	soft := sFaint.Render("–")
+	if r.Software != "" {
+		soft = sMuted.Render(r.Software + " " + r.Version)
 	}
-	left := fedDot(r) + " " + name.Render(truncate(r.Name, max(6, w-lipgloss.Width(right)-4)))
-	return left + strings.Repeat(" ", max(1, w-lipgloss.Width(left)-lipgloss.Width(right))) + right
+	return cells(cols, fedDot(r)+" "+name.Render(truncate(r.Name, max(1, cols[0].w-2))),
+		sMuted.Render(fmt.Sprint(r.Users)), sMuted.Render(fmt.Sprint(r.Rooms)), soft, sMuted.Render(fedCountry(r)))
 }
 
 func (s *fedScreen) card(r deploy.FedServer, w int) string {

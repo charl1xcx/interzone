@@ -747,7 +747,7 @@ func (s *usersScreen) view(w, h int) string {
 	case len(rows) == 0:
 		body = sMuted.Render("Nobody matches.")
 	case w >= 84 && !s.narrow: // the list, and the card beside it
-		lw := min(56, w*9/20)
+		lw := max(min(56, w*9/20), w-62) // the card needs no more than 60
 		card := ""
 		if r, ok := s.current(); ok {
 			card = s.card(r, w-lw-2)
@@ -893,18 +893,24 @@ func (s *usersScreen) listView(rows []userRow, w, h int, inline bool) string {
 		}
 		lines = append(lines, markRow(id, "  "+s.rowLine(r, w-2, false), w))
 	}
-	return windowAround(strings.Join(lines, "\n"), cur, h)
+	return colHeader(s.cols(w-2), userSorts[s.sortBy]) + "\n" + windowAround(strings.Join(lines, "\n"), cur, h-1)
 }
 
 // rowLine is one row of the list, w wide.
+func (s *usersScreen) cols(w int) []col {
+	return fitCols(w, userSorts[s.sortBy], col{title: "name"}, col{"last seen", 9, false}, col{"joined", 10, false},
+		col{"media", 8, true}, col{"rooms", 5, true}, col{"devices", 7, true})
+}
+
 func (s *usersScreen) rowLine(r userRow, w int, on bool) string {
+	cols := s.cols(w)
 	if r.u == nil {
 		arrow := "▸"
 		if s.open[r.bridge] || s.search.Value() != "" {
 			arrow = "▾"
 		}
-		left := sPink.Render("⇄") + "  " + sTitle.Render(bridgeName(r.bridge)) + sMuted.Render(fmt.Sprintf("  %d %s", r.n, noun(r.n, "account", "accounts")))
-		return left + strings.Repeat(" ", max(1, w-lipgloss.Width(left)-2)) + sFaint.Render(arrow)
+		// A group row has no figures, so it spans the columns.
+		return truncateANSI(sFaint.Render(arrow)+" "+sPink.Render("⇄")+"  "+sTitle.Render(bridgeName(r.bridge))+sMuted.Render(fmt.Sprintf("  %d %s", r.n, noun(r.n, "account", "accounts"))), w)
 	}
 	u := r.u
 	indent := ""
@@ -918,9 +924,9 @@ func (s *usersScreen) rowLine(r userRow, w int, on bool) string {
 	if u.Deactivated {
 		nameStyle = sFaint
 	}
-	right := sMuted.Render(ago(u.LastSeen))
+	seen := sMuted.Render(ago(u.LastSeen))
 	if u.Deactivated {
-		right = sFaint.Render("deactivated")
+		seen = sFaint.Render("gone")
 	}
 	var tags string
 	if u.Admin {
@@ -929,9 +935,16 @@ func (s *usersScreen) rowLine(r userRow, w int, on bool) string {
 	if u.Bot {
 		tags += " " + tagChip("bot", cMuted)
 	}
-	room := w - lipgloss.Width(indent) - 3 - lipgloss.Width(tags) - lipgloss.Width(right) - 2
-	left := indent + activity(*u) + "  " + nameStyle.Render(truncate(userName(u), max(6, room))) + tags
-	return left + strings.Repeat(" ", max(1, w-lipgloss.Width(left)-lipgloss.Width(right))) + right
+	room := cols[0].w - lipgloss.Width(indent) - 3 - lipgloss.Width(tags)
+	joined, media := sFaint.Render("–"), sFaint.Render("–")
+	if !u.Created.IsZero() {
+		joined = sMuted.Render(u.Created.Format("2006-01-02"))
+	}
+	if u.MediaCount > 0 {
+		media = sMuted.Render(humanBytes(u.MediaBytes))
+	}
+	return cells(cols, indent+activity(*u)+"  "+nameStyle.Render(truncate(userName(u), max(4, room)))+tags,
+		seen, joined, media, sMuted.Render(fmt.Sprint(u.Rooms)), sMuted.Render(fmt.Sprint(u.Devices)))
 }
 
 // card is everything about the row under the cursor, w wide.

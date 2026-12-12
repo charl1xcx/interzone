@@ -2,14 +2,14 @@
  Users on example.org                           
  4 people   2 active   1 admin   1 new          
   /  search    f  everyone    o  by last seen   
- ▌ ●  Alice Liddell  admin               2h ago 
-   ●  Bob                                3d ago 
-   ●  Carol                             45d ago 
-   ○  eve                                 never 
-   ⊘  dave                          deactivated 
-   ⇄  Telegram  3 accounts                   ▸  
-   ⇄  WhatsApp  1 account                    ▸  
-                                                
+   name                   last seen  joined     
+ ▌ ●  Alice Lid…  admin   2h ago     0000-00-00 
+   ●  Bob                 3d ago     0000-00-00 
+   ●  Carol               45d ago    0000-00-00 
+   ○  eve                 never      0000-00-00 
+   ⊘  dave                gone       0000-00-00 
+   ▸ ⇄  Telegram  3 accounts                    
+   ▸ ⇄  WhatsApp  1 account                     
                                                 
                                                 
                                                 

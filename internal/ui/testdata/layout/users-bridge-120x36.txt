@@ -9,17 +9,17 @@
 │   ⇄ Federations        ││   ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰────────────╯   │
 │   ◉ Live map           ││    /  search    f  everyone    o  by last seen                                             │
 │   ▧ Media              ││                                                                                            │
-│   ⚐ Reports            ││     ●  Alice Liddell  admin       2h ago  ╭────────────────────────────────────────────╮   │
-│   ▦ Dashboard          ││     ●  Bob                        3d ago  │ ⇄  Telegram  bridge                        │   │
-│   ◎ Seen from outside  ││     ●  Carol                     45d ago  │                                            │   │
-│   ↻ What's new         ││     ○  eve                         never  │ Accounts   3  1 active this month          │   │
-│   ◷ Backups            ││     ⊘  dave                  deactivated  │ Bot        @telegrambot:example.org        │   │
-│   ⚑ Alerts             ││   ▌ ⇄  Telegram  3 accounts           ▾   │ Media      4.0 MB                          │   │
-│   ↺ Restore            ││        ●  Telegram bridge…  bot   1h ago  │                                            │   │
-│   ↶ Roll back          ││        ○  Nikolai (Telegram)       never  │ Puppets stand in for people on the other n │   │
-│   ✎ Fine-tune          ││        ○  Pavel (Telegram)         never  │ the bridge creates and manages them.       │   │
-│   ⚒ Maintenance        ││     ⇄  WhatsApp  1 account            ▸   ╰────────────────────────────────────────────╯   │
-│   ⇢ Move server        ││                                                                                            │
+│   ⚐ Reports            ││     name                       last seen  ╭────────────────────────────────────────────╮   │
+│   ▦ Dashboard          ││     ●  Alice Liddell  admin    2h ago     │ ⇄  Telegram  bridge                        │   │
+│   ◎ Seen from outside  ││     ●  Bob                     3d ago     │                                            │   │
+│   ↻ What's new         ││     ●  Carol                   45d ago    │ Accounts   3  1 active this month          │   │
+│   ◷ Backups            ││     ○  eve                     never      │ Bot        @telegrambot:example.org        │   │
+│   ⚑ Alerts             ││     ⊘  dave                    gone       │ Media      4.0 MB                          │   │
+│   ↺ Restore            ││   ▌ ▾ ⇄  Telegram  3 accounts             │                                            │   │
+│   ↶ Roll back          ││        ●  Telegram bri…  bot   1h ago     │ Puppets stand in for people on the other n │   │
+│   ✎ Fine-tune          ││        ○  Nikolai (Telegram)   never      │ the bridge creates and manages them.       │   │
+│   ⚒ Maintenance        ││        ○  Pavel (Telegram)     never      ╰────────────────────────────────────────────╯   │
+│   ⇢ Move server        ││     ▸ ⇄  WhatsApp  1 account                                                               │
 │   ▤ Servers            ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Mirrors              ││                                                                                            │

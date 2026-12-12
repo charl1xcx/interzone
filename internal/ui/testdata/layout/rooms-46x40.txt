@@ -5,6 +5,7 @@
  Database 18.0 GB · state_groups_state 11.0 G 
  Mostly room state: Manage › C compresses it… 
                                               
+   name                     members      size 
  ╭──────────────────────────────────────────╮ 
  │ !  Matrix HQ                             │ 
  │    #matrix:matrix.org                    │ 
@@ -23,11 +24,10 @@
  │                                          │ 
  │  b  block    h  old history    x  delete │ 
  ╰──────────────────────────────────────────╯ 
-   #  Lounge                           334 MB 
-   #  Book club                        4.0 MB 
-   ⊘  free crypto                   3 members 
-   !  Old bridge portal            40 members 
-                                              
+   #  Lounge                    214    334 MB 
+   #  Book club                   7    4.0 MB 
+   ⊘  free crypto                 3         ? 
+   !  Old bridge portal          40         ? 
                                               
                                               
                                               

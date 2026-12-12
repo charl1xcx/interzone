@@ -498,7 +498,7 @@ func (s *roomsScreen) view(w, h int) string {
 	case len(s.list) == 0:
 		body = sMuted.Render("The server isn't in any rooms yet.")
 	case w >= 84 && !s.narrow:
-		lw := min(56, w*9/20)
+		lw := max(min(56, w*9/20), w-62) // the card needs no more than 60
 		card := ""
 		if r, ok := s.current(); ok {
 			card = s.card(r, w-lw-2)
@@ -572,7 +572,7 @@ func (s *roomsScreen) listView(w, h int, inline bool) string {
 		}
 		lines = append(lines, markRow(id, "  "+s.rowLine(r, w-2, false), w))
 	}
-	return windowAround(strings.Join(lines, "\n"), cur, h)
+	return colHeader(s.cols(w-2), roomSortCol(roomSorts[s.sortBy])) + "\n" + windowAround(strings.Join(lines, "\n"), cur, h-1)
 }
 
 func roomDot(r deploy.Room) string {
@@ -585,7 +585,18 @@ func roomDot(r deploy.Room) string {
 	return sGood.Render("#")
 }
 
+// roomSortCol is the column each sort lights.
+func roomSortCol(sort string) string {
+	return map[string]string{"newest": "created", "quietest": "active"}[sort] + map[bool]string{true: sort}[sort != "newest" && sort != "quietest"]
+}
+
+func (s *roomsScreen) cols(w int) []col {
+	return fitCols(w, roomSortCol(roomSorts[s.sortBy]), col{title: "name"}, col{"members", 7, true}, col{"size", 8, true},
+		col{"media", 9, true}, col{"created", 10, false}, col{"active", 10, false})
+}
+
 func (s *roomsScreen) rowLine(r deploy.Room, w int, on bool) string {
+	cols := s.cols(w)
 	name := lipgloss.NewStyle().Foreground(cText)
 	if on {
 		name = sTitle
@@ -593,28 +604,18 @@ func (s *roomsScreen) rowLine(r deploy.Room, w int, on bool) string {
 	if r.Blocked {
 		name = sFaint
 	}
-	// What the list is sorted by, so the order makes sense at a glance.
-	right := sMuted.Render(plural(r.Members, "member"))
-	switch roomSorts[s.sortBy] {
-	case "size":
-		if r.DataBytes >= 0 {
-			right = sMuted.Render(humanBytes(r.Bytes()))
+	date := func(t time.Time) string {
+		if t.IsZero() {
+			return sFaint.Render("unknown")
 		}
-	case "newest":
-		if !r.Created.IsZero() {
-			right = sMuted.Render(r.Created.Format("2006-01-02"))
-		}
-	case "media":
-		right = sMuted.Render(roomMedia(r, true))
-	case "quietest":
-		right = sFaint.Render("unknown")
-		if !r.Active.IsZero() {
-			right = sMuted.Render(r.Active.Format("2006-01-02"))
-		}
+		return sMuted.Render(t.Format("2006-01-02"))
 	}
-	room := w - 3 - lipgloss.Width(right) - 2
-	left := roomDot(r) + "  " + name.Render(truncate(r.Title(), max(6, room)))
-	return left + strings.Repeat(" ", max(1, w-lipgloss.Width(left)-lipgloss.Width(right))) + right
+	size := sFaint.Render("?")
+	if r.DataBytes >= 0 {
+		size = sMuted.Render(humanBytes(r.Bytes()))
+	}
+	return cells(cols, roomDot(r)+"  "+name.Render(truncate(r.Title(), max(1, cols[0].w-3))),
+		sMuted.Render(fmt.Sprint(r.Members)), size, sMuted.Render(roomMedia(r, true)), date(r.Created), date(r.Active))
 }
 
 // roomFix is what helps with a room's problem.
