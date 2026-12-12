@@ -37,6 +37,9 @@ func (a *App) toggleMode() tea.Cmd {
 	}
 	_ = os.Remove(modeFile())
 	a.status = sMuted.Render("advanced mode: ") + sTitle.Render("ctrl+g goes back to simple")
+	if a.cur().name() == "People" {
+		return a.jump(a.index("Users")) // its full version
+	}
 	if a.cur().name() != "Home" {
 		return nil
 	}
@@ -70,7 +73,7 @@ func (a *App) healthSentence() string {
 type homeTile struct{ key, icon, label, about, open string }
 
 var homeTiles = []homeTile{
-	{"p", "@", "People", "Add someone, reset a password, or remove an account.", "Users"},
+	{"p", "@", "People", "Add someone, give someone a new password, or remove someone.", "People"},
 	{"r", "#", "Rooms", "See the rooms, and close the ones that cause trouble.", "Rooms"},
 	{"u", "↻", "Updates", "See what a new version brings, and install it.", "Updates"},
 	{"b", "◷", "Backups", "Keep copies of everything, on a schedule.", "Backups"},
@@ -192,5 +195,13 @@ func (s *homeScreen) view(w, h int) string {
 		}
 		rows = append(rows, lipgloss.JoinHorizontal(lipgloss.Top, row...))
 	}
-	return strings.Join(rows, "\n")
+	// Taller than the screen (one column, a short terminal): start at the
+	// chosen tile's row, as far down as it takes to show it.
+	lines := strings.Split(strings.Join(rows, "\n"), "\n")
+	if len(lines) > h {
+		rowH := len(lines) / len(rows)
+		top := max(0, min((s.sel/cols+1)*rowH-h, len(lines)-h))
+		lines = lines[top : top+h]
+	}
+	return strings.Join(lines, "\n")
 }

@@ -80,6 +80,21 @@ func TestLayout(t *testing.T) {
 			a.simple = true
 			a.jump(a.index("Home"))
 		}},
+		{"home-help", func(a *App) { // scrolled to the last tile
+			a.cfg.APIOnly, a.simple = true, true
+			a.jump(a.index("Home"))
+			a.cur().(*homeScreen).sel = 5
+		}},
+		{"people", func(a *App) {
+			a.cfg.APIOnly, a.simple = true, true
+			a.jump(a.index("People"))
+			ps := a.cur().(*peopleScreen)
+			ps.busy, ps.list = false, &deploy.UserList{Users: []deploy.MatrixUser{
+				{ID: "@anna:example.org", DisplayName: "Anna", Admin: true}, {ID: "@bob:example.org"},
+				{ID: "@whatsapp_123:example.org", Bridge: "whatsapp"}}}
+			ps.done, ps.who2, ps.password = "@bob:example.org can now sign in", "@bob:example.org", "Xq4-pTe9-wv2K-m7Ra"
+			ps.menu()
+		}},
 		{"home-new", func(a *App) {
 			a.simple = true
 			a.jump(a.index("Home"))

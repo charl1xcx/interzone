@@ -6,8 +6,8 @@
 │   ╭──────────────────────────────────╮  ╭──────────────────────────────────╮  ╭──────────────────────────────────╮   │
 │   │ @  People                    p   │  │ #  Rooms                     r   │  │ ↻  Updates                   u   │   │
 │   │                                  │  │                                  │  │                                  │   │
-│   │ Add someone, reset a password,   │  │ See the rooms, and close the     │  │ See what a new version brings,   │   │
-│   │ or remove an account.            │  │ ones that cause trouble.         │  │ and install it.                  │   │
+│   │ Add someone, give someone a new  │  │ See the rooms, and close the     │  │ See what a new version brings,   │   │
+│   │ password, or remove someone.     │  │ ones that cause trouble.         │  │ and install it.                  │   │
 │   ╰──────────────────────────────────╯  ╰──────────────────────────────────╯  ╰──────────────────────────────────╯   │
 │   ╭──────────────────────────────────╮  ╭──────────────────────────────────╮  ╭──────────────────────────────────╮   │
 │   │ ◷  Backups                   b   │  │ ♥  Health                    h   │  │ ?  Help                      ?   │   │

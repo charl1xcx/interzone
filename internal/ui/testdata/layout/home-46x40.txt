@@ -6,8 +6,8 @@
 │ ╭────────────────────────────────────────╮ │
 │ │ @  People                          p   │ │
 │ │                                        │ │
-│ │ Add someone, reset a password, or      │ │
-│ │ remove an account.                     │ │
+│ │ Add someone, give someone a new        │ │
+│ │ password, or remove someone.           │ │
 │ ╰────────────────────────────────────────╯ │
 │ ╭────────────────────────────────────────╮ │
 │ │ #  Rooms                           r   │ │

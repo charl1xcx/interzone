@@ -134,6 +134,7 @@ func New(cfg *config.Config, loaded bool) *App {
 		newProbeScreen(),   // so is this
 		newHostScreen(),    // and this
 		newHomeScreen(),    // Simple mode's start
+		newPeopleScreen(),  // and its screens
 	}
 	a.deployBack = a.index("Review")
 	if cfg.Installed() || cfg.APIOnly {
