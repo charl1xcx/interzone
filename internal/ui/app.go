@@ -281,6 +281,10 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return a, nil
 	case runActionMsg:
 		cmd := a.jump(a.index("Deploy"))
+		if a.deployer().running {
+			a.status = sWarn.Render("! one run at a time: this one is still going")
+			return a, cmd
+		}
 		return a, tea.Batch(cmd, func() tea.Msg { return startDeployMsg{m.opts} })
 	case tea.KeyPressMsg:
 		a.status = ""
@@ -290,6 +294,9 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.String() == "ctrl+g" && !(a.cur().name() == "Deploy" && a.cur().(*deployScreen).running) {
 			a.gotoOpen = false
 			return a, a.toggleMode()
+		}
+		if m.String() == "ctrl+e" && !a.cur().typing() && a.drawer(80) != "" {
+			return a, a.jump(a.index("Deploy"))
 		}
 		if m.String() == "ctrl+k" {
 			a.openGoto()
@@ -307,7 +314,6 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if a.inMenu() {
 			return a.menuKey(m)
 		}
-		ds, deploying := a.cur().(*deployScreen)
 		switch m.String() {
 		case "?":
 			if !a.cur().typing() {
@@ -315,17 +321,14 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return a, nil
 			}
 		case "ctrl+c":
-			if deploying && ds.running {
-				ds.abort()
-				return a, nil
+			if d := a.deployer(); d.running { // stop the run, never leave it behind
+				d.abort()
+				return a, a.jump(a.index("Deploy"))
 			}
 			a.cur().leave(a.cfg)
 			_ = a.cfg.Save()
 			return a, tea.Quit
 		case "esc":
-			if deploying && ds.running {
-				return a, nil
-			}
 			if cs, ok := a.cur().(*componentsScreen); ok && (cs.filtering || cs.filter.Value() != "") {
 				break
 			}
@@ -351,9 +354,7 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.String() == "pgup" && a.step > a.index("Review") {
 				break
 			}
-			if !(deploying && ds.running) {
-				return a, a.back()
-			}
+			return a, a.back()
 		case "ctrl+b":
 			if a.compact() {
 				a.menuOpen, a.menuTop, a.menuKeys, a.menuFollow = true, 0, true, true
@@ -379,7 +380,7 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return a, nil
 		case "q":
-			if !a.cur().typing() && !(deploying && ds.running) {
+			if !a.cur().typing() && !a.deployer().running {
 				a.cur().leave(a.cfg)
 				_ = a.cfg.Save()
 				return a, tea.Quit
@@ -494,8 +495,18 @@ func (a *App) frame() (out string) {
 	if lipgloss.Width(content) > inner {
 		content = lipgloss.NewStyle().Width(inner).Render(content) // wrapped here, so it's counted as shown
 	}
+	drawer := ""
+	if !a.gotoOpen && !a.sheetOpen {
+		drawer = a.drawer(inner)
+	}
+	if drawer != "" {
+		contentH = max(3, contentH-lipgloss.Height(drawer)-1)
+	}
 	if lines := strings.Split(content, "\n"); len(lines) > contentH {
 		content = strings.Join(lines[:contentH], "\n") // never push the header off screen
+	}
+	if drawer != "" { // at the panel's foot
+		content += strings.Repeat("\n", contentH-lipgloss.Height(content)+1) + drawer
 	}
 	panel := sPanelFocus // the purple border is where the keys go
 	if a.sideFocus {

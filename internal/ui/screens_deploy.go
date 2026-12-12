@@ -634,6 +634,11 @@ type deployEventMsg struct {
 	ok bool
 }
 
+// A run goes on while another screen shows, so its events and ticks are
+// the Deploy screen's wherever they arrive.
+func (deployEventMsg) owner() string { return "Deploy" }
+func (tickMsg) owner() string        { return "Deploy" }
+
 type stepState int
 
 const (
@@ -649,6 +654,8 @@ type deployScreen struct {
 	cfg      *config.Config
 	opts     deploy.Options
 	running  bool
+	shown    bool // the Deploy screen is the one showing
+	unseen   bool // a run ended while another screen showed
 	finished bool
 	err      error
 	result   *deploy.Result
@@ -735,8 +742,14 @@ func (s *deployScreen) keys() [][2]string {
 	return [][2]string{{"r", "run again"}, {"↑↓", "scroll log"}, {"q", "quit"}}
 }
 
-func (s *deployScreen) enter(c *config.Config) tea.Cmd { s.cfg = c; return nil }
-func (s *deployScreen) leave(*config.Config)           {}
+func (s *deployScreen) enter(c *config.Config) tea.Cmd {
+	s.cfg, s.shown, s.unseen = c, true, false
+	if s.running {
+		return s.spin.Tick // its ticks stopped while another screen had them
+	}
+	return nil
+}
+func (s *deployScreen) leave(*config.Config) { s.shown = false }
 
 func (s *deployScreen) abort() {
 	if s.cancel != nil {
@@ -805,6 +818,9 @@ func (s *deployScreen) appendLog(line string) {
 func (s *deployScreen) update(msg tea.Msg) tea.Cmd {
 	switch m := msg.(type) {
 	case startDeployMsg:
+		if s.running {
+			return nil // one run at a time; the app says so
+		}
 		return s.start(m.opts)
 	case tickMsg:
 		if s.running {
@@ -824,6 +840,7 @@ func (s *deployScreen) update(msg tea.Msg) tea.Cmd {
 	case deployEventMsg:
 		if !m.ok {
 			s.running = false
+			s.unseen = !s.shown // the drawer tells how it ended
 			return nil
 		}
 		s.handle(m.ev)

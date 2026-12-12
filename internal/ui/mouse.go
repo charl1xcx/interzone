@@ -214,6 +214,9 @@ func (a *App) tap(ids []string) (tea.Model, tea.Cmd) {
 			cycleTheme()
 			return a, nil
 		}
+		if id == "drawer" && !a.gotoOpen && !a.menuOpen && !a.sheetOpen {
+			return a, a.jump(a.index("Deploy"))
+		}
 		if n, ok := strings.CutPrefix(id, "tab:"); ok && !a.gotoOpen && !a.menuOpen && !a.sheetOpen {
 			if i, _ := strconv.Atoi(n); i < len(a.tabs) {
 				return a, a.jump(a.index(a.tabs[i]))
@@ -265,21 +268,11 @@ func (a *App) wheelOK() bool {
 	return false
 }
 
-// busy reports whether a deploy runs, during which the menu can't leave.
-func (a *App) busy() bool {
-	ds, ok := a.cur().(*deployScreen)
-	return ok && ds.running
-}
-
 func (a *App) sideClick(id string) tea.Cmd {
 	inMenu, focus := a.menuOpen, a.sideFocus
 	a.menuOpen, a.sideFocus = false, false
 	if id == "side:fold" {
 		a.toggleSidebar()
-		return nil
-	}
-	if a.busy() {
-		a.status = sWarn.Render("! wait for the run to finish, or press ctrl+c to stop it")
 		return nil
 	}
 	rest := strings.TrimPrefix(id, "side:")
