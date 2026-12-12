@@ -66,6 +66,7 @@ type fedScreen struct {
 	sortBy    int
 
 	busy   bool
+	fedAt  time.Time // when s.fed was loaded
 	gen    int
 	err    error
 	info   string
@@ -117,11 +118,22 @@ func (s *fedScreen) enter(c *config.Config) tea.Cmd {
 		return nil
 	}
 	poll := s.live.open(c, s.server)
-	if s.fed != nil {
+	if s.fed == nil {
+		if f, at, ok := loadCache[deploy.Federation]("federation"); ok {
+			s.fed, s.fedAt = &f, at // shown while the fresh list loads
+		}
+	} else if time.Since(s.fedAt) < 10*time.Minute {
 		return poll
 	}
 	return tea.Batch(poll, s.reload())
 }
+
+// fedRecheck is how long servers' addresses and software are taken from
+// the last list before they're all looked up again.
+const fedRecheck = 24 * time.Hour
+
+// listFederation is the server call; tests swap it out.
+var listFederation = deploy.ListFederation
 
 func (s *fedScreen) login() deploy.AdminLogin {
 	return deploy.AdminLogin{User: s.cfg.AdminUser, Password: s.cfg.AdminPassword, Token: s.cfg.AdminToken}
@@ -139,10 +151,14 @@ func (s *fedScreen) reload() tea.Cmd {
 	s.busy, s.err = true, nil
 	s.gen++
 	cfg, login, srv, gen := *s.cfg.Clone(), s.login(), s.server, s.gen
+	var known *deploy.Federation
+	if s.fed != nil && time.Since(s.fedAt) < fedRecheck {
+		known = s.fed
+	}
 	return tea.Batch(s.spin.Tick, func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 		defer cancel()
-		fed, err := deploy.ListFederation(ctx, &cfg, &login)
+		fed, err := listFederation(ctx, &cfg, &login, known)
 		return fedMsg{srv, gen, fed, login.Token, err}
 	})
 }
@@ -264,7 +280,8 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		s.busy, s.err = false, m.err
 		s.saveToken(m.token)
 		if m.err == nil {
-			s.fed, s.byAddr = m.fed, nil
+			saveCache("federation", *m.fed)
+			s.fed, s.fedAt, s.byAddr = m.fed, time.Now(), nil
 			s.cursor = min(s.cursor, max(0, len(s.rows())-1))
 		}
 		return nil
@@ -527,7 +544,7 @@ func (s *fedScreen) footer() string {
 	case s.busy && s.fed == nil:
 		return s.spin.View() + sMuted.Render(" asking Synapse, and every server it federates with for its software; a minute or two…")
 	case s.busy:
-		return s.spin.View() + sMuted.Render(" talking to Synapse on the server…")
+		return s.spin.View() + sMuted.Render(" updating the list from "+ago(s.fedAt)+"…")
 	case s.err != nil:
 		out := sBad.Render("✗ " + s.err.Error())
 		if _, bad := s.err.(deploy.ErrAdminLogin); bad || s.cfg.AdminUser == "" {

@@ -157,12 +157,14 @@ GROUP BY 1""", {"local": "%:" + me})
     out = {name: [rooms, users] for name, rooms, users in cur.fetchall()}
     db.close()
     return {"me": me, "servers": out}
-def federation(tok):
+def federation(tok, known):
     # Every server Synapse has sent to, with how that's going; who of
     # theirs shares rooms with this server's people (from the database);
     # each name's address (DNS only, for the map); and the software of the
     # working ones, as their federation API says (delegation followed,
-    # SRV records aside).
+    # SRV records aside). known is what an earlier run found for each
+    # name, [addr, software, version]: those aren't looked up again, which
+    # is most of the minutes this takes.
     import re, socket, ssl
     from concurrent.futures import ThreadPoolExecutor
     servers, frm = {}, "0"
@@ -187,6 +189,8 @@ def federation(tok):
         m = re.match(r"^(\[[^\]]+\]|[^:]+)(?::(\d+))?$", name)
         return (m.group(1).strip("[]"), m.group(2)) if m else (name, None)
     def addr(name):
+        if known.get(name, [""])[0]:
+            return known[name][0]
         try:
             infos = socket.getaddrinfo(host(name)[0], 443, proto=socket.IPPROTO_TCP)
             return sorted((i[4][0] for i in infos), key=lambda a: ":" in a)[0]
@@ -212,7 +216,12 @@ def federation(tok):
             return [str(v.get("name", "")), str(v.get("version", ""))]
         except Exception:
             return None
-    ask = sorted((s for s in servers.values() if not s.get("failure")), key=lambda s: -s.get("users", 0))[:400]
+    for s in servers.values():
+        k = known.get(s["name"])
+        if k and k[1]:
+            s["software"] = k[1:3]
+    ask = sorted((s for s in servers.values() if not s.get("failure") and s["name"] not in known),
+        key=lambda s: -s.get("users", 0))[:400]
     with ThreadPoolExecutor(48) as pool:
         for s, a in zip(servers.values(), pool.map(addr, list(servers))):
             s["addr"] = a
@@ -385,7 +394,7 @@ def run(tok):
             pass  # the list without dates and media
         return {"rooms": rooms}
     if req["op"] == "federation":
-        return federation(tok)
+        return federation(tok, req.get("known") or {})
     if req["op"] == "media":
         return media_stats()
     if req["op"] == "delete_user_media":

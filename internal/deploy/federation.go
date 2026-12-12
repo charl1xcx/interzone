@@ -48,8 +48,23 @@ type Federation struct {
 
 // ListFederation asks Synapse who it federates with. It takes a while:
 // each name is looked up, and the working servers asked their software.
-func ListFederation(ctx context.Context, c *config.Config, login *AdminLogin) (*Federation, error) {
-	out, err := adminCall(ctx, c, login, map[string]any{"op": "federation"})
+//
+// known, from an earlier call, saves most of that: its servers' addresses
+// and software are taken as they were, and only new servers are looked up.
+func ListFederation(ctx context.Context, c *config.Config, login *AdminLogin, known *Federation) (*Federation, error) {
+	req := map[string]any{"op": "federation"}
+	if known != nil {
+		k := map[string][]string{}
+		for _, s := range known.Servers {
+			a := ""
+			if s.Addr.IsValid() {
+				a = s.Addr.String()
+			}
+			k[s.Name] = []string{a, s.Software, s.Version}
+		}
+		req["known"] = k
+	}
+	out, err := adminCall(ctx, c, login, req)
 	if err != nil {
 		return nil, err
 	}

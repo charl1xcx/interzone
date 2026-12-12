@@ -135,3 +135,37 @@ func TestAdminOverAPITuwunel(t *testing.T) {
 		t.Errorf("unreachable: %v", err)
 	}
 }
+
+// Servers an earlier list found keep their address and software, so
+// only new ones are looked up.
+func TestFederationKnown(t *testing.T) {
+	if _, err := exec.LookPath("python3"); err != nil {
+		t.Skip("python3 isn't installed")
+	}
+	t.Setenv("no_proxy", "127.0.0.1")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, `{"destinations": [{"destination": "old.example"}, {"destination": "new.invalid", "failure_ts": 1}]}`)
+	}))
+	defer srv.Close()
+	cmd := exec.Command("python3", "-c", adminScript)
+	cmd.Stdin = strings.NewReader(`{"op": "federation", "base": "` + srv.URL + `", "token": "t",
+		"known": {"old.example": ["192.0.2.7", "Synapse", "1.2.3"]}}`)
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := parseFederation(out)
+	if err != nil {
+		t.Fatalf("%v: %s", err, out)
+	}
+	got := map[string]FedServer{}
+	for _, s := range f.Servers {
+		got[s.Name] = s
+	}
+	if o := got["old.example"]; o.Addr.String() != "192.0.2.7" || o.Software != "Synapse" || o.Version != "1.2.3" {
+		t.Errorf("known server: %+v", o)
+	}
+	if n, ok := got["new.invalid"]; !ok || n.Addr.IsValid() {
+		t.Errorf("new server: %+v (%v): %s", n, ok, out)
+	}
+}
