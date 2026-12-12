@@ -64,6 +64,14 @@ type dashboardScreen struct {
 	gen      int  // of the pending dashTickMsg
 	certsAt  time.Time
 	certsNow bool // the next refresh checks the certificates whatever their age
+
+	// Panels (dashpanels.go): the one focused, zoomed to fill the screen
+	// or not, and where each was drawn.
+	focus  int
+	zoom   bool
+	follow bool // scroll the focused panel into view next draw
+	drawn  []int
+	at     map[int][2]int // a panel's first line and height
 }
 
 func newDashboardScreen() *dashboardScreen { return &dashboardScreen{spin: newSpinner()} }
@@ -75,7 +83,10 @@ func (s *dashboardScreen) typing() bool         { return false }
 func (s *dashboardScreen) leave(*config.Config) { s.shown = false }
 func (s *dashboardScreen) setCompact(on bool)   { s.narrow = on }
 func (s *dashboardScreen) keys() [][2]string {
-	return [][2]string{{"r", "refresh"}, {"↑↓", "scroll"}}
+	if s.zoom {
+		return [][2]string{{"tab", "next panel"}, {"esc", "all panels"}, {"r", "refresh"}, {"↑↓", "scroll"}}
+	}
+	return [][2]string{{"tab", "next panel"}, {"enter", "zoom"}, {"r", "refresh"}, {"↑↓", "scroll"}}
 }
 func (s *dashboardScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg, s.shown = c, true
@@ -152,6 +163,8 @@ func (s *dashboardScreen) update(msg tea.Msg) tea.Cmd {
 			s.scroll++
 		case "home", "g":
 			s.scroll = 0
+		default:
+			s.panelKey(m.String())
 		}
 	}
 	return nil
@@ -241,33 +254,62 @@ func (s *dashboardScreen) view(w, h int) string {
 	when := dot + sFaint.Render(every+" · last at "+st.Taken.Format("15:04:05"))
 	blocks = append(blocks, s.headline(w)+"\n"+when)
 
+	if s.zoom {
+		blocks = append(blocks, s.zoomView(w)...)
+		return s.scrolled(blocks, h)
+	}
+	s.drawn, s.at = s.drawn[:0], map[int][2]int{}
+	line := lipgloss.Height(strings.Join(blocks, "\n"))
+	add := func(b string, ids ...int) {
+		for _, id := range ids {
+			s.drawn = append(s.drawn, id)
+			s.at[id] = [2]int{line, lipgloss.Height(b)}
+		}
+		line += lipgloss.Height(b)
+		blocks = append(blocks, b)
+	}
 	wide := !s.narrow && w >= 80
 	tiles := s.tiles()
+	for i := range tiles {
+		tiles[i] = s.marked(pCPU+i, tiles[i])
+	}
+	system, top := s.marked(pSystem, s.systemCard), s.marked(pTop, s.topCard)
 	switch {
 	case wide && w >= 100:
-		blocks = append(blocks, columns(w, tiles...))
+		add(columns(w, tiles...), pCPU, pMem, pDisk, pCtr)
 	case w >= 44:
-		blocks = append(blocks, columns(w, tiles[0], tiles[1]), columns(w, tiles[2], tiles[3]))
+		add(columns(w, tiles[0], tiles[1]), pCPU, pMem)
+		add(columns(w, tiles[2], tiles[3]), pDisk, pCtr)
 	default:
-		blocks = append(blocks, s.compactMeters(w))
+		add(s.compactMeters(w))
 	}
 
 	if wide && w >= 110 {
-		blocks = append(blocks, columns(w, s.systemCard, s.topCard))
+		add(columns(w, system, top), pSystem, pTop)
 	} else {
-		blocks = append(blocks, s.systemCard(w, 0))
+		add(system(w, 0), pSystem)
 		if w >= 44 {
-			blocks = append(blocks, s.topCard(w, 0))
+			add(top(w, 0), pTop)
 		}
 	}
 	if len(st.History) >= 2 && w >= 44 {
-		blocks = append(blocks, s.historyCard(w))
+		add(markLines("panel:"+fmt.Sprint(pHistory), s.historyCard(w)), pHistory)
 	}
 	if len(st.Certs) > 0 {
-		blocks = append(blocks, s.certCard(w))
+		add(markLines("panel:"+fmt.Sprint(pCerts), s.certCard(w)), pCerts)
 	}
-	blocks = append(blocks, s.containerCard(w, wide))
+	add(markLines("panel:"+fmt.Sprint(pContainers), s.containerCard(w, wide)), pContainers)
+	if at, ok := s.at[s.focus]; ok && s.follow {
+		s.follow = false
+		if at[0] < s.scroll || at[0]+at[1] > s.scroll+h {
+			s.scroll = at[0]
+		}
+	}
+	return s.scrolled(blocks, h)
+}
 
+// scrolled is blocks from s.scroll, h lines.
+func (s *dashboardScreen) scrolled(blocks []string, h int) string {
 	lines := strings.Split(strings.Join(blocks, "\n"), "\n")
 	s.scroll = min(s.scroll, max(0, len(lines)-h))
 	end := min(len(lines), s.scroll+h)
@@ -417,10 +459,10 @@ func (s *dashboardScreen) tiles() []func(w, h int) string {
 		cnote = "none yet"
 	}
 	return []func(w, h int) string{
-		tile("CPU", pct(cpu), fmt.Sprintf("load %.2f on %d cores", st.Load[0], st.CPUs), cpu, usageStyle(cpu), usageColor(cpu)),
-		tile("Memory", pct(mem), deploy.HumanSize(st.MemTotal-st.MemAvail)+" of "+deploy.HumanSize(st.MemTotal), mem, usageStyle(mem), usageColor(mem)),
-		tile("Disk "+d.Mount, pct(df), deploy.HumanSize(d.Avail)+" free", df, usageStyle(df), usageColor(df)),
-		tile("Containers", fmt.Sprintf("%d/%d", running, total), cnote, cf, cstyle, cborder),
+		tile("CPU", pct(cpu), fmt.Sprintf("load %.2f on %d cores", st.Load[0], st.CPUs), cpu, usageStyle(cpu), s.border(pCPU, usageColor(cpu))),
+		tile("Memory", pct(mem), deploy.HumanSize(st.MemTotal-st.MemAvail)+" of "+deploy.HumanSize(st.MemTotal), mem, usageStyle(mem), s.border(pMem, usageColor(mem))),
+		tile("Disk "+d.Mount, pct(df), deploy.HumanSize(d.Avail)+" free", df, usageStyle(df), s.border(pDisk, usageColor(df))),
+		tile("Containers", fmt.Sprintf("%d/%d", running, total), cnote, cf, cstyle, s.border(pCtr, cborder)),
 	}
 }
 
@@ -480,7 +522,7 @@ func (s *dashboardScreen) systemCard(w, h int) string {
 	default:
 		lines = append(lines, kv("Next backup", sFaint.Render("not scheduled")))
 	}
-	return card("System", lines, w, h, cFaint)
+	return card("System", lines, w, h, s.border(pSystem, cFaint))
 }
 
 // historyCard draws load, memory and disk over the days the server has
@@ -525,7 +567,7 @@ func (s *dashboardScreen) historyCard(w int) string {
 		title = "Last day"
 	}
 	lines := []string{row("Load", load, peak(load)), row("Memory", mem, peak(mem)), row("Disk", disk, full)}
-	return card(title, lines, w, 0, cFaint)
+	return card(title, lines, w, 0, s.border(pHistory, cFaint))
 }
 
 // sparkline draws values from 0 to 1 in w columns, each the highest of
@@ -555,7 +597,7 @@ func (s *dashboardScreen) topCard(w, h int) string {
 		top = cs[0].MemPerc
 	}
 	for _, c := range cs {
-		if len(lines) == 6 || c.State != "running" {
+		if len(lines) == 6 && !s.zoom || c.State != "running" {
 			break
 		}
 		name := lipgloss.NewStyle().Width(nameW).Render(sTitle.Render(truncate(strings.TrimPrefix(c.Name, "matrix-"), nameW-1)))
@@ -578,7 +620,7 @@ func (s *dashboardScreen) topCard(w, h int) string {
 	if s.st.CPUs > 0 {
 		title += sFaint.Render(fmt.Sprintf("  containers use %.0f%% of %d cores", total, s.st.CPUs))
 	}
-	return card(title, lines, w, h, cFaint)
+	return card(title, lines, w, h, s.border(pTop, cFaint))
 }
 
 func (s *dashboardScreen) certCard(w int) string {
@@ -623,7 +665,7 @@ func (s *dashboardScreen) certCard(w int) string {
 		host := lipgloss.NewStyle().Width(hostW).Render(sTitle.Render(truncate(c.Host, hostW-2)))
 		lines = append(lines, style.Render(icon)+" "+svc+host+style.Render(state))
 	}
-	return card("Certificates", lines, w, 0, border)
+	return card("Certificates", lines, w, 0, s.border(pCerts, border))
 }
 
 func (s *dashboardScreen) containerCard(w int, wide bool) string {
@@ -704,7 +746,7 @@ func (s *dashboardScreen) containerCard(w int, wide bool) string {
 	if len(lines) == 0 {
 		lines = []string{sFaint.Render("no matrix-* containers yet")}
 	}
-	return card(title, lines, w, 0, border)
+	return card(title, lines, w, 0, s.border(pContainers, border))
 }
 
 func roundDuration(d time.Duration) string {

@@ -190,7 +190,7 @@ func TestLayout(t *testing.T) {
 				PublishedParts: []deploy.HostPart{{Name: "packages", Size: 3 << 30, Pinned: false}, {Name: "oci", Size: 15 << 30, Pinned: false}, {Name: "git", Size: 200 << 20, Pinned: true}, {Name: "bin", Size: 300 << 20, Pinned: true}},
 				Last:           "fetching bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi"}
 		}},
-		{"host-map", openHostMap},
+		{"host-map", openHostMap}, {"dashboard-zoom", openDashboardZoom},
 		{"tuning-roles", openTuningRoles}, {"tuning-vars", openTuningVars}, {"services", openServices},
 		{"rollback", openRollback}, {"restore", openRestore}, {"servers", openServers},
 		{"maintenance", func(a *App) { deliver(a, maintainMsg("vacuum")) }},
@@ -662,4 +662,10 @@ func openServers(a *App) {
 		{Name: "lab", Domain: "lab.example.net", Host: "this machine"},
 		{Name: "friends", Host: "admin@198.51.100.20"},
 	}
+}
+
+func openDashboardZoom(a *App) {
+	openDashboard(a)
+	ds := a.cur().(*dashboardScreen)
+	ds.focus, ds.zoom = pCPU, true
 }

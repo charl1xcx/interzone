@@ -1,0 +1,20 @@
+ ◢◤ ◆ Manage › Dashboard                        
+ How example.org is doing                       
+ ● example.org (vps1)                           
+   Debian GNU/Linux 12 (bookworm)               
+   kernel 6.1.0-26-amd64  ·  Docker 27.3.1      
+   up 3d 8h                                     
+ ● live · every 5s · last at 00:00:00           
+ CPU  ·  tab next  ·  esc all panels            
+ ╭────────────────────────────────────────────╮ 
+ │ CPU                                        │ 
+ │ 30%  load 1.20 on 4 cores                  │ 
+ │ █████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ 
+ ╰────────────────────────────────────────────╯ 
+ ╭────────────────────────────────────────────╮ 
+ │ Heaviest  containers use 5% of 4 cores     │ 
+ │                                mem     cpu │ 
+ │ synapse         ██████████    7.6%   4.10% │ 
+ │ postgres        ████░░░░░░    2.7%   0.80% │ 
+   ↓ 7 more lines · ↑↓ scroll                   
+    ‹ all panels            ≡ menu          ⋯  
