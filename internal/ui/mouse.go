@@ -214,6 +214,11 @@ func (a *App) tap(ids []string) (tea.Model, tea.Cmd) {
 			cycleTheme()
 			return a, nil
 		}
+		if n, ok := strings.CutPrefix(id, "tab:"); ok && !a.gotoOpen && !a.menuOpen && !a.sheetOpen {
+			if i, _ := strconv.Atoi(n); i < len(a.tabs) {
+				return a, a.jump(a.index(a.tabs[i]))
+			}
+		}
 		if n, ok := strings.CutPrefix(id, "goto:"); ok && a.gotoOpen {
 			a.gotoSel, _ = strconv.Atoi(n)
 			return a.gotoKey(tea.KeyPressMsg{Code: tea.KeyEnter})

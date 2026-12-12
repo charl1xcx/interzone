@@ -63,6 +63,7 @@ type App struct {
 	menuOpen      bool                 // the compact layout shows the menu
 	sheetOpen     bool                 // the compact layout lists every key (⋯)
 	gotoOpen      bool                 // ctrl+k's go-to box is up (goto.go)
+	tabs          []string             // Manage screens opened, by name (tabs.go)
 	gotoIn        textinput.Model
 	gotoSel       int
 	menuTop       int    // how far the compact menu is scrolled
@@ -191,6 +192,7 @@ func (a *App) jump(n int) tea.Cmd {
 	}
 	was := a.section()
 	a.step = n
+	a.noteTab()
 	if sec := a.section(); sec != was {
 		a.openSection(sec)
 	}
@@ -292,6 +294,9 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.String() == "ctrl+k" {
 			a.openGoto()
 			return a, nil
+		}
+		if cmd, ok := a.tabKey(m.String()); ok && !a.sheetOpen {
+			return a, cmd
 		}
 		if a.sheetOpen {
 			a.sheetOpen = false
@@ -475,6 +480,9 @@ func (a *App) frame() (out string) {
 		title = a.healthSentence()
 	}
 	contentH := max(3, bodyH-2*padY-2)
+	if tabs := a.tabStrip(inner); tabs != "" && !a.gotoOpen && !a.sheetOpen {
+		title, contentH = tabs+"\n\n"+title, max(3, contentH-2)
+	}
 	var content string
 	if a.gotoOpen {
 		title, content = sTitle.Render("Go to")+sMuted.Render("  enter goes · esc closes"), a.gotoView(inner, contentH)

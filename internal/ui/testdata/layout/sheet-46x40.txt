@@ -14,6 +14,10 @@
                                               
    ctrl+g   simple or advanced mode           
                                               
+   alt+1…9  go to a tab                       
+                                              
+   ctrl+w   close the tab                     
+                                              
    ctrl+l   layout: auto (compact)            
                                               
    ctrl+y   theme: interzone                  
@@ -21,10 +25,6 @@
    q        quit, when not typing             
                                               
    ctrl+c   quit                              
-                                              
-                                              
-                                              
-                                              
                                               
                                               
                                               
