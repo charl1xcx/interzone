@@ -100,7 +100,7 @@ func (s *fedScreen) keys() [][2]string {
 	if s.retryable() {
 		keys = append(keys, [2]string{"t", "try again now"})
 	}
-	return append(append(keys, [2]string{"r", "reload"}), fxKeys()...)
+	return append(append(keys, [2]string{"r", "reload"}), fxKeys("Federations")...)
 }
 
 func (s *fedScreen) enter(c *config.Config) tea.Cmd {
@@ -328,6 +328,8 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		}
 	case "1", "2", "3", "4":
 		fxKey(k.String())
+	case "w":
+		worldKey("Federations")
 	case "r":
 		if !s.busy {
 			return s.reload()
@@ -367,7 +369,7 @@ func (s *fedScreen) view(w, h int) string {
 	for name, n := range s.live.rpm(s.fedKey) {
 		rates[name] = peerRate{in: rpmRate(n)}
 	}
-	sc := mapScene{st: st, rates: rates, ripples: s.live.ripples, phase: livePhase(), big: true, fed: "servers it federates with", fx: mapEffects()}
+	sc := mapScene{st: st, rates: rates, ripples: s.live.ripples, phase: livePhase(), big: true, fed: "servers it federates with", fx: mapEffects(), world: mapWorld("Federations")}
 	join := func(l []string) string { return strings.Join(l, "\n") }
 	if w >= 100 && !s.narrow {
 		sw := clampInt(w*40/100, 40, 60)
@@ -382,6 +384,9 @@ func (s *fedScreen) view(w, h int) string {
 		return join(mapRows)
 	}
 	mh := clampInt(h/3, 9, 18)
+	if sc.world {
+		mh = worldHeight(w, h)
+	}
 	return join(swarmMap(sc, w, mh)) + "\n\n" + join(s.side(rows, w, h-mh-1, foot))
 }
 
@@ -403,7 +408,7 @@ func (s *fedScreen) side(rows []deploy.FedServer, w, h int, foot string) []strin
 		sTitle.Render(plural(len(rows), "server")) + sMuted.Render(fmt.Sprintf(" of %d", len(s.fed.Servers))) + "   " + search,
 		chip("s", "status", fedStatuses[s.status]) + "  " + chip("c", "country", s.country),
 		chip("v", "software", s.software) + "  " + mark("key:o", keyChip("o")+sMuted.Render(" by ")+sAccent.Render(fedSorts[s.sortBy])),
-		fxChips(),
+		fxChips("Federations"),
 		"",
 	}
 	for i := range head {

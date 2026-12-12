@@ -4,6 +4,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -66,8 +67,53 @@ func fxKey(k string) bool {
 	return true
 }
 
-// fxChips is the switches, the ones on lit.
-func fxChips() string {
+// worldMaps is which screens show the world map rather than Iran's,
+// remembered in map-world, a name a line.
+var worldMaps map[string]bool
+
+func worldFile() string { return filepath.Join(config.Dir(), "map-world") }
+
+func mapWorld(screen string) bool {
+	if worldMaps == nil {
+		worldMaps = map[string]bool{}
+		b, _ := os.ReadFile(worldFile())
+		for _, n := range strings.Fields(string(b)) {
+			worldMaps[n] = true
+		}
+	}
+	return worldMaps[screen]
+}
+
+// worldKey switches a screen's map between Iran and the world.
+func worldKey(screen string) {
+	worldMaps[screen] = !mapWorld(screen)
+	var on []string
+	for n, w := range worldMaps {
+		if w {
+			on = append(on, n)
+		}
+	}
+	slices.Sort(on)
+	_ = os.MkdirAll(config.Dir(), 0o700)
+	_ = os.WriteFile(worldFile(), []byte(strings.Join(on, "\n")+"\n"), 0o600)
+}
+
+// worldHeight is the rows a world map w wide needs, with its legend, up
+// to half of h.
+func worldHeight(w, h int) int {
+	return clampInt(int(float64(w)*(worldLatMax-worldLatMin)/720)+3, 9, max(9, h/2))
+}
+
+// worldLabel is what w switches to.
+func worldLabel(screen string) string {
+	if mapWorld(screen) {
+		return "Iran map"
+	}
+	return "world map"
+}
+
+// fxChips is the switches, the ones on lit, and the world map's.
+func fxChips(screen string) string {
 	on := mapEffects()
 	var out []string
 	for i, n := range fxNames {
@@ -78,11 +124,14 @@ func fxChips() string {
 		k := strconv.Itoa(i + 1)
 		out = append(out, mark("key:"+k, keyChip(k)+" "+st.Render(n)))
 	}
+	out = append(out, mark("key:w", keyChip("w")+" "+sMuted.Render(worldLabel(screen))))
 	return strings.Join(out, "  ")
 }
 
 // fxKeys are the switches for a screen's key list.
-func fxKeys() [][2]string { return [][2]string{{"1-4", "radar effects"}} }
+func fxKeys(screen string) [][2]string {
+	return [][2]string{{"w", worldLabel(screen)}, {"1-4", "radar effects"}}
+}
 
 const sweepSecs = 6.0 // one turn of the beam
 

@@ -50,7 +50,7 @@ func (s *liveScreen) keys() [][2]string {
 	if s.hide {
 		names = "show names"
 	}
-	return append([][2]string{{"n", names}, {"e", "Synapse's access log"}}, fxKeys()...)
+	return append([][2]string{{"n", names}, {"e", "Synapse's access log"}}, fxKeys("Live")...)
 }
 
 func (s *liveScreen) enter(c *config.Config) tea.Cmd {
@@ -143,6 +143,8 @@ func (s *liveScreen) update(msg tea.Msg) tea.Cmd {
 		s.hide = !s.hide
 	case "e":
 		s.confirm, s.info = true, ""
+	case "w":
+		worldKey("Live")
 	default:
 		fxKey(k.String())
 	}
@@ -162,7 +164,7 @@ func (s *liveScreen) view(w, h int) string {
 			rates[s.shown(u.id)] = peerRate{in: rpmRate(u.rpm)}
 		}
 	}
-	sc := mapScene{st: st, rates: rates, ripples: s.live.ripples, phase: livePhase(), big: true, fed: "people, where they last connected from", fx: mapEffects(), names: !s.hide}
+	sc := mapScene{st: st, rates: rates, ripples: s.live.ripples, phase: livePhase(), big: true, fed: "people, where they last connected from", fx: mapEffects(), names: !s.hide, world: mapWorld("Live")}
 	join := func(l []string) string { return strings.Join(l, "\n") }
 	if w >= 100 {
 		sw := clampInt(w*36/100, 38, 56)
@@ -177,6 +179,9 @@ func (s *liveScreen) view(w, h int) string {
 		return join(rows)
 	}
 	mh := clampInt(h/2, 9, 18)
+	if sc.world {
+		mh = worldHeight(w, h)
+	}
 	return join(swarmMap(sc, w, mh)) + "\n\n" + join(s.side(users, w, h-mh-1))
 }
 
@@ -205,7 +210,7 @@ func (s *liveScreen) side(users []liveUser, w, h int) []string {
 	out = append(out, strings.Split(sMuted.Width(w).Render(src), "\n")...)
 	out = append(out,
 		mark("key:n", keyChip("n")+" "+sMuted.Render(names))+"  "+mark("key:e", keyChip("e")+" "+sMuted.Render("access log")),
-		fxChips(), "")
+		fxChips("Live"), "")
 	for i := range out {
 		out[i] = truncate(out[i], w)
 	}

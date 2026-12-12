@@ -3,11 +3,11 @@
 │ ▸ Setup                ││                                                                                            │
 │                        ││   Servers example.org federates with                                                       │
 │ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││   ⠁⠁⠁⠁⠁⠑⠁⠁⠁⠁⠁⢁⠁⠁⠁⠁⠁⠉⠁⠁⠁⠁⣳⢉⠁⠁⠁⠁⠁⠁▴NL⡁⠁⠹⣿⢷Tabriz⠁⣅⠁⡹⢁⠝⡱⣁⣋⢵⡝⢣⣉⠇⠩⡁⡃⠡⠩⠁⡃⡑⡉⠡⠡⠡⠡⡑⠁⠃⢃⢁⢁⡅⡁⡁⡁⠥⠡⠥⠡⠡   │
-│   @ Users              ││        ⠠           ⠐    ⠈⠧⢄⡠⢄⣀⠠⢴⡤[▴]⠿⣚FI▴●]⣬TehranMashhad⣻⢸⢼⠶⠮⡄⠅⠅⠅⣒⢐⣐⢐⡂⣁⡁⣁⢉⣈⢀⠄⠤⡄⠤⠠⠤⠠⠄⡤⠄⠤   │
-│   # Rooms              ││   ⠠◂US⠤⢤⠤⠤⠤⠤⠤⠬⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠬⠤⠤⠤⠤⠤⢬⡤DE⠬⠤⠤⢤⣿⣿⣽⣿◆you⢿⢿⣮⡾⠿⠿⠵⠯⠮⠥⢭⡽⠭⢬⠭⠭⠧⠭⠥⠤⠥⠤⠤⠤⠤⠤⠥⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤JP▸⠤   │
-│ ▌ ⇄ Federations        ││              ⠐     ⢀     ⠐     ⢸⠔⣊⠅⡀ ⠈ ⠛⢵⠞⢧⣖⣰⢵⢇⡌⡻⠇Birjand⡎  ⠘⡦     ⠄     ⠄     ⠄     ⠄     │
-│   ◉ Live map           ││        ⠈     ⠠           ⠠    ⢀ ⠥⠂ ⠈⠑⢆⢐⠐⢼⡵⢿⣟⡍⢶⡌⠫⡮⣑⢮Zahedan  ⢴⠁    ⢀      ⡀     ⡀     ⡀     │
+│   ⌂ Overview           ││   ⠁⠁⠁⠁⠁⠑⠁⠁⠁⠁⠁⢁⠁⠁⠁⠁⠁⠉⠁⠁⠁⠁⣳⢉⠁⠁⠁⠁⠁⠁▴NL⠁⠁⠹⣿⢷Tabriz⠁⣅⠁⡹⢁⠝⡱⣁⣋⢵⡝⢣⣉⠇⠩⡁⡃⠡⠩⠁⡃⡑⡉⠡⠡⠡⠡⡑⠁⠃⢃⢁⢁⡅⡁⡁⡁⠥⠡⠥⠡⠡   │
+│   @ Users              ││        ⠠           ⠐    ⠈⠧⢄⡠⢄⣀⠠⢴⡤[▴]⢷⣚FI▴●]⣬TehranMashhad⣻⢸⢼⠶⠮⡄⠅⠅⠅⣒⢐⣐⢐⡂⣁⡁⣁⢉⣈⢀⠄⠤⡄⠤⠠⠤⠠⠄⡤⠄⠤   │
+│   # Rooms              ││   ⠠◂US⠤⢤⠤⠤⠤⠤⠤⠬⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠬⠤⠤⠤⠤⠤⢬⡤DE⠬⠤⠤⢤⣿⣿⣿⣿◆you⢿⢿⣮⡾⠿⠿⠵⠯⠮⠥⢭⡽⠭⢬⠭⠭⠧⠭⠥⠤⠥⠤⠤⠤⠤⠤⠥⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤JP▸⠤   │
+│ ▌ ⇄ Federations        ││              ⠐     ⢀     ⠐     ⢸⠔⣊⠅⡀ ⠈ ⠛⢵⠞⢧⣖⣸⢶⣇⡌⡻⠇Birjand⡎  ⠘⡦     ⠄     ⠄     ⠄     ⠄     │
+│   ◉ Live map           ││        ⠈     ⠠           ⠠    ⢀ ⠥⠂ ⠈⠑⢆⢐⠐⢼⡵⢿⣟⡍⢶⡌⠳⣌⣑⢮Zahedan  ⢴⠁    ⢀      ⡀     ⡀     ⡀     │
 │   ▦ Dashboard          ││   ⡀    ⠐      ⡀     ⠁     ⠠   ⠰⡌⠈    ⠄⠉⠉⠙⢆⠘⠯⣄⡆⡿⣶ ⡿▾AU    ⡠⠄⠎                               │
 │   ↻ What's new         ││         ⠄           ⠐      ⢀   ⠈⢄Persian Gulf⠙⢫⡿⠽⣧⣄⣞⢉⣁⡠⡀ ⠱⡄⠈      ⠁     ⠈     ⠈     ⠈      │
 │   ◷ Backups            ││   ◆ this server  ● servers it federates with  ⠒ requests to it                             │
@@ -16,7 +16,7 @@
 │   ↶ Roll back          ││   7 servers of 7    /  search                                                              │
 │   ✎ Fine-tune          ││    s  status any   c  country any                                                          │
 │   ⚒ Maintenance        ││    v  software any   o  by users                                                           │
-│   ⇢ Move server        ││    1  sweep   2  sonar   3  blips   4  grid                                                │
+│   ⇢ Move server        ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
 │   ▤ Servers            ││                                                                                            │
 │                        ││   ▌ ● matrix.example.de                                                        340 users   │
 │ ▸ Mirrors              ││     ● chat.example.nl                                                           61 users   │
@@ -33,4 +33,4 @@
 │ ◐ interzone  ctrl+y    ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- / search · s status · c country · v software · o sort · r reload · 1-4 radar effects · esc back · ? all keys           
+ / search · s status · c country · v software · o sort · r reload · w world map · 1-4 radar effects · ? all keys        

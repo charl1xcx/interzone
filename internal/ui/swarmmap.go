@@ -41,6 +41,10 @@ const (
 
 var mapKx = math.Cos(32.4 * math.Pi / 180) // a degree of longitude is shorter here
 
+// The world map (mapScene.world): every longitude, from 75°N to 56°S, a
+// degree of longitude as long as one of latitude.
+const worldLatMin, worldLatMax = -56.0, 75.0
+
 // Layers: a cell takes the colour of the highest one drawn into it.
 const (
 	layerGrid = iota + 1 // under the land: only the sea shows it
@@ -82,6 +86,7 @@ type mapScene struct {
 	fed     string     // what the dots are when they aren't IPFS peers; no guessed links then
 	fx      mapFX      // the radar effects that are on
 	names   bool       // label each spot with its busiest peer's ID, not its place
+	world   bool       // the whole world, not Iran and around it (big maps only)
 }
 
 type mapCell struct {
@@ -92,17 +97,24 @@ type mapCell struct {
 }
 
 type mapCanvas struct {
-	w, h    int // cells
-	cells   []mapCell
-	palette []lipgloss.Style
-	styles  map[string]int
-	scale   float64 // dots a degree (of latitude)
-	ox, oy  float64 // dot offset of mapLonMin, mapLatMax
+	w, h               int // cells
+	cells              []mapCell
+	palette            []lipgloss.Style
+	styles             map[string]int
+	scale              float64 // dots a degree (of latitude)
+	ox, oy             float64 // dot offset of lonMin, latMax
+	world              bool
+	lonMin, latMax, kx float64
 }
 
-func newMapCanvas(w, h int) *mapCanvas {
-	c := &mapCanvas{w: w, h: h, cells: make([]mapCell, w*h), styles: map[string]int{}}
+func newMapCanvas(w, h int, world bool) *mapCanvas {
+	c := &mapCanvas{w: w, h: h, cells: make([]mapCell, w*h), styles: map[string]int{}, world: world,
+		lonMin: mapLonMin, latMax: mapLatMax, kx: mapKx}
 	gw, gh := (mapLonMax-mapLonMin)*mapKx, mapLatMax-mapLatMin
+	if world {
+		c.lonMin, c.latMax, c.kx = -180, worldLatMax, 1
+		gw, gh = 360, worldLatMax-worldLatMin
+	}
 	c.scale = min(float64(2*w)/gw, float64(4*h)/gh)
 	c.ox = (float64(2*w) - gw*c.scale) / 2
 	c.oy = (float64(4*h) - gh*c.scale) / 2
@@ -148,11 +160,11 @@ func mix(a, b ac, t float64) ac {
 
 // project turns lon/lat into dot coordinates.
 func (c *mapCanvas) project(lon, lat float64) (float64, float64) {
-	return c.ox + (lon-mapLonMin)*mapKx*c.scale, c.oy + (mapLatMax-lat)*c.scale
+	return c.ox + (lon-c.lonMin)*c.kx*c.scale, c.oy + (c.latMax-lat)*c.scale
 }
 
 func (c *mapCanvas) unproject(x, y float64) (float64, float64) {
-	return mapLonMin + (x-c.ox)/c.scale/mapKx, mapLatMax - (y-c.oy)/c.scale
+	return c.lonMin + (x-c.ox)/c.scale/c.kx, c.latMax - (y-c.oy)/c.scale
 }
 
 var brailleBit = [4][2]uint8{{0x01, 0x08}, {0x02, 0x10}, {0x04, 0x20}, {0x40, 0x80}}
@@ -170,6 +182,31 @@ func (c *mapCanvas) dot(x, y, layer, style int) {
 
 func (c *mapCanvas) dotf(x, y float64, layer, style int) {
 	c.dot(int(math.Round(x)), int(math.Round(y)), layer, style)
+}
+
+// arc is the point t of the way along a link: straight on Iran's map, on
+// the world's bowed northward like a flight path, the same both ways.
+func (c *mapCanvas) arc(x0, y0, x1, y1, t float64) (float64, float64) {
+	x, y := x0+(x1-x0)*t, y0+(y1-y0)*t
+	if !c.world {
+		return x, y
+	}
+	dx, dy := x1-x0, y1-y0
+	nx, ny := -dy, dx // perpendicular, as long as the link
+	if ny > 0 || ny == 0 && nx < 0 {
+		nx, ny = -nx, -ny
+	}
+	bow := 0.18 * 4 * t * (1 - t) // most in the middle
+	return x + nx*bow, y + ny*bow
+}
+
+// curve draws a link along arc, every dot of it.
+func (c *mapCanvas) curve(x0, y0, x1, y1 float64, layer, style int) {
+	n := int(1.3*math.Hypot(x1-x0, y1-y0)) + 1
+	for i := 0; i <= n; i++ {
+		x, y := c.arc(x0, y0, x1, y1, float64(i)/float64(n))
+		c.dotf(x, y, layer, style)
+	}
 }
 
 // line draws from one dot to another, every step'th dot of it.
@@ -329,6 +366,12 @@ func (c *mapCanvas) edgePoint(x, y float64) (float64, float64, string) {
 // the edge toward its country.
 func (c *mapCanvas) place(p geo.Place, label string) *mapNode {
 	x, y := c.project(p.Lon, p.Lat)
+	if c.world && p.Country != "IR" { // abroad, at its country's middle
+		if label == "" {
+			label = p.Country
+		}
+		return &mapNode{x: x, y: y, label: label}
+	}
 	if p.Country == "IR" {
 		x, y = math.Round(x/2)*2+0.5, math.Round(y/4)*4+1.5 // the middle of its cell
 		if label == "" {
@@ -362,18 +405,18 @@ var land struct {
 
 // landCanvas is a canvas with the land drawn, which doesn't move: it is
 // drawn once for a size and theme and copied for each frame.
-func landCanvas(w, h int, big bool) *mapCanvas {
-	key := fmt.Sprint(w, h, big, cFaint, cMuted, cPurple, cPink, cMint)
+func landCanvas(w, h int, big, world bool) *mapCanvas {
+	key := fmt.Sprint(w, h, big, world, cFaint, cMuted, cPurple, cPink, cMint)
 	if land.key != key {
-		land.key, land.c = key, drawLand(w, h, big)
+		land.key, land.c = key, drawLand(w, h, big, world)
 	}
-	b := land.c
-	return &mapCanvas{w: b.w, h: b.h, cells: slices.Clone(b.cells), palette: slices.Clone(b.palette),
-		styles: maps.Clone(b.styles), scale: b.scale, ox: b.ox, oy: b.oy}
+	b := *land.c
+	b.cells, b.palette, b.styles = slices.Clone(b.cells), slices.Clone(b.palette), maps.Clone(b.styles)
+	return &b
 }
 
-func drawLand(w, h int, big bool) *mapCanvas {
-	c := newMapCanvas(w, h)
+func drawLand(w, h int, big, world bool) *mapCanvas {
+	c := newMapCanvas(w, h, world)
 	// The land: Iran filled with a light texture, its provinces, its
 	// neighbours, and its border coloured along the theme's ramp.
 	fill := c.style(cFaint, false)
@@ -392,7 +435,15 @@ func drawLand(w, h int, big bool) *mapCanvas {
 			c.line(x0, y0, x1, y1, step, layer, col(float64(i)/float64(len(r))))
 		}
 	}
-	if big {
+	if world { // every country faintly; Iran's own border below
+		coast := c.style(mix(cFaint, cMuted, 0.3), false)
+		for _, s := range geo.World {
+			if s.Country != "IR" {
+				ring(s.Ring, 1, layerNeighbour, func(float64) int { return coast })
+			}
+		}
+	}
+	if big && !world {
 		prov := c.style(mix(cFaint, cMuted, 0.25), false)
 		for _, p := range geo.Provinces {
 			ring(p.Ring, 2, layerProvince, func(float64) int { return prov })
@@ -400,6 +451,9 @@ func drawLand(w, h int, big bool) *mapCanvas {
 	}
 	neighbour := c.style(cFaint, false)
 	for _, s := range geo.Shapes {
+		if s.Country != "IR" && world {
+			continue
+		}
 		if s.Country == "IR" {
 			// The ramp goes there and back, so it has no seam.
 			ring(s.Ring, 1, layerBorder, func(t float64) int {
@@ -425,7 +479,7 @@ func swarmMap(sc mapScene, w, h int) []string {
 		gw, gh := (mapLonMax-mapLonMin)*mapKx, mapLatMax-mapLatMin
 		w = min(w, int(math.Ceil(float64(4*h)*gw/gh/2)))
 	}
-	c := landCanvas(w, h, sc.big)
+	c := landCanvas(w, h, sc.big, sc.world && sc.big)
 	st := sc.st
 	breath := (1 + math.Sin(sc.phase*2*math.Pi/3)) / 2 // 0 to 1, every 3 seconds
 
@@ -519,7 +573,7 @@ func swarmMap(sc mapScene, w, h int) []string {
 	}
 
 	// Cities, faint, under everything that matters.
-	if sc.big {
+	if sc.big && !c.world {
 		city := c.style(cMuted, false)
 		for _, l := range geo.Cities {
 			x, y := c.project(l.Lon, l.Lat)
@@ -562,7 +616,7 @@ func swarmMap(sc mapScene, w, h int) []string {
 			shine *= 0.75 + 0.25*math.Sin(sc.phase*4+n.x/7)
 			layer, style = layerLive, c.style(mix(cPurple, cText, shine), shine > 0.5)
 		}
-		c.line(self.x, self.y, n.x, n.y, 1, layer, style)
+		c.curve(self.x, self.y, n.x, n.y, layer, style)
 		comets := func(rate float64, fromX, fromY, toX, toY float64, layer int, col ac) {
 			if rate <= 0 {
 				return
@@ -580,7 +634,8 @@ func swarmMap(sc mapScene, w, h int) []string {
 						continue
 					}
 					style := c.style(mix(col, cFaint, float64(j)/float64(tail+1)), j == 0)
-					c.dotf(fromX+(toX-fromX)*tt, fromY+(toY-fromY)*tt, layer, style)
+					x, y := c.arc(fromX, fromY, toX, toY, tt)
+					c.dotf(x, y, layer, style)
 				}
 			}
 		}
@@ -661,7 +716,7 @@ func swarmMap(sc mapScene, w, h int) []string {
 		c.label(cx, cy, text, layerPulseOut, label)
 	}
 	c.label(sx, sy, self.label, layerPulseOut, me)
-	if sc.big {
+	if sc.big && !c.world {
 		cityText := c.style(mix(cMuted, cFaint, 0.4), false)
 		for _, l := range geo.Cities {
 			x, y := c.project(l.Lon, l.Lat)

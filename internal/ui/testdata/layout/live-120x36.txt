@@ -4,10 +4,10 @@
 │                        ││   Who's using example.org, live                                                            │
 │ ▾ Manage example.org   ││                                                                                            │
 │   ⌂ Overview           ││   ⠁⠁⠁⠁⠁⠁⠁⢥⡅⠁⠁⠅⠁⠁⠁⠁⠁⠉⠁⠁⠁⠁⠁⠅⠁⠁⠁⠁⠁⠁⢩⢗⡭⣥⣣⣗⡅⡭Caspian Sea⠇⠡⡃⠡⠁⠍⢧⡁⠣⠁⡑⠁⡕⠽⡫⠡⠁⠍⠑⡁⢡⠩⠁⠅⠅⠑⠑⠃⡁⢉⢁⢁⠡⠣⠁⠅⠃   │
-│   @ Users              ││       ⠐  ⠼⢃ ⢀     ⠈    [▴]⠤⣀⣀  ⠁⢘⡦⡇⠍Tabriz⠈  ⡇⢅⡥⡼⢤⣜⣐⡁⠊⢄⠁⢢ ⠎⠨⡢⣆⠥⢸⠅⡂⣐⡘⣤⠡⠠⠠⡐ ⠂⢂⢁⢁⡅⡀⡀⡀⠤⠠⠤⠠⠠⠂   │
-│   # Rooms              ││       ⠠   ⠱⢤⠠  ⠤⢀ ⠐⢀⠄⡀@tom⡀⠤⠒⢋⠛⠓⠲⢻⡦⡴⣤⣊⠖[●]⢈⣠⡴Sari⣥⣾⡍⡞Mashhad⠸⠔⠗⠿⠕⣚⢘⣐⢓⡦⣯⡧⣗⢭⣈⢀⠄⠤⡄⠤⠠⠤⠠⠄⡤⠄⠤⠐   │
-│   ⇄ Federations        ││    ⠠ ⠠⢀⠠ ⠠ ⠠⠈⠩⠈⠠ ⠱⠡⠡ ⠸⠊⢠⣈⣠⣀⣠⣈⣦⣠⣠⣀⠤⠷⣶⠬⣼⠽⣯⠽⣿◆you⠿⠿⢮⣿⠮⠾⠽⠯⢾⠧⣭⠵⠿⠭⠭⠬⠥⠭⠥⠤⠥⠤⢧⠤⠤⠤⠥⠤⠶⢦⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤   │
-│ ▌ ◉ Live map           ││    ◂@ana⠒⠒⠒⠒⠒⠊⠉⠈⠉⠁⢉⠉⠉⠉⣻⠁⠐  ⡠⠴ ⢀   ⣾⢉⢮⠿⣕⣛⠮⢳Qom⠤⠤⠤⠍⡐⠅⠠⡤⡀⡾     ⠄     ⡄⣰⠁  ⢴⡖⠒⠐⠂  ⠄     ⠄      │
+│   @ Users              ││       ⠐  ⠼⢃ ⢀     ⠈    [▴]⢄⣀⣀  ⠁⢘⡦⡇⠍Tabriz⠈  ⡇⢅⡥⡼⢤⣜⣐⡁⠊⢄⠁⢢ ⠎⠨⡢⣆⠥⢸⠅⡂⣐⡘⣤⠡⠠⠠⡐ ⠂⢂⢁⢁⡅⡀⡀⡀⠤⠠⠤⠠⠠⠂   │
+│   # Rooms              ││       ⠠   ⠱⢤⠠  ⠤⢀ ⠐⢀⠄⡀@tom⡀⠤⠒⢋⠛⠒⠲⢻⡦⣔⣤⣊⠖[●]⢈⣠⡴Sari⣥⣾⡍⡞Mashhad⠸⠔⠗⠿⠕⣚⢘⣐⢓⡦⣯⡧⣗⢭⣈⢀⠄⠤⡄⠤⠠⠤⠠⠄⡤⠄⠤⠐   │
+│   ⇄ Federations        ││    ⠠ ⠠⢀⠠ ⠠ ⠠⠈⠩⠈⠠ ⠱⠡⠡ ⠸⠊⣠⣈⣠⣀⣠⣈⣦⣠⣠⣠⠤⠷⣶⠬⣼⠽⣯⠾⣿◆you⠿⠿⢮⣿⠮⠾⠽⠯⢾⠧⣭⠵⠿⠭⠭⠬⠥⠭⠥⠤⠥⠤⢧⠤⠤⠤⠥⠤⠶⢦⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤   │
+│ ▌ ◉ Live map           ││    ◂@ana⠒⠒⠒⠒⠒⠋⠉⠉⠉⠉⢉⠉⠉⠉⣻⠁⠐  ⡠⠴ ⢀   ⣾⢉⢮⠿⣕⣛⠮⢳Qom⠤⠤⠤⠍⡐⠅⠠⡤⡀⡾     ⠄     ⡄⣰⠁  ⢴⡖⠒⠐⠂  ⠄     ⠄      │
 │   ▦ Dashboard          ││       ⠈     ⠠        ⢰⠁⢀⡠⢲⠉       ⠈⢧⡁⢴⠜⣭⣅⡄⢈Isfahan⢡⡌⠄Birjand     ⢠⠘    ⠘⣄     ⡀     ⡀      │
 │   ↻ What's new         ││       ⠐      ⡀     ⠁  ⠈⡡⠄⠲⠓⠒⢄⡀ ⠈    ⠌⡣⢄Ahvaz⣇ Yazd⠤⡁⠄ ⣎⣀      ⡀⣀⠤⠜      ⠜⠁                 │
 │   ◷ Backups            ││        ⠄           ⠐   ⢈⠦ ⢀  ⠈⠐⢄⠈ ⠐ ⢀⣩⣤⣄⣓⣼⠟⠄ ⢦⠇⠌ ⠤Kerman  ⠈  ⢰   ⠁    ⢀⣨⠉    ⠈     ⠈       │
@@ -21,7 +21,7 @@
 │                        ││   3 active of 6 this week · 154 requests a minute                                          │
 │ ▸ Mirrors              ││   who's who guessed from nginx's log and the addresses Synapse saw them at                 │
 │                        ││    n  hide names   e  access log                                                           │
-│ ▸ Test                 ││    1  sweep   2  sonar   3  blips   4  grid                                                │
+│ ▸ Test                 ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
 │                        ││                                                                                            │
 │ ▸ Host                 ││   ● @sara                                                                120/min  Tehran   │
 │                        ││   ● @reza                                                                 30/min  Tehran   │
@@ -33,4 +33,4 @@
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- n hide names   ·   e Synapse's access log   ·   1-4 radar effects   ·   esc back   ·   ? all keys   ·   ctrl+c quit    
+ n hide names · e Synapse's access log · w world map · 1-4 radar effects · esc back · ? all keys · ctrl+c quit          

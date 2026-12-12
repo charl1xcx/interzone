@@ -1,10 +1,10 @@
  ◢◤ ◆ Manage › Federations                      
  Servers example.org federates with             
- ⠁⠁⣳⢉⠁⠁⠁⠁⠁⠁▴NL⡁⠁⠹⣿⢷Tabriz⠁⣅⠁⡹⢁⠝⡱⣁⣋⢵⡝⢣⣉⠇⠩⡁⡃⠡⠩⠁⡃⡑ 
-   ⠈⠧⢄⡠⢄⣀⠠⢴⡤[▴]⠿⣚FI▴●]⣬TehranMashhad⣻⢸⢼⠶⠮⡄⠅⠅⠅⣒⢐ 
- ⠠◂US⠤⠤⠤⠤⠤⢬⡤DE⠬⠤⠤⢤⣿⣿⣽⣿◆you⢿⢿⣮⣾⣿⣿⣵⣯⠮⠥⢭⡽⠭⢬⠭⠭⠧⠭⠥⠤⠥ 
-    ⠐     ⢸⠔⣊⠅⡀ ⠈ ⠛⢵⠞⢧⣖⣰⢵⢇⡌⡻⠇⠫    ⠍⣉⡏⠉⠉⠙⡶⠒⠒JP▸⠄ 
-    ⠠    ⢀ ⠥⠂ ⠈⠑⢆⢐⠐⢼⡵⢿⣟⡍⢶⡌⠫⡮⣑⢮Zahedan  ⢴⠁    ⢀  
+ ⠁⠁⣳⢉⠁⠁⠁⠁⠁⠁▴NL⠁⠁⠹⣿⢷Tabriz⠁⣅⠁⡹⢁⠝⡱⣁⣋⢵⡝⢣⣉⠇⠩⡁⡃⠡⠩⠁⡃⡑ 
+   ⠈⠧⢄⡠⢄⣀⠠⢴⡤[▴]⢷⣚FI▴●]⣬TehranMashhad⣻⢸⢼⠶⠮⡄⠅⠅⠅⣒⢐ 
+ ⠠◂US⠤⠤⠤⠤⠤⢬⡤DE⠬⠤⠤⢤⣿⣿⣿⣿◆you⢿⢿⣮⣾⣿⣿⣵⣯⠮⠥⢭⡽⠭⢬⠭⠭⠧⠭⠥⠤⠥ 
+    ⠐     ⢸⠔⣊⠅⡀ ⠈ ⠛⢵⠞⢧⣖⣸⢶⣇⡌⡻⠇⠫    ⠍⣉⡏⠉⠉⠙⡶⠒⠒JP▸⠄ 
+    ⠠    ⢀ ⠥⠂ ⠈⠑⢆⢐⠐⢼⡵⢿⣟⡍⢶⡌⠳⣌⣑⢮Zahedan  ⢴⠁    ⢀  
      ⠠   ⠰⡌⠈    ⠄⠉⠉⠙⢆⠘⠯⣄⡆⡿⣶ ⡿▾AU    ⡠⠄⠎         
       ⢀   ⠈⢄Persian Gulf⠙⢫⡿⠽⣧⣄⣞⢉⣁⡠⡀ ⠱⡄⠈      ⠁  
  ◆ this server  ● servers it federates with  ⠒… 
@@ -13,7 +13,7 @@
  7 servers of 7    /  search                    
   s  status any   c  country any                
   v  software any   o  by users                 
-  1  sweep   2  sonar   3  blips   4  grid      
+  1  sweep   2  sonar   3  blips   4  grid   w… 
                                                 
  ▌ ● matrix.example.de                340 users 
    ● chat.example.nl                   61 users 

@@ -44,6 +44,7 @@ func demoApp(t *testing.T, w, h int) *App {
 	t.Setenv("XDG_DATA_HOME", "/home/demo/.local/share")
 	t.Setenv("INTERZONE_SERVER", "")
 	lipgloss.SetColorProfile(termenv.Ascii)
+	fxState.loaded, worldMaps = false, nil // read again, from the new config directory
 
 	cfg := config.Default()
 	cfg.Domain = "example.org"
@@ -101,6 +102,7 @@ func TestLayout(t *testing.T) {
 		{"rooms", openRooms},
 		{"federations", openFederations},
 		{"live", openLive},
+		{"federations-world", func(a *App) { openFederations(a); worldKey("Federations") }},
 		{"test", openTest},
 		{"host", func(a *App) {
 			a.jump(a.index("Host"))

@@ -223,7 +223,7 @@ func (s *hostScreen) keys() [][2]string {
 		return [][2]string{{"enter", "pick"}, {"↑↓", "choose"}, {"esc", "cancel"}}
 	}
 	if s.mapMode() {
-		return append([][2]string{{"l", "where this node is"}, {"s", "set up hosting elsewhere"}}, fxKeys()...)
+		return append([][2]string{{"l", "where this node is"}, {"s", "set up hosting elsewhere"}}, fxKeys("Host")...)
 	}
 	back := [][2]string{}
 	if localMirror.Load() {
@@ -425,6 +425,10 @@ func (s *hostScreen) update(msg tea.Msg) tea.Cmd {
 				return s.placeKey(m)
 			}
 			if fxKey(m.String()) {
+				return nil
+			}
+			if m.String() == "w" {
+				worldKey("Host")
 				return nil
 			}
 			if m.String() == "l" {

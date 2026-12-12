@@ -4,10 +4,10 @@
  ⠁⢁⠁⠁⠉⣉⠧⣯⡝⡥⢁⡣⣅⠁Caspian Sea⠁⠁⣁⠁⠁⡁⠁⡑⠁⡙⠁⡉⡁⠣⡑⢁⠉⠑⡁ 
  ⢀    ⢙⡀⠽⠚⠿⠿⡥⠻Ardabil  ⡇   ⠄⡀⢀⢐ ⠠ ⠐ ⠂⠄⡀⠁⠌⠒⡦⡰  
  [◂]⣀⡀⠐⡄⣭⠄TabrizRasht⠠ ⢱⣀⡔⢉⠭⠎⠵⠲⡤⢅⠌⢄⠁⠢⠠⡐ ⠅⠐⡀⠩⢌ 
- @tom⠉⠙⢻⡮⢵⣖⣶⡌⡈⠽⡮⡄⠕⠦⢤⡠⠤Sari⢄⠿⣔⡃⠾⢆⠅⢫Mashhad ⡎⡙⣈ 
+ @tom⠉⠑⢻⡬⢕⣖⣶⡌⡈⠽⡮⡄⠕⠦⢤⡠⠤Sari⢄⠿⣔⡃⠾⢆⠅⢫Mashhad ⡎⡙⣈ 
  ⠸    ⠐ ⠑⢤⠄⠍⢑⡷⡤⣎[●]Tehran⢕⢅⡮⡏⡆⡙⡜⡅⣥⢘⢜⣷⢨⠄⡥⠗⠇⣓⢐⣐ 
- ⡎⠄ ⠄ ⠤ ⢄⡞⠥⠔⢷⡇⢄⣺⣄⡽⣽◆you⠿⠿⠾⢾⠾⠿⡵⠯⠬⠧⠭⠥⣭⠯⠭⠭⠥⠭⠥⠤⠤⠤ 
-      ⢀⣀⣘⣦⠦⡼⠟⢞⠻⣧⣀⡥⠞⠄ ⠭⠉⠍⠈⠍⡏⠄⠐⣄ ⢔⡆⠕⠰⣍  ⠠     ⠠ 
+ ⡎⠄ ⠄ ⠤ ⢄⡞⠥⠔⢷⡇⢄⣺⣌⡽⣿◆you⠿⠿⠾⢾⠾⠿⡵⠯⠬⠧⠭⠥⣭⠯⠭⠭⠥⠭⠥⠤⠤⠤ 
+      ⢀⣀⣘⣦⠦⡾⠟⢝⠻⣧⣀⡥⠞⠄ ⠭⠉⠍⠈⠍⡏⠄⠐⣄ ⢔⡆⠕⠰⣍  ⠠     ⠠ 
   ◂@ana  ⠸⠇⣀⠦⡆⠖⣴⣆⡀⡄⢈Isfahan ⠄ ⢦⡆⠤Birjand    ⢀ 
  ⡁     ⠈   ⠈⢳⠄⠁⠄⠱⡆⢑⢬⣀⣼⡀⠄⠌Yazd⠄⡐⠅ ⠄ ⢼          
  ⠘⠒⢄    ⠈  ⠐⠨⡄⠅Ahvaz⠄ ⠔⡀⡤⠔⠔⠂⠄ ⠅⠉⠖⡀⠤⡨⢍⠅      ⠁ 
@@ -24,7 +24,7 @@
  who's who guessed from nginx's log and the   
  addresses Synapse saw them at                
   n  hide names   e  access log               
-  1  sweep   2  sonar   3  blips   4  grid    
+  1  sweep   2  sonar   3  blips   4  grid  … 
                                               
  ● @sara                      120/min  Tehran 
  ● @reza                       30/min  Tehran 

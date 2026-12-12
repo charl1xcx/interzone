@@ -1,8 +1,8 @@
  ◢◤ ◆ Manage › Live                             
  Who's using example.org, live                  
  ⠁⠁⣳⢉⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠹⣿⢷Tabriz⠁⣅⠁⡹⢁⠝⡱⣁⣋⢵⡝⢣⣉⠇⠩⡁⡃⠡⠩⠁⡃⡑ 
-   ⠈⠧⢄⡠⢄⣀⠠⢴⡤[▴]⠶⣘⣿⣼[●]⣬TehranMashhad⣻⢸⢼⠶⠮⡄⠅⠅⠅⣒⢐ 
- ⠠◂@ana⠤⠤⠤⢬@tom⠤⠤⢤⣿⣿⣽⣿◆you⢿⢿⣮⡾⠿⠿⠵⠯⠮⠥⢭⡽⠭⢬⠭⠭⠧⠭⠥⠤⠥ 
+   ⠈⠧⢄⡠⢄⣀⠠⢴⡤[▴]⢖⣘⣿⣼[●]⣬TehranMashhad⣻⢸⢼⠶⠮⡄⠅⠅⠅⣒⢐ 
+ ⠠◂@ana⠤⠤⠤⢬@tom⠤⠤⢤⣿⣿⣿⣿◆you⢿⢿⣮⡾⠿⠿⠵⠯⠮⠥⢭⡽⠭⢬⠭⠭⠧⠭⠥⠤⠥ 
     ⠐     ⢸⠔⣊⠅⡀ ⠈ ⠛⢵⠞⢧⣖Isfahan    ⠄⣀⡎  ⠘⡦     ⠄ 
     ⠠    ⢀ ⠥⠂ ⠈⠑⢆⢐⠐⢼⡵⢿⣟⡍ShirazZahedan  ⢴⠁    ⢀  
      ⠠   ⠰⡌⠈    ⠄⠉⠉⠙⢆⠘⠯⣄⡆⡿Bandar Abbas⠎         
@@ -14,7 +14,7 @@
  who's who guessed from nginx's log and the     
  addresses Synapse saw them at                  
   n  hide names   e  access log                 
-  1  sweep   2  sonar   3  blips   4  grid      
+  1  sweep   2  sonar   3  blips   4  grid   w… 
                                                 
    … 6 more                                     
        ‹ back               ≡ menu          ⋯  

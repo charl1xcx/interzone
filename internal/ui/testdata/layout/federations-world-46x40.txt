@@ -1,0 +1,40 @@
+ ◢◤ ◆ Manage › Federations                    
+ Servers example.org federates with           
+                                              
+ ⣁⢁⡁⣁⡁⣉⣡⣵⣷⣷⣿⣿⣿⣻⡫⣍⡉⠉⠉⣽⠋⠁⠃⠑⢗⣓⣁⠱⢳⣥⣥⣁⡥⠻⠷⠧⠅⢧⣡⣧⢥⢁⢍⣅ 
+ ⠉⠻⣿⠴⠎⢥⡄ ⠉⠉⢹⢟⣻⢻⣯⡼⠶⠓⠛⠛NL●●]●FI⠉⢈⣈⣁⠅⠁⡸⢀⢜⣐⣁⣪⢤⣷⣮⠖ 
+     ⠐ ⠉⠏⠉⠁⠉●US⠟⠛⠐    ⣝DE⣿[●]⣿⣯⣴⣾⢟⣿⢽⢽⣻⣿●JP⡍⣡⢘ 
+  ⠠⢀⡠⠠⠠ ⠨⢷⡲⡜⣲⣮⡠ ⠠⠠⠠ ⠠⣴⢿⠁⢯⡛⡷⣿⡛◆you⣿⣿⣮⣾⣮⡾⠿⠯⠮⠥⠭⠥ 
+    ⠁⢀    ⠈⠙⠻⣮⣽⣥⣀⢀   ⢷⣶⣾⣺⣷⣧⣞⣿⡟⠁⠠⠡⡍⢨⣿⠿⣴⣷  ⠄    
+           ⠠ ⠿⣟⡉⠉⠓⢲⠄    ⢻⢷⣸⣿⡏⡈   ⠢⡀⠙⠾⢿⣿⣳⣶⣴⢤⡀  
+      ⠁     ⠠⠈⢸⠼⣧⡤⠎    ⠄⠸⣺⣺⡿⢹⠍ ⠂   ⠠ ⡔⠋⠻⡊⢣⡀⠺⠐ 
+      ⠐      ⢀⣾⡤⠟  ⠈ ⠐   ⠓⠊  ⠈       ⢓⠋⠙●AU⢀⣶ 
+       ⠠      ⠻⡕⠂ ⢀ ⠁⠈ ⠠     ⠈ ⠈   ⠠  ⠈ ⡀  ⠈⠉ 
+ ◆ this server  ● servers it federates with … 
+ IP locations by DB-IP.com · borders by Natu… 
+                                              
+ 7 servers of 7    /  search                  
+  s  status any   c  country any              
+  v  software any   o  by users               
+  1  sweep   2  sonar   3  blips   4  grid  … 
+                                              
+ ▌ ● matrix.example.de              340 users 
+   ● chat.example.nl                 61 users 
+   ● talk.example.ir                 25 users 
+   ● tuwunel.example.com             18 users 
+   ● home.example.fi                  3 users 
+   ● gone.example.jp                   1 user 
+   ● old.example.au                   0 users 
+                                              
+ ╭──────────────────────────────────────────╮ 
+ │ ●  matrix.example.de                     │ 
+ │ Sending   works                          │ 
+ │ Shares    12 rooms, 340 users of theirs  │ 
+ │ Runs      Synapse 1.142.0                │ 
+ │ To us     40 requests a minute           │ 
+ │ Address   5.9.10.1  DE                   │ 
+ ╰──────────────────────────────────────────╯ 
+                                              
+                                              
+                                              
+       ‹ back             ≡ menu          ⋯  

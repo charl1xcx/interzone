@@ -117,7 +117,11 @@ The short list is in the [README](../README.md).
   each switched with its number and remembered: `1` a sweeping beam that
   lights what it passes, `2` the sonar rings, `3` brackets locking onto
   new and busy contacts with a ripple where they appear, `4` range rings,
-  bearings and a drifting scanline.
+  bearings and a drifting scanline. `w` switches each of them, and
+  remembers it, between Iran's map and the whole world's (from 75°N to
+  56°S, Natural Earth's 1:110m countries): there servers and people abroad
+  sit in their country's middle, Iran's still in their town, and links
+  bow like flight paths, the comets following them.
   interzone won't set up a second node there: Host refuses, and an IPFS
   deploy to it uses the mirror's node.
 
