@@ -547,29 +547,10 @@ func swarmMap(sc mapScene, w, h int) []string {
 	if sc.fx&fxSweep != 0 {
 		c.radarSweep(self.x, self.y, sc.phase, nodes)
 	}
-	// The sonar: every 4 seconds a ping spreads from the node, a dotted
-	// ring fading as it grows; a peer lights up as it reaches it, and dims.
+	// The sonar: every 4 seconds a ping bursts from the node; a peer
+	// flashes as the ring reaches it.
 	if sc.big && sc.fx&fxSonar != 0 {
-		const every = 4.0
-		reach := math.Hypot(float64(2*w), float64(4*h)) * 0.6
-		frac := cycle(sc.phase, every)
-		rad := frac * reach                      // dots
-		for i, lag := range []float64{0, 2, 5} { // the ping, and fainter echoes behind it
-			r := rad - lag
-			if r <= 1 {
-				continue
-			}
-			col := c.style(mix(cPurple, cFaint, frac*0.8+float64(i)*0.15), i == 0 && frac < 0.4)
-			for a := 0.0; a < 2*math.Pi; a += 0.8 / r {
-				c.dotf(self.x+math.Cos(a)*r, self.y+math.Sin(a)*r, layerSonar, col)
-			}
-		}
-		for _, n := range nodes {
-			since := rad - math.Hypot(n.x-self.x, n.y-self.y) // dots since the ping passed
-			if since >= 0 {
-				n.lit = math.Max(n.lit, 1-since/(reach*0.3))
-			}
-		}
+		c.sonar(self.x, self.y, sc.phase, math.Hypot(float64(2*w), float64(4*h))*0.6, nodes)
 	}
 
 	// Cities, faint, under everything that matters.
@@ -659,8 +640,7 @@ func swarmMap(sc mapScene, w, h int) []string {
 			col = cRed
 		}
 		for ring := range 2 {
-			span := rippleSecs - float64(ring)*0.5
-			rad := ease((age-float64(ring)*0.5)/span) * span * 9 // dots
+			rad := 16 * rippleSpring.at(age-float64(ring)*0.5) // dots
 			if rad <= 0 {
 				continue
 			}

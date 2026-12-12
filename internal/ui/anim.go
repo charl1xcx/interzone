@@ -63,30 +63,66 @@ func flowBar(frac float64, w int, running bool) string {
 	return b.String() + sFaint.Render(strings.Repeat("░", w-n))
 }
 
-// Every motion moves on a Harmonica spring: springCurve is one going from 0
-// to 1, sampled once, and ease reads it, so a sweep, ping or trip starts
-// quick and settles. Drawing stays a function of the phase alone, and
-// frame 0 still the still picture.
-var springCurve = func() []float64 {
-	s := harmonica.NewSpring(harmonica.FPS(60), 6, 1)
-	pos, vel, out := 0.0, 0.0, []float64{0}
-	for range 600 {
+// Every motion moves on a Harmonica spring. A spring is one's step
+// response, sampled once: let go at 0 toward 1, where it is t seconds
+// later. Drawing stays a function of the phase alone, and frame 0 still the
+// still picture.
+type spring []float64
+
+const springFPS = 60
+
+// newSpring samples a Harmonica spring until it's within tol of rest.
+func newSpring(freq, damp, tol float64) spring {
+	s := harmonica.NewSpring(harmonica.FPS(springFPS), freq, damp)
+	pos, vel, out := 0.0, 0.0, spring{0}
+	for range 20 * springFPS {
 		pos, vel = s.Update(pos, vel, 1)
 		out = append(out, pos)
-		if 1-pos < 1e-2 && math.Abs(vel) < 1e-2 {
+		if math.Abs(1-pos) < tol && math.Abs(vel) < tol {
 			break
 		}
 	}
 	out[len(out)-1] = 1
 	return out
-}()
-
-// ease is t (0 to 1) along the spring.
-func ease(t float64) float64 {
-	t = min(1, max(0, t)) * float64(len(springCurve)-1)
-	i := min(int(t), len(springCurve)-2)
-	return springCurve[i] + (springCurve[i+1]-springCurve[i])*(t-float64(i))
 }
+
+// at is where the spring is t seconds after it's let go.
+func (s spring) at(t float64) float64 {
+	f := t * springFPS
+	if f <= 0 {
+		return 0
+	}
+	if f >= float64(len(s)-1) {
+		return 1
+	}
+	i := int(f)
+	return s[i] + (s[i+1]-s[i])*(f-float64(i))
+}
+
+// secs is how long the spring takes to settle.
+func (s spring) secs() float64 { return float64(len(s)-1) / springFPS }
+
+// steps is how far a spring has followed a target stepping up by one at
+// 0, every, 2*every…, t seconds in. A spring is linear, so the steps'
+// responses add up: the ones long settled count whole.
+func (s spring) steps(t, every float64) float64 {
+	if t < 0 {
+		return 0
+	}
+	n := math.Floor(t / every)
+	first := math.Max(0, n-math.Ceil(s.secs()/every))
+	sum := first
+	for k := first; k <= n; k++ {
+		sum += s.at(t - k*every)
+	}
+	return sum
+}
+
+// easeSpring is critically damped: no overshoot, for motion along a path.
+var easeSpring = newSpring(6, 1, 1e-2)
+
+// ease is t (0 to 1) along easeSpring, its settling stretched to fit.
+func ease(t float64) float64 { return easeSpring.at(min(1, max(0, t)) * easeSpring.secs()) }
 
 // cycle is how far through the current one of cycles every seconds long
 // phase is, on the spring.

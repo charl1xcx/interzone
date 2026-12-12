@@ -16,13 +16,17 @@ import (
 // Four, each switched on and off with its number on every map (Host,
 // Federations, the user map), remembered in map-fx:
 //
-//	1 sweep   a beam turning around this server, its afterglow fading;
-//	          what it passes over lights up
-//	2 sonar   rings spreading from this server
+//	1 sweep   a beam stepping bearing to bearing around this server, its
+//	          afterglow fading; what it passes over flashes and rings down
+//	2 sonar   rings bursting from this server, overshooting and settling
 //	3 blips   brackets snapping onto new and busy contacts, and a ping
 //	          ripple where they appear
 //	4 grid    range rings and bearings around this server, and a
-//	          scanline drifting down the map
+//	          scanline stepping down the map
+//
+// Every one moves on a Harmonica spring (anim.go) with its own stiffness
+// and damping, in real seconds, so it overshoots and settles as a mass on
+// a spring does.
 
 type mapFX uint8
 
@@ -133,7 +137,27 @@ func fxKeys(screen string) [][2]string {
 	return [][2]string{{"w", worldLabel(screen)}, {"1-4", "radar effects"}}
 }
 
-const sweepSecs = 6.0 // one turn of the beam
+const (
+	sweepSecs = 6.0 // one turn of the beam, in 8 steps
+	sonarSecs = 4.0 // a ping every 4 seconds
+	glowStep  = 0.02
+)
+
+var (
+	beamSpring   = newSpring(10, 0.42, 1e-3) // a servo: flicks to the next bearing, swings past, settles
+	flashSpring  = newSpring(6, 0.3, 1e-3)   // a contact's light: rings down after a kick
+	sonarSpring  = newSpring(2.6, 0.5, 1e-3) // a ping's ring: bursts out past its reach, falls back
+	scanSpring   = newSpring(7, 0.5, 1e-3)
+	snapSpring   = newSpring(12, 0.4, 1e-3) // brackets closing on a contact
+	rippleSpring = newSpring(4, 0.45, 1e-3)
+)
+
+// flash is how lit a contact is since seconds after it was swept: full,
+// then ringing down, dark past the swing and glowing once more.
+func flash(since float64) float64 { return max(0, 1-flashSpring.at(since)) }
+
+// beamAngle is the beam's bearing at phase.
+func beamAngle(phase float64) float64 { return beamSpring.steps(phase, sweepSecs/8) * math.Pi / 4 }
 
 // radarGrid draws range rings and bearings around x, y, and the scanline.
 func (c *mapCanvas) radarGrid(x, y, phase float64) {
@@ -153,7 +177,7 @@ func (c *mapCanvas) radarGrid(x, y, phase float64) {
 	}
 	// The scanline, a bright row and a fainter one above it.
 	rows := float64(4 * c.h)
-	sy := cycle(phase, 8) * rows // down the map every 8 seconds
+	sy := math.Mod(scanSpring.steps(phase, 1)*rows/8, rows) // an eighth of the map a second
 	for i, col := range []ac{mix(cMint, cFaint, 0.55), mix(cMint, cFaint, 0.8)} {
 		st := c.style(col, false)
 		for sx := 0; sx < 2*c.w; sx += 2 {
@@ -162,24 +186,58 @@ func (c *mapCanvas) radarGrid(x, y, phase float64) {
 	}
 }
 
-// radarSweep draws the beam from x, y, and lights the nodes it has just
-// passed over.
+// radarSweep draws the beam from x, y, its afterglow where it was over
+// the last second, and flashes the nodes it has crossed, swinging past
+// and back included.
 func (c *mapCanvas) radarSweep(x, y, phase float64, nodes []*mapNode) {
-	ang := cycle(phase, sweepSecs) * 2 * math.Pi
 	reach := math.Hypot(float64(2*c.w), float64(4*c.h))
-	const trail = 16
+	const trail, every = 20, 0.05
 	for k := trail - 1; k >= 0; k-- { // the faint end first, so the beam is on top
-		a := ang - float64(k)*0.045
+		a := beamAngle(phase - float64(k)*every)
 		st := c.style(mix(cMint, cFaint, float64(k)/trail), k == 0)
-		gap := 1.0 + float64(k)*0.4 // the afterglow thins out
+		gap := 1.0 + float64(k)*0.3 // the afterglow thins out
 		for r := 2.0; r < reach; r += gap {
 			c.dotf(x+math.Cos(a)*r, y+math.Sin(a)*r, layerSonar, st)
 		}
 	}
+	back := int(flashSpring.secs() / glowStep)
+	angles := make([]float64, back+1) // where the beam was, newest first
+	for j := range angles {
+		angles[j] = beamAngle(phase - float64(j)*glowStep)
+	}
 	for _, n := range nodes {
-		behind := math.Mod(ang-math.Atan2(n.y-y, n.x-x)+4*math.Pi, 2*math.Pi)
-		if behind < 1.2 {
-			n.lit = math.Max(n.lit, 1-behind/1.2)
+		b := math.Atan2(n.y-y, n.x-x)
+		side := func(a float64) bool { return math.Sin(a-b) >= 0 }
+		for j := 0; j < back && phase-float64(j+1)*glowStep >= 0; j++ {
+			if side(angles[j]) != side(angles[j+1]) && math.Cos(angles[j]-b) > 0 {
+				n.lit = math.Max(n.lit, flash(float64(j)*glowStep))
+				break
+			}
+		}
+	}
+}
+
+// sonar draws the latest ping's ring and its echoes from x, y out to
+// reach, and flashes the nodes the ring has reached.
+func (c *mapCanvas) sonar(x, y, phase, reach float64, nodes []*mapNode) {
+	age := phase - math.Floor(phase/sonarSecs)*sonarSecs
+	for i, lag := range []float64{0, 0.15, 0.4} { // the ping, and fainter echoes behind it
+		r := reach * sonarSpring.at(age-lag)
+		if r <= 1 {
+			continue
+		}
+		col := c.style(mix(cPurple, cFaint, min(1, age/sonarSecs*0.9+float64(i)*0.15)), i == 0 && age < 1.2)
+		for a := 0.0; a < 2*math.Pi; a += 0.8 / r {
+			c.dotf(x+math.Cos(a)*r, y+math.Sin(a)*r, layerSonar, col)
+		}
+	}
+	for _, n := range nodes {
+		d := math.Hypot(n.x-x, n.y-y)
+		for t := 0.0; t <= age; t += glowStep { // when the ring first reached it
+			if reach*sonarSpring.at(t) >= d {
+				n.lit = math.Max(n.lit, flash(age-t))
+				break
+			}
 		}
 	}
 }
@@ -188,8 +246,8 @@ func (c *mapCanvas) radarSweep(x, y, phase float64, nodes []*mapNode) {
 // (age seconds ago), closing in.
 func (c *mapCanvas) brackets(cx, cy int, age float64, style int) {
 	d := 1
-	if age >= 0 && age < 0.6 {
-		d += int(math.Round(2 * (1 - ease(age/0.6))))
+	if age >= 0 {
+		d = max(1, 1+int(math.Round(3*(1-snapSpring.at(age)))))
 	}
 	c.put(cx-d, cy, "[", layerPulseOut, style)
 	c.put(cx+d, cy, "]", layerPulseOut, style)
