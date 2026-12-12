@@ -211,7 +211,14 @@ SELECT c.room_id, c.created, coalesce(m.n, 0), coalesce(m.bytes, 0)
 FROM (SELECT room_id, min(origin_server_ts) AS created FROM events WHERE type = 'm.room.create' AND state_key = '' GROUP BY room_id) c
 LEFT JOIN (SELECT room_id, count(len) AS n, sum(len) AS bytes FROM media GROUP BY room_id) m USING (room_id)
 """, {"me": cfg["server_name"]})
-    out = {room: [created, [int(n), int(size)], 0] for room, created, n, size in cur.fetchall()}
+    out = {room: [created, [int(n), int(size)], 0, 0] for room, created, n, size in cur.fetchall()}
+    # When each room last had an event: its newest ones are its forward
+    # extremities, a handful a room, so this is quick.
+    cur.execute("""SELECT x.room_id, max(e.origin_server_ts) FROM event_forward_extremities x
+      JOIN events e USING (event_id) GROUP BY x.room_id""")
+    for room, ts in cur.fetchall():
+        if room in out:
+            out[room][3] = ts or 0
     # Each table with rooms in it (10 MB or more, which is most of the
     # database), split among them by their rows there: counting rows is
     # quick, where measuring each row took minutes, and the shares add up
@@ -300,12 +307,14 @@ def run(tok):
             stats = room_stats()
             for r in rooms:
                 if r["room_id"] in stats:
-                    r["created"], r["media"], r["data"] = stats[r["room_id"]]
+                    r["created"], r["media"], r["data"], r["active"] = stats[r["room_id"]]
         except Exception:
             pass  # the list without dates and media
         return {"rooms": rooms}
     if req["op"] == "federation":
         return federation(tok)
+    if req["op"] == "calls":
+        return {"results": [call(c["method"], c["path"], c.get("body"), token=tok) for c in req["calls"]]}
     if req["op"] == "call":
         return {"result": call(req["method"], req["path"], req.get("body"), token=tok)}
     call("PUT", "/_synapse/admin/v2/users/" + urllib.parse.quote(req["user"]), req["body"], token=tok)

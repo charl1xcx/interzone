@@ -46,3 +46,35 @@ func TestRoomsConfirmAndHistory(t *testing.T) {
 		t.Error("30 days didn't purge")
 	}
 }
+
+// f shows only rooms needing care; X deletes those none of yours are in,
+// once delete is typed.
+func TestRoomsCare(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	rs.update(runes("f"))
+	if len(rs.list) != 2 || rs.list[1].Name != "Old bridge portal" {
+		t.Fatalf("needing care: %v", rs.list)
+	}
+	rs.update(tea.KeyMsg{Type: tea.KeyDown})
+	if v := rs.view(120, 34); !strings.Contains(v, "none of your people are in it") || !strings.Contains(v, "quiet for") {
+		t.Errorf("the card doesn't say why:\n%s", v)
+	}
+	rs.update(runes("X"))
+	if rs.confirm != "abandoned" || !strings.Contains(rs.view(100, 30), "Delete the 1 room none of your people are in?") {
+		t.Fatalf("X: %q", rs.view(100, 30))
+	}
+	if cmd := rs.deleteRoom(); cmd != nil || rs.err == nil {
+		t.Error("deleted without the word")
+	}
+	rs.form.get("sure").input.SetValue("delete")
+	if cmd := rs.deleteRoom(); cmd == nil || rs.form != nil {
+		t.Error("typing delete didn't delete")
+	}
+	rs.busy = false
+	rs.update(runes("f"))
+	if len(rs.list) != 5 {
+		t.Errorf("f again shows all: %d", len(rs.list))
+	}
+}

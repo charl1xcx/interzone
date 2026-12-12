@@ -3,6 +3,7 @@ package ui
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -25,7 +26,7 @@ import (
 
 // roomSorts are what o steps through. Size is all a room takes on disk;
 // without it, rooms stay in Synapse's order (by state events).
-var roomSorts = []string{"size", "members", "newest", "media"}
+var roomSorts = []string{"size", "members", "newest", "media", "quietest"}
 
 type roomsMsg struct {
 	server string
@@ -47,11 +48,13 @@ func (roomOpMsg) owner() string { return "Rooms" }
 type roomsScreen struct {
 	cfg     *config.Config
 	server  string
-	list    []deploy.Room
+	all     []deploy.Room
+	list    []deploy.Room // all, or only those needing care
+	care    bool          // f: only rooms with problems
 	loaded  bool
 	cursor  int
 	form    *form  // how much history to delete
-	confirm string // "delete" or "block", for the room under the cursor
+	confirm string // "delete" or "block", for the room under the cursor; "abandoned" for X
 	narrow  bool
 	sortBy  int
 
@@ -77,6 +80,8 @@ func (s *roomsScreen) keys() [][2]string {
 	switch {
 	case s.form != nil && s.confirm == "delete":
 		return [][2]string{{"enter", "delete the room"}, {"esc", "cancel"}}
+	case s.form != nil && s.confirm == "abandoned":
+		return [][2]string{{"enter", "delete them"}, {"esc", "cancel"}}
 	case s.form != nil:
 		return [][2]string{{"enter", "delete history"}, {"esc", "cancel"}}
 	case s.confirm != "":
@@ -87,14 +92,30 @@ func (s *roomsScreen) keys() [][2]string {
 		keys = append(keys, [2]string{"b", map[bool]string{true: "unblock", false: "block"}[r.Blocked]},
 			[2]string{"h", "delete old history"}, [2]string{"x", "delete room"})
 	}
+	keys = append(keys, [2]string{"f", map[bool]string{true: "all rooms", false: "needing care"}[s.care]})
+	if len(s.abandoned()) > 0 {
+		keys = append(keys, [2]string{"X", "delete rooms none of yours are in"})
+	}
 	return append(keys, [2]string{"o", "sort"}, [2]string{"r", "reload"})
+}
+
+// abandoned are the rooms none of this server's people are in, which
+// only take space.
+func (s *roomsScreen) abandoned() []deploy.Room {
+	var out []deploy.Room
+	for _, r := range s.all {
+		if r.Local == 0 && !r.Blocked {
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 func (s *roomsScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
 	s.form, s.confirm, s.info = nil, "", ""
 	if srv := config.Active(); srv != s.server {
-		s.server, s.list, s.loaded, s.cursor = srv, nil, false, 0
+		s.server, s.all, s.list, s.loaded, s.cursor = srv, nil, nil, false, 0
 	}
 	if c.Homeserver != "synapse" {
 		return nil
@@ -170,6 +191,16 @@ func (s *roomsScreen) deleteRoom() tea.Cmd {
 		s.err = fmt.Errorf("type the word delete, or press esc to keep the room")
 		return nil
 	}
+	if s.confirm == "abandoned" {
+		s.form, s.confirm = nil, ""
+		var ids []string
+		for _, r := range s.abandoned() {
+			ids = append(ids, r.ID)
+		}
+		return s.do(plural(len(ids), "room")+" none of your people are in are being deleted", func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) error {
+			return deploy.DeleteRooms(ctx, c, login, ids)
+		})
+	}
 	s.form, s.confirm = nil, ""
 	if !ok {
 		return nil
@@ -188,7 +219,7 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		s.busy, s.err = false, m.err
 		s.saveToken(m.token)
 		if m.err == nil {
-			s.list, s.loaded = m.list, true
+			s.all, s.loaded = m.list, true
 			s.cursor = min(s.cursor, max(0, len(s.list)-1))
 			s.sortRooms("")
 		}
@@ -205,7 +236,7 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 	case spinner.TickMsg:
 		return spinning(s.busy, &s.spin, m)
 	case formDoneMsg:
-		if s.form != nil && s.confirm == "delete" {
+		if s.form != nil && (s.confirm == "delete" || s.confirm == "abandoned") {
 			return s.deleteRoom()
 		}
 		if s.form != nil {
@@ -256,6 +287,12 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		s.sortRooms(r.ID)
 		return nil
 	}
+	if k.String() == "f" {
+		r, _ := s.current()
+		s.care, s.cursor = !s.care, 0
+		s.sortRooms(r.ID)
+		return nil
+	}
 	switch k.String() {
 	case "r":
 		return s.reload()
@@ -269,6 +306,13 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 			sure := textField("sure", "Type delete to confirm", "", "", "")
 			sure.required = true
 			s.form, s.confirm = newForm(sure), "delete"
+		}
+	case "X":
+		if n := len(s.abandoned()); n > 0 {
+			s.err, s.info = nil, ""
+			sure := textField("sure", "Type delete to confirm", "", "", "")
+			sure.required = true
+			s.form, s.confirm = newForm(sure), "abandoned"
 		}
 	case "h":
 		if ok {
@@ -284,9 +328,14 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 // sortRooms orders the list by roomSorts[sortBy], keeping the cursor on
 // the room with the given ID.
 func (s *roomsScreen) sortRooms(keep string) {
-	sort.SliceStable(s.list, func(i, j int) bool {
-		a, b := s.list[i], s.list[j]
+	sort.SliceStable(s.all, func(i, j int) bool {
+		a, b := s.all[i], s.all[j]
 		switch roomSorts[s.sortBy] {
+		case "quietest": // unknown last
+			if a.Active.IsZero() != b.Active.IsZero() {
+				return b.Active.IsZero()
+			}
+			return a.Active.Before(b.Active)
 		case "members":
 			return a.Members > b.Members
 		case "newest":
@@ -296,6 +345,12 @@ func (s *roomsScreen) sortRooms(keep string) {
 		}
 		return a.Bytes() > b.Bytes()
 	})
+	s.list = s.all
+	if s.care {
+		now := time.Now()
+		s.list = slices.DeleteFunc(slices.Clone(s.all), func(r deploy.Room) bool { return len(r.Problems(now)) == 0 })
+	}
+	s.cursor = min(s.cursor, max(0, len(s.list)-1))
 	for i, r := range s.list {
 		if r.ID == keep {
 			s.cursor = i
@@ -317,6 +372,11 @@ func (s *roomsScreen) view(w, h int) string {
 	if s.form != nil {
 		r, _ := s.current()
 		head := sSub.Render("Delete old messages in "+r.Title()) + "\n"
+		if s.confirm == "abandoned" {
+			n := len(s.abandoned())
+			head = confirmView(w, sWarn.Render(fmt.Sprintf("Delete the %s none of your people are in?", plural(n, "room"))),
+				sSub.Render("Their messages are removed from this server, and they're blocked so they can't be joined again. Other servers keep their copies. This can't be undone.")) + "\n"
+		}
 		if s.confirm == "delete" {
 			head = confirmView(w, sWarn.Render("Delete "+r.Title()+"?"),
 				sSub.Render(fmt.Sprintf("Its %d people on this server are made to leave, its messages are removed from this server, and it's blocked so it can't be joined again. This can't be undone.", r.Local))) + "\n"
@@ -339,9 +399,27 @@ func (s *roomsScreen) view(w, h int) string {
 		top += sMuted.Render(" · " + humanBytes(total) + " on disk")
 	}
 	top += "   " + mark("key:o", keyChip("o")+sMuted.Render(" by ")+sAccent.Render(roomSorts[s.sortBy]))
+	now, care := time.Now(), 0
+	for _, r := range s.all {
+		if len(r.Problems(now)) > 0 {
+			care++
+		}
+	}
+	if care > 0 || s.care {
+		shown := sMuted.Render(fmt.Sprintf(" %d need care", care))
+		if s.care {
+			shown = sAccent.Render(fmt.Sprintf(" only the %d needing care", care))
+		}
+		top += "   " + mark("key:f", keyChip("f")+shown)
+	}
+	if n := len(s.abandoned()); n > 0 {
+		top += "   " + mark("key:X", keyChip("X")+sMuted.Render(fmt.Sprintf(" delete %d abandoned", n)))
+	}
 	listH := max(3, h-lipgloss.Height(top)-lipgloss.Height(foot)-4)
 	var body string
 	switch {
+	case len(s.list) == 0 && s.care:
+		body = sGood.Render("✓ No room needs care.")
 	case len(s.list) == 0:
 		body = sMuted.Render("The server isn't in any rooms yet.")
 	case w >= 84 && !s.narrow:
@@ -408,6 +486,9 @@ func roomDot(r deploy.Room) string {
 	if r.Blocked {
 		return sFaint.Render("⊘")
 	}
+	if len(r.Problems(time.Now())) > 0 {
+		return sWarn.Render("!")
+	}
 	return sGood.Render("#")
 }
 
@@ -432,10 +513,28 @@ func (s *roomsScreen) rowLine(r deploy.Room, w int, on bool) string {
 		}
 	case "media":
 		right = sMuted.Render(roomMedia(r, true))
+	case "quietest":
+		right = sFaint.Render("unknown")
+		if !r.Active.IsZero() {
+			right = sMuted.Render(r.Active.Format("2006-01-02"))
+		}
 	}
 	room := w - 3 - lipgloss.Width(right) - 2
 	left := roomDot(r) + "  " + name.Render(truncate(r.Title(), max(6, room)))
 	return left + strings.Repeat(" ", max(1, w-lipgloss.Width(left)-lipgloss.Width(right))) + right
+}
+
+// roomFix is what helps with a room's problem.
+func roomFix(p string) string {
+	switch {
+	case strings.HasPrefix(p, "none"):
+		return "x deletes it, X all such rooms"
+	case strings.HasPrefix(p, "heavy state"):
+		return "Maintenance's state compressor shrinks it"
+	case strings.HasPrefix(p, "a lot of media"):
+		return "Media shows what, and clears old files"
+	}
+	return "h deletes old history"
 }
 
 // roomMedia is the size of the files a room's messages link to. An
@@ -487,6 +586,9 @@ func (s *roomsScreen) card(r deploy.Room, w int) string {
 	if !r.Created.IsZero() {
 		kv("Created", sTitle.Render(r.Created.Format("2006-01-02")))
 	}
+	if !r.Active.IsZero() {
+		kv("Active", sTitle.Render(r.Active.Format("2006-01-02")))
+	}
 	if r.MediaCount >= 0 {
 		kv("Media", roomMedia(r, false))
 	}
@@ -506,6 +608,12 @@ func (s *roomsScreen) card(r deploy.Room, w int) string {
 		kv("Made by", sTitle.Render(truncate(r.Creator, inner-11)))
 	}
 	kv("ID", sFaint.Render(truncate(r.ID, inner-11)))
+	for i, p := range r.Problems(time.Now()) {
+		if i == 0 {
+			lines = append(lines, "")
+		}
+		lines = append(lines, sWarn.Render(truncate("! "+p, inner)), sFaint.Render(truncate("  "+roomFix(p), inner)))
+	}
 	lines = append(lines, "")
 	block := map[bool]string{true: "unblock", false: "block"}[r.Blocked]
 	lines = append(lines, mark("key:b", keyChip("b")+" "+sMuted.Render(block))+"   "+

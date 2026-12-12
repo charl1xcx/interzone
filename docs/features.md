@@ -313,6 +313,13 @@ The short list is in the [README](../README.md).
     room: everyone here is made to leave, it's purged and blocked. That
     can't be undone, so it asks for the word `delete` to be typed. It
     signs in with the same admin account as Users.
+  - **Room health** (on Rooms): a `!` marks a room worth a look, and its
+    card says why and what helps: none of your people are in it (`x`
+    deletes it), quiet for over a year or a big history (`h` deletes old
+    history), heavy state (Maintenance's state compressor), a lot of
+    media. `f` shows only those rooms, `o` can sort by the quietest, and
+    `X` deletes every room none of your people are in, once `delete` is
+    typed.
   - **Federations** (Synapse): every server this one federates with, on
     the Host screen's map (placed by their name's DNS address, so a
     delegated server shows where its domain points) and in a list:

@@ -23,6 +23,36 @@ type Room struct {
 	MediaCount               int       // files its messages link to; -1 if unknown
 	MediaBytes               int64     // their size on this server's disk
 	DataBytes                int64     // its share of the database; -1 if unknown
+	Active                   time.Time // its newest event; zero if unknown
+}
+
+// Room health: what makes a room worth a look.
+const (
+	QuietFor   = 365 * 24 * time.Hour
+	HeavyState = 10000   // state events
+	HeavyData  = 1 << 30 // bytes in the database
+	HeavyMedia = 2 << 30 // bytes of media
+)
+
+// Problems are what's worth a look about a room, if anything.
+func (r Room) Problems(now time.Time) []string {
+	var out []string
+	if r.Local == 0 && !r.Blocked {
+		out = append(out, "none of your people are in it")
+	}
+	if !r.Active.IsZero() && now.Sub(r.Active) > QuietFor {
+		out = append(out, fmt.Sprintf("quiet for %d months", int(now.Sub(r.Active).Hours()/24/30)))
+	}
+	if r.Events >= HeavyState {
+		out = append(out, fmt.Sprintf("heavy state: %d state events", r.Events))
+	}
+	if r.DataBytes >= HeavyData {
+		out = append(out, "a big history in the database")
+	}
+	if r.MediaBytes >= HeavyMedia {
+		out = append(out, "a lot of media")
+	}
+	return out
 }
 
 // Bytes is all the room takes on this server's disk, as far as is known:
@@ -82,6 +112,7 @@ func parseRooms(out []byte) ([]Room, error) {
 			Created   int64   `json:"created"`
 			Media     []int64 `json:"media"`
 			Data      *int64  `json:"data"`
+			Active    int64   `json:"active"`
 		} `json:"rooms"`
 	}
 	if err := json.Unmarshal(out, &v); err != nil {
@@ -104,12 +135,25 @@ func parseRooms(out []byte) ([]Room, error) {
 		if r.Data != nil {
 			rooms[len(rooms)-1].DataBytes = *r.Data
 		}
+		if r.Active > 0 {
+			rooms[len(rooms)-1].Active = msTime(r.Active)
+		}
 	}
 	return rooms, nil
 }
 
 func roomCall(ctx context.Context, c *config.Config, login *AdminLogin, method, path string, body map[string]any) error {
 	_, err := adminCall(ctx, c, login, map[string]any{"op": "call", "method": method, "path": path, "body": body})
+	return err
+}
+
+// DeleteRooms deletes rooms as DeleteRoom does, all in one go.
+func DeleteRooms(ctx context.Context, c *config.Config, login *AdminLogin, ids []string) error {
+	var calls []map[string]any
+	for _, id := range ids {
+		calls = append(calls, map[string]any{"method": "DELETE", "path": "/_synapse/admin/v2/rooms/" + url.PathEscape(id), "body": map[string]any{"block": true, "purge": true}})
+	}
+	_, err := adminCall(ctx, c, login, map[string]any{"op": "calls", "calls": calls})
 	return err
 }
 
