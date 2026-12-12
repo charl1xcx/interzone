@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 
 	"interzone/internal/deploy"
 )
@@ -22,7 +22,7 @@ func TestReviewScrolls(t *testing.T) {
 	}
 	s.view(92, 40)
 	for range 400 {
-		s.update(tea.KeyMsg{Type: tea.KeyDown})
+		s.update(tea.KeyPressMsg{Code: tea.KeyDown})
 	}
 	if out := s.view(92, 40); !strings.Contains(out, "more above") || strings.Contains(out, "more · ↑↓") {
 		t.Errorf("not at the bottom:\n%s", out)
@@ -43,18 +43,18 @@ func TestReviewConfirms(t *testing.T) {
 	s := a.cur().(*reviewScreen)
 	s.missing = nil
 	s.checks = []deploy.Finding{{Group: "Server", Name: "Connect", Level: deploy.Fail, Detail: "no"}}
-	if cmd := s.update(tea.KeyMsg{Type: tea.KeyEnter}); cmd != nil || !s.confirm {
+	if cmd := s.update(tea.KeyPressMsg{Code: tea.KeyEnter}); cmd != nil || !s.confirm {
 		t.Fatal("enter didn't just ask")
 	}
 	out := s.view(92, 40)
 	if !strings.Contains(out, "Install Matrix on this machine?") || !strings.Contains(out, "1 check(s) failed: Connect") {
 		t.Errorf("the question:\n%s", out)
 	}
-	if cmd := s.update(tea.KeyMsg{Type: tea.KeyEnter}); cmd != nil || s.confirm {
+	if cmd := s.update(tea.KeyPressMsg{Code: tea.KeyEnter}); cmd != nil || s.confirm {
 		t.Error("a second enter deployed, or kept asking")
 	}
-	s.update(tea.KeyMsg{Type: tea.KeyEnter})
-	if cmd := s.update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("y")}); cmd == nil {
+	s.update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if cmd := s.update(runes("y")); cmd == nil {
 		t.Error("y didn't deploy")
 	}
 }

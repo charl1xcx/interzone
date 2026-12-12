@@ -5,8 +5,8 @@ import (
 	"os"
 	"strings"
 
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/catalog"
 	"interzone/internal/config"
@@ -112,7 +112,7 @@ func (s *serversScreen) importUpdate(msg tea.Msg) tea.Cmd {
 			return importReadMsg{im, err}
 		}
 	}
-	k, ok := msg.(tea.KeyMsg)
+	k, ok := msg.(tea.KeyPressMsg)
 	if !ok || st.busy != "" {
 		return nil
 	}

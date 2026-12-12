@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -203,7 +203,7 @@ func (a *App) sidebar(h int) string {
 		} else {
 			lines = append(lines, "", "", mark("side:fold", sFaint.Render(" ›")))
 		}
-		return sPanel.Padding(0).Width(sidebarRailW - 2).Height(h).Render(strings.Join(lines, "\n"))
+		return sPanel.Padding(0).Width(sidebarRailW).Height(h + 2).Render(strings.Join(lines, "\n"))
 	}
 
 	lines, here := a.menuLines(sidebarW - 4)
@@ -231,7 +231,7 @@ func (a *App) sidebar(h int) string {
 	if a.sideFocus {
 		panel = sPanelFocus
 	}
-	return panel.Padding(0, 1).Width(sidebarW - 2).Height(h).Render(body)
+	return panel.Padding(0, 1).Width(sidebarW).Height(h + 2).Render(body)
 }
 
 // menuItem is one entry of the menu: its zone id, an icon already

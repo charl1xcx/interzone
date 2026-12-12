@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/catalog"
 	"interzone/internal/config"
@@ -178,7 +178,7 @@ func (s *homeserverScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		return cmd
 	}
-	k, ok := msg.(tea.KeyMsg)
+	k, ok := msg.(tea.KeyPressMsg)
 	if !ok {
 		return nil
 	}
@@ -198,7 +198,7 @@ func (s *homeserverScreen) update(msg tea.Msg) tea.Cmd {
 		s.sel = (s.sel + n - 1) % n
 	case "down", "j", "tab":
 		s.sel = (s.sel + 1) % n
-	case "enter", " ":
+	case "enter", "space":
 		return s.choose()
 	case "s":
 		s.leave(s.cfg)
@@ -422,7 +422,7 @@ func indent(s, pad string) string {
 
 func (s *homeserverScreen) cards(w int, compact bool) string {
 	cardW := min(w, 84)
-	card := sPanel.Padding(0, 2).Width(cardW - 2)
+	card := sPanel.Padding(0, 2).Width(cardW)
 	var cards []string
 	for i, hs := range catalog.Homeservers {
 		on := s.sel == len(s.presets)+i
@@ -534,7 +534,7 @@ func (p *presetSaver) update(c *config.Config, msg tea.Msg) (tea.Cmd, bool) {
 		}
 		c.Preset = saved.ID
 		return func() tea.Msg { return noteMsg("✓ saved the preset " + saved.Name) }, true
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		if m.String() == "esc" {
 			return nil, true
 		}

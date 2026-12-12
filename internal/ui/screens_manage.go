@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/bubbles/spinner"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/spinner"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -310,7 +310,7 @@ func (s *manageScreen) update(msg tea.Msg) tea.Cmd {
 		return s.register()
 	}
 
-	k, ok := msg.(tea.KeyMsg)
+	k, ok := msg.(tea.KeyPressMsg)
 	if !ok {
 		return nil
 	}
@@ -354,7 +354,7 @@ func (s *manageScreen) update(msg tea.Msg) tea.Cmd {
 		s.cursor = max(0, s.cursor-1)
 	case "down", "j", "tab":
 		s.cursor = min(len(acts)-1, s.cursor+1)
-	case "enter", " ":
+	case "enter", "space":
 		a := acts[s.cursor]
 		if a.disabled != "" {
 			return nil

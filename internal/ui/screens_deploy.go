@@ -3,16 +3,17 @@ package ui
 import (
 	"context"
 	"fmt"
+	"image/color"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/bubbles/spinner"
-	"github.com/charmbracelet/bubbles/viewport"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/spinner"
+	"charm.land/bubbles/v2/viewport"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/catalog"
 	"interzone/internal/config"
@@ -245,7 +246,7 @@ func (s *reviewScreen) update(msg tea.Msg) tea.Cmd {
 		return nil
 	case spinner.TickMsg:
 		return spinning(s.checking, &s.spin, m)
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		key := m.String()
 		if s.confirm { // only y deploys; anything else steps back
 			s.confirm = false
@@ -379,7 +380,7 @@ func (s *reviewScreen) view(w, h int) string {
 	gap := []string{""}
 	cw := min(lw, 72) // the cards' width
 	var status []string
-	tone := lipgloss.TerminalColor(cMint)
+	tone := color.Color(cMint)
 	if len(s.missing) > 0 {
 		tone = cRed
 		status = append(status, sBad.Render(fmt.Sprintf("✗ %d required setting(s) missing. Go back with esc:", len(s.missing))))
@@ -415,11 +416,11 @@ func (s *reviewScreen) view(w, h int) string {
 	var page string
 	at := 0 // where the preview starts
 	if wide {
-		right := sPanel.Width(w - lw - 2).Render(s.previewTitle() + "\n\n" + s.preview)
+		right := sPanel.Width(w - lw).Render(s.previewTitle() + "\n\n" + s.preview)
 		page = lipgloss.JoinHorizontal(lipgloss.Top, lipgloss.NewStyle().Width(lw).Render(left), right)
 	} else {
 		at = lipgloss.Height(left) + 1
-		page = left + "\n\n" + sPanel.Width(w-2).Render(s.previewTitle()+"\n"+lipgloss.NewStyle().MaxWidth(w-4).Render(s.preview))
+		page = left + "\n\n" + sPanel.Width(w).Render(s.previewTitle()+"\n"+lipgloss.NewStyle().MaxWidth(w-4).Render(s.preview))
 	}
 	if s.toPrev {
 		s.scroll, s.toPrev = at, false
@@ -679,7 +680,7 @@ func newDeployScreen() *deployScreen {
 	sp.Style = sPink
 	return &deployScreen{
 		spin: sp,
-		vp:   viewport.New(0, 0),
+		vp:   viewport.New(),
 	}
 }
 
@@ -827,7 +828,7 @@ func (s *deployScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		s.handle(m.ev)
 		return s.wait()
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		s.backAt = time.Time{} // any key stays on the result
 		switch m.String() {
 		case "r":
@@ -1026,8 +1027,8 @@ func (s *deployScreen) view(w, h int) string {
 		gaps = 2
 	}
 	logH := max(3, h-lipgloss.Height(top)-lipgloss.Height(result)-gaps-3)
-	s.vp.Width = w - 4
-	s.vp.Height = logH
+	s.vp.SetWidth(w - 4)
+	s.vp.SetHeight(logH)
 	lines := make([]string, len(s.log))
 	for i, l := range s.log {
 		lines[i] = truncateANSI(l, w-4)
@@ -1036,7 +1037,7 @@ func (s *deployScreen) view(w, h int) string {
 	if s.follow {
 		s.vp.GotoBottom()
 	}
-	logBox := sPanel.Width(w - 2).Render(s.vp.View())
+	logBox := sPanel.Width(w).Render(s.vp.View())
 
 	parts := []string{top}
 	if result != "" {
@@ -1048,8 +1049,8 @@ func (s *deployScreen) view(w, h int) string {
 
 func (s *deployScreen) resultView(w int) string {
 	c := s.cfg
-	panel := func(color lipgloss.TerminalColor, lines ...string) string {
-		return sPanel.BorderForeground(color).Width(w - 2).Render(strings.Join(lines, "\n"))
+	panel := func(color color.Color, lines ...string) string {
+		return sPanel.BorderForeground(color).Width(w).Render(strings.Join(lines, "\n"))
 	}
 	if s.err != nil {
 		hint := "Fix the problem (esc goes back) and press "
@@ -1072,7 +1073,7 @@ func (s *deployScreen) resultView(w int) string {
 			sGood.Render("✓ Files written to ")+inv,
 			sMuted.Render("Deploy later with: ")+sTitle.Render("cd "+tildePath(c.PlaybookDir)+" && ansible-playbook -i inventory/hosts setup.yml --tags=install-all,ensure-matrix-users-created,start"))
 	case deploy.ActionSelfCheck:
-		color := lipgloss.TerminalColor(cMint)
+		color := color.Color(cMint)
 		if len(res.Problems) > 0 {
 			color = cAmber
 		}
@@ -1183,7 +1184,7 @@ func (s *deployScreen) resultView(w int) string {
 	if len(res.Passed) > 0 || len(res.Problems) > 0 {
 		lines = append(lines, "", checkSummary(res))
 	}
-	color := lipgloss.TerminalColor(cMint)
+	color := color.Color(cMint)
 	if len(res.Problems) > 0 || len(res.MissingImages) > 0 {
 		color = cAmber
 	}

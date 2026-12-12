@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -155,7 +155,7 @@ func (s *maintenanceScreen) update(msg tea.Msg) tea.Cmd {
 	cmd := s.form.Update(msg)
 	s.task = s.form.value("task")
 	s.explain()
-	if _, ok := msg.(tea.KeyMsg); ok {
+	if _, ok := msg.(tea.KeyPressMsg); ok {
 		s.err = ""
 	}
 	return cmd

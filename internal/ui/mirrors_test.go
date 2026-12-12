@@ -25,7 +25,7 @@ func TestMirrorsImagesNeededFirst(t *testing.T) {
 	if ok, n := ms.tally(mirrorsImages); ok != 1 || n != 2 {
 		t.Errorf("tally %d/%d, want 1/2", ok, n)
 	}
-	v := ansi.Strip(a.View())
+	v := ansi.Strip(a.frame())
 	needed, unused := strings.Index(v, "Needed by example.org · 2"), strings.Index(v, "Not used by your setup · 1")
 	if needed < 0 || unused < needed {
 		t.Fatalf("want the needed images above the unused ones:\n%s", v)

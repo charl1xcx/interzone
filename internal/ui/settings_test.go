@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 )
 
 // Settings is its own step. tab runs off the details onto the extra vars,
@@ -19,7 +19,7 @@ func TestSettingsStep(t *testing.T) {
 	if !ok {
 		t.Fatalf("enter on Components led to %s", a.cur().name())
 	}
-	tab := tea.KeyMsg{Type: tea.KeyTab}
+	tab := tea.KeyPressMsg{Code: tea.KeyTab}
 	for range len(s.form.fields) {
 		press(a, tab)
 	}
@@ -38,18 +38,18 @@ func TestSettingsStep(t *testing.T) {
 	for s.adv.current().label != "Element Web" {
 		press(a, tab)
 	}
-	press(a, tea.KeyMsg{Type: tea.KeyCtrlE}, enterMsg, runes("matrix_client_element_disable_custom_urls: true"))
+	press(a, tea.KeyPressMsg{Code: 'e', Mod: tea.ModCtrl}, enterMsg, runes("matrix_client_element_disable_custom_urls: true"))
 
-	down := tea.KeyMsg{Type: tea.KeyDown}
+	down := tea.KeyPressMsg{Code: tea.KeyDown}
 	for range 40 {
 		press(a, down)
-		deliver(a, tea.MouseMsg{Button: tea.MouseButtonWheelDown, Action: tea.MouseActionPress, X: 90, Y: 20})
+		deliver(a, tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: 90, Y: 20})
 	}
 	if a.cur().name() != "Settings" || s.adv.current().label != "Other" {
 		t.Fatalf("scrolling down: %s, at %v", a.cur().name(), s.adv.current())
 	}
 	// ctrl+o: all of it as plain text, and back, losing nothing.
-	ctrlO := tea.KeyMsg{Type: tea.KeyCtrlO}
+	ctrlO := tea.KeyPressMsg{Code: 'o', Mod: tea.ModCtrl}
 	press(a, ctrlO)
 	if len(s.adv.fields) != 1 || !strings.Contains(s.adv.fields[0].Value(), "disable_custom_urls: true") || !strings.Contains(s.adv.fields[0].Value(), "docker_daemon_options") {
 		t.Fatalf("plain text: %d boxes", len(s.adv.fields))
@@ -58,7 +58,7 @@ func TestSettingsStep(t *testing.T) {
 	if len(s.adv.fields) < 2 || !s.right {
 		t.Fatalf("by component again: %d boxes, right %v", len(s.adv.fields), s.right)
 	}
-	press(a, tea.KeyMsg{Type: tea.KeyEsc})
+	press(a, tea.KeyPressMsg{Code: tea.KeyEsc})
 	if a.cur().name() != "Components" {
 		t.Fatalf("esc led to %s", a.cur().name())
 	}
@@ -74,7 +74,7 @@ func TestPlainFillsHeight(t *testing.T) {
 	a.jump(a.index("Settings"))
 	s := a.cur().(*settingsScreen)
 	s.side(true)
-	press(a, tea.KeyMsg{Type: tea.KeyCtrlO})
+	press(a, tea.KeyPressMsg{Code: 'o', Mod: tea.ModCtrl})
 	out := s.advView(40, 30)
 	if n := strings.Count(out, "\n") + 1; n != 30 || strings.Contains(out, "more below") {
 		t.Fatalf("%d lines:\n%s", n, out)

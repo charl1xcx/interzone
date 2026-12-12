@@ -3,8 +3,8 @@ package ui
 import (
 	"strings"
 
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -88,7 +88,7 @@ func (s *alertsScreen) update(msg tea.Msg) tea.Cmd {
 	if _, ok := msg.(formDoneMsg); ok {
 		return s.apply()
 	}
-	if _, ok := msg.(tea.KeyMsg); ok {
+	if _, ok := msg.(tea.KeyPressMsg); ok {
 		s.err = ""
 	}
 	return s.form.Update(msg)
@@ -116,7 +116,7 @@ func (s *alertsScreen) apply() tea.Cmd {
 
 func (s *alertsScreen) view(w, h int) string {
 	info := sSub.Render("A message is sent when what's wrong changes: once when something breaks, once when it's fixed. Applying sends a test message first.")
-	panel := sPanel.Padding(0, 2).Width(min(w, maxFormWidth) - 2).Render(info)
+	panel := sPanel.Padding(0, 2).Width(min(w, maxFormWidth)).Render(info)
 	out := s.form.View(w, h-lipgloss.Height(panel)-3) + "\n\n" + panel
 	if s.err != "" {
 		out += "\n" + sBad.Render("✗ "+s.err)

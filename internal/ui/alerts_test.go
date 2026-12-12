@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 
 	"interzone/internal/config"
 )
@@ -47,8 +47,8 @@ func TestAlertsMatrixRoom(t *testing.T) {
 	if s.form.fields[2].key != "format" {
 		t.Fatal("the format isn't the third field")
 	}
-	s.update(tea.KeyMsg{Type: tea.KeyRight})
-	s.update(tea.KeyMsg{Type: tea.KeyRight})
+	s.update(tea.KeyPressMsg{Code: tea.KeyRight})
+	s.update(tea.KeyPressMsg{Code: tea.KeyRight})
 	if s.form.value("format") != "matrix" || s.form.get("url").visible() || !s.form.get("token").visible() {
 		t.Fatalf("format %q, url shown %v, token shown %v", s.form.value("format"), s.form.get("url").visible(), s.form.get("token").visible())
 	}

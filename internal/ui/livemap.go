@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -116,7 +116,7 @@ func (s *liveScreen) update(msg tea.Msg) tea.Cmd {
 	if cmd, ok := s.live.update(s.cfg, msg, s.userKey); ok {
 		return cmd
 	}
-	k, ok := msg.(tea.KeyMsg)
+	k, ok := msg.(tea.KeyPressMsg)
 	if !ok || s.cfg.Homeserver != "synapse" {
 		return nil
 	}

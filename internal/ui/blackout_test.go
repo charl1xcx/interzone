@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 
 	"interzone/internal/config"
 )
@@ -23,7 +23,7 @@ func TestBlackoutSources(t *testing.T) {
 			f.focusOn(i)
 		}
 	}
-	press(a, tea.KeyMsg{Type: tea.KeyRight})
+	press(a, tea.KeyPressMsg{Code: tea.KeyRight})
 	if f.value("net") != "blackout" {
 		t.Fatalf("net = %q", f.value("net"))
 	}

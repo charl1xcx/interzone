@@ -7,7 +7,8 @@ import (
 	"testing"
 	"time"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"interzone/internal/deploy"
 )
@@ -30,9 +31,9 @@ func TestRoomsConfirmAndHistory(t *testing.T) {
 		t.Error("typing delete didn't delete")
 	}
 	rs.busy = false
-	rs.update(tea.KeyMsg{Type: tea.KeyDown})
-	rs.update(tea.KeyMsg{Type: tea.KeyDown})
-	rs.update(tea.KeyMsg{Type: tea.KeyDown})
+	rs.update(tea.KeyPressMsg{Code: tea.KeyDown})
+	rs.update(tea.KeyPressMsg{Code: tea.KeyDown})
+	rs.update(tea.KeyPressMsg{Code: tea.KeyDown})
 	rs.update(runes("b"))
 	if !strings.Contains(rs.footer(100), "Unblock free crypto?") {
 		t.Errorf("blocked room offers: %q", rs.footer(100))
@@ -62,7 +63,7 @@ func TestRoomsCare(t *testing.T) {
 	if len(rs.list) != 2 || rs.list[1].Name != "Old bridge portal" {
 		t.Fatalf("needing care: %v", rs.list)
 	}
-	rs.update(tea.KeyMsg{Type: tea.KeyDown})
+	rs.update(tea.KeyPressMsg{Code: tea.KeyDown})
 	if v := rs.view(120, 34); !strings.Contains(v, "none of your people are in it") || !strings.Contains(v, "quiet for") {
 		t.Errorf("the card doesn't say why:\n%s", v)
 	}
@@ -111,7 +112,7 @@ func TestMediaKeys(t *testing.T) {
 		t.Error("clearing cached copies needs no word")
 	}
 	ms.busy = false
-	ms.update(tea.KeyMsg{Type: tea.KeyTab})
+	ms.update(tea.KeyPressMsg{Code: tea.KeyTab})
 	ms.update(runes("q"))
 	if ms.confirm != "" {
 		t.Error("q on a server")
@@ -146,7 +147,7 @@ func TestLiveReplay(t *testing.T) {
 	if v := ls.view(120, 34); !strings.Contains(v, "⏮ replay") || !strings.Contains(v, "30 a minute") {
 		t.Errorf("timeline: %s", v)
 	}
-	if ls.update(tea.KeyMsg{Type: tea.KeySpace}) == nil || !ls.live.replay.playing {
+	if ls.update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "}) == nil || !ls.live.replay.playing {
 		t.Error("space didn't play")
 	}
 	n := ls.live.replay.ticks
@@ -154,7 +155,7 @@ func TestLiveReplay(t *testing.T) {
 	if got := ls.live.rpm(ls.userKey)["@sara:example.org"]; got != 2 {
 		t.Errorf("playing didn't move on: %v", got)
 	}
-	ls.update(tea.KeyMsg{Type: tea.KeyEsc})
+	ls.update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	if ls.live.replay != nil {
 		t.Error("esc didn't go back to live")
 	}
@@ -249,7 +250,7 @@ func TestNoticesBulkAndReports(t *testing.T) {
 		t.Error("n didn't cancel")
 	}
 	rs.update(runes("j"))
-	rs.update(tea.KeyMsg{Type: tea.KeyDown})
+	rs.update(tea.KeyPressMsg{Code: tea.KeyDown})
 	rs.update(runes("d"))
 	if rs.confirm != "" {
 		t.Error("d on another server's sender")
@@ -314,12 +315,38 @@ func TestRoomsSearch(t *testing.T) {
 	if !rs.typing() || len(rs.list) != 1 || rs.list[0].Name != "Matrix HQ" {
 		t.Fatalf("searching hq: %d rooms", len(rs.list))
 	}
-	rs.update(tea.KeyMsg{Type: tea.KeyEnter})
-	if rs.typing() || len(rs.list) != 1 || !strings.Contains(rs.view(100, 30), "/ hq") {
+	rs.update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if rs.typing() || len(rs.list) != 1 || !strings.Contains(ansi.Strip(rs.view(100, 30)), "/ hq") {
 		t.Errorf("enter: %v %d", rs.typing(), len(rs.list))
 	}
-	rs.update(tea.KeyMsg{Type: tea.KeyEsc})
+	rs.update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	if len(rs.list) != all || rs.search.Value() != "" {
 		t.Errorf("esc left %d of %d", len(rs.list), all)
+	}
+}
+
+// A paste lands in the field being typed in, and nowhere else.
+func TestPaste(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	a.jump(a.index("Servers"))
+	ss := a.cur().(*serversScreen)
+	a.Update(runes("a"))
+	for ss.form.current().key != "token" {
+		a.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+	}
+	a.Update(tea.PasteMsg{Content: "syt_secret"})
+	if got := ss.form.value("token"); got != "syt_secret" {
+		t.Errorf("token field has %q", got)
+	}
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	a.Update(tea.PasteMsg{Content: "x"})
+	if rs.confirm != "" {
+		t.Error("a paste pressed x")
+	}
+	a.Update(runes("/"))
+	a.Update(tea.PasteMsg{Content: "Matrix HQ"})
+	if len(rs.list) != 1 {
+		t.Errorf("pasted search shows %d rooms", len(rs.list))
 	}
 }

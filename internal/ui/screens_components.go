@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/charmbracelet/bubbles/textinput"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/catalog"
 	"interzone/internal/config"
@@ -32,9 +32,8 @@ type componentsScreen struct {
 func newComponentsScreen() *componentsScreen {
 	in := textinput.New()
 	in.Prompt = "/ "
-	in.PromptStyle = sAccent
+	inputStyles(&in, sAccent, lipgloss.NewStyle(), sFaint)
 	in.Placeholder = "search every component…"
-	in.PlaceholderStyle = sFaint
 	return &componentsScreen{filter: in}
 }
 
@@ -117,7 +116,7 @@ func (s *componentsScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		return cmd
 	}
-	k, ok := msg.(tea.KeyMsg)
+	k, ok := msg.(tea.KeyPressMsg)
 	if !ok {
 		return nil
 	}
@@ -129,7 +128,7 @@ func (s *componentsScreen) update(msg tea.Msg) tea.Cmd {
 	case "down", "ctrl+j":
 		s.cursor = max(0, min(len(items)-1, s.cursor+1))
 		return nil
-	case " ", "ctrl+@":
+	case "space", "ctrl+@":
 		if s.cursor >= 0 && s.cursor < len(items) {
 			it := items[s.cursor]
 			if s.toggles(it) {
@@ -586,7 +585,7 @@ func (s *settingsScreen) leave(c *config.Config) {
 
 func (s *settingsScreen) update(msg tea.Msg) tea.Cmd {
 	f := s.activeForm()
-	if k, ok := msg.(tea.KeyMsg); ok {
+	if k, ok := msg.(tea.KeyPressMsg); ok {
 		c := f.current()
 		switch {
 		case k.String() == "ctrl+o":

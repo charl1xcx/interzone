@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
 	"interzone/internal/catalog"
@@ -45,7 +45,7 @@ func TestSheetRunsKey(t *testing.T) {
 	if !a.sheetOpen {
 		t.Fatal("⋯ didn't open the sheet")
 	}
-	view := ansi.Strip(a.View())
+	view := ansi.Strip(a.frame())
 	if !strings.Contains(view, "ctrl+l") || strings.Contains(view, "Update the server") {
 		t.Errorf("the sheet should cover the screen and list the keys:\n%s", view)
 	}
@@ -64,7 +64,7 @@ func TestSheetRunsKey(t *testing.T) {
 func TestTightForm(t *testing.T) {
 	a := demoApp(t, 48, 20)
 	a.jump(a.index("Server"))
-	view := ansi.Strip(a.View())
+	view := ansi.Strip(a.frame())
 	if !strings.Contains(view, "› example.org") {
 		t.Errorf("the focused field isn't shown in full:\n%s", view)
 	}
@@ -82,12 +82,12 @@ func TestMenuTiles(t *testing.T) {
 	a := demoApp(t, 48, 20)
 	a.jump(a.index("Manage"))
 	a.tap([]string{"app:menu"})
-	view := ansi.Strip(a.View())
+	view := ansi.Strip(a.frame())
 	if !strings.Contains(view, "▦  Dashboard") || !strings.Contains(view, "▼ more below") {
 		t.Fatalf("expected Manage's tiles and a scroll hint:\n%s", view)
 	}
-	a.Update(tea.KeyMsg{Type: tea.KeyEnd})
-	if a.View(); a.menuTop == 0 || a.menuSel != "app:theme" {
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnd})
+	if a.frame(); a.menuTop == 0 || a.menuSel != "app:theme" {
 		t.Errorf("the menu didn't scroll to the selection (top %d, selected %q)", a.menuTop, a.menuSel)
 	}
 	a.tap([]string{"side:mirrors:1"})
@@ -118,58 +118,58 @@ func TestPresetGroups(t *testing.T) {
 
 // The menu works from the keyboard: ctrl+b, the arrows, enter.
 func TestMenuKeys(t *testing.T) {
-	key := func(a *App, k tea.KeyType) { a.Update(tea.KeyMsg{Type: k}) }
+	key := func(a *App, k tea.KeyPressMsg) { a.Update(k) }
 
 	a := demoApp(t, 120, 36) // wide: the keys go to the sidebar
 	a.jump(a.index("Manage"))
-	key(a, tea.KeyCtrlB)
+	key(a, tea.KeyPressMsg{Code: 'b', Mod: tea.ModCtrl})
 	if !a.sideFocus || a.menuSel != "side:manage:Manage" {
 		t.Fatalf("ctrl+b: focus %v, selected %q", a.sideFocus, a.menuSel)
 	}
-	if !strings.Contains(ansi.Strip(a.View()), "esc back to Manage") {
+	if !strings.Contains(ansi.Strip(a.frame()), "esc back to Manage") {
 		t.Error("the footer doesn't show the menu's keys")
 	}
-	key(a, tea.KeyDown)
+	key(a, tea.KeyPressMsg{Code: tea.KeyDown})
 	if a.menuSel != "side:manage:Users" {
 		t.Errorf("↓ selected %q", a.menuSel)
 	}
-	key(a, tea.KeyLeft) // to the heading, then fold it
-	key(a, tea.KeyLeft)
+	key(a, tea.KeyPressMsg{Code: tea.KeyLeft}) // to the heading, then fold it
+	key(a, tea.KeyPressMsg{Code: tea.KeyLeft})
 	if a.menuSel != "side:head:manage" || a.sideOpen[sideManage] {
 		t.Errorf("←←: selected %q, Manage open %v", a.menuSel, a.sideOpen[sideManage])
 	}
-	key(a, tea.KeyRight)
+	key(a, tea.KeyPressMsg{Code: tea.KeyRight})
 	if !a.sideOpen[sideManage] {
 		t.Error("→ didn't unfold Manage")
 	}
 	a.menuSel = "side:mirrors:1"
 	a.sideOpen[sideMirrors] = true
-	key(a, tea.KeyEnter)
+	key(a, tea.KeyPressMsg{Code: tea.KeyEnter})
 	if a.sideFocus || a.cur().name() != "Mirrors" {
 		t.Errorf("enter led to %s (focus %v)", a.cur().name(), a.sideFocus)
 	}
-	key(a, tea.KeyCtrlB)
-	key(a, tea.KeyEsc)
+	key(a, tea.KeyPressMsg{Code: 'b', Mod: tea.ModCtrl})
+	key(a, tea.KeyPressMsg{Code: tea.KeyEsc})
 	if a.sideFocus || a.cur().name() != "Mirrors" {
 		t.Errorf("esc should only leave the menu (on %s, focus %v)", a.cur().name(), a.sideFocus)
 	}
 
 	a = demoApp(t, 46, 40) // compact: the tiles, two across
 	a.jump(a.index("Manage"))
-	key(a, tea.KeyCtrlB)
-	a.View()
+	key(a, tea.KeyPressMsg{Code: 'b', Mod: tea.ModCtrl})
+	a.frame()
 	if !a.menuOpen || a.menuSel != "side:manage:Manage" {
 		t.Fatalf("ctrl+b: open %v, selected %q", a.menuOpen, a.menuSel)
 	}
-	key(a, tea.KeyRight)
+	key(a, tea.KeyPressMsg{Code: tea.KeyRight})
 	if a.menuSel != "side:manage:Users" {
 		t.Errorf("→ selected %q, want the tile beside Overview", a.menuSel)
 	}
-	key(a, tea.KeyDown)
+	key(a, tea.KeyPressMsg{Code: tea.KeyDown})
 	if a.menuSel != "side:manage:Federations" {
 		t.Errorf("↓ selected %q, want the tile under Users", a.menuSel)
 	}
-	if v := ansi.Strip(a.View()); !strings.Contains(v, "›  Federations") {
+	if v := ansi.Strip(a.frame()); !strings.Contains(v, "›  Federations") {
 		t.Errorf("the selected tile isn't marked:\n%s", v)
 	}
 }
@@ -178,12 +178,12 @@ func TestMenuKeys(t *testing.T) {
 func TestQuestionMarkSheet(t *testing.T) {
 	a := demoApp(t, 120, 36)
 	a.jump(a.index("Manage"))
-	a.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("?")})
-	view := ansi.Strip(a.View())
+	a.Update(runes("?"))
+	view := ansi.Strip(a.frame())
 	if !a.sheetOpen || !strings.Contains(view, "Anywhere") || !strings.Contains(view, "Vacuum the database") {
 		t.Fatalf("? should list the keys:\n%s", view)
 	}
-	a.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("x")})
+	a.Update(runes("x"))
 	if a.sheetOpen {
 		t.Error("a key left the sheet open")
 	}

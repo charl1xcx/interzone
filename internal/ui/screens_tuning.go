@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/bubbles/spinner"
-	"github.com/charmbracelet/bubbles/textarea"
-	"github.com/charmbracelet/bubbles/textinput"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/spinner"
+	"charm.land/bubbles/v2/textarea"
+	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"gopkg.in/yaml.v3"
 
 	"interzone/internal/catalog"
@@ -65,8 +65,7 @@ func newTuningScreen() *tuningScreen {
 	f := textinput.New()
 	f.Prompt = ""
 	f.Placeholder = "type to filter by name or description"
-	f.PlaceholderStyle = lipgloss.NewStyle().Foreground(cFaint)
-	f.TextStyle = lipgloss.NewStyle().Foreground(cText)
+	inputStyles(&f, lipgloss.NewStyle(), lipgloss.NewStyle().Foreground(cText), lipgloss.NewStyle().Foreground(cFaint))
 	return &tuningScreen{spin: newSpinner(), filter: f, role: -1}
 }
 
@@ -291,9 +290,7 @@ func (s *tuningScreen) startEdit(v config.RoleVar) {
 	ta.CharLimit = 0
 	ta.SetValue(val)
 	ta.SetHeight(max(1, min(10, strings.Count(val, "\n")+1)))
-	ta.FocusedStyle.CursorLine = lipgloss.NewStyle()
-	ta.FocusedStyle.Prompt = lipgloss.NewStyle().Foreground(cPurple)
-	ta.FocusedStyle.Text = lipgloss.NewStyle().Foreground(cText)
+	areaStyles(&ta, lipgloss.NewStyle().Foreground(cPurple), lipgloss.NewStyle(), lipgloss.NewStyle().Foreground(cText), lipgloss.NewStyle())
 	ta.Focus()
 	s.editor, s.editing, s.editErr = ta, true, ""
 }
@@ -335,13 +332,13 @@ func (s *tuningScreen) update(msg tea.Msg) tea.Cmd {
 		return nil
 	case spinner.TickMsg:
 		return spinning(s.fetching, &s.spin, m)
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		return s.key(m)
 	}
 	return nil
 }
 
-func (s *tuningScreen) key(k tea.KeyMsg) tea.Cmd {
+func (s *tuningScreen) key(k tea.KeyPressMsg) tea.Cmd {
 	if s.editing {
 		switch k.String() {
 		case "esc":
@@ -422,7 +419,7 @@ func (s *tuningScreen) key(k tea.KeyMsg) tea.Cmd {
 		s.cursor = 0
 	case "end", "G":
 		s.cursor = max(0, n-1)
-	case "enter", " ":
+	case "enter", "space":
 		if v, ok := s.current(); ok {
 			s.startEdit(v)
 		}
@@ -435,7 +432,7 @@ func (s *tuningScreen) key(k tea.KeyMsg) tea.Cmd {
 	return nil
 }
 
-func (s *tuningScreen) roleKey(k tea.KeyMsg) tea.Cmd {
+func (s *tuningScreen) roleKey(k tea.KeyPressMsg) tea.Cmd {
 	rows := s.roleItems()
 	switch k.String() {
 	case "esc":
@@ -447,7 +444,7 @@ func (s *tuningScreen) roleKey(k tea.KeyMsg) tea.Cmd {
 	case "c":
 		s.onlyChanged = !s.onlyChanged
 		s.roleCursor = 0
-	case "enter", " ", "right", "l":
+	case "enter", "space", "right", "l":
 		if s.roleCursor < len(rows) {
 			if rows[s.roleCursor].nameHit {
 				s.filter.SetValue("") // the search found the role, not settings in it
@@ -665,7 +662,7 @@ func (s *tuningScreen) detailView(w int) string {
 	} else if val, over := s.value(v); over {
 		lines = append(lines, sMuted.Render("Yours    ")+sPink.Render(strings.ReplaceAll(truncateLines(val, inner-9), "\n", "\n         ")))
 	}
-	return sPanel.Padding(0, 2).Width(w - 2).Render(strings.Join(lines, "\n"))
+	return sPanel.Padding(0, 2).Width(w).Render(strings.Join(lines, "\n"))
 }
 
 func truncateLines(s string, w int) string {

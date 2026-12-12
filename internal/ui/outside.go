@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/bubbles/spinner"
-	tea "github.com/charmbracelet/bubbletea"
+	"charm.land/bubbles/v2/spinner"
+	tea "charm.land/bubbletea/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -118,7 +118,7 @@ func (s *outsideScreen) update(msg tea.Msg) tea.Cmd {
 		return waitOutside(m.ch)
 	case spinner.TickMsg:
 		return spinning(s.checking, &s.spin, m)
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		switch m.String() {
 		case "r":
 			return s.run()

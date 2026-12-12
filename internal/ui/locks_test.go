@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 
 	"interzone/internal/catalog"
 )
@@ -36,7 +36,7 @@ func TestSetupLocks(t *testing.T) {
 			hs.sel = len(hs.presets) + i
 		}
 	}
-	hs.update(tea.KeyMsg{Type: tea.KeyEnter})
+	hs.update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	hs.leave(a.cfg)
 	if a.cfg.Homeserver != "synapse" || !strings.Contains(hs.err, "can't switch homeservers") {
 		t.Errorf("homeserver %s, err %q", a.cfg.Homeserver, hs.err)

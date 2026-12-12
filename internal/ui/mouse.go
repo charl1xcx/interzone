@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
-	zone "github.com/lrstanley/bubblezone"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
+	zone "github.com/lrstanley/bubblezone/v2"
 
 	"interzone/internal/config"
 )
@@ -100,27 +100,30 @@ func hits(m tea.MouseMsg) []string {
 
 // keyMsg turns a key name as the hints spell it into a key press, or
 // reports false for names that aren't one key ("↑↓", "type").
-func keyMsg(name string) (tea.KeyMsg, bool) {
-	named := map[string]tea.KeyType{
-		"enter": tea.KeyEnter, "esc": tea.KeyEsc, "tab": tea.KeyTab, "shift+tab": tea.KeyShiftTab,
+func keyMsg(name string) (tea.KeyPressMsg, bool) {
+	named := map[string]rune{
+		"enter": tea.KeyEnter, "esc": tea.KeyEscape, "tab": tea.KeyTab,
 		"del": tea.KeyDelete, "delete": tea.KeyDelete, "backspace": tea.KeyBackspace,
 		"up": tea.KeyUp, "down": tea.KeyDown, "left": tea.KeyLeft, "right": tea.KeyRight,
 		"↑": tea.KeyUp, "↓": tea.KeyDown, "←": tea.KeyLeft, "→": tea.KeyRight,
 		"home": tea.KeyHome, "end": tea.KeyEnd, "pgup": tea.KeyPgUp, "pgdown": tea.KeyPgDown,
 	}
-	if t, ok := named[name]; ok {
-		return tea.KeyMsg{Type: t}, true
+	if c, ok := named[name]; ok {
+		return tea.KeyPressMsg{Code: c}, true
 	}
-	if name == "space" {
-		return tea.KeyMsg{Type: tea.KeySpace, Runes: []rune{' '}}, true
+	switch name {
+	case "shift+tab":
+		return tea.KeyPressMsg{Code: tea.KeyTab, Mod: tea.ModShift}, true
+	case "space":
+		return tea.KeyPressMsg{Code: tea.KeySpace, Text: " "}, true
 	}
 	if c, ok := strings.CutPrefix(name, "ctrl+"); ok && len(c) == 1 && c[0] >= 'a' && c[0] <= 'z' {
-		return tea.KeyMsg{Type: tea.KeyType(c[0] - 'a' + 1)}, true
+		return tea.KeyPressMsg{Code: rune(c[0]), Mod: tea.ModCtrl}, true
 	}
 	if r := []rune(name); len(r) == 1 {
-		return tea.KeyMsg{Type: tea.KeyRunes, Runes: r}, true
+		return tea.KeyPressMsg{Code: r[0], Text: name}, true
 	}
-	return tea.KeyMsg{}, false
+	return tea.KeyPressMsg{}, false
 }
 
 // keyLink renders a key name as a clickable hint. Combined hints are
@@ -164,12 +167,14 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 	for _, id := range ids {
 		onSide = onSide || strings.HasPrefix(id, "side:")
 	}
-	switch {
-	case m.Action != tea.MouseActionPress:
-		return a, nil
-	case m.Button == tea.MouseButtonWheelUp || m.Button == tea.MouseButtonWheelDown:
+	b := m.Mouse().Button
+	switch m.(type) {
+	case tea.MouseWheelMsg:
+		if b != tea.MouseWheelUp && b != tea.MouseWheelDown {
+			return a, nil
+		}
 		if a.menuOpen && a.compact() {
-			if m.Button == tea.MouseButtonWheelUp {
+			if b == tea.MouseWheelUp {
 				a.menuTop = max(0, a.menuTop-3)
 			} else {
 				a.menuTop += 3
@@ -179,15 +184,17 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 		if onSide || a.menuOpen || a.sheetOpen || a.cur().typing() && !a.wheelOK() {
 			return a, nil
 		}
-		k := tea.KeyMsg{Type: tea.KeyDown}
-		if m.Button == tea.MouseButtonWheelUp {
-			k.Type = tea.KeyUp
+		k := tea.KeyPressMsg{Code: tea.KeyDown}
+		if b == tea.MouseWheelUp {
+			k.Code = tea.KeyUp
 		}
 		return a, a.cur().update(k)
-	case m.Button != tea.MouseButtonLeft:
-		return a, nil
+	case tea.MouseClickMsg:
+		if b == tea.MouseLeft {
+			return a.tap(ids)
+		}
 	}
-	return a.tap(ids)
+	return a, nil
 }
 
 // tap acts on a click on ids, smallest first.
@@ -209,7 +216,7 @@ func (a *App) tap(ids []string) (tea.Model, tea.Cmd) {
 		}
 		if n, ok := strings.CutPrefix(id, "goto:"); ok && a.gotoOpen {
 			a.gotoSel, _ = strconv.Atoi(n)
-			return a.gotoKey(tea.KeyMsg{Type: tea.KeyEnter})
+			return a.gotoKey(tea.KeyPressMsg{Code: tea.KeyEnter})
 		}
 		if a.gotoOpen && !strings.HasPrefix(id, "key:") {
 			continue
@@ -280,7 +287,7 @@ func (a *App) sideClick(id string) tea.Cmd {
 		}
 		return a.jump(n)
 	case "manage":
-		if !a.cfg.Installed() && arg != "Servers" {
+		if !a.cfg.Installed() && !a.cfg.APIOnly && arg != "Servers" {
 			a.status = sWarn.Render("! set up and deploy the server first; Manage works on an installed server")
 			return nil
 		}

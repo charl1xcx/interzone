@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -199,7 +199,7 @@ func loadHome() *geo.Place {
 // placeKey is a key while the user picks where the node is: typing
 // searches the towns, enter takes the chosen one (or, with nothing typed,
 // goes back to the address's place), esc leaves it as it was.
-func (s *hostScreen) placeKey(m tea.KeyMsg) tea.Cmd {
+func (s *hostScreen) placeKey(m tea.KeyPressMsg) tea.Cmd {
 	found := geo.Find(s.placeIn.Value(), 6)
 	switch m.String() {
 	case "esc":

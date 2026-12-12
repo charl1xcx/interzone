@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/bubbles/spinner"
-	"github.com/charmbracelet/bubbles/textinput"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/spinner"
+	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -77,9 +77,8 @@ type fedScreen struct {
 func newFedScreen() *fedScreen {
 	in := textinput.New()
 	in.Prompt = "/ "
-	in.PromptStyle = sAccent
+	inputStyles(&in, sAccent, lipgloss.NewStyle(), sFaint)
 	in.Placeholder = "server name…"
-	in.PlaceholderStyle = sFaint
 	return &fedScreen{spin: newSpinner(), search: in, live: live{to: "Federations"}}
 }
 
@@ -281,7 +280,7 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 	case spinner.TickMsg:
 		return spinning(s.busy, &s.spin, m)
 	}
-	k, ok := msg.(tea.KeyMsg)
+	k, ok := msg.(tea.KeyPressMsg)
 	if !ok {
 		if s.searching {
 			var cmd tea.Cmd
@@ -411,7 +410,7 @@ func (s *fedScreen) side(rows []deploy.FedServer, w, h int, foot string) []strin
 	}
 	search := mark("key:/", keyChip("/")+sMuted.Render(" search"))
 	if s.searching || s.search.Value() != "" {
-		s.search.Width = max(8, min(24, w/2))
+		s.search.SetWidth(max(8, min(24, w/2)))
 		search = s.search.View()
 	}
 	head := []string{

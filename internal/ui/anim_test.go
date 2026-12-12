@@ -3,9 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/muesli/termenv"
 )
 
 func TestAnimTicksOnlyWhereSomethingMoves(t *testing.T) {
@@ -30,8 +28,7 @@ func TestAnimTicksOnlyWhereSomethingMoves(t *testing.T) {
 }
 
 func TestFlowBar(t *testing.T) {
-	defer func(f int, p termenv.Profile) { animFrame = f; lipgloss.SetColorProfile(p) }(animFrame, lipgloss.ColorProfile())
-	lipgloss.SetColorProfile(termenv.TrueColor)
+	defer func(f int) { animFrame = f }(animFrame)
 	animFrame = 0
 	still := flowBar(0.5, 20, true)
 	if still != flowBar(0.5, 20, false) {

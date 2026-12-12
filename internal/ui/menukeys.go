@@ -1,8 +1,8 @@
 package ui
 
 import (
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 )
 
 // ── The menu from the keyboard ─────────────────────────────────────
@@ -90,7 +90,7 @@ func (a *App) leaveMenu() {
 	a.menuOpen, a.sideFocus = false, false
 }
 
-func (a *App) menuKey(m tea.KeyMsg) (tea.Model, tea.Cmd) {
+func (a *App) menuKey(m tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	if !a.menuKeys { // opened with a tap: start from where you are
 		a.selectHere()
 	}
@@ -148,7 +148,7 @@ func (a *App) menuKey(m tea.KeyMsg) (tea.Model, tea.Cmd) {
 		move(0)
 	case "end", "G":
 		move(len(es) - 1)
-	case "enter", " ":
+	case "enter", "space":
 		return a.menuPick(cur)
 	}
 	return a, nil

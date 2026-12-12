@@ -3,14 +3,15 @@ package ui
 import (
 	"context"
 	"fmt"
+	"image/color"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/bubbles/spinner"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/spinner"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -161,7 +162,7 @@ func (s *mirrorsScreen) update(msg tea.Msg) tea.Cmd {
 		}
 	case spinner.TickMsg:
 		return spinning(s.busy(), &s.spin, m)
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		switch m.String() {
 		case "r":
 			return s.check()
@@ -259,7 +260,7 @@ func (s *mirrorsScreen) tile(part int) func(w, h int) string {
 		if n > 0 {
 			frac = float64(ok) / float64(n)
 		}
-		border := lipgloss.TerminalColor(cFaint)
+		border := color.Color(cFaint)
 		label := sMuted.Render(fmt.Sprintf("%d  %s", part+1, mirrorsTabs[part]))
 		if part == s.tab {
 			border, label = cPurple, sAccent.Render(fmt.Sprintf("%d  %s", part+1, mirrorsTabs[part]))

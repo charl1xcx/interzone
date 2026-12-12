@@ -5,10 +5,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/charmbracelet/bubbles/textarea"
-	"github.com/charmbracelet/bubbles/textinput"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/textarea"
+	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 )
 
 type fieldKind int
@@ -73,9 +73,8 @@ func newInput(value, placeholder string, secret bool) textinput.Model {
 	in.Placeholder = placeholder
 	in.Prompt = ""
 	in.CharLimit = 4096
-	in.Cursor.Style = lipgloss.NewStyle().Foreground(cPink)
-	in.TextStyle = lipgloss.NewStyle().Foreground(cText)
-	in.PlaceholderStyle = lipgloss.NewStyle().Foreground(cFaint)
+	inputStyles(&in, lipgloss.NewStyle(), lipgloss.NewStyle().Foreground(cText), lipgloss.NewStyle().Foreground(cFaint))
+	cursorColor(&in, cPink)
 	if secret {
 		in.EchoMode = textinput.EchoPassword
 		in.EchoCharacter = '•'
@@ -115,11 +114,8 @@ func areaField(key, label, value, help string) *field {
 	ta.Prompt = "│ "
 	ta.CharLimit = 0
 	ta.SetHeight(max(3, min(8, strings.Count(value, "\n")+2)))
-	ta.FocusedStyle.CursorLine = lipgloss.NewStyle()
-	ta.FocusedStyle.Prompt = lipgloss.NewStyle().Foreground(cPurple)
-	ta.BlurredStyle.Prompt = lipgloss.NewStyle().Foreground(cFaint)
-	ta.FocusedStyle.Text = lipgloss.NewStyle().Foreground(cText)
-	ta.BlurredStyle.Text = lipgloss.NewStyle().Foreground(cMuted)
+	areaStyles(&ta, lipgloss.NewStyle().Foreground(cPurple), lipgloss.NewStyle().Foreground(cFaint),
+		lipgloss.NewStyle().Foreground(cText), lipgloss.NewStyle().Foreground(cMuted))
 	ta.Blur()
 	return &field{key: key, label: label, help: help, kind: fArea, area: ta}
 }
@@ -220,7 +216,7 @@ func (f *form) Update(msg tea.Msg) tea.Cmd {
 		return nil
 	}
 	done := func() tea.Msg { return formDoneMsg{} }
-	if k, ok := msg.(tea.KeyMsg); ok {
+	if k, ok := msg.(tea.KeyPressMsg); ok {
 		switch k.String() {
 		case "tab":
 			if !f.move(1) {
@@ -275,7 +271,7 @@ func (f *form) Update(msg tea.Msg) tea.Cmd {
 		}
 		switch c.kind {
 		case fToggle:
-			if k.String() == " " || k.String() == "x" || k.String() == "left" || k.String() == "right" {
+			if k.String() == "space" || k.String() == "x" || k.String() == "left" || k.String() == "right" {
 				c.on = !c.on
 			}
 			return nil
@@ -283,7 +279,7 @@ func (f *form) Update(msg tea.Msg) tea.Cmd {
 			switch k.String() {
 			case "left", "h":
 				c.choice = (c.choice + len(c.choices) - 1) % len(c.choices)
-			case "right", "l", " ":
+			case "right", "l", "space":
 				c.choice = (c.choice + 1) % len(c.choices)
 			}
 			return nil
@@ -481,11 +477,11 @@ func (f *form) renderField(fl *field, idx int, focused bool, width int) string {
 		fl.area.SetWidth(max(20, inner))
 		body = fl.area.View()
 	default:
-		fl.input.Width = max(10, inner-3)
+		fl.input.SetWidth(max(10, inner-3))
 		fl.input.SetCursor(fl.input.Position()) // scroll the value to the new width
 		v := fl.input.View()
 		if !focused && fl.kind == fText && fl.input.Value() != "" {
-			v = fl.input.TextStyle.Render(truncate(fl.input.Value(), fl.input.Width)) // from its start
+			v = fl.input.Styles().Blurred.Text.Render(truncate(fl.input.Value(), fl.input.Width())) // from its start
 		}
 		if !focused && fl.input.Value() == "" && fl.required {
 			v = sBad.Render("required")

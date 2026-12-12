@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/charmbracelet/bubbles/spinner"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/spinner"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/catalog"
 	"interzone/internal/config"
@@ -39,14 +39,14 @@ func (s *welcomeScreen) keys() [][2]string {
 	return [][2]string{{"enter", "begin"}, {"i", "import a setup"}, {"s", "servers"}, {"m", "mirrors"}}
 }
 func (s *welcomeScreen) update(msg tea.Msg) tea.Cmd {
-	k, ok := msg.(tea.KeyMsg)
+	k, ok := msg.(tea.KeyPressMsg)
 	if !ok {
 		return nil
 	}
 	switch k.String() {
 	case "up", "k", "down", "j", "tab", "shift+tab":
 		s.choice = 1 - s.choice
-	case "enter", " ":
+	case "enter", "space":
 		if s.installed && s.choice == 0 {
 			return func() tea.Msg { return gotoMsg("Manage") }
 		}
@@ -397,7 +397,7 @@ func (s *serverScreen) update(msg tea.Msg) tea.Cmd {
 		return nil
 	case spinner.TickMsg:
 		return spinning(s.checking, &s.spin, m)
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		if m.String() == "ctrl+t" && !s.checking {
 			cfg := config.Default()
 			s.leaveSources(cfg)

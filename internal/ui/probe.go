@@ -8,10 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/bubbles/spinner"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
-	"github.com/muesli/termenv"
+	"charm.land/bubbles/v2/spinner"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -148,14 +147,13 @@ func (s *probeScreen) update(msg tea.Msg) tea.Cmd {
 		return nil
 	case spinner.TickMsg:
 		return spinning(s.busy(), &s.spin, m)
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		s.err, s.note = "", ""
 		switch m.String() {
 		case "enter":
 			return s.start()
 		case "ctrl+o":
-			s.copy()
-			return nil
+			return s.copy()
 		case "ctrl+r":
 			s.watch = !s.watch
 			switch {
@@ -191,24 +189,21 @@ func (s *probeScreen) again() tea.Cmd {
 	return tea.Tick(watchEvery, func(time.Time) tea.Msg { return probeAgainMsg{gen} })
 }
 
-// toClipboard is termenv's; tests swap it out.
-var toClipboard = termenv.Copy
-
 // copy puts the results on the clipboard, through the terminal (OSC 52,
 // which works over SSH too), and in a file for terminals that don't.
-func (s *probeScreen) copy() {
+func (s *probeScreen) copy() tea.Cmd {
 	text := s.text()
 	if text == "" {
 		s.err = "nothing to copy yet: test a server first"
-		return
+		return nil
 	}
-	toClipboard(text)
 	path := filepath.Join(config.Dir(), "test-results.txt")
 	if os.MkdirAll(config.Dir(), 0o700) == nil && os.WriteFile(path, []byte(text), 0o600) == nil {
 		s.note = "copied, and saved to " + tildePath(path)
 	} else {
 		s.note = "copied"
 	}
+	return tea.SetClipboard(text)
 }
 
 // text is the results as plain text, to paste into a chat.

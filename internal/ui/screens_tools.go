@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/bubbles/spinner"
-	"github.com/charmbracelet/bubbles/viewport"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/spinner"
+	"charm.land/bubbles/v2/viewport"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -92,7 +92,7 @@ func confirmKeys(key, verb string) string {
 }
 
 func confirmView(w int, lines ...string) string {
-	return sPanel.BorderForeground(cAmber).Padding(0, 2).Width(min(w, maxFormWidth) - 2).Render(strings.Join(lines, "\n"))
+	return sPanel.BorderForeground(cAmber).Padding(0, 2).Width(min(w, maxFormWidth)).Render(strings.Join(lines, "\n"))
 }
 
 // ── Updates ────────────────────────────────────────────────────────
@@ -114,7 +114,7 @@ type updatesScreen struct {
 }
 
 func newUpdatesScreen() *updatesScreen {
-	return &updatesScreen{spin: newSpinner(), vp: viewport.New(0, 0)}
+	return &updatesScreen{spin: newSpinner(), vp: viewport.New()}
 }
 
 func (s *updatesScreen) tool()        {}
@@ -156,7 +156,7 @@ func (s *updatesScreen) update(msg tea.Msg) tea.Cmd {
 		return nil
 	case spinner.TickMsg:
 		return spinning(s.loading, &s.spin, m)
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		switch m.String() {
 		case "r":
 			if !s.loading {
@@ -261,7 +261,8 @@ func (s *updatesScreen) view(w, h int) string {
 	case s.err != nil:
 		return errorView(s.err)
 	}
-	s.vp.Width, s.vp.Height = w, h
+	s.vp.SetWidth(w)
+	s.vp.SetHeight(h)
 	return s.vp.View()
 }
 
@@ -297,7 +298,7 @@ func (s *historyScreen) keys() [][2]string {
 }
 
 func (s *historyScreen) update(msg tea.Msg) tea.Cmd {
-	k, ok := msg.(tea.KeyMsg)
+	k, ok := msg.(tea.KeyPressMsg)
 	if !ok || len(s.list) == 0 {
 		return nil
 	}
@@ -391,7 +392,7 @@ func (s *restoreScreen) keys() [][2]string {
 }
 
 func (s *restoreScreen) update(msg tea.Msg) tea.Cmd {
-	k, ok := msg.(tea.KeyMsg)
+	k, ok := msg.(tea.KeyPressMsg)
 	if !ok {
 		return nil
 	}
@@ -483,7 +484,7 @@ func (s *backupsScreen) update(msg tea.Msg) tea.Cmd {
 	switch m := msg.(type) {
 	case formDoneMsg:
 		return s.apply()
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		if m.String() == "ctrl+d" {
 			return run(deploy.Options{Action: deploy.ActionFetchBackups})
 		}
@@ -511,7 +512,7 @@ func (s *backupsScreen) view(w, h int) string {
 	if n := len(deploy.ListBackups(s.cfg.Domain)); n > 0 {
 		info = append(info, sMuted.Render(fmt.Sprintf("%d backup(s) of %s on this computer.", n, s.cfg.Domain)))
 	}
-	panel := sPanel.Padding(0, 2).Width(min(w, maxFormWidth) - 2).Render(strings.Join(info, "\n"))
+	panel := sPanel.Padding(0, 2).Width(min(w, maxFormWidth)).Render(strings.Join(info, "\n"))
 	out := s.form.View(w, h-lipgloss.Height(panel)-3) + "\n\n" + panel
 	if s.err != "" {
 		out += "\n" + sBad.Render("✗ "+s.err)
@@ -617,7 +618,7 @@ func (s *serversScreen) update(msg tea.Msg) tea.Cmd {
 	if _, ok := msg.(formDoneMsg); ok && s.form != nil {
 		return s.create()
 	}
-	k, ok := msg.(tea.KeyMsg)
+	k, ok := msg.(tea.KeyPressMsg)
 	if !ok {
 		return nil
 	}
@@ -894,7 +895,7 @@ func (s *migrateScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		return nil
 	}
-	if k, ok := msg.(tea.KeyMsg); ok && s.confirm {
+	if k, ok := msg.(tea.KeyPressMsg); ok && s.confirm {
 		switch k.String() {
 		case "y":
 			s.confirm = false
@@ -912,7 +913,7 @@ func (s *migrateScreen) view(w, h int) string {
 	if s.cfg.Target.Mode == "ssh" {
 		from = s.cfg.Target.User + "@" + s.cfg.Target.Host
 	}
-	info := sPanel.Padding(0, 2).Width(min(w, maxFormWidth) - 2).Render(strings.Join([]string{
+	info := sPanel.Padding(0, 2).Width(min(w, maxFormWidth)).Render(strings.Join([]string{
 		sSub.Render("Moves everything from " + from + ": the database, media, bridges' data and keys, by copying /matrix."),
 		sSub.Render("Both servers must have the same CPU architecture, and the new one must not have a /matrix yet."),
 		sSub.Render("The old server's services are stopped and disabled, but its files stay until you delete them."),

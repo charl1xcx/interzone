@@ -4,14 +4,14 @@ import (
 	"strings"
 	"testing"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 )
 
 func TestFederationFilters(t *testing.T) {
 	a := demoApp(t, 120, 36)
 	openFederations(a)
 	fs := a.cur().(*fedScreen)
-	key := func(k string) { fs.update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(k)}) }
+	key := func(k string) { fs.update(runes(k)) }
 	names := func() string {
 		var out []string
 		for _, r := range fs.rows() {
@@ -45,14 +45,14 @@ func TestFederationFilters(t *testing.T) {
 	for _, r := range "example.ir" {
 		key(string(r))
 	}
-	fs.update(tea.KeyMsg{Type: tea.KeyEnter})
+	fs.update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	if got := names(); got != "talk" {
 		t.Errorf("searching example.ir: %s", got)
 	}
 	if fs.retryable() {
 		t.Error("t offered for a working server")
 	}
-	fs.update(tea.KeyMsg{Type: tea.KeyEsc})
+	fs.update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	fs.status = 3 // failing
 	if !fs.retryable() {
 		t.Error("t not offered for a failing server")

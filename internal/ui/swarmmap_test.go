@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 
 	"github.com/charmbracelet/x/ansi"
 
@@ -61,19 +61,19 @@ func TestHostPlace(t *testing.T) {
 	localMirror.Store(true)
 	defer localMirror.Store(false)
 	s := newHostScreen()
-	s.update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("l")})
+	s.update(runes("l"))
 	for _, r := range "bushe" {
-		s.update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		s.update(runes(string(r)))
 	}
-	s.update(tea.KeyMsg{Type: tea.KeyEnter})
+	s.update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	if s.placing || s.home == nil || s.home.Town != "Bushehr" {
 		t.Fatalf("picked %+v, still picking %v", s.home, s.placing)
 	}
 	if p := loadHome(); p == nil || *p != *s.home {
 		t.Fatalf("saved %+v", p)
 	}
-	s.update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("l")})
-	s.update(tea.KeyMsg{Type: tea.KeyEnter}) // nothing typed: back to the address
+	s.update(runes("l"))
+	s.update(tea.KeyPressMsg{Code: tea.KeyEnter}) // nothing typed: back to the address
 	if s.home != nil || loadHome() != nil {
 		t.Fatal("not cleared")
 	}
@@ -95,16 +95,16 @@ func TestHostStop(t *testing.T) {
 	if !has("ctrl+x") || !has("ctrl+d") {
 		t.Fatalf("keys %v", s.keys())
 	}
-	s.update(tea.KeyMsg{Type: tea.KeyCtrlD})
+	s.update(tea.KeyPressMsg{Code: 'd', Mod: tea.ModCtrl})
 	if !s.confirmRemove || !strings.Contains(s.view(100, 40), "Remove hosting from 192.0.2.1?") {
 		t.Fatal("ctrl+d should ask first")
 	}
-	s.update(tea.KeyMsg{Type: tea.KeyEsc})
+	s.update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	if s.confirmRemove || s.stopping {
 		t.Fatal("esc should keep it")
 	}
-	s.update(tea.KeyMsg{Type: tea.KeyCtrlD})
-	if cmd := s.update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("y")}); cmd == nil || !s.stopping {
+	s.update(tea.KeyPressMsg{Code: 'd', Mod: tea.ModCtrl})
+	if cmd := s.update(runes("y")); cmd == nil || !s.stopping {
 		t.Fatal("y should remove it") // the command isn't run: it would reach the target
 	}
 	s.update(hostStoppedMsg{removed: true})

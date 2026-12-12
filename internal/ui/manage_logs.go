@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/charmbracelet/bubbles/viewport"
-	tea "github.com/charmbracelet/bubbletea"
+	"charm.land/bubbles/v2/viewport"
+	tea "charm.land/bubbletea/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -133,7 +133,8 @@ func (l *liveLogs) view(w, h int) string {
 		state = sWarn.Render("❚❚ paused") + sFaint.Render(" · end follows again")
 	}
 	head := sTitle.Render(l.unit) + "  " + state
-	l.vp.Width, l.vp.Height = w, max(3, h-2)
+	l.vp.SetWidth(w)
+	l.vp.SetHeight(max(3, h-2))
 	if w != l.styledW || len(l.styled) != len(l.lines) {
 		l.styledW = w
 		l.styled = make([]string, len(l.lines))

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 )
 
 // The screen's commands reach MAS, so these tests only look at what the
@@ -13,18 +13,18 @@ func TestTokensRevokeConfirms(t *testing.T) {
 	a := demoApp(t, 120, 36)
 	openTokens(a)
 	ts := a.cur().(*tokensScreen)
-	ts.update(tea.KeyMsg{Type: tea.KeyDown})
+	ts.update(tea.KeyPressMsg{Code: tea.KeyDown})
 	ts.update(runes("x"))
 	if !ts.confirm || !strings.Contains(ts.footer(100), "book-club") {
 		t.Fatalf("confirm %v: %q", ts.confirm, ts.footer(100))
 	}
 	// Moving away cancels, as does esc.
-	ts.update(tea.KeyMsg{Type: tea.KeyDown})
+	ts.update(tea.KeyPressMsg{Code: tea.KeyDown})
 	if ts.confirm || ts.cursor != 2 {
 		t.Fatalf("confirm %v cursor %d", ts.confirm, ts.cursor)
 	}
 	ts.update(runes("x"))
-	ts.update(tea.KeyMsg{Type: tea.KeyEsc})
+	ts.update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	if ts.confirm || ts.busy {
 		t.Fatal("esc didn't cancel")
 	}

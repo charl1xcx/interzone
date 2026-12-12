@@ -2,9 +2,12 @@ package ui
 
 import (
 	"fmt"
+	"image/color"
 	"strings"
 
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/textarea"
+	"charm.land/bubbles/v2/textinput"
+	"charm.land/lipgloss/v2"
 )
 
 // ── Kit ────────────────────────────────────────────────────────────
@@ -14,7 +17,7 @@ import (
 // the cursor and bullets grouped under small labels.
 
 // chip is a short label on a filled background, like a key cap.
-func chip(label string, fg, bg lipgloss.TerminalColor) string {
+func chip(label string, fg, bg color.Color) string {
 	return lipgloss.NewStyle().Foreground(fg).Background(bg).Padding(0, 1).Render(label)
 }
 
@@ -22,7 +25,7 @@ func chip(label string, fg, bg lipgloss.TerminalColor) string {
 func keyChip(k string) string { return chip(k, cText, cFaint) }
 
 // tagChip is a coloured tag, such as "needs settings" or "beta".
-func tagChip(label string, fg lipgloss.TerminalColor) string { return chip(label, fg, cFaint) }
+func tagChip(label string, fg color.Color) string { return chip(label, fg, cFaint) }
 
 // picked boxes the entry under the cursor in the accent colour, w wide.
 func picked(lines []string, w int) string {
@@ -49,7 +52,7 @@ func tileGrid(tiles []func(w, h int) string, w, cols int) string {
 func menuTile(id, icon, label, sub string, on, focus bool) func(w, h int) string {
 	return func(w, h int) string {
 		name := sTitle.Render(truncate(label, w-8))
-		border := lipgloss.TerminalColor(cFaint)
+		border := color.Color(cFaint)
 		if on {
 			name, border = gradient(truncate(label, w-8)), cPurple
 		}
@@ -126,4 +129,29 @@ func scrolled(page string, top *int, h int) string {
 		shown[h-1] = sFaint.Render(fmt.Sprintf("  ▼ %d more · ↑↓ scroll", below))
 	}
 	return strings.Join(shown, "\n")
+}
+
+// inputStyles gives a text input one look, focused or not.
+func inputStyles(in *textinput.Model, prompt, text, placeholder lipgloss.Style) {
+	st := in.Styles()
+	for _, s := range []*textinput.StyleState{&st.Focused, &st.Blurred} {
+		s.Prompt, s.Text, s.Placeholder, s.Suggestion = prompt, text, placeholder, placeholder
+	}
+	in.SetStyles(st)
+}
+
+func cursorColor(in *textinput.Model, c color.Color) {
+	st := in.Styles()
+	st.Cursor.Color = c
+	in.SetStyles(st)
+}
+
+// areaStyles gives a text area interzone's look: prompt and text by focus,
+// no highlighted cursor line.
+func areaStyles(ta *textarea.Model, prompt, blurredPrompt, text, blurredText lipgloss.Style) {
+	st := ta.Styles()
+	st.Focused.CursorLine = lipgloss.NewStyle()
+	st.Focused.Prompt, st.Blurred.Prompt = prompt, blurredPrompt
+	st.Focused.Text, st.Blurred.Text = text, blurredText
+	ta.SetStyles(st)
 }

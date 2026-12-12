@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/bubbles/spinner"
-	"github.com/charmbracelet/bubbles/textinput"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/spinner"
+	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -74,9 +74,8 @@ type roomsScreen struct {
 func newRoomsScreen() *roomsScreen {
 	in := textinput.New()
 	in.Prompt = "/ "
-	in.PromptStyle = sAccent
+	inputStyles(&in, sAccent, lipgloss.NewStyle(), sFaint)
 	in.Placeholder = "name, #alias or !id…"
-	in.PlaceholderStyle = sFaint
 	return &roomsScreen{spin: newSpinner(), search: in}
 }
 
@@ -275,7 +274,7 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		return nil
 	}
-	k, ok := msg.(tea.KeyMsg)
+	k, ok := msg.(tea.KeyPressMsg)
 	if !ok {
 		if s.searching {
 			var cmd tea.Cmd
@@ -458,7 +457,7 @@ func (s *roomsScreen) view(w, h int) string {
 	}
 	search := mark("key:/", keyChip("/")+sMuted.Render(" search"))
 	if s.searching || s.search.Value() != "" {
-		s.search.Width = max(8, min(30, w/3))
+		s.search.SetWidth(max(8, min(30, w/3)))
 		search = s.search.View()
 	}
 	top := search + "   " + sMuted.Render(plural(len(s.list), "room"))

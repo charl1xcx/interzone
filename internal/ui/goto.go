@@ -4,9 +4,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/charmbracelet/bubbles/textinput"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/config"
 )
@@ -27,8 +27,7 @@ func (a *App) openGoto() {
 	in := textinput.New()
 	in.Prompt = sAccent.Render("› ")
 	in.Placeholder = "a screen or an action, e.g. backup"
-	in.PlaceholderStyle = lipgloss.NewStyle().Foreground(cFaint)
-	in.TextStyle = lipgloss.NewStyle().Foreground(cText)
+	inputStyles(&in, lipgloss.NewStyle(), lipgloss.NewStyle().Foreground(cText), lipgloss.NewStyle().Foreground(cFaint))
 	in.Focus()
 	a.gotoIn, a.gotoSel, a.gotoOpen = in, 0, true
 	a.menuOpen, a.sheetOpen, a.sideFocus = false, false, false
@@ -85,7 +84,7 @@ next:
 	return out
 }
 
-func (a *App) gotoKey(m tea.KeyMsg) (tea.Model, tea.Cmd) {
+func (a *App) gotoKey(m tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	ms := a.gotoMatches()
 	switch m.String() {
 	case "esc", "ctrl+k", "ctrl+c":
@@ -131,7 +130,7 @@ func (a *App) gotoKey(m tea.KeyMsg) (tea.Model, tea.Cmd) {
 }
 
 func (a *App) gotoView(w, h int) string {
-	a.gotoIn.Width = max(10, min(w, maxFormWidth)-4)
+	a.gotoIn.SetWidth(max(10, min(w, maxFormWidth)-4))
 	lines := []string{a.gotoIn.View(), ""}
 	ms := a.gotoMatches()
 	if len(ms) == 0 {

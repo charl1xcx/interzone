@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/bubbles/spinner"
-	"github.com/charmbracelet/bubbles/textinput"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/spinner"
+	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/catalog"
 	"interzone/internal/config"
@@ -116,9 +116,8 @@ type usersScreen struct {
 func newUsersScreen() *usersScreen {
 	in := textinput.New()
 	in.Prompt = "/ "
-	in.PromptStyle = sAccent
+	inputStyles(&in, sAccent, lipgloss.NewStyle(), sFaint)
 	in.Placeholder = "name or @id…"
-	in.PlaceholderStyle = sFaint
 	return &usersScreen{spin: newSpinner(), search: in, open: map[string]bool{}}
 }
 
@@ -126,7 +125,7 @@ func (s *usersScreen) tool()         {}
 func (s *usersScreen) name() string  { return "Users" }
 func (s *usersScreen) title() string { return "Users on " + s.cfg.Domain }
 func (s *usersScreen) typing() bool {
-	return s.searching || s.form != nil && (s.mode == usersLogin || s.mode == usersNew || s.mode == usersNotice || s.mode == usersBulk) && s.form.typing()
+	return s.searching || s.form != nil && s.mode != usersList && s.mode != usersConfirm && s.form.typing() // every form, the token one too
 }
 func (s *usersScreen) handlesEsc() bool {
 	return s.mode != usersList || s.searching || s.search.Value() != ""
@@ -520,7 +519,7 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		return nil
 	}
-	k, ok := msg.(tea.KeyMsg)
+	k, ok := msg.(tea.KeyPressMsg)
 	if !ok {
 		if s.searching {
 			var cmd tea.Cmd
@@ -593,7 +592,7 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 		s.sortBy = (s.sortBy + 1) % len(userSorts)
 		s.cursor = 0
 		return nil
-	case "enter", " ":
+	case "enter", "space":
 		if r.u == nil && r.bridge != "" {
 			s.open[r.bridge] = !s.open[r.bridge]
 		}
@@ -868,7 +867,7 @@ func (s *usersScreen) stats(w int) string {
 func (s *usersScreen) toolbar(w int) string {
 	search := mark("key:/", keyChip("/")+sMuted.Render(" search"))
 	if s.searching || s.search.Value() != "" {
-		s.search.Width = max(8, min(30, w/3))
+		s.search.SetWidth(max(8, min(30, w/3)))
 		search = s.search.View()
 	}
 	filter := mark("key:f", keyChip("f")+sMuted.Render(" ")+sAccent.Render(userFilters[s.filter]))

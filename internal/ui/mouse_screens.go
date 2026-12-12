@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 
 	"interzone/internal/catalog"
 )
@@ -14,7 +14,7 @@ import (
 // that change the server at once take a second click, so a stray tap
 // can't restart it.
 
-var enterKey = tea.KeyMsg{Type: tea.KeyEnter}
+var enterKey = tea.KeyPressMsg{Code: tea.KeyEnter}
 
 // listClick handles a click on a listRows row of a screen whose enter acts
 // on the cursor row.

@@ -11,7 +11,7 @@ import (
 	"slices"
 	"strings"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 
 	"interzone/internal/cli"
 	"interzone/internal/config"
@@ -90,9 +90,8 @@ func main() {
 	}
 	cfg, loaded := config.Load()
 
-	opts := []tea.ProgramOption{tea.WithAltScreen()}
-	if !*noMouse {
-		opts = append(opts, tea.WithMouseCellMotion())
+	if *noMouse {
+		ui.SetNoMouse()
 	}
 	if *plain {
 		ui.SetPlain() // before New: the screens' spinners are made there
@@ -104,7 +103,7 @@ func main() {
 	if *theme != "" {
 		ui.SetTheme(*theme)
 	}
-	p := tea.NewProgram(app, opts...)
+	p := tea.NewProgram(app)
 	if ui.OrdersRTL() {
 		// interzone orders right-to-left text itself: terminals that would
 		// again (VTE's implicit mode) are asked not to, and back after.

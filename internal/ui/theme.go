@@ -1,15 +1,15 @@
 package ui
 
 import (
+	"image/color"
 	"math"
 	"os"
 	"path/filepath"
 	"strings"
 
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/lucasb-eyer/go-colorful"
-	"github.com/muesli/termenv"
 	"github.com/rivo/uniseg"
 
 	"interzone/internal/config"
@@ -21,7 +21,20 @@ import (
 // rebuilds the styles made from them. ctrl+y cycles the themes and the
 // choice is kept in config.Dir()/theme.
 
-type ac = lipgloss.AdaptiveColor
+// ac is a colour for light and for dark backgrounds. darkBackground,
+// from what the terminal reports (tea.BackgroundColorMsg), picks one.
+type ac struct{ Light, Dark string }
+
+var darkBackground = true
+
+func (c ac) hex() string {
+	if darkBackground {
+		return c.Dark
+	}
+	return c.Light
+}
+
+func (c ac) RGBA() (r, g, b, a uint32) { return lipgloss.Color(c.hex()).RGBA() }
 
 type theme struct {
 	name                                                      string
@@ -184,22 +197,16 @@ func cycleTheme() {
 	}
 }
 
-func badge(text string, bg lipgloss.TerminalColor) string {
+func badge(text string, bg color.Color) string {
 	return sBadge.Foreground(cOnAccent).Background(bg).Render(text)
 }
 
 // gradientStops is the logo ramp: the accent through pink to the good colour.
 func gradientStops() []string {
-	pick := func(c ac) string {
-		if lipgloss.HasDarkBackground() {
-			return c.Dark
-		}
-		return c.Light
-	}
 	if themeName == themes[0].name {
 		return []string{"#9D7CFF", "#FF7AB6", "#3EF0B0"} // as it always was, on any background
 	}
-	return []string{pick(cPurple), pick(cPink), pick(cMint)}
+	return []string{cPurple.hex(), cPink.hex(), cMint.hex()}
 }
 
 // gradient colours each character of s along the theme's ramp. It steps by
@@ -282,8 +289,7 @@ var plain bool
 
 // SetPlain turns plain mode on, before the app starts.
 func SetPlain() {
-	plain = true
-	lipgloss.SetColorProfile(termenv.Ascii)
+	plain = true // frame strips the colours
 }
 
 // plainText swaps the drawing characters for ASCII ones of the same width;

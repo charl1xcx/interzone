@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/bubbles/spinner"
-	"github.com/charmbracelet/bubbles/textinput"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/spinner"
+	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -202,7 +202,7 @@ func newHostScreen() *hostScreen {
 	in := textinput.New()
 	in.Prompt = sAccent.Render("› ")
 	in.Placeholder = "a town, e.g. Bushehr"
-	in.PlaceholderStyle = sFaint
+	inputStyles(&in, lipgloss.NewStyle(), lipgloss.NewStyle(), sFaint)
 	return &hostScreen{form: f, spin: newSpinner(), home: loadHome(), placeIn: in}
 }
 
@@ -398,7 +398,7 @@ func (s *hostScreen) update(msg tea.Msg) tea.Cmd {
 		return s.tick(0)
 	case spinner.TickMsg:
 		return spinning(s.running || s.stopping, &s.spin, m)
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		if s.stopping {
 			return nil
 		}
@@ -467,7 +467,7 @@ func (s *hostScreen) update(msg tea.Msg) tea.Cmd {
 		return nil
 	}
 	cmd := s.form.Update(msg)
-	if _, ok := msg.(tea.KeyMsg); ok && targetKey(s.target()) != s.statsFor {
+	if _, ok := msg.(tea.KeyPressMsg); ok && targetKey(s.target()) != s.statsFor {
 		return tea.Batch(cmd, s.tick(time.Second)) // once typing pauses
 	}
 	return cmd

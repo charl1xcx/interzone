@@ -3,15 +3,16 @@ package ui
 import (
 	"context"
 	"fmt"
+	"image/color"
 	"math"
 	"slices"
 	"sort"
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/bubbles/spinner"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/spinner"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -140,7 +141,7 @@ func (s *dashboardScreen) update(msg tea.Msg) tea.Cmd {
 		}
 	case spinner.TickMsg:
 		return spinning(s.loading, &s.spin, m)
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		switch m.String() {
 		case "r":
 			s.certsNow = true
@@ -166,7 +167,7 @@ func bar(frac float64, w int, style lipgloss.Style) string {
 }
 
 // usageColor is a tile's border: calm, amber above 75%, red above 90%.
-func usageColor(frac float64) lipgloss.TerminalColor {
+func usageColor(frac float64) color.Color {
 	switch {
 	case frac > 0.9:
 		return cRed
@@ -177,7 +178,7 @@ func usageColor(frac float64) lipgloss.TerminalColor {
 }
 
 // card is a bordered box, w columns wide, headed by title.
-func card(title string, lines []string, w, h int, border lipgloss.TerminalColor) string {
+func card(title string, lines []string, w, h int, border color.Color) string {
 	inner := max(1, w-4)
 	for i, l := range lines {
 		lines[i] = truncateANSI(l, inner)
@@ -186,9 +187,9 @@ func card(title string, lines []string, w, h int, border lipgloss.TerminalColor)
 	if title != "" {
 		body = sSection.Render(title) + "\n" + body
 	}
-	st := sPanel.BorderForeground(border).Width(w - 2)
+	st := sPanel.BorderForeground(border).Width(w)
 	if h > 0 {
-		st = st.Height(h)
+		st = st.Height(h + 2)
 	}
 	return st.Render(body)
 }
@@ -372,7 +373,7 @@ func (s *dashboardScreen) counts() (running, stopped, unhealthy, restarted int) 
 func pct(f float64) string { return fmt.Sprintf("%.0f%%", f*100) }
 
 // tile is a stat box: a label, a big number with a note and a bar.
-func tile(label, value, note string, frac float64, barStyle lipgloss.Style, border lipgloss.TerminalColor) func(w, h int) string {
+func tile(label, value, note string, frac float64, barStyle lipgloss.Style, border color.Color) func(w, h int) string {
 	return func(w, h int) string {
 		inner := max(4, w-4)
 		return card("", []string{
@@ -593,7 +594,7 @@ func (s *dashboardScreen) certCard(w int) string {
 		hostW = max(hostW, len(c.Host)+2)
 	}
 	hostW = min(hostW, max(16, inner/3))
-	border := lipgloss.TerminalColor(cFaint)
+	border := color.Color(cFaint)
 	var lines []string
 	for _, c := range certs {
 		style, icon := sGood, "✓"
@@ -642,7 +643,7 @@ func (s *dashboardScreen) containerCard(w int, wide bool) string {
 	if len(notes) > 0 {
 		title += "  " + strings.Join(notes, sFaint.Render(" · "))
 	}
-	border := lipgloss.TerminalColor(cFaint)
+	border := color.Color(cFaint)
 	if stopped > 0 {
 		border = cRed
 	}

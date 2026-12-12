@@ -12,10 +12,8 @@ import (
 	"testing"
 	"time"
 
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/muesli/termenv"
 
 	"interzone/internal/catalog"
 	"interzone/internal/config"
@@ -43,7 +41,6 @@ func demoApp(t *testing.T, w, h int) *App {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("XDG_DATA_HOME", "/home/demo/.local/share")
 	t.Setenv("INTERZONE_SERVER", "")
-	lipgloss.SetColorProfile(termenv.Ascii)
 	fxState.loaded, worldMaps = false, nil // read again, from the new config directory
 
 	cfg := config.Default()
@@ -83,7 +80,7 @@ func TestLayout(t *testing.T) {
 		}},
 		{"manage-armed", func(a *App) {
 			a.jump(a.index("Manage"))
-			a.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("r")})
+			a.Update(runes("r"))
 		}},
 		{"menu", func(a *App) {
 			a.jump(a.index("Manage"))
@@ -335,7 +332,7 @@ func TestRoomSort(t *testing.T) {
 	for _, want := range []string{"Matrix HQ,Lounge,Old bridge portal,Book club,free crypto", "Book club,Lounge,Old bridge portal,Matrix HQ,free crypto",
 		"Lounge,Matrix HQ,Book club,Old bridge portal,free crypto", "Old bridge portal,Lounge,Matrix HQ,Book club,free crypto",
 		"Matrix HQ,Lounge,Book club,Old bridge portal,free crypto"} {
-		rs.update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("o")})
+		rs.update(runes("o"))
 		if got := strings.Join(order(), ","); got != want || rs.list[rs.cursor].Name != "Matrix HQ" {
 			t.Errorf("by %s: %s, cursor on %s", roomSorts[rs.sortBy], got, rs.list[rs.cursor].Name)
 		}
@@ -363,19 +360,16 @@ func openTest(a *App) {
 // ctrl+o copies the finished servers' results as text.
 func TestProbeCopy(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-	var copied string
-	toClipboard = func(s string) { copied = s }
-	defer func() { toClipboard = termenv.Copy }()
 	a := demoApp(t, 120, 36)
 	openTest(a)
 	ps := a.cur().(*probeScreen)
-	ps.update(tea.KeyMsg{Type: tea.KeyCtrlO})
+	copied := ps.update(tea.KeyPressMsg{Code: 'o', Mod: tea.ModCtrl})
 	b, err := os.ReadFile(filepath.Join(config.Dir(), "test-results.txt"))
 	if got := string(b); err != nil || !strings.Contains(got, "  TLS\n    ✓ Certificate: matrix.example.org:443") ||
 		!strings.Contains(got, "✗ Element X sync") || strings.Contains(got, "matrix.org,") {
 		t.Errorf("%v:\n%s", err, got)
 	}
-	if !strings.HasPrefix(ps.note, "copied") || copied != string(b) {
+	if !strings.HasPrefix(ps.note, "copied") || copied == nil || fmt.Sprint(copied()) != string(b) { // the clipboard gets the same text
 		t.Error(ps.note)
 	}
 }
@@ -441,7 +435,7 @@ func shootAll(t *testing.T, sizes []struct{ w, h int }, shots []struct {
 				a := demoApp(t, sz.w, sz.h)
 				defer localMirror.Store(false)
 				sh.open(a)
-				got := stamp.ReplaceAllStringFunc(ansi.Strip(a.View()), func(m string) string {
+				got := stamp.ReplaceAllStringFunc(ansi.Strip(a.frame()), func(m string) string {
 					return strings.Map(func(r rune) rune {
 						if r >= '0' && r <= '9' {
 							return '0'
@@ -493,8 +487,8 @@ func TestSidebarFits(t *testing.T) {
 	for sec := range sectionNames {
 		a.sideOpen[sec] = true
 	}
-	lines := strings.Split(ansi.Strip(a.View()), "\n")
-	if len(lines) != 24 || !strings.Contains(lines[0], "interzone") || !strings.Contains(a.View(), "Overview") {
+	lines := strings.Split(ansi.Strip(a.frame()), "\n")
+	if len(lines) != 24 || !strings.Contains(lines[0], "interzone") || !strings.Contains(a.frame(), "Overview") {
 		t.Errorf("%d lines, the first %q:\n%s", len(lines), lines[0], strings.Join(lines, "\n"))
 	}
 }
@@ -518,7 +512,7 @@ func TestTinyWindows(t *testing.T) {
 							t.Errorf("%s at %dx%d (%s): %v", a.screens[i].name(), sz[0], sz[1], layout, r)
 						}
 					}()
-					lines := strings.Split(a.View(), "\n")
+					lines := strings.Split(a.frame(), "\n")
 					if len(lines) > sz[1] {
 						t.Errorf("%s at %dx%d (%s) is %d lines tall", a.screens[i].name(), sz[0], sz[1], layout, len(lines))
 					}

@@ -9,10 +9,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/charmbracelet/bubbles/textinput"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
-	zone "github.com/lrstanley/bubblezone"
+	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
+	zone "github.com/lrstanley/bubblezone/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -152,7 +153,9 @@ func (a *App) index(name string) int {
 // wizard is the screens shown in the stepper, Welcome and Manage excluded.
 func (a *App) wizard() []screen { return a.screens[1:a.index("Manage")] }
 
-func (a *App) Init() tea.Cmd { return tea.Batch(a.cur().enter(a.cfg), a.checkHealth(), a.animate()) }
+func (a *App) Init() tea.Cmd {
+	return tea.Batch(a.cur().enter(a.cfg), a.checkHealth(), a.animate(), tea.RequestBackgroundColor)
+}
 
 func (a *App) cur() screen { return a.screens[a.step] }
 
@@ -204,6 +207,16 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		a.w, a.h = m.Width, m.Height
 	case tea.MouseMsg:
 		return a.mouse(m)
+	case tea.BackgroundColorMsg:
+		darkBackground = m.IsDark() // the theme's colours pick their shade as they're drawn
+		return a, nil
+	case tea.PasteMsg:
+		// Pasted text goes where text is typed, never to keys: a pasted
+		// "x" mustn't delete anything.
+		if r := []rune(m.Content); len(r) > 0 && (a.gotoOpen || a.cur().typing()) {
+			return a.Update(tea.KeyPressMsg{Code: r[0], Text: m.Content})
+		}
+		return a, nil
 	case ownedMsg:
 		// A screen's result reaches it even when another one is showing by
 		// now, or the screen would wait for it forever.
@@ -249,7 +262,7 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case runActionMsg:
 		cmd := a.jump(a.index("Deploy"))
 		return a, tea.Batch(cmd, func() tea.Msg { return startDeployMsg{m.opts} })
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		a.status = ""
 		if a.gotoOpen {
 			return a.gotoKey(m)
@@ -366,10 +379,26 @@ func (a *App) back() tea.Cmd {
 	return a.go_(-1)
 }
 
-func (a *App) View() (out string) {
+// View is the frame, full screen, with the mouse unless it's turned off.
+func (a *App) View() tea.View {
+	v := tea.NewView(a.frame())
+	v.AltScreen = true
+	if mouseOn {
+		v.MouseMode = tea.MouseModeCellMotion
+	}
+	return v
+}
+
+// mouseOn is off with --no-mouse.
+var mouseOn = true
+
+// SetNoMouse leaves the mouse to the terminal, for selecting text.
+func SetNoMouse() { mouseOn = false }
+
+func (a *App) frame() (out string) {
 	defer func() { out = visualRTL(out) }()
 	if plain {
-		defer func() { out = plainText.Replace(out) }()
+		defer func() { out = plainText.Replace(ansi.Strip(out)) }()
 	}
 	if a.w == 0 {
 		return ""
@@ -422,7 +451,7 @@ func (a *App) View() (out string) {
 	if a.sideFocus {
 		panel = sPanel
 	}
-	body := panel.Padding(padY, padX).Width(w - 2).Height(max(3, bodyH)).Render(title + "\n\n" + content)
+	body := panel.Padding(padY, padX).Width(w).Height(max(3, bodyH) + 2).Render(title + "\n\n" + content)
 	body = lipgloss.JoinHorizontal(lipgloss.Top, a.sidebar(max(3, bodyH)), body)
 
 	parts := []string{header}

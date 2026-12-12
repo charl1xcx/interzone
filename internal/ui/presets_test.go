@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
 	"interzone/internal/catalog"
@@ -12,7 +12,7 @@ import (
 )
 
 // press sends keys and runs what they return, as the program would.
-func press(a *App, keys ...tea.KeyMsg) {
+func press(a *App, keys ...tea.KeyPressMsg) {
 	for _, k := range keys {
 		deliver(a, k)
 	}
@@ -44,15 +44,16 @@ func flatten(cmd tea.Cmd) []tea.Msg {
 	return nil
 }
 
-func runes(s string) tea.KeyMsg { return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)} }
+// runes is typing s, as a paste of it would come.
+func runes(s string) tea.KeyPressMsg { return tea.KeyPressMsg{Code: []rune(s)[0], Text: s} }
 
-var enterMsg = tea.KeyMsg{Type: tea.KeyEnter}
+var enterMsg = tea.KeyPressMsg{Code: tea.KeyEnter}
 
 // Saving a preset stays on the step, even from the form's last field.
 func TestSavePreset(t *testing.T) {
 	a := demoApp(t, 120, 36)
 	a.jump(a.index("Components"))
-	press(a, runes("p"), tea.KeyMsg{Type: tea.KeyCtrlU}, runes("Mine"), enterMsg, runes("for us"), enterMsg)
+	press(a, runes("p"), tea.KeyPressMsg{Code: 'u', Mod: tea.ModCtrl}, runes("Mine"), enterMsg, runes("for us"), enterMsg)
 	if a.cur().name() != "Components" {
 		t.Fatalf("moved on to %s", a.cur().name())
 	}

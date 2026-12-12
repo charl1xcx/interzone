@@ -8,9 +8,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/charmbracelet/lipgloss"
-	"github.com/muesli/termenv"
-
 	"interzone/internal/catalog"
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -174,17 +171,15 @@ func TestShot(t *testing.T) {
 				a.cfg.Components[id] = true
 			}
 		}
-		lipgloss.SetColorProfile(termenv.TrueColor)
-		lipgloss.SetHasDarkBackground(true)
+		darkBackground = true
 		s.open(a)
 		if strings.HasPrefix(s.name, "wiki-") || strings.HasPrefix(s.name, "gallery-") {
 			a.status = "" // the demo's home can't be saved to
 		}
-		if err := os.WriteFile(filepath.Join(dir, s.name+".ans"), []byte(a.View()+"\n"), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, s.name+".ans"), []byte(a.frame()+"\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	lipgloss.SetColorProfile(termenv.Ascii)
 	localMirror.Store(false)
 }
 

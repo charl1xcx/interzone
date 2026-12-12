@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/lipgloss/v2"
 )
 
 // Plain mode draws the same layout in ASCII, with nothing animated.
@@ -13,7 +13,7 @@ func TestPlain(t *testing.T) {
 	SetPlain()
 	a := demoApp(t, 120, 36)
 	openDashboard(a)
-	v := a.View()
+	v := a.frame()
 	if strings.ContainsAny(v, "╭│─█▌▁◢\x1b") || !strings.Contains(v, "+---") {
 		t.Errorf("not plain:\n%s", v)
 	}
@@ -23,7 +23,7 @@ func TestPlain(t *testing.T) {
 		}
 	}
 	a.jump(a.index("Server"))
-	if v := a.View(); !strings.Contains(v, "* This machine") || !strings.Contains(v, "o A remote server") {
+	if v := a.frame(); !strings.Contains(v, "* This machine") || !strings.Contains(v, "o A remote server") {
 		t.Errorf("the chosen option can't be told without colour:\n%s", v)
 	}
 	if sp := newSpinner(); len(sp.Spinner.Frames) != 1 {

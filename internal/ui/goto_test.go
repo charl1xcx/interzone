@@ -5,13 +5,13 @@ import (
 	"path/filepath"
 	"testing"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 )
 
 func gotoType(a *App, s string) {
-	a.Update(tea.KeyMsg{Type: tea.KeyCtrlK})
-	a.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)})
-	a.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	a.Update(tea.KeyPressMsg{Code: 'k', Mod: tea.ModCtrl})
+	a.Update(runes(s))
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 }
 
 // ctrl+k goes to a screen, or to a Manage action; one that changes the
@@ -42,7 +42,7 @@ func TestGoto(t *testing.T) {
 	if !a.gotoOpen {
 		t.Error("enter with nothing matching closed the box")
 	}
-	a.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	if a.gotoOpen || a.cur().name() != "Manage" {
 		t.Error("esc should close the box and stay put")
 	}
