@@ -75,18 +75,20 @@ func TestLayout(t *testing.T) {
 		{"settings", func(a *App) { a.jump(a.index("Settings")) }},
 		{"review", func(a *App) { a.jump(a.index("Review")) }},
 		{"home", func(a *App) {
-			a.cfg.APIOnly = true // counts as a server to look after
+			installed(a)
 			a.health = &deploy.Health{Up: true, Trusted: true, CertLeft: 63*24*time.Hour + time.Hour}
 			a.simple = true
 			a.jump(a.index("Home"))
 		}},
 		{"home-help", func(a *App) { // scrolled to the last tile
-			a.cfg.APIOnly, a.simple = true, true
+			installed(a)
+			a.simple = true
 			a.jump(a.index("Home"))
 			a.cur().(*homeScreen).sel = 5
 		}},
 		{"people", func(a *App) {
-			a.cfg.APIOnly, a.simple = true, true
+			installed(a)
+			a.simple = true
 			a.jump(a.index("People"))
 			ps := a.cur().(*peopleScreen)
 			ps.busy, ps.list = false, &deploy.UserList{Users: []deploy.MatrixUser{
@@ -96,13 +98,28 @@ func TestLayout(t *testing.T) {
 			ps.menu()
 		}},
 		{"rooms-simple", func(a *App) {
-			a.cfg.APIOnly, a.simple = true, true
+			installed(a)
+			a.simple = true
 			a.jump(a.index("RoomsSimple"))
 			rs := a.cur().(*simpleRoomsScreen)
 			rs.update(simpleMsg{to: "RoomsSimple", gen: rs.gen, data: []deploy.Room{
 				{ID: "!a:example.org", Name: "Book club", Members: 7},
 				{ID: "!b:example.org", Name: "Matrix HQ", Members: 1, Blocked: true},
 				{ID: "!c:example.org", Name: "Family", Members: 12}}})
+		}},
+		{"home-api", func(a *App) { // a server added by its admin API: no updates or backups
+			a.cfg.APIOnly, a.simple = true, true
+			a.jump(a.index("Home"))
+		}},
+		{"updates-simple", func(a *App) {
+			installed(a)
+			a.simple = true
+			a.jump(a.index("UpdatesSimple"))
+			us := a.cur().(*simpleUpdatesScreen)
+			us.update(simpleMsg{to: "UpdatesSimple", gen: us.gen, data: &deploy.Changes{From: "1111111111", To: "2222222222", Total: 3,
+				Versions: []deploy.VersionChange{{Name: "matrix_synapse_version", Old: "v1.120.0", New: "v1.121.0"},
+					{Name: "matrix_element_version", Old: "v1.11.90", New: "v1.11.91"}, {Name: "matrix_cinny_version", New: "v4.2.0"}},
+				Notices: []deploy.Notice{{Title: "Synapse needs Postgres 15", Body: "Upgrade **Postgres** before updating: run `just run-tags upgrade-postgres`.", Yours: []string{"synapse"}}}}})
 		}},
 		{"home-new", func(a *App) {
 			a.simple = true

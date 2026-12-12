@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"interzone/internal/config"
 	"interzone/internal/deploy"
+	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
@@ -13,13 +15,14 @@ import (
 
 	"charm.land/bubbles/v2/spinner"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // ctrl+g switches to Simple and back, remembered across runs, and Simple's
 // tiles and esc lead to the screens and back home.
 func TestSimpleMode(t *testing.T) {
 	a := demoApp(t, 120, 36)
-	a.cfg.APIOnly = true
+	installed(a)
 	ctrlG := tea.KeyPressMsg{Code: 'g', Mod: tea.ModCtrl}
 	a.Update(ctrlG)
 	if !a.simple || a.cur().name() != "Home" || !loadSimple() {
@@ -59,7 +62,7 @@ func TestSimpleMode(t *testing.T) {
 // generated password, and refuses a name that's taken.
 func TestSimplePeople(t *testing.T) {
 	a := demoApp(t, 120, 36)
-	a.cfg.APIOnly = true
+	installed(a)
 	a.simple = true
 	a.jump(a.index("People"))
 	ps := a.cur().(*peopleScreen)
@@ -145,7 +148,8 @@ func runner(a *App) func(...tea.Msg) {
 // is typed.
 func TestSimpleRooms(t *testing.T) {
 	a := demoApp(t, 120, 36)
-	a.cfg.APIOnly, a.simple = true, true
+	installed(a)
+	a.simple = true
 	rooms := []deploy.Room{{ID: "!a:example.org", Name: "Small", Members: 2}, {ID: "!b:example.org", Name: "Big", Members: 40}}
 	var blocked, deleted string
 	listRooms = func(context.Context, *config.Config, *deploy.AdminLogin) ([]deploy.Room, error) {
@@ -181,5 +185,51 @@ func TestSimpleRooms(t *testing.T) {
 	run(tea.PasteMsg{Content: "delete"}, enter) // a pasted word isn't the delete key
 	if deleted != "!a:example.org" {
 		t.Errorf("deleted %q", deleted)
+	}
+}
+
+// installed makes a look like a server interzone deployed.
+func installed(a *App) {
+	a.cfg.PlaybookDir = filepath.Join(config.Dir(), "playbook") // in the test's own folder
+	vars := filepath.Join(a.cfg.PlaybookDir, "inventory", "host_vars", a.cfg.HostName(), "vars.yml")
+	_ = os.MkdirAll(filepath.Dir(vars), 0o700)
+	_ = os.WriteFile(vars, nil, 0o600)
+}
+
+// Updates says what gets newer, and installs with the saved settings.
+func TestSimpleUpdates(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	installed(a)
+	a.simple = true
+	a.cfg.PinnedCommit = "abc"
+	previewUpdate = func(context.Context, *config.Config) (*deploy.Changes, error) {
+		return &deploy.Changes{From: "1111111111", To: "2222222222", Total: 3,
+			Versions: []deploy.VersionChange{{Name: "matrix_synapse_version", Old: "v1.120.0", New: "v1.121.0"}},
+			Notices:  []deploy.Notice{{Title: "Synapse needs Postgres 15", Body: "Upgrade **Postgres** first.", Yours: []string{"synapse"}}}}, nil
+	}
+	defer func() { previewUpdate = deploy.PreviewUpdate }()
+	run := runner(a)
+	_, cmd := a.Update(gotoMsg("UpdatesSimple"))
+	run(quick(cmd)...)
+	v := ansi.Strip(a.frame())
+	for _, want := range []string{"A new version is ready.", "synapse  v1.120.0 → v1.121.0", "Install the update now", "Read this first", "Synapse needs Postgres 15"} {
+		if !strings.Contains(v, want) {
+			t.Errorf("no %q in:\n%s", want, v)
+		}
+	}
+	var opts *deploy.Options
+	pending := []tea.Msg{tea.KeyPressMsg{Code: tea.KeyEnter}}
+	for len(pending) > 0 { // as runner, but a deploy is caught, not started
+		m := pending[0]
+		pending = pending[1:]
+		if r, ok := m.(runActionMsg); ok {
+			opts = &r.opts
+			continue
+		}
+		_, cmd := a.Update(m)
+		pending = append(pending, quick(cmd)...)
+	}
+	if opts == nil || opts.Action != deploy.ActionInstall || a.cfg.PinnedCommit != "" {
+		t.Errorf("enter ran %v, pin %q", opts, a.cfg.PinnedCommit)
 	}
 }

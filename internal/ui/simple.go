@@ -37,8 +37,10 @@ func (a *App) toggleMode() tea.Cmd {
 	}
 	_ = os.Remove(modeFile())
 	a.status = sMuted.Render("advanced mode: ") + sTitle.Render("ctrl+g goes back to simple")
-	if full, ok := map[string]string{"People": "Users", "RoomsSimple": "Rooms"}[a.cur().name()]; ok {
-		return a.jump(a.index(full)) // its full version
+	for _, t := range homeTiles {
+		if t.open == a.cur().name() && t.full != t.open {
+			return a.jump(a.index(t.full)) // its full version
+		}
 	}
 	if a.cur().name() != "Home" {
 		return nil
@@ -70,18 +72,20 @@ func (a *App) healthSentence() string {
 	return sGood.Render("✓ ") + a.cfg.Domain + " is running fine."
 }
 
-type homeTile struct{ key, icon, label, about, open string }
+// homeTile opens open; full is the Advanced screen it stands for, and
+// the tile is left out where Manage leaves that out.
+type homeTile struct{ key, icon, label, about, open, full string }
 
 var homeTiles = []homeTile{
-	{"p", "@", "People", "Add someone, give someone a new password, or remove someone.", "People"},
-	{"r", "#", "Rooms", "See the rooms, and stop or delete one that causes trouble.", "RoomsSimple"},
-	{"u", "↻", "Updates", "See what a new version brings, and install it.", "Updates"},
-	{"b", "◷", "Backups", "Keep copies of everything, on a schedule.", "Backups"},
-	{"h", "♥", "Health", "Check that other servers and apps can reach yours.", "Outside"},
-	{"?", "?", "Help", "Every key, and how to see all the options.", ""},
+	{"p", "@", "People", "Add someone, give someone a new password, or remove someone.", "People", "Users"},
+	{"r", "#", "Rooms", "See the rooms, and stop or delete one that causes trouble.", "RoomsSimple", "Rooms"},
+	{"u", "↻", "Updates", "See whether there's a new version, and install it.", "UpdatesSimple", "Updates"},
+	{"b", "◷", "Backups", "Keep copies of everything, on a schedule.", "Backups", "Backups"},
+	{"h", "♥", "Health", "Check that other servers and apps can reach yours.", "Outside", "Outside"},
+	{"?", "?", "Help", "Every key, and how to see all the options.", "", ""},
 }
 
-var setupTile = homeTile{"s", "+", "Set up a server", "Answer a few questions, and interzone installs it for you.", "Welcome"}
+var setupTile = homeTile{"s", "+", "Set up a server", "Answer a few questions, and interzone installs it for you.", "Welcome", ""}
 
 // homeScreen is Simple mode's start: the tiles.
 type homeScreen struct {
@@ -109,7 +113,13 @@ func (s *homeScreen) tiles() []homeTile {
 	if s.cfg == nil || !s.cfg.Installed() && !s.cfg.APIOnly {
 		return []homeTile{setupTile, homeTiles[len(homeTiles)-1]}
 	}
-	return homeTiles
+	var out []homeTile
+	for _, t := range homeTiles {
+		if t.full == "" || !manageHidden(s.cfg, t.full) {
+			out = append(out, t)
+		}
+	}
+	return out
 }
 
 func (s *homeScreen) open(t homeTile) tea.Cmd {
