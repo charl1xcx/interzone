@@ -83,11 +83,13 @@ func newFedScreen() *fedScreen {
 	return &fedScreen{spin: newSpinner(), search: in, live: live{to: "Federations"}}
 }
 
-func (s *fedScreen) tool()                {}
-func (s *fedScreen) name() string         { return "Federations" }
-func (s *fedScreen) title() string        { return "Servers " + s.cfg.Domain + " federates with" }
-func (s *fedScreen) typing() bool         { return s.searching }
-func (s *fedScreen) handlesEsc() bool     { return s.searching || s.search.Value() != "" }
+func (s *fedScreen) tool()         {}
+func (s *fedScreen) name() string  { return "Federations" }
+func (s *fedScreen) title() string { return "Servers " + s.cfg.Domain + " federates with" }
+func (s *fedScreen) typing() bool  { return s.searching }
+func (s *fedScreen) handlesEsc() bool {
+	return s.searching || s.search.Value() != "" || s.live.replay != nil
+}
 func (s *fedScreen) leave(*config.Config) { s.live.close() }
 func (s *fedScreen) animating() bool      { return s.fed != nil && !s.searching }
 func (s *fedScreen) setCompact(on bool)   { s.narrow = on }
@@ -96,11 +98,14 @@ func (s *fedScreen) keys() [][2]string {
 	if s.searching {
 		return [][2]string{{"enter", "done"}, {"esc", "clear"}}
 	}
+	if s.live.replay != nil {
+		return s.live.replayKeys()
+	}
 	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}, {"s", "status"}, {"c", "country"}, {"v", "software"}, {"o", "sort"}}
 	if s.retryable() {
 		keys = append(keys, [2]string{"t", "try again now"})
 	}
-	return append(append(keys, [2]string{"r", "reload"}), fxKeys("Federations")...)
+	return append(append(append(keys, [2]string{"r", "reload"}), s.live.replayKeys()...), fxKeys("Federations")...)
 }
 
 func (s *fedScreen) enter(c *config.Config) tea.Cmd {
@@ -306,6 +311,9 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		return nil
 	}
+	if cmd, ok := s.live.replayKey(s.cfg, k.String()); ok {
+		return cmd
+	}
 	s.cursor = cursorKey(k.String(), s.cursor, len(s.rows()))
 	switch k.String() {
 	case "esc":
@@ -349,7 +357,9 @@ func (s *fedScreen) click(id string) (tea.Cmd, bool) {
 	return listClick(id, &s.cursor, len(s.rows()), s.update)
 }
 
-func (s *fedScreen) view(w, h int) string {
+func (s *fedScreen) view(w, h int) string { return s.live.around(w, h, s.body) }
+
+func (s *fedScreen) body(w, h int) string {
 	if s.cfg.Homeserver != "synapse" {
 		return sMuted.Width(min(w, 70)).Render("The list of servers comes from Synapse's admin API, and this server runs " + homeserverName(s.cfg.Homeserver) + ".")
 	}
@@ -369,7 +379,7 @@ func (s *fedScreen) view(w, h int) string {
 	for name, n := range s.live.rpm(s.fedKey) {
 		rates[name] = peerRate{in: rpmRate(n)}
 	}
-	sc := mapScene{st: st, rates: rates, ripples: s.live.ripples, phase: livePhase(), big: true, fed: "servers it federates with", fx: mapEffects(), world: mapWorld("Federations")}
+	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "servers it federates with", fx: mapEffects(), world: mapWorld("Federations")}
 	join := func(l []string) string { return strings.Join(l, "\n") }
 	if w >= 100 && !s.narrow {
 		sw := clampInt(w*40/100, 40, 60)

@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/netip"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -33,6 +34,7 @@ type Hit struct {
 	IP  netip.Addr // the client's (or calling server's) address
 	Who string     // "@user:domain", a server's name, or "" when unknown
 	Fed bool       // from another server
+	N   int        // requests it stands for, in a replay's buckets (0 is 1)
 }
 
 // TrafficRead is what came since the last read.
@@ -142,6 +144,85 @@ func parseTraffic(out []byte) *TrafficRead {
 	if !r.Exact { // with both, nginx's lines are the same requests again
 		r.Hits = nginx
 	}
+	return r
+}
+
+// ReplayBucket is how much of the day a replay's step is.
+const ReplayBucket = 10 * time.Minute
+
+// historyScript adds up the last day's requests on the server, per 10
+// minutes and sender, by the rules parseTraffic follows: a day of log is
+// too much to send. Lines are "bucket fed address who count".
+const historyScript = `import re, subprocess
+ex_re = re.compile(r"synapse\.access\.http\.\d+ - \d+ - INFO - \S+ - (\S+) - \d+ - \{([^}]*)\} Processed request")
+ng_re = re.compile(r'^(\S+) - \S+ \[[^\]]*\] "\S+ (\S+)[^"]*" \d+ \d+ "[^"]*" "[^"]*" "([^"]*)"')
+j = subprocess.Popen(["journalctl", "-q", "-u", "matrix-synapse*", "-o", "short-unix", "--since=-24h"], stdout=subprocess.PIPE, text=True, errors="replace")
+ex, ng = {}, {}
+for line in j.stdout:
+    stamp, _, rest = line.partition(" ")
+    try:
+        b = int(float(stamp)) // 600 * 600
+    except ValueError:
+        continue
+    msg = rest.partition(": ")[2]
+    m = ex_re.search(msg)
+    if m:
+        who = m.group(2).split(" ")[0]
+        if who and who != "None":
+            k = (b, int(not who.startswith("@")), m.group(1), who)
+            ex[k] = ex.get(k, 0) + 1
+        continue
+    m = ng_re.search(msg)
+    if m:
+        a = m.group(3).split(",")[0].strip()
+        p = m.group(2)
+        fed = p.startswith("/_matrix/federation/") or p.startswith("/_matrix/key/")
+        if fed or p.startswith("/_matrix/client/") or p.startswith("/_matrix/media/"):
+            k = (b, int(fed), a if a not in ("", "-") else m.group(1), "-")
+            ng[k] = ng.get(k, 0) + 1
+if ex:
+    print("== exact")
+for (b, f, ip, who), n in (ex or ng).items():
+    print(b, f, ip, who, n)
+`
+
+// ReadTrafficHistory reads the last day's requests, added up per
+// ReplayBucket and sender: each Hit's At is its bucket's start.
+func ReadTrafficHistory(ctx context.Context, t config.Target) (*TrafficRead, error) {
+	cmd := targetCmd(ctx, t, asRoot("python3 -c "+shellQuote(historyScript)))
+	cmd.Stdin = strings.NewReader(t.BecomePass + "\n")
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		return nil, fmt.Errorf("%s", lastLine(stderr.String(), err))
+	}
+	return parseHistory(out), nil
+}
+
+func parseHistory(out []byte) *TrafficRead {
+	r := &TrafficRead{}
+	for line := range strings.Lines(string(out)) {
+		f := strings.Fields(line)
+		if len(f) == 2 && f[1] == "exact" {
+			r.Exact = true
+		}
+		if len(f) != 5 {
+			continue
+		}
+		at, err1 := strconv.ParseInt(f[0], 10, 64)
+		n, err2 := strconv.Atoi(f[4])
+		ip, err3 := netip.ParseAddr(f[2])
+		if err1 != nil || err2 != nil || err3 != nil {
+			continue
+		}
+		who := f[3]
+		if who == "-" {
+			who = ""
+		}
+		r.Hits = append(r.Hits, Hit{At: time.Unix(at, 0), IP: ip.Unmap(), Who: who, Fed: f[1] == "1", N: n})
+	}
+	slices.SortFunc(r.Hits, func(a, b Hit) int { return a.At.Compare(b.At) })
 	return r
 }
 

@@ -2,8 +2,10 @@ package ui
 
 import (
 	"context"
+	"fmt"
 	"net/netip"
 	"slices"
+	"strings"
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -59,7 +61,39 @@ type live struct {
 
 	ripples []ripple
 	seen    map[string]bool // who had traffic in the window: newcomers ripple
+
+	replay *replay // the last day instead of the last minute, when on
 }
+
+// replay steps through the last day's requests, a bucket at a time.
+type replay struct {
+	loading bool
+	err     error
+	hits    []deploy.Hit // added up per bucket, oldest first
+	exact   bool
+	from    time.Time // the first bucket's start
+	at      int       // the bucket shown
+	totals  []float64 // requests per bucket, for the timeline
+	playing bool
+	ticks   int
+}
+
+type replayMsg struct {
+	to, server string
+	read       *deploy.TrafficRead
+	err        error
+}
+
+func (m replayMsg) owner() string { return m.to }
+
+type replayTickMsg struct {
+	to string
+	n  int
+}
+
+func (m replayTickMsg) owner() string { return m.to }
+
+const replayStep = 400 * time.Millisecond // a bucket a step when playing: the day in a minute
 
 // phase is seconds into the maps' animation.
 func livePhase() float64 { return float64(animFrame) * animEvery.Seconds() }
@@ -126,8 +160,159 @@ func (l *live) update(c *config.Config, msg tea.Msg, key func(deploy.Hit) []stri
 			return l.poll(c), true
 		}
 		return nil, true
+	case replayMsg:
+		if p := l.replay; p != nil && m.server == l.server {
+			p.loading, p.err = false, m.err
+			if m.err == nil {
+				p.load(m.read)
+			}
+		}
+		return nil, true
+	case replayTickMsg:
+		p := l.replay
+		if p == nil || !p.playing || m.n != p.ticks || !l.visible {
+			return nil, true
+		}
+		if p.at >= len(p.totals)-1 {
+			p.playing = false
+			return nil, true
+		}
+		p.at++
+		return p.tick(l.to), true
 	}
 	return nil, false
+}
+
+func (p *replay) load(r *deploy.TrafficRead) {
+	p.hits, p.exact = r.Hits, r.Exact
+	now := time.Now().Truncate(deploy.ReplayBucket)
+	p.from = now.Add(-24 * time.Hour)
+	p.totals = make([]float64, 24*time.Hour/deploy.ReplayBucket+1)
+	for _, h := range r.Hits {
+		if i := int(h.At.Sub(p.from) / deploy.ReplayBucket); i >= 0 && i < len(p.totals) {
+			p.totals[i] += float64(max(1, h.N))
+		}
+	}
+	p.at = len(p.totals) - 1
+	for p.at > 0 && p.totals[p.at] == 0 { // start at the last bucket with traffic
+		p.at--
+	}
+}
+
+func (p *replay) tick(to string) tea.Cmd {
+	p.ticks++
+	n := p.ticks
+	return tea.Tick(replayStep, func(time.Time) tea.Msg { return replayTickMsg{to, n} })
+}
+
+// replayKey takes p (start or leave the replay) and, while replaying,
+// [ and ] to step, space to play and esc to go back to live.
+func (l *live) replayKey(c *config.Config, key string) (tea.Cmd, bool) {
+	p := l.replay
+	if p == nil {
+		if key != "p" || c.Homeserver != "synapse" {
+			return nil, false
+		}
+		l.replay = &replay{loading: true}
+		t, to, server := c.Target, l.to, l.server
+		return func() tea.Msg {
+			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+			defer cancel()
+			r, err := deploy.ReadTrafficHistory(ctx, t)
+			return replayMsg{to, server, r, err}
+		}, true
+	}
+	switch key {
+	case "p", "esc":
+		l.replay = nil
+	case "[", "left":
+		p.at, p.playing = max(0, p.at-1), false
+	case "]", "right":
+		p.at, p.playing = min(len(p.totals)-1, p.at+1), false
+	case " ", "space":
+		if p.loading || len(p.totals) == 0 {
+			return nil, true
+		}
+		p.playing = !p.playing
+		if p.playing {
+			if p.at >= len(p.totals)-1 {
+				p.at = 0
+			}
+			return p.tick(l.to), true
+		}
+	default:
+		return nil, false
+	}
+	return nil, true
+}
+
+// shown is the requests the maps show, and how many minutes they span:
+// the last minute's, or the replay's bucket.
+func (l *live) shown() ([]deploy.Hit, float64) {
+	p := l.replay
+	if p == nil {
+		return l.hits, liveWindow.Minutes()
+	}
+	if p.loading || p.err != nil {
+		return nil, 1
+	}
+	from := p.from.Add(time.Duration(p.at) * deploy.ReplayBucket)
+	i, _ := slices.BinarySearchFunc(p.hits, from, func(h deploy.Hit, t time.Time) int { return h.At.Compare(t) })
+	j, _ := slices.BinarySearchFunc(p.hits, from.Add(deploy.ReplayBucket), func(h deploy.Hit, t time.Time) int { return h.At.Compare(t) })
+	return p.hits[i:j], deploy.ReplayBucket.Minutes()
+}
+
+// ripplesNow are the newcomers' ripples, which a replay hasn't.
+func (l *live) ripplesNow() []ripple {
+	if l.replay != nil {
+		return nil
+	}
+	return l.ripples
+}
+
+// around puts the replay's timeline above a screen's view, when on.
+func (l *live) around(w, h int, view func(w, h int) string) string {
+	if l.replay == nil {
+		return view(w, h)
+	}
+	return strings.Join(l.timeline(w), "\n") + "\n\n" + view(w, h-3)
+}
+
+// replayKeys are the keys while replaying, or the one to start it.
+func (l *live) replayKeys() [][2]string {
+	if l.replay == nil {
+		return [][2]string{{"p", "replay the day"}}
+	}
+	return [][2]string{{"[ ]", "step"}, {"space", "play"}, {"esc", "back to live"}}
+}
+
+// timeline is the replay's two lines: which ten minutes, and the day's
+// requests with them marked.
+func (l *live) timeline(w int) []string {
+	p := l.replay
+	keys := sMuted.Render("  ") + keyChip("[") + keyChip("]") + sMuted.Render(" step  ") + keyChip("space") + sMuted.Render(map[bool]string{true: " pause  ", false: " play  "}[p.playing]) + keyChip("esc") + sMuted.Render(" live")
+	switch {
+	case p.loading:
+		return []string{sAccent.Render("⏮ replay ") + sMuted.Render("reading the last day's requests on the server…"), ""}
+	case p.err != nil:
+		return []string{sBad.Render("✗ replay: "+p.err.Error()) + keys, ""}
+	}
+	from := p.from.Add(time.Duration(p.at) * deploy.ReplayBucket)
+	n := p.totals[p.at]
+	head := sAccent.Render("⏮ replay ") + sTitle.Render(from.Local().Format("Mon 15:04")+"–"+from.Add(deploy.ReplayBucket).Local().Format("15:04")) +
+		sMuted.Render(fmt.Sprintf("  %.0f a minute", n/deploy.ReplayBucket.Minutes())) + keys
+	top := slices.Max(p.totals)
+	vals := make([]float64, len(p.totals))
+	for i, v := range p.totals {
+		if top > 0 {
+			vals[i] = v / top
+		}
+	}
+	cols := min(w, len(vals))
+	spark := []rune(sparkline(vals, cols))
+	c := p.at * len(spark) / len(vals)
+	line := sFaint.Render(string(spark[:c])) + sAccent.Render(string(spark[c])) + sFaint.Render(string(spark[c+1:]))
+	return []string{truncate(head, w), line}
 }
 
 func (l *live) add(r *deploy.TrafficRead, now time.Time, key func(deploy.Hit) []string) {
@@ -159,10 +344,11 @@ func (l *live) add(r *deploy.TrafficRead, now time.Time, key func(deploy.Hit) []
 // rpm is requests a minute by whose they are.
 func (l *live) rpm(key func(deploy.Hit) []string) map[string]float64 {
 	out := map[string]float64{}
-	for _, h := range l.hits {
+	hits, mins := l.shown()
+	for _, h := range hits {
 		ks := key(h)
 		for _, k := range ks {
-			out[k] += 1 / float64(len(ks)) // an address several people share is split between them
+			out[k] += float64(max(1, h.N)) / mins / float64(len(ks)) // an address several people share is split between them
 		}
 	}
 	return out

@@ -33,4 +33,4 @@
 │ ◐ interzone  ctrl+y    ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- / search · s status · c country · v software · o sort · r reload · w world map · 1-4 radar effects · ? all keys        
+ / search · s status · c country · v software · o sort · r reload · p replay the day · w world map · ? all keys         

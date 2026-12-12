@@ -40,3 +40,14 @@ func TestParseTraffic(t *testing.T) {
 		t.Errorf("server hit: %+v", h)
 	}
 }
+
+func TestParseHistory(t *testing.T) {
+	r := parseHistory([]byte("== exact\n1765533600 1 ::ffff:198.51.100.7 matrix.org 40\n1765532400 0 203.0.113.9 @alice:example.org 12\nbad line\n1765532400 0 nope - 1\n"))
+	if !r.Exact || len(r.Hits) != 2 {
+		t.Fatalf("%+v", r)
+	}
+	h := r.Hits[0]
+	if h.Who != "@alice:example.org" || h.Fed || h.N != 12 || h.At.Unix() != 1765532400 || !r.Hits[1].Fed || r.Hits[1].IP.String() != "198.51.100.7" {
+		t.Errorf("%+v", r.Hits)
+	}
+}

@@ -33,4 +33,4 @@
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- n hide names · e Synapse's access log · w world map · 1-4 radar effects · esc back · ? all keys · ctrl+c quit          
+ n hide names · e Synapse's access log · p replay the day · w world map · 1-4 radar effects · esc back · ? all keys     

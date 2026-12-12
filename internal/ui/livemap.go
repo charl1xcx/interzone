@@ -38,7 +38,7 @@ func (s *liveScreen) tool()                {}
 func (s *liveScreen) name() string         { return "Live" }
 func (s *liveScreen) title() string        { return "Who's using " + s.cfg.Domain + ", live" }
 func (s *liveScreen) typing() bool         { return false }
-func (s *liveScreen) handlesEsc() bool     { return s.confirm }
+func (s *liveScreen) handlesEsc() bool     { return s.confirm || s.live.replay != nil }
 func (s *liveScreen) leave(*config.Config) { s.live.close() }
 func (s *liveScreen) animating() bool      { return s.cfg.Homeserver == "synapse" }
 
@@ -46,11 +46,14 @@ func (s *liveScreen) keys() [][2]string {
 	if s.confirm {
 		return [][2]string{{"y", "save it"}, {"esc", "cancel"}}
 	}
+	if s.live.replay != nil {
+		return s.live.replayKeys()
+	}
 	names := "hide names"
 	if s.hide {
 		names = "show names"
 	}
-	return append([][2]string{{"n", names}, {"e", "Synapse's access log"}}, fxKeys("Live")...)
+	return append(append([][2]string{{"n", names}, {"e", "Synapse's access log"}}, s.live.replayKeys()...), fxKeys("Live")...)
 }
 
 func (s *liveScreen) enter(c *config.Config) tea.Cmd {
@@ -89,7 +92,8 @@ func (s *liveScreen) users() []liveUser {
 			at[u.User] = u.IP
 		}
 	}
-	for _, h := range s.live.hits { // the newest last
+	hits, _ := s.live.shown()
+	for _, h := range hits { // the newest last
 		if !h.Fed && h.Who != "" && h.IP.IsValid() {
 			at[h.Who] = h.IP
 		}
@@ -138,6 +142,9 @@ func (s *liveScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		return nil
 	}
+	if cmd, ok := s.live.replayKey(s.cfg, k.String()); ok {
+		return cmd
+	}
 	switch k.String() {
 	case "n":
 		s.hide = !s.hide
@@ -151,7 +158,9 @@ func (s *liveScreen) update(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
-func (s *liveScreen) view(w, h int) string {
+func (s *liveScreen) view(w, h int) string { return s.live.around(w, h, s.body) }
+
+func (s *liveScreen) body(w, h int) string {
 	if s.cfg.Homeserver != "synapse" {
 		return sMuted.Width(min(w, 70)).Render("Who made each request comes from Synapse's logs and database, and this server runs " + homeserverName(s.cfg.Homeserver) + ".")
 	}
@@ -164,7 +173,7 @@ func (s *liveScreen) view(w, h int) string {
 			rates[s.shown(u.id)] = peerRate{in: rpmRate(u.rpm)}
 		}
 	}
-	sc := mapScene{st: st, rates: rates, ripples: s.live.ripples, phase: livePhase(), big: true, fed: "people, where they last connected from", fx: mapEffects(), names: !s.hide, world: mapWorld("Live")}
+	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "people, where they last connected from", fx: mapEffects(), names: !s.hide, world: mapWorld("Live")}
 	join := func(l []string) string { return strings.Join(l, "\n") }
 	if w >= 100 {
 		sw := clampInt(w*36/100, 38, 56)

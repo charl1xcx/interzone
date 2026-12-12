@@ -351,6 +351,11 @@ The short list is in the [README](../README.md).
     access log (`synapse.access` at INFO, the rest stays at WARNING),
     which says exactly who made each request, from the next Update;
     `e` again turns it off.
+    On Live map and Federations, `p` **replays** the last day: the server
+    adds up its logged requests per 10 minutes, the map shows the chosen
+    ten minutes' rates under a timeline of the day, `[` and `]` step,
+    `space` plays it through in about a minute, and `esc` goes back to
+    live.
   - **Media** (Synapse): what the media store holds, from the database:
     files uploaded here and copies cached from other servers, each with how
     much nobody opened in 90 days, then the uploaders (`tab`: the servers

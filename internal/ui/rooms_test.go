@@ -1,10 +1,14 @@
 package ui
 
 import (
+	"net/netip"
 	"strings"
 	"testing"
+	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+
+	"interzone/internal/deploy"
 )
 
 // The screen's commands reach Synapse, so these only look at what the keys set up.
@@ -110,5 +114,47 @@ func TestMediaKeys(t *testing.T) {
 	ms.update(runes("q"))
 	if ms.confirm != "" {
 		t.Error("q on a server")
+	}
+}
+
+// p replays the last day on Live: the maps take the chosen ten minutes'
+// rates, [ ] step, space plays, esc goes back to live.
+func TestLiveReplay(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	openLive(a)
+	ls := a.cur().(*liveScreen)
+	if ls.update(runes("p")) == nil || ls.live.replay == nil || !ls.handlesEsc() {
+		t.Fatal("p didn't start reading the day")
+	}
+	if !strings.Contains(ls.view(120, 34), "reading the last day") {
+		t.Error("no word while it reads")
+	}
+	ip := netip.MustParseAddr("2.176.0.9")
+	last := time.Now().Truncate(deploy.ReplayBucket)
+	ls.update(replayMsg{to: "Live", server: ls.server, read: &deploy.TrafficRead{Hits: []deploy.Hit{
+		{At: last.Add(-time.Hour), IP: ip, Who: "@sara:example.org", N: 300},
+		{At: last.Add(-50 * time.Minute), IP: ip, Who: "@sara:example.org", N: 20},
+	}}})
+	if got := ls.live.rpm(ls.userKey)["@sara:example.org"]; got != 2 {
+		t.Errorf("at the last busy bucket sara makes %v a minute, want 2", got)
+	}
+	ls.update(runes("["))
+	if got := ls.live.rpm(ls.userKey)["@sara:example.org"]; got != 30 {
+		t.Errorf("a step back sara makes %v a minute, want 30", got)
+	}
+	if v := ls.view(120, 34); !strings.Contains(v, "⏮ replay") || !strings.Contains(v, "30 a minute") {
+		t.Errorf("timeline: %s", v)
+	}
+	if ls.update(tea.KeyMsg{Type: tea.KeySpace}) == nil || !ls.live.replay.playing {
+		t.Error("space didn't play")
+	}
+	n := ls.live.replay.ticks
+	ls.update(replayTickMsg{"Live", n})
+	if got := ls.live.rpm(ls.userKey)["@sara:example.org"]; got != 2 {
+		t.Errorf("playing didn't move on: %v", got)
+	}
+	ls.update(tea.KeyMsg{Type: tea.KeyEsc})
+	if ls.live.replay != nil {
+		t.Error("esc didn't go back to live")
 	}
 }
