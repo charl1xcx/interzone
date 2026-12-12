@@ -2,6 +2,7 @@ package ui
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"time"
 
@@ -101,6 +102,8 @@ func (s *simpleHealthScreen) view(w, h int) string {
 	case s.err != nil:
 	case len(problems) == 0:
 		b.WriteString(sGood.Render("✓ Everything works.") + "\n\n")
+	case slices.ContainsFunc(problems, func(f deploy.Finding) bool { return f.Level == deploy.Fail }):
+		b.WriteString(sBad.Render("Something isn't working.") + "\n\n")
 	default:
 		b.WriteString(sWarn.Render("Mostly working, but something needs a look.") + "\n\n")
 	}

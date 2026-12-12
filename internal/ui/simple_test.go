@@ -272,7 +272,7 @@ func TestSimpleHealth(t *testing.T) {
 	_, cmd := a.Update(gotoMsg("HealthSimple"))
 	runner(a)(quick(cmd)...)
 	v := ansi.Strip(a.frame())
-	for _, want := range []string{"✓  Its name leads to it.", "✗  Other Matrix servers may not", "Federation: port 8448 is closed", "Check again"} {
+	for _, want := range []string{"Something isn't working.", "✓  Its name leads to it.", "✗  Other Matrix servers may not", "Federation: port 8448 is closed", "Check again"} {
 		if !strings.Contains(v, want) {
 			t.Errorf("no %q in:\n%s", want, v)
 		}
