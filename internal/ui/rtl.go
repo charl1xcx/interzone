@@ -8,9 +8,23 @@ import (
 	"golang.org/x/text/unicode/bidi"
 )
 
-// terminalBidi is set when the terminal reorders right-to-left text itself
-// (INTERZONE_BIDI=terminal), so interzone leaves it alone.
-var terminalBidi = os.Getenv("INTERZONE_BIDI") == "terminal"
+// terminalBidi is set when the terminal reorders right-to-left text and
+// joins its letters itself, as kitty does (in tmux too), or when asked
+// with INTERZONE_BIDI=terminal: doing it here as well turns it back.
+var terminalBidi = bidiByTerminal(os.Getenv)
+
+// OrdersRTL is whether interzone puts right-to-left text in order itself.
+func OrdersRTL() bool { return !terminalBidi }
+
+func bidiByTerminal(env func(string) string) bool {
+	switch env("INTERZONE_BIDI") {
+	case "terminal":
+		return true
+	case "interzone":
+		return false
+	}
+	return env("KITTY_WINDOW_ID") != "" || env("TERM") == "xterm-kitty"
+}
 
 // visualRTL puts the right-to-left text in a frame (Persian, Arabic and
 // Hebrew names, rooms, messages) in the order it's read, with Arabic

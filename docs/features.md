@@ -218,9 +218,10 @@ The short list is in the [README](../README.md).
   Welcome opens it.
 - **Right-to-left text:** Persian, Arabic and Hebrew names, rooms and
   messages are shown in reading order, with Arabic letters joined, on
-  terminals that only draw left to right (most do). Terminals that order
-  it themselves are asked not to; if one still does, run with
-  `INTERZONE_BIDI=terminal`.
+  terminals that only draw left to right, like Ghostty. kitty orders it
+  itself, so there interzone leaves it be. If letters come out reversed or
+  apart on another terminal, run with `INTERZONE_BIDI=terminal`;
+  `INTERZONE_BIDI=interzone` makes interzone order it anyway.
 - **Servers set up some other way:** `a` on Servers adds a homeserver
   interzone didn't deploy, by its address and a server admin's access
   token. interzone asks it who the token is and what it runs (Synapse,
