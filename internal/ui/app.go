@@ -480,6 +480,9 @@ func (a *App) frame() (out string) {
 	} else {
 		content = a.screenView(inner, contentH)
 	}
+	if lipgloss.Width(content) > inner {
+		content = lipgloss.NewStyle().Width(inner).Render(content) // wrapped here, so it's counted as shown
+	}
 	if lines := strings.Split(content, "\n"); len(lines) > contentH {
 		content = strings.Join(lines[:contentH], "\n") // never push the header off screen
 	}

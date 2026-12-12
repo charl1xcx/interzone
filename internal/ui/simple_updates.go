@@ -130,7 +130,7 @@ func (s *simpleUpdatesScreen) view(w, h int) string {
 	}
 	// Under the choice, so a long note can't push it off the screen.
 	if notes := yourNotices(s.ch, w); notes != "" {
-		b.WriteString("\n\n" + sWarn.Render("! Read this first: the update notes mention things your server uses.") + "\n" + notes)
+		b.WriteString("\n\n" + sWarn.Width(w).Render("! Read this first: the update notes mention things your server uses.") + "\n" + notes)
 	}
 	return b.String()
 }

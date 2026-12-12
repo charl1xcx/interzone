@@ -16,6 +16,5 @@
 │ things your server uses.                     │
 │   Synapse needs Postgres 15                  │
 │                                              │
-│   Upgrade Postgres before updating: run      │
 ╰──────────────────────────────────────────────╯
  ↑↓ choose · enter next · esc back · ? all keys 
