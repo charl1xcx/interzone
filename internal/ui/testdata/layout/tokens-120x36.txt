@@ -9,13 +9,15 @@
 │   ⇄ Federations        ││     ●  book-club               4/10 used  │ ●  q7KzR2mWx9PtL4vNb8Hc                    │   │
 │   ◉ Live map           ││     ⊘  family2025                used up  │    the token interzone made for sign-up    │   │
 │   ▧ Media              ││     ⊘  old-link                  revoked  │                                            │   │
-│ ▌ ⚿ Sign-up tokens     ││                                           │ Used       14  no limit                    │   │
-│   ▦ Dashboard          ││                                           │ Last used  3h ago                          │   │
-│   ↻ What's new         ││                                           │ Made       0000-00-00  40d ago             │   │
-│   ◷ Backups            ││                                           │ Expires    never                           │   │
-│   ⚑ Alerts             ││                                           │                                            │   │
-│   ↺ Restore            ││                                           │  x  revoke    n  new token                 │   │
-│   ↶ Roll back          ││                                           ╰────────────────────────────────────────────╯   │
+│   ⚐ Reports            ││                                           │ Used       14  no limit                    │   │
+│ ▌ ⚿ Sign-up tokens     ││                                           │ Last used  3h ago                          │   │
+│   ▦ Dashboard          ││                                           │ Made       0000-00-00  40d ago             │   │
+│   ◎ Seen from outside  ││                                           │ Expires    never                           │   │
+│   ↻ What's new         ││                                           │                                            │   │
+│   ◷ Backups            ││                                           │  x  revoke    n  new token                 │   │
+│   ⚑ Alerts             ││                                           ╰────────────────────────────────────────────╯   │
+│   ↺ Restore            ││                                                                                            │
+│   ↶ Roll back          ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
@@ -26,9 +28,7 @@
 │ ▸ Test                 ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Host                 ││                                                                                            │
-│                        ││                                                                                            │
-│ ▾ Servers              ││                                                                                            │
-│   ● example.org        ││                                                                                            │
+│   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │

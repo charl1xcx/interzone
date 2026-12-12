@@ -1,0 +1,337 @@
+package ui
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/charmbracelet/bubbles/spinner"
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
+
+	"interzone/internal/config"
+	"interzone/internal/deploy"
+)
+
+// ── Manage › Reports ───────────────────────────────────────────────
+//
+// The messages people reported to this server's admins, newest first,
+// with what they said. x dismisses a report; on a sender of this
+// server's, m deletes their messages in the room and d deactivates them;
+// b blocks the room. Synapse only; it signs in as Users does.
+
+type reportsMsg struct {
+	server  string
+	gen     int
+	reports []deploy.Report
+	token   string
+	err     error
+}
+
+func (reportsMsg) owner() string { return "Reports" }
+
+type reportOpMsg struct {
+	info, token string
+	err         error
+}
+
+func (reportOpMsg) owner() string { return "Reports" }
+
+type reportsScreen struct {
+	cfg     *config.Config
+	server  string
+	reports []deploy.Report
+	loaded  bool
+	cursor  int
+	confirm string // "redact", "deactivate" or "block", for the report under the cursor
+
+	busy bool
+	gen  int
+	err  error
+	info string
+	spin spinner.Model
+}
+
+func newReportsScreen() *reportsScreen { return &reportsScreen{spin: newSpinner()} }
+
+func (s *reportsScreen) tool()                {}
+func (s *reportsScreen) name() string         { return "Reports" }
+func (s *reportsScreen) title() string        { return "Reports on " + s.cfg.Domain }
+func (s *reportsScreen) typing() bool         { return false }
+func (s *reportsScreen) handlesEsc() bool     { return s.confirm != "" }
+func (s *reportsScreen) leave(*config.Config) {}
+
+func (s *reportsScreen) current() (deploy.Report, bool) {
+	if s.cursor < 0 || s.cursor >= len(s.reports) {
+		return deploy.Report{}, false
+	}
+	return s.reports[s.cursor], true
+}
+
+// local is whether the report's sender is one of this server's people.
+func (s *reportsScreen) local(r deploy.Report) bool {
+	return strings.HasSuffix(r.Sender, ":"+s.cfg.Domain)
+}
+
+func (s *reportsScreen) keys() [][2]string {
+	if s.confirm != "" {
+		return [][2]string{{"y", "do it"}, {"esc", "cancel"}}
+	}
+	keys := [][2]string{{"↑↓", "select"}}
+	if r, ok := s.current(); ok {
+		keys = append(keys, [2]string{"x", "dismiss"})
+		if s.local(r) {
+			keys = append(keys, [2]string{"m", "delete their messages here"}, [2]string{"d", "deactivate sender"})
+		}
+		keys = append(keys, [2]string{"b", "block room"})
+	}
+	return append(keys, [2]string{"r", "reload"})
+}
+
+func (s *reportsScreen) enter(c *config.Config) tea.Cmd {
+	s.cfg = c
+	s.confirm, s.info = "", ""
+	if srv := config.Active(); srv != s.server {
+		s.server, s.reports, s.loaded, s.cursor = srv, nil, false, 0
+	}
+	if c.Homeserver != "synapse" {
+		return nil
+	}
+	return s.reload()
+}
+
+func (s *reportsScreen) login() deploy.AdminLogin {
+	return deploy.AdminLogin{User: s.cfg.AdminUser, Password: s.cfg.AdminPassword, Token: s.cfg.AdminToken}
+}
+
+func (s *reportsScreen) saveToken(t string) {
+	if t != "" && s.cfg.AdminToken != t {
+		s.cfg.AdminToken = t
+		_ = s.cfg.Save()
+	}
+}
+
+func (s *reportsScreen) reload() tea.Cmd {
+	s.busy, s.err = true, nil
+	s.gen++
+	cfg, login, srv, gen := *s.cfg.Clone(), s.login(), s.server, s.gen
+	return tea.Batch(s.spin.Tick, func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		defer cancel()
+		rs, err := deploy.ListReports(ctx, &cfg, &login)
+		return reportsMsg{srv, gen, rs, login.Token, err}
+	})
+}
+
+func (s *reportsScreen) do(info string, fn func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) error) tea.Cmd {
+	s.busy, s.err, s.info = true, nil, ""
+	cfg, login := *s.cfg.Clone(), s.login()
+	return tea.Batch(s.spin.Tick, func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		defer cancel()
+		err := fn(ctx, &cfg, &login)
+		return reportOpMsg{info, login.Token, err}
+	})
+}
+
+func (s *reportsScreen) update(msg tea.Msg) tea.Cmd {
+	switch m := msg.(type) {
+	case reportsMsg:
+		if m.server != s.server || m.gen != s.gen {
+			return nil
+		}
+		s.busy, s.err = false, m.err
+		s.saveToken(m.token)
+		if m.err == nil {
+			s.reports, s.loaded = m.reports, true
+			s.cursor = min(s.cursor, max(0, len(s.reports)-1))
+		}
+		return nil
+	case reportOpMsg:
+		s.busy = false
+		s.saveToken(m.token)
+		if m.err != nil {
+			s.err = m.err
+			return nil
+		}
+		s.info = "✓ " + m.info
+		return s.reload()
+	case spinner.TickMsg:
+		return spinning(s.busy, &s.spin, m)
+	}
+	k, ok := msg.(tea.KeyMsg)
+	if !ok {
+		return nil
+	}
+	r, has := s.current()
+	if s.confirm != "" {
+		what := s.confirm
+		s.confirm = ""
+		if k.String() != "y" || !has {
+			return nil
+		}
+		switch what {
+		case "redact":
+			return s.do("deleting "+r.Sender+"'s messages in "+roomLabel(r)+"; Synapse does it in the background",
+				func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) error {
+					return deploy.RedactUserIn(ctx, c, l, r.Sender, r.Room)
+				})
+		case "deactivate":
+			return s.do(r.Sender+" deactivated", func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) error {
+				return deploy.UpdateUser(ctx, c, l, r.Sender, map[string]any{"deactivated": true})
+			})
+		case "block":
+			return s.do(roomLabel(r)+" blocked: nobody here can join it", func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) error {
+				return deploy.BlockRoom(ctx, c, l, r.Room, true)
+			})
+		}
+		return nil
+	}
+	s.cursor = cursorKey(k.String(), s.cursor, len(s.reports))
+	if s.busy || s.cfg.Homeserver != "synapse" {
+		return nil
+	}
+	switch k.String() {
+	case "r":
+		return s.reload()
+	case "x":
+		if has {
+			return s.do("report dismissed", func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) error {
+				return deploy.DismissReport(ctx, c, l, r.ID)
+			})
+		}
+	case "m":
+		if has && s.local(r) {
+			s.confirm, s.info, s.err = "redact", "", nil
+		}
+	case "d":
+		if has && s.local(r) {
+			s.confirm, s.info, s.err = "deactivate", "", nil
+		}
+	case "b":
+		if has {
+			s.confirm, s.info, s.err = "block", "", nil
+		}
+	}
+	return nil
+}
+
+func (s *reportsScreen) click(id string) (tea.Cmd, bool) {
+	if s.confirm != "" || s.busy {
+		return nil, false
+	}
+	return listClick(id, &s.cursor, len(s.reports), s.update)
+}
+
+func roomLabel(r deploy.Report) string {
+	if r.RoomName != "" {
+		return r.RoomName
+	}
+	return r.Room
+}
+
+func (s *reportsScreen) view(w, h int) string {
+	if s.cfg.Homeserver != "synapse" {
+		return sMuted.Width(min(w, 70)).Render("Reports come from Synapse's admin API, and this server runs " + homeserverName(s.cfg.Homeserver) + ".")
+	}
+	foot := s.footer(w)
+	if !s.loaded {
+		return foot
+	}
+	if len(s.reports) == 0 {
+		out := sGood.Render("✓ Nobody has reported anything.")
+		if foot != "" {
+			out += "\n\n" + foot
+		}
+		return out
+	}
+	top := sMuted.Render(plural(len(s.reports), "report") + ", newest first")
+	card := s.card(w)
+	listH := max(3, h-2-lipgloss.Height(card)-lipgloss.Height(foot)-3)
+	var lines []string
+	for i, r := range s.reports {
+		right := sMuted.Render(fmt.Sprintf("%10s", ago(r.At)))
+		left := truncate(roomLabel(r), 24)
+		left += sMuted.Render("  " + truncate(r.Sender, 30))
+		if r.Reason != "" {
+			left += sFaint.Render("  " + r.Reason)
+		}
+		left = truncate(left, max(8, w-lipgloss.Width(right)-4))
+		cursor := "  "
+		if i == s.cursor {
+			cursor = sAccent.Render("▌") + " "
+		}
+		line := cursor + left
+		lines = append(lines, markRow(fmt.Sprintf("row:%d", i), line+strings.Repeat(" ", max(1, w-lipgloss.Width(line)-lipgloss.Width(right)))+right, w))
+	}
+	out := top + "\n\n" + windowAround(strings.Join(lines, "\n"), s.cursor, listH) + "\n\n" + card
+	if foot != "" {
+		out += "\n\n" + foot
+	}
+	return out
+}
+
+// card is the report under the cursor in full.
+func (s *reportsScreen) card(w int) string {
+	r, ok := s.current()
+	if !ok {
+		return ""
+	}
+	lines := []string{rule("Report", min(w, 72))}
+	kv := func(k, v string) {
+		lines = append(lines, sMuted.Render(fmt.Sprintf("%-10s", k))+truncate(v, max(8, w-10)))
+	}
+	kv("Room", sTitle.Render(roomLabel(r))+sFaint.Render("  "+r.Room))
+	kv("Sent by", sTitle.Render(r.Sender))
+	kv("Reported", sTitle.Render(r.Reporter)+sFaint.Render("  "+ago(r.At)))
+	reason := r.Reason
+	if reason == "" {
+		reason = sFaint.Render("no reason given")
+	}
+	kv("Reason", reason)
+	body := r.Body
+	switch {
+	case body == "" && r.Type != "":
+		body = sFaint.Render("a " + r.Type + " event with no text (encrypted, or not a message)")
+	case body == "":
+		body = sFaint.Render("the message is gone from this server")
+	}
+	lines = append(lines, sMuted.Render("Message"))
+	wrapped := strings.Split(lipgloss.NewStyle().Width(max(16, min(w, 72)-2)).Render(body), "\n")
+	for _, l := range wrapped[:min(4, len(wrapped))] { // the start of a long one
+		lines = append(lines, "  "+sTitle.Render(l))
+	}
+	if !s.local(r) {
+		lines = append(lines, sFaint.Render(truncate("Sent from another server: dismiss it, or block the room.", w)))
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (s *reportsScreen) footer(w int) string {
+	r, _ := s.current()
+	switch {
+	case s.busy && !s.loaded:
+		return s.spin.View() + sMuted.Render(" reading the reports…")
+	case s.busy:
+		return s.spin.View() + sMuted.Render(" talking to Synapse…")
+	case s.err != nil:
+		out := sBad.Render("✗ " + s.err.Error())
+		if _, bad := s.err.(deploy.ErrAdminLogin); bad || s.cfg.AdminUser == "" && s.cfg.APIToken == "" {
+			out += "\n" + sMuted.Render("Sign in on Users first; Reports uses the same admin account.")
+		}
+		return out
+	case s.confirm == "redact":
+		return confirmView(w, sWarn.Render("Delete everything "+r.Sender+" sent in "+roomLabel(r)+"?"),
+			sSub.Render("Their messages are redacted for everyone, on other servers too. This can't be undone."), "", confirmKeys("y", "delete them"))
+	case s.confirm == "deactivate":
+		return confirmView(w, sWarn.Render("Deactivate "+r.Sender+"?"),
+			sSub.Render("They're signed out and can't sign in again; Users can reactivate them."), "", confirmKeys("y", "deactivate"))
+	case s.confirm == "block":
+		return confirmView(w, sWarn.Render("Block "+roomLabel(r)+"?"),
+			sSub.Render("Nobody on this server can join it; those in it stay until you delete it in Rooms."), "", confirmKeys("y", "block"))
+	case s.info != "":
+		return sGood.Render(s.info)
+	}
+	return ""
+}

@@ -1,0 +1,20 @@
+ ◢◤ ◆ Manage › Reports                          
+ Reports on example.org                         
+ 2 reports, newest first                        
+                                                
+ ▌ Lounge  @spammer:example.org  s…      2h ago 
+   Matrix HQ  @troll:matrix.org          2d ago 
+                                                
+ Report ─────────────────────────────────────── 
+ Room      Lounge  !kQx:example.org             
+ Sent by   @spammer:example.org                 
+ Reported  @bob:example.org  2h ago             
+ Reason    spam links                           
+ Message                                        
+   Free crypto for everyone who clicks          
+   https://example.com/claim before midnight!   
+                                                
+                                                
+                                                
+                                                
+       ‹ back               ≡ menu          ⋯  

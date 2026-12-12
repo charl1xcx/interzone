@@ -104,6 +104,39 @@ func ServerChecks(c *config.Config) []Finding {
 	return CheckServer(ctx, c, nil)
 }
 
+// OutsideChecks looks at the server only as the internet does, from this
+// computer: DNS, ports, federation, apps' view and certificates.
+func OutsideChecks(ctx context.Context, c *config.Config, step func(sofar []Finding, next string)) []Finding {
+	return outsideStages(ctx, c, nil, nil, step)
+}
+
+// outsideStages are the checks after the server's own, each its own
+// stage, added to out: from here, as the internet sees it (UDP ports
+// can't be told from silence).
+func outsideStages(ctx context.Context, c *config.Config, ips []string, out []Finding, step func(sofar []Finding, next string)) []Finding {
+	for _, st := range []struct {
+		name string
+		run  func() []Finding
+	}{
+		{"DNS", func() []Finding { return dnsChecks(ctx, c, ips) }},
+		{"ports", func() []Finding { return portChecks(ctx, c) }},
+		{"federation", func() []Finding { return federationChecks(ctx, c) }},
+		{"apps' view", func() []Finding { return clientChecks(ctx, c) }},
+		{"certificates", func() []Finding { return certChecks(ctx, c) }},
+	} {
+		if step != nil {
+			step(slices.Clone(out), st.name)
+		}
+		if c.Domain != "" || st.name == "DNS" {
+			out = append(out, st.run()...)
+		}
+	}
+	if step != nil {
+		step(slices.Clone(out), "")
+	}
+	return out
+}
+
 // CheckServer runs ServerChecks' checks until ctx ends. step, if set, is
 // told what's found so far each time a stage finishes, and which stage
 // runs next ("" once all have).
@@ -113,30 +146,7 @@ func CheckServer(ctx context.Context, c *config.Config, step func(sofar []Findin
 		out = append(out, Finding{Group: "Server", Name: name, Level: l, Detail: fmt.Sprintf(format, a...)})
 	}
 	var ips []string
-	// The checks after the server's own, each its own stage: from here,
-	// as the internet sees it (UDP ports can't be told from silence).
-	rest := func() []Finding {
-		for _, st := range []struct {
-			name string
-			run  func() []Finding
-		}{
-			{"DNS", func() []Finding { return dnsChecks(ctx, c, ips) }},
-			{"ports", func() []Finding { return portChecks(ctx, c) }},
-			{"federation", func() []Finding { return federationChecks(ctx, c) }},
-			{"apps' view", func() []Finding { return clientChecks(ctx, c) }},
-		} {
-			if step != nil {
-				step(slices.Clone(out), st.name)
-			}
-			if c.Domain != "" || st.name == "DNS" {
-				out = append(out, st.run()...)
-			}
-		}
-		if step != nil {
-			step(slices.Clone(out), "")
-		}
-		return out
-	}
+	rest := func() []Finding { return outsideStages(ctx, c, ips, out, step) }
 
 	if step != nil {
 		step(nil, "the server")

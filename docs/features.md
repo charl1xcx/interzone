@@ -386,6 +386,29 @@ The short list is in the [README](../README.md).
     deletes this server's own uploads nobody opened for longer (avatars
     kept; `delete` is typed), and on an uploader `q` quarantines their
     files and `x` deletes them.
+  - **Reports** (Synapse, key `!`): the messages people reported to the
+    admins, newest first, with the room, who sent and who reported it, the
+    reason and what the message said. `x` dismisses a report; for a sender
+    of this server's, `m` deletes their messages in that room and `d`
+    deactivates them; `b` blocks the room.
+  - **Server notices** (Users, `m`, Synapse): a message from the server to
+    everyone, the admins, the people the list shows or one person, into a
+    room of its own they can't leave or answer in. The first `m` turns
+    Synapse's server notices on, from the next Update.
+  - **Inactive accounts** (Users): the filter also has "gone 6 months" and
+    "gone a year" (not seen since, or never and made before then); `X`
+    deactivates everyone such a filter shows but the admins, once
+    `deactivate` is typed. `i` lists a person's sessions with the address,
+    app and time each was last used.
+  - **Database** (Rooms, Synapse): the database's size and its biggest
+    tables, over SSH; when room state is most of it, a pointer to
+    compressing it and vacuuming after.
+  - **Seen from outside** (key `O`): the server as the internet sees it,
+    from this computer, any time: DNS, ports, federation, what apps find,
+    and every hostname's certificate with the days it has left (a warning
+    under 14, an error under 7). Review runs the same before a deploy, and
+    Alerts now watch every hostname's certificate, not only the
+    homeserver's.
   - **Dashboard:** tiles for CPU, memory, disk and containers; the OS,
     kernel, Docker version and uptime; load, swap, every disk and the
     backup timer; the containers using the most; certificate expiry for

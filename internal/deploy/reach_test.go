@@ -2,6 +2,7 @@ package deploy
 
 import (
 	"context"
+	"crypto/x509"
 	"fmt"
 	"maps"
 	"net"
@@ -11,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"interzone/internal/config"
 )
@@ -188,5 +190,26 @@ func TestStopHostingScript(t *testing.T) {
 	}
 	if !strings.HasPrefix(remove, stop) || !strings.Contains(remove, "rm -rf /var/lib/interzone-ipfs ") {
 		t.Fatalf("remove:\n%s", remove)
+	}
+}
+
+func TestCertLeft(t *testing.T) {
+	srv := httptest.NewTLSServer(http.NotFoundHandler())
+	defer srv.Close()
+	roots := x509.NewCertPool()
+	roots.AddCert(srv.Certificate())
+	addr, end := srv.Listener.Addr().String(), srv.Certificate().NotAfter
+	ctx := context.Background()
+	if lv, d := certLeft(ctx, addr, "example.com", roots, end.AddDate(0, 0, -60)); lv != Pass || !strings.Contains(d, "60 days left") {
+		t.Errorf("60 days: %v %s", lv, d)
+	}
+	if lv, _ := certLeft(ctx, addr, "example.com", roots, end.AddDate(0, 0, -10)); lv != Warn {
+		t.Errorf("10 days: %v", lv)
+	}
+	if lv, _ := certLeft(ctx, addr, "example.com", roots, end.AddDate(0, 0, -3)); lv != Fail {
+		t.Errorf("3 days: %v", lv)
+	}
+	if lv, d := certLeft(ctx, addr, "example.com", nil, time.Now()); lv != Fail || !strings.Contains(d, "not trusted") {
+		t.Errorf("untrusted: %v %s", lv, d)
 	}
 }

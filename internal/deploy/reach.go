@@ -63,6 +63,57 @@ func dialPort(ctx context.Context, host, port string, installed bool) (Level, st
 	return Warn, netReason(err)
 }
 
+// certChecks reads the certificate each hostname serves, as browsers and
+// other servers get it, and how long it has left. Let's Encrypt's are
+// renewed at 30 days left, so under 14 means renewing is failing.
+func certChecks(ctx context.Context, c *config.Config) []Finding {
+	if !c.Installed() || c.SSL.Mode == "none" || c.SSL.Mode == "selfsigned" {
+		return nil // self-signed or plain HTTP: nothing for the world to trust
+	}
+	hosts := c.DNSRecords()
+	out := make([]Finding, len(hosts))
+	var wg sync.WaitGroup
+	for i, h := range hosts {
+		wg.Add(1)
+		go func(f *Finding, h string) {
+			defer wg.Done()
+			*f = Finding{Group: "Certificates", Name: h}
+			f.Level, f.Detail = certLeft(ctx, net.JoinHostPort(h, "443"), h, nil, time.Now())
+		}(&out[i], h)
+	}
+	wg.Wait()
+	return out
+}
+
+// certLeft checks the certificate addr serves for host; roots nil means the system's.
+func certLeft(ctx context.Context, addr, host string, roots *x509.CertPool, now time.Time) (Level, string) {
+	d := tls.Dialer{NetDialer: &net.Dialer{Timeout: 8 * time.Second}, Config: &tls.Config{ServerName: host, RootCAs: roots}}
+	conn, err := d.DialContext(ctx, "tcp", addr)
+	if err != nil {
+		var unknown x509.UnknownAuthorityError
+		var invalid x509.CertificateInvalidError
+		var wrong x509.HostnameError
+		switch {
+		case errors.As(err, &invalid) && invalid.Reason == x509.Expired:
+			return Fail, "expired"
+		case errors.As(err, &unknown), errors.As(err, &invalid), errors.As(err, &wrong):
+			return Fail, "not trusted: " + err.Error()
+		}
+		return Warn, "couldn't connect: " + err.Error()
+	}
+	defer conn.Close()
+	leaf := conn.(*tls.Conn).ConnectionState().PeerCertificates[0]
+	days := int(leaf.NotAfter.Sub(now).Hours() / 24)
+	detail := fmt.Sprintf("%d days left, until %s (%s)", days, leaf.NotAfter.Local().Format("2006-01-02"), leaf.Issuer.CommonName)
+	switch {
+	case days < 7:
+		return Fail, detail + ": renewal is failing"
+	case days < 14:
+		return Warn, detail + ": it should have been renewed by now"
+	}
+	return Pass, detail
+}
+
 // federationChecks does what a federation tester does for this server.
 func federationChecks(ctx context.Context, c *config.Config) []Finding {
 	if !c.Federation || !c.Installed() {

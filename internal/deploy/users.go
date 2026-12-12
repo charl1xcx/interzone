@@ -267,6 +267,17 @@ LEFT JOIN (SELECT room_id, count(len) AS n, sum(len) AS bytes FROM media GROUP B
                 out[room][2] += size * n // total
     db.close()
     return out
+def db_size():
+    # The database's size and its biggest tables, indexes included.
+    db, cfg = database()
+    cur = db.cursor()
+    cur.execute("SELECT pg_database_size(current_database())")
+    total = cur.fetchone()[0]
+    cur.execute("""SELECT c.relname, pg_total_relation_size(c.oid) FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.relkind = 'r' AND n.nspname = 'public' ORDER BY 2 DESC LIMIT 6""")
+    tables = [[t, int(n)] for t, n in cur.fetchall()]
+    db.close()
+    return {"total": int(total), "tables": tables}
 def media_stats():
     # What the media store holds, from the database, read only: this
     # server's uploads (by who uploaded them) and the copies cached from
@@ -385,6 +396,17 @@ def run(tok):
             n += got
             if not got:
                 return {"result": {"total": n}}
+    if req["op"] == "reports":
+        reps = call("GET", "/_synapse/admin/v1/event_reports?dir=b&limit=200", token=tok).get("event_reports", [])
+        def event(r):
+            try:
+                r["event_json"] = call("GET", "/_synapse/admin/v1/event_reports/%d" % r["id"], token=tok).get("event_json") or {}
+            except Failed:
+                pass
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(8) as pool:
+            list(pool.map(event, reps))
+        return {"reports": reps}
     if req["op"] == "calls":
         return {"results": [call(c["method"], c["path"], c.get("body"), token=tok) for c in req["calls"]]}
     if req["op"] == "call":
@@ -396,7 +418,7 @@ if req["op"] == "db":
     out = {}
     for name in req["parts"]:
         try:
-            out[name] = {"appservices": appservices, "room_stats": room_stats, "shared": shared}[name]()
+            out[name] = {"appservices": appservices, "room_stats": room_stats, "shared": shared, "db_size": db_size}[name]()
         except Exception:
             out[name] = None
     print(json.dumps({"db": out}))
@@ -514,7 +536,7 @@ func AdminAPIOpen(c *config.Config) bool {
 // the database and the server's files, which the API hasn't: fetched over
 // SSH first. Media's figures are all from the database, so it isn't here.
 var adminParts = map[string][]string{"list": {"appservices"}, "rooms": {"room_stats"}, "federation": {"shared"},
-	"call": nil, "calls": nil, "logout_all": nil, "delete_user_media": nil, "update": nil}
+	"call": nil, "calls": nil, "reports": nil, "logout_all": nil, "delete_user_media": nil, "update": nil}
 
 // adminAPIBase is where the homeserver's public admin API is.
 var adminAPIBase = func(c *config.Config) string {

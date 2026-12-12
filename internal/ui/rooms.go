@@ -32,6 +32,7 @@ type roomsMsg struct {
 	server string
 	gen    int
 	list   []deploy.Room
+	db     *deploy.DBSize // nil when unknown
 	token  string
 	err    error
 }
@@ -57,6 +58,7 @@ type roomsScreen struct {
 	confirm string // "delete" or "block", for the room under the cursor; "abandoned" for X
 	narrow  bool
 	sortBy  int
+	db      *deploy.DBSize
 
 	busy bool
 	gen  int
@@ -142,8 +144,18 @@ func (s *roomsScreen) reload() tea.Cmd {
 	return tea.Batch(s.spin.Tick, func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 		defer cancel()
+		var db *deploy.DBSize
+		done := make(chan struct{})
+		go func() { // the database's own size, alongside: Synapse's Postgres only
+			defer close(done)
+			if cfg.Homeserver == "synapse" {
+				dbLogin := login
+				db, _ = deploy.ReadDBSize(ctx, &cfg, &dbLogin)
+			}
+		}()
 		list, err := deploy.ListRooms(ctx, &cfg, &login)
-		return roomsMsg{srv, gen, list, login.Token, err}
+		<-done
+		return roomsMsg{srv, gen, list, db, login.Token, err}
 	})
 }
 
@@ -219,7 +231,7 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		s.busy, s.err = false, m.err
 		s.saveToken(m.token)
 		if m.err == nil {
-			s.all, s.loaded = m.list, true
+			s.all, s.loaded, s.db = m.list, true, m.db
 			s.cursor = min(s.cursor, max(0, len(s.list)-1))
 			s.sortRooms("")
 		}
@@ -415,6 +427,9 @@ func (s *roomsScreen) view(w, h int) string {
 	if n := len(s.abandoned()); n > 0 {
 		top += "   " + mark("key:X", keyChip("X")+sMuted.Render(fmt.Sprintf(" delete %d abandoned", n)))
 	}
+	if d := s.dbLine(w); d != "" {
+		top += "\n" + d
+	}
 	listH := max(3, h-lipgloss.Height(top)-lipgloss.Height(foot)-4)
 	var body string
 	switch {
@@ -435,6 +450,24 @@ func (s *roomsScreen) view(w, h int) string {
 	out := top + "\n\n" + body
 	if foot != "" {
 		out += "\n\n" + foot
+	}
+	return out
+}
+
+// dbLine is the database's size and where it goes, with what shrinks it.
+func (s *roomsScreen) dbLine(w int) string {
+	if s.db == nil || s.db.Total <= 0 {
+		return ""
+	}
+	out := sMuted.Render("Database ") + sTitle.Render(humanBytes(s.db.Total))
+	for _, t := range s.db.Tables[:min(3, len(s.db.Tables))] {
+		out += sMuted.Render(" · "+t.Name+" ") + sTitle.Render(humanBytes(t.Bytes))
+	}
+	out = truncateANSI(out, w)
+	for _, t := range s.db.Tables {
+		if t.Name == "state_groups_state" && t.Bytes*10 > s.db.Total*4 && !s.cfg.Components["auto-compressor"] {
+			out += "\n" + sFaint.Render(truncate("Mostly room state: Manage › C compresses it, then V gives the space back.", w))
+		}
 	}
 	return out
 }

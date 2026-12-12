@@ -1,18 +1,19 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▸ Setup                ││                                                                                            │
-│                        ││   Maintenance                                                                              │
-│ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││   ▌  Task                                                                                  │
-│   @ Users              ││   ▌   ○ Services    ○ Disk space    ◉ Vacuum    ○ Upgrade    ○ Compress    ○ Tags          │
-│   # Rooms              ││   ▌   ○ Uninstall                                                                          │
-│   ⇄ Federations        ││   ▌  Give the disk space of deleted rows back (Postgres VACUUM). Do it after deleting      │
-│   ◉ Live map           ││   ▌  a lot, e.g. after compressing Synapse's state.                                        │
-│   ▧ Media              ││                                                                                            │
+│   ▲ more               ││                                                                                            │
+│ ▾ Manage example.org   ││   Maintenance                                                                              │
+│   ⌂ Overview           ││                                                                                            │
+│   @ Users              ││   ▌  Task                                                                                  │
+│   # Rooms              ││   ▌   ○ Services    ○ Disk space    ◉ Vacuum    ○ Upgrade    ○ Compress    ○ Tags          │
+│   ⇄ Federations        ││   ▌   ○ Uninstall                                                                          │
+│   ◉ Live map           ││   ▌  Give the disk space of deleted rows back (Postgres VACUUM). Do it after deleting      │
+│   ▧ Media              ││   ▌  a lot, e.g. after compressing Synapse's state.                                        │
+│   ⚐ Reports            ││                                                                                            │
 │   ▦ Dashboard          ││      Kind of vacuum                                                                        │
-│   ↻ What's new         ││       ◉ Complete (FULL, ANALYZE; services stop)    ○ Full (services stop)                  │
-│   ◷ Backups            ││       ○ Plain (services keep running)    ○ Plain + ANALYZE (services keep running)         │
-│   ⚑ Alerts             ││       ○ ANALYZE only (fastest)                                                             │
+│   ◎ Seen from outside  ││       ◉ Complete (FULL, ANALYZE; services stop)    ○ Full (services stop)                  │
+│   ↻ What's new         ││       ○ Plain (services keep running)    ○ Plain + ANALYZE (services keep running)         │
+│   ◷ Backups            ││       ○ ANALYZE only (fastest)                                                             │
+│   ⚑ Alerts             ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
@@ -28,7 +29,6 @@
 │                        ││                                                                                            │
 │ ▾ Servers              ││                                                                                            │
 │   ● example.org        ││                                                                                            │
-│                        ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │

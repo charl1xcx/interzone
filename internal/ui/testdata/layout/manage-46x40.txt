@@ -23,6 +23,7 @@
    #  Manage rooms                       R    
    ⇄  Federations                        F    
    ◉  Live map                           L    
+   ⚐  Reports                            !    
                                               
  Data ─────────────────────────────────────── 
    ▧  Media                              M    
@@ -35,6 +36,5 @@
    ⇡  Upgrade Postgres                   P    
    ⇲  Compress Synapse's state           C    
                                               
- Look closer ──────────────────────────────── 
    ▼ more below                               
     ‹ back       ≡ menu       run ›       ⋯  

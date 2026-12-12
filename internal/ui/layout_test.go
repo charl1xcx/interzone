@@ -103,6 +103,8 @@ func TestLayout(t *testing.T) {
 		{"federations", openFederations},
 		{"live", openLive},
 		{"media", openMedia},
+		{"reports", openReports},
+		{"outside", openOutside},
 		{"federations-world", func(a *App) { openFederations(a); worldKey("Federations") }},
 		{"test", openTest},
 		{"host", func(a *App) {
@@ -215,6 +217,7 @@ func openRooms(a *App) {
 	a.jump(a.index("Rooms"))
 	rs := a.cur().(*roomsScreen)
 	rs.busy, rs.loaded = false, true
+	rs.db = &deploy.DBSize{Total: 18 << 30, Tables: []deploy.DBTable{{Name: "state_groups_state", Bytes: 11 << 30}, {Name: "event_json", Bytes: 3 << 30}, {Name: "events", Bytes: 1 << 30}}}
 	day := func(y, m, d int) time.Time { return time.Date(y, time.Month(m), d, 12, 0, 0, 0, time.UTC) }
 	rs.all = []deploy.Room{
 		{ID: "!kQx:example.org", Name: "Lounge", Alias: "#lounge:example.org", Creator: "@alice:example.org", Members: 214, Local: 31, Events: 1840, Public: true, Federated: true,
@@ -253,6 +256,30 @@ func openFederations(a *App) {
 		}
 	}
 	fs.live.add(&deploy.TrafficRead{Hits: hits}, now, fs.fedKey)
+}
+
+func openReports(a *App) {
+	a.jump(a.index("Reports"))
+	rs := a.cur().(*reportsScreen)
+	rs.busy, rs.loaded = false, true
+	rs.reports = []deploy.Report{
+		{ID: 9, At: time.Now().Add(-2 * time.Hour), Room: "!kQx:example.org", RoomName: "Lounge", Reporter: "@bob:example.org", Sender: "@spammer:example.org",
+			Reason: "spam links", Body: "Free crypto for everyone who clicks https://example.com/claim before midnight!", Type: "m.text"},
+		{ID: 8, At: time.Now().Add(-50 * time.Hour), Room: "!z:matrix.org", RoomName: "Matrix HQ", Reporter: "@alice:example.org", Sender: "@troll:matrix.org", Type: "m.image"},
+	}
+}
+
+func openOutside(a *App) {
+	a.jump(a.index("Outside"))
+	os := a.cur().(*outsideScreen)
+	os.checking, os.at = false, time.Now()
+	os.checks = []deploy.Finding{
+		{Group: "DNS", Name: "matrix.example.org", Level: deploy.Pass, Detail: "203.0.113.7"},
+		{Group: "Ports", Name: "8448/tcp", Service: "Federation", Level: deploy.Pass, Detail: "open"},
+		{Group: "Federation", Name: "Signing keys", Level: deploy.Pass, Detail: "served"},
+		{Group: "Certificates", Name: "matrix.example.org", Level: deploy.Pass, Detail: "61 days left"},
+		{Group: "Certificates", Name: "element.example.org", Level: deploy.Warn, Detail: "11 days left, until 2026-12-23 (R11): it should have been renewed by now"},
+	}
 }
 
 func openMedia(a *App) {

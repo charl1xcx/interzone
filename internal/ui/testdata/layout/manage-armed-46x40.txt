@@ -20,6 +20,7 @@
    #  Manage rooms                       R    
    ⇄  Federations                        F    
    ◉  Live map                           L    
+   ⚐  Reports                            !    
                                               
  Data ─────────────────────────────────────── 
    ▧  Media                              M    
@@ -33,8 +34,7 @@
    ⇲  Compress Synapse's state           C    
                                               
  Look closer ──────────────────────────────── 
+   ◎  Seen from outside                  O    
    ▦  Server dashboard                   d    
-   ≡  View logs                          l    
-   ✎  Fine-tune the roles                f    
    ▼ more below                               
     ‹ back       ≡ menu       run ›       ⋯  

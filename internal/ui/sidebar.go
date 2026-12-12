@@ -96,8 +96,10 @@ var manageMenu = []struct{ screen, label, icon string }{
 	{"Federations", "Federations", "⇄"},
 	{"Live", "Live map", "◉"},
 	{"Media", "Media", "▧"},
+	{"Reports", "Reports", "⚐"},
 	{"Tokens", "Sign-up tokens", "⚿"},
 	{"Dashboard", "Dashboard", "▦"},
+	{"Outside", "Seen from outside", "◎"},
 	{"Updates", "What's new", "↻"},
 	{"Backups", "Backups", "◷"},
 	{"Alerts", "Alerts", "⚑"},
@@ -264,7 +266,7 @@ func (a *App) menu() []menuSection {
 			cur = a.manageCurrent()
 		}
 		for _, m := range manageMenu {
-			if ((m.screen == "Users" || m.screen == "Rooms") && !deploy.HasAdminAPI(a.cfg) && !deploy.RoomAdmin(a.cfg) || m.screen == "Federations" && !deploy.HasAdminAPI(a.cfg) || (m.screen == "Live" || m.screen == "Media") && a.cfg.Homeserver != "synapse") || m.screen == "Tokens" && !a.cfg.UsesMAS() {
+			if ((m.screen == "Users" || m.screen == "Rooms") && !deploy.HasAdminAPI(a.cfg) && !deploy.RoomAdmin(a.cfg) || m.screen == "Federations" && !deploy.HasAdminAPI(a.cfg) || (m.screen == "Live" || m.screen == "Media" || m.screen == "Reports") && a.cfg.Homeserver != "synapse") || m.screen == "Tokens" && !a.cfg.UsesMAS() {
 				continue
 			}
 			it := menuItem{id: "side:manage:" + m.screen, icon: sMuted.Render(m.icon), label: m.label, on: m.screen == cur}

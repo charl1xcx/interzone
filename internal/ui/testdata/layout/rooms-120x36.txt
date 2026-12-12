@@ -4,12 +4,14 @@
 │                        ││   Rooms on example.org                                                                     │
 │ ▾ Manage example.org   ││                                                                                            │
 │   ⌂ Overview           ││   5 rooms · 2.6 GB on disk    o  by size    f  2 need care    X  delete 1 abandoned        │
-│   @ Users              ││                                                                                            │
-│ ▌ # Rooms              ││   ▌ !  Matrix HQ                  2.3 GB  ╭────────────────────────────────────────────╮   │
-│   ⇄ Federations        ││     #  Lounge                     334 MB  │ !  Matrix HQ                               │   │
-│   ◉ Live map           ││     #  Book club                  4.0 MB  │    #matrix:matrix.org                      │   │
-│   ▧ Media              ││     ⊘  free crypto             3 members  │                                            │   │
-│   ▦ Dashboard          ││     !  Old bridge portal      40 members  │ Members    9120  2 from here               │   │
+│   @ Users              ││   Database 18.0 GB · state_groups_state 11.0 GB · event_json 3.0 GB · events 1.0 GB        │
+│ ▌ # Rooms              ││   Mostly room state: Manage › C compresses it, then V gives the space back.                │
+│   ⇄ Federations        ││                                                                                            │
+│   ◉ Live map           ││   ▌ !  Matrix HQ                  2.3 GB  ╭────────────────────────────────────────────╮   │
+│   ▧ Media              ││     #  Lounge                     334 MB  │ !  Matrix HQ                               │   │
+│   ⚐ Reports            ││     #  Book club                  4.0 MB  │    #matrix:matrix.org                      │   │
+│   ▦ Dashboard          ││     ⊘  free crypto             3 members  │                                            │   │
+│   ◎ Seen from outside  ││     !  Old bridge portal      40 members  │ Members    9120  2 from here               │   │
 │   ↻ What's new         ││                                           │ Size       2.3 GB on disk                  │   │
 │   ◷ Backups            ││                                           │ History    2.2 GB in the database          │   │
 │   ⚑ Alerts             ││                                           │ Created    0000-00-00                      │   │
@@ -26,9 +28,7 @@
 │                        ││                                                                                            │
 │ ▸ Host                 ││                                                                                            │
 │                        ││                                                                                            │
-│ ▾ Servers              ││                                                                                            │
-│   ● example.org        ││                                                                                            │
-│                        ││                                                                                            │
+│   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │

@@ -1,0 +1,36 @@
+ ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
+╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ▸ Setup                ││                                                                                            │
+│                        ││   Reports on example.org                                                                   │
+│ ▾ Manage example.org   ││                                                                                            │
+│   ⌂ Overview           ││   2 reports, newest first                                                                  │
+│   @ Users              ││                                                                                            │
+│   # Rooms              ││   ▌ Lounge  @spammer:example.org  spam links                                      2h ago   │
+│   ⇄ Federations        ││     Matrix HQ  @troll:matrix.org                                                  2d ago   │
+│   ◉ Live map           ││                                                                                            │
+│   ▧ Media              ││   Report ─────────────────────────────────────────────────────────────────                 │
+│ ▌ ⚐ Reports            ││   Room      Lounge  !kQx:example.org                                                       │
+│   ▦ Dashboard          ││   Sent by   @spammer:example.org                                                           │
+│   ◎ Seen from outside  ││   Reported  @bob:example.org  2h ago                                                       │
+│   ↻ What's new         ││   Reason    spam links                                                                     │
+│   ◷ Backups            ││   Message                                                                                  │
+│   ⚑ Alerts             ││     Free crypto for everyone who clicks https://example.com/claim before                   │
+│   ↺ Restore            ││     midnight!                                                                              │
+│   ↶ Roll back          ││                                                                                            │
+│   ✎ Fine-tune          ││                                                                                            │
+│   ⚒ Maintenance        ││                                                                                            │
+│   ⇢ Move server        ││                                                                                            │
+│   ▤ Servers            ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Mirrors              ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Test                 ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Host                 ││                                                                                            │
+│                        ││                                                                                            │
+│   ▼ more               ││                                                                                            │
+│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
+│ ◐ interzone  ctrl+y    ││                                                                                            │
+│ ◂ fold   ctrl+b menu   ││                                                                                            │
+╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+ x dismiss · m delete their messages here · d deactivate sender · b block room · r reload · esc back · ? all keys       

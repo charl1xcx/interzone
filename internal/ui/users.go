@@ -53,6 +53,8 @@ const (
 	usersConfirm
 	usersNew
 	usersAPI
+	usersNotice
+	usersBulk // deactivating everyone shown, the word typed
 )
 
 type userOp struct {
@@ -60,12 +62,23 @@ type userOp struct {
 	user     string
 	body     map[string]any
 	password string
-	signOut  bool // end every session instead of changing the account
+	signOut  bool   // end every session instead of changing the account
+	notice   string // sent to to as a server notice, instead
+	to       []string
+	bulk     []string // deactivated, instead
 }
+
+type sessionsMsg struct {
+	user     string
+	sessions []deploy.Session
+	err      error
+}
+
+func (sessionsMsg) owner() string { return "Users" }
 
 // userFilters and userSorts are what f and o step through.
 var (
-	userFilters = []string{"everyone", "admins", "active", "inactive", "deactivated"}
+	userFilters = []string{"everyone", "admins", "active", "inactive", "gone 6 months", "gone a year", "deactivated"}
 	userSorts   = []string{"last seen", "name", "joined", "media"}
 )
 
@@ -96,6 +109,8 @@ type usersScreen struct {
 	info     string
 	password string
 	spin     spinner.Model
+
+	sessions map[string][]deploy.Session // i: the devices of those asked about
 }
 
 func newUsersScreen() *usersScreen {
@@ -111,7 +126,7 @@ func (s *usersScreen) tool()         {}
 func (s *usersScreen) name() string  { return "Users" }
 func (s *usersScreen) title() string { return "Users on " + s.cfg.Domain }
 func (s *usersScreen) typing() bool {
-	return s.searching || s.form != nil && (s.mode == usersLogin || s.mode == usersNew) && s.form.typing()
+	return s.searching || s.form != nil && (s.mode == usersLogin || s.mode == usersNew || s.mode == usersNotice || s.mode == usersBulk) && s.form.typing()
 }
 func (s *usersScreen) handlesEsc() bool {
 	return s.mode != usersList || s.searching || s.search.Value() != ""
@@ -126,6 +141,12 @@ func (s *usersScreen) keys() [][2]string {
 		return [][2]string{{"tab/↑↓", "move"}, {"space", "toggle"}, {"ctrl+r", "reveal"}, {"enter", "create"}, {"esc", "cancel"}}
 	case s.mode == usersAPI:
 		return [][2]string{{"tab/↑↓", "move"}, {"space", "toggle"}, {"ctrl+r", "reveal"}, {"enter", "save"}, {"esc", "cancel"}}
+	case s.mode == usersNotice && !deploy.NoticesOn(s.cfg):
+		return [][2]string{{"space", "toggle"}, {"enter", "save"}, {"esc", "cancel"}}
+	case s.mode == usersNotice:
+		return [][2]string{{"←→", "choose"}, {"tab", "next, then send"}, {"esc", "cancel"}}
+	case s.mode == usersBulk:
+		return [][2]string{{"enter", "deactivate them"}, {"esc", "cancel"}}
 	case s.mode == usersConfirm:
 		return [][2]string{{"enter", "do it"}, {"esc", "cancel"}}
 	case s.searching:
@@ -139,6 +160,15 @@ func (s *usersScreen) keys() [][2]string {
 	if r, ok := s.current(); ok && r.u != nil && r.u.Person() {
 		keys = append(keys, [2]string{"p", "password"}, [2]string{"a", "admin"},
 			[2]string{"d", map[bool]string{true: "reactivate", false: "deactivate"}[r.u.Deactivated]}, [2]string{"s", "sign out"})
+		if deploy.HasAdminAPI(s.cfg) {
+			keys = append(keys, [2]string{"i", "sessions"})
+		}
+	}
+	if s.cfg.Homeserver == "synapse" {
+		keys = append(keys, [2]string{"m", "server notice"})
+	}
+	if len(s.stale()) > 0 {
+		keys = append(keys, [2]string{"X", "deactivate them all"})
 	}
 	if s.search.Value() != "" {
 		keys = append(keys, [2]string{"esc", "clear search"})
@@ -297,9 +327,16 @@ func (s *usersScreen) run(op *userOp) tea.Cmd {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
 		var err error
-		if op.signOut {
+		switch {
+		case op.notice != "":
+			err = deploy.SendNotice(ctx, &cfg, &login, op.to, op.notice)
+		case op.bulk != nil:
+			ctx, cancel := context.WithTimeout(ctx, 20*time.Minute) // one at a time on some servers
+			defer cancel()
+			err = deploy.DeactivateUsers(ctx, &cfg, &login, op.bulk)
+		case op.signOut:
 			err = deploy.SignOutEverywhere(ctx, &cfg, &login, op.user)
-		} else {
+		default:
 			err = deploy.UpdateUser(ctx, &cfg, &login, op.user, op.body)
 		}
 		return userOpMsg{op: op, info: op.desc, password: op.password, token: login.Token, err: err}
@@ -366,6 +403,10 @@ func (s *usersScreen) keep(u *deploy.MatrixUser) bool {
 		return !u.Deactivated && recent
 	case "inactive":
 		return !u.Deactivated && !recent
+	case "gone 6 months":
+		return gone(u, 6)
+	case "gone a year":
+		return gone(u, 12)
 	case "deactivated":
 		return u.Deactivated
 	}
@@ -436,6 +477,15 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 		s.info, s.password = "✓ "+m.info, m.password
 		s.patch(m.op)
 		return s.reload()
+	case sessionsMsg:
+		s.info, s.err = "", m.err
+		if m.err == nil {
+			if s.sessions == nil {
+				s.sessions = map[string][]deploy.Session{}
+			}
+			s.sessions[m.user] = m.sessions
+		}
+		return nil
 	case spinner.TickMsg:
 		return spinning(s.busy || s.syncing, &s.spin, m)
 	case formDoneMsg:
@@ -452,6 +502,16 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 			return s.create()
 		case usersAPI:
 			s.saveAPI()
+		case usersNotice:
+			return s.sendNotice()
+		case usersBulk:
+			if strings.TrimSpace(strings.ToLower(s.form.value("sure"))) != "deactivate" {
+				s.err = fmt.Errorf("type the word deactivate, or press esc")
+				return nil
+			}
+			ids := s.stale()
+			s.mode = usersList
+			return s.run(&userOp{desc: plural(len(ids), "account") + " deactivated", bulk: ids})
 		}
 		return nil
 	}
@@ -470,7 +530,7 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 	}
 	rows := s.rows()
 	switch s.mode {
-	case usersLogin, usersNew, usersAPI:
+	case usersLogin, usersNew, usersAPI, usersNotice, usersBulk:
 		return s.form.Update(msg)
 	case usersConfirm:
 		switch {
@@ -548,6 +608,21 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 	switch k.String() {
 	case "r":
 		return s.reload()
+	case "m":
+		if s.cfg.Homeserver == "synapse" {
+			s.err = nil
+			s.noticeForm(u)
+		}
+	case "i":
+		if u.ID != "" && deploy.HasAdminAPI(s.cfg) {
+			return s.loadSessions(u.ID)
+		}
+	case "X":
+		if n := len(s.stale()); n > 0 {
+			sure := textField("sure", "Type deactivate to confirm", "", "", "")
+			sure.required = true
+			s.err, s.form, s.mode = nil, newForm(sure), usersBulk
+		}
 	case "n":
 		name := textField("name", "Username", "", "alice", "Just the name, not @alice:"+s.cfg.Domain+".")
 		name.required = true
@@ -618,6 +693,24 @@ func (s *usersScreen) view(w, h int) string {
 		return head + s.form.View(w, h-4)
 	case usersNew:
 		return s.form.View(w, h)
+	case usersNotice:
+		head := sSub.Render("A server notice comes from the server itself, in a room of its own people can't leave or answer in.")
+		if s.err != nil {
+			head += "\n" + sBad.Render("✗ "+s.err.Error())
+		}
+		return head + "\n\n" + s.form.View(w, h-4)
+	case usersBulk:
+		ids := s.stale()
+		names := strings.Join(ids[:min(5, len(ids))], ", ")
+		if len(ids) > 5 {
+			names += fmt.Sprintf(" and %d more", len(ids)-5)
+		}
+		head := confirmView(w, sWarn.Render(fmt.Sprintf("Deactivate the %s %s?", plural(len(ids), "person"), "not seen for "+map[bool]string{true: "a year", false: "6 months"}[userFilters[s.filter] == "gone a year"])),
+			sSub.Render(names), sSub.Render("Admins are left out. They're signed out and can't sign in until reactivated, one by one."))
+		if s.err != nil {
+			head += "\n" + sBad.Render("✗ "+s.err.Error())
+		}
+		return head + "\n\n" + s.form.View(w, h-lipgloss.Height(head)-2)
 	case usersAPI:
 		head := sSub.Render("With the admin API reachable and a token here, Users, Rooms, Federations and Media talk to Synapse over HTTPS, and SSH only reads its database's figures. If the API doesn't answer, SSH does it all, as before.")
 		switch {
@@ -903,6 +996,27 @@ func (s *usersScreen) card(r userRow, w int) string {
 		kv("Bridge", sTitle.Render(bridgeName(u.Bridge)))
 	}
 	kv("Picture", map[bool]string{true: sTitle.Render("set"), false: sFaint.Render("none")}[u.Avatar])
+	if ss, ok := s.sessions[u.ID]; ok {
+		lines = append(lines, "", sMuted.Render("Sessions, last used first"))
+		sort.Slice(ss, func(i, j int) bool { return ss[i].LastSeen.After(ss[j].LastSeen) })
+		for i, d := range ss {
+			if i == 6 {
+				lines = append(lines, sFaint.Render(fmt.Sprintf("  and %d more", len(ss)-i)))
+				break
+			}
+			name := d.Name
+			if name == "" {
+				name = d.ID
+			}
+			lines = append(lines, "  "+sTitle.Render(truncate(name, 24))+sMuted.Render("  "+d.IP+"  "+ago(d.LastSeen)))
+			if d.Agent != "" {
+				lines = append(lines, "    "+sFaint.Render(truncate(d.Agent, inner-4)))
+			}
+		}
+		if len(ss) == 0 {
+			lines = append(lines, "  "+sFaint.Render("none"))
+		}
+	}
 
 	if u.Person() {
 		lines = append(lines, "")
@@ -971,6 +1085,114 @@ func flow(chips []string, w int) []string {
 		lines = append(lines, line)
 	}
 	return lines
+}
+
+// gone is whether someone active hasn't been around for months: not seen
+// since, or never and made before then.
+func gone(u *deploy.MatrixUser, months int) bool {
+	last := u.LastSeen
+	if last.IsZero() {
+		last = u.Created
+	}
+	return !u.Deactivated && !last.IsZero() && last.Before(time.Now().AddDate(0, -months, 0))
+}
+
+// stale are the people X deactivates: those a "gone" filter shows, admins
+// left out.
+func (s *usersScreen) stale() []string {
+	if f := userFilters[s.filter]; f != "gone 6 months" && f != "gone a year" {
+		return nil
+	}
+	var out []string
+	for _, r := range s.rows() {
+		if r.u != nil && r.u.Person() && !r.u.Admin && !r.u.Deactivated {
+			out = append(out, r.u.ID)
+		}
+	}
+	return out
+}
+
+// noticeForm asks what to send and to whom, or to turn notices on.
+func (s *usersScreen) noticeForm(u deploy.MatrixUser) {
+	if !deploy.NoticesOn(s.cfg) {
+		on := toggleField("on", "Turn on server notices", true, "Synapse sends them from @notices:"+s.cfg.Domain+" into a room of their own, which people can't leave or answer in. They come on with the next Update.")
+		s.form, s.mode = newForm(on), usersNotice
+		return
+	}
+	choices, labels := []string{"everyone", "admins"}, []string{"everyone", "the admins"}
+	if n := len(s.shownPeople()); n > 0 && (userFilters[s.filter] != "everyone" || s.search.Value() != "") {
+		choices, labels = append(choices, "shown"), append(labels, fmt.Sprintf("the %d shown", n))
+	}
+	if u.ID != "" {
+		choices, labels = append(choices, "one"), append(labels, u.ID)
+	}
+	to := choiceField("to", "Send to", choices, labels, "everyone", "Deactivated accounts and bridges' are left out.")
+	text := areaField("text", "Message", "", "From the server, e.g. \"Maintenance tonight at 22:00 UTC: about 10 minutes down.\"")
+	text.required = true
+	s.form, s.mode = newForm(to, text), usersNotice
+}
+
+// shownPeople are the people the list shows now, deactivated left out.
+func (s *usersScreen) shownPeople() []string {
+	var out []string
+	for _, r := range s.rows() {
+		if r.u != nil && r.u.Person() && !r.u.Deactivated {
+			out = append(out, r.u.ID)
+		}
+	}
+	return out
+}
+
+// sendNotice sends the form's notice, or turns notices on.
+func (s *usersScreen) sendNotice() tea.Cmd {
+	s.mode = usersList
+	if !deploy.NoticesOn(s.cfg) {
+		if !s.form.get("on").on {
+			return nil
+		}
+		if s.cfg.Overrides == nil {
+			s.cfg.Overrides = map[string]string{}
+		}
+		s.cfg.Overrides[deploy.NoticesVar] = "true"
+		s.info, s.err = "✓ Server notices come on with the next Update (Manage › Update); m sends one then.", s.cfg.Save()
+		return nil
+	}
+	text := strings.TrimSpace(s.form.value("text"))
+	if text == "" || s.list == nil {
+		return nil
+	}
+	var to []string
+	switch s.form.value("to") {
+	case "shown":
+		to = s.shownPeople()
+	case "one":
+		if r, ok := s.current(); ok && r.u != nil {
+			to = []string{r.u.ID}
+		}
+	default:
+		for _, u := range s.list.Users {
+			if u.Person() && !u.Deactivated && (s.form.value("to") == "everyone" || u.Admin) {
+				to = append(to, u.ID)
+			}
+		}
+	}
+	if len(to) == 0 {
+		s.err = fmt.Errorf("nobody to send it to")
+		return nil
+	}
+	return s.run(&userOp{desc: "notice sent to " + plural(len(to), "person"), notice: text, to: to})
+}
+
+// loadSessions fetches the devices of the user under the cursor.
+func (s *usersScreen) loadSessions(user string) tea.Cmd {
+	cfg, login := *s.cfg.Clone(), s.login
+	s.info, s.err = "reading "+user+"'s sessions…", nil
+	return func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		defer cancel()
+		ss, err := deploy.UserSessions(ctx, &cfg, &login, user)
+		return sessionsMsg{user, ss, err}
+	}
 }
 
 func seenLately(u *deploy.MatrixUser) bool {

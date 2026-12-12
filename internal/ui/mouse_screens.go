@@ -69,7 +69,7 @@ func (s *manageScreen) activeForm() *form {
 }
 
 func (s *usersScreen) activeForm() *form {
-	if s.mode != usersLogin && s.mode != usersNew {
+	if s.mode == usersList || s.mode == usersConfirm {
 		return nil
 	}
 	return s.form

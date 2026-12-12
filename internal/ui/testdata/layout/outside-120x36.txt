@@ -1,0 +1,36 @@
+ ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
+╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ▸ Setup                ││                                                                                            │
+│                        ││   example.org seen from outside                                                            │
+│ ▾ Manage example.org   ││                                                                                            │
+│   ⌂ Overview           ││   ! 1 warning  checked just now from this computer                                         │
+│   @ Users              ││                                                                                            │
+│   # Rooms              ││     ✓  Synapse      matrix.example.org  203.0.113.7                                        │
+│   ⇄ Federations        ││     ✓  1 ports get through  (v for details)                                                │
+│   ◉ Live map           ││     ✓  1 federation checks passed  (v for details)                                         │
+│   ▧ Media              ││     ✓  1 certificates good  (v for details)                                                │
+│   ⚐ Reports            ││     !  element.example…  11 days left, until 0000-00-00 (R11): it should have been         │
+│   ▦ Dashboard          ││                          renewed by now                                                    │
+│ ▌ ◎ Seen from outside  ││                                                                                            │
+│   ↻ What's new         ││                                                                                            │
+│   ◷ Backups            ││                                                                                            │
+│   ⚑ Alerts             ││                                                                                            │
+│   ↺ Restore            ││                                                                                            │
+│   ↶ Roll back          ││                                                                                            │
+│   ✎ Fine-tune          ││                                                                                            │
+│   ⚒ Maintenance        ││                                                                                            │
+│   ⇢ Move server        ││                                                                                            │
+│   ▤ Servers            ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Mirrors              ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Test                 ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Host                 ││                                                                                            │
+│                        ││                                                                                            │
+│   ▼ more               ││                                                                                            │
+│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
+│ ◐ interzone  ctrl+y    ││                                                                                            │
+│ ◂ fold   ctrl+b menu   ││                                                                                            │
+╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ scroll   ·   r check again   ·   v all checks   ·   esc back   ·   ? all keys   ·   ctrl+c quit                     

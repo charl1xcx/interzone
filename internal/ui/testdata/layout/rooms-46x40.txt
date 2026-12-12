@@ -2,6 +2,8 @@
  Rooms on example.org                         
                                               
  5 rooms · 2.6 GB on disk    o  by size    f  
+ Database 18.0 GB · state_groups_state 11.0 G 
+ Mostly room state: Manage › C compresses it… 
                                               
  ╭──────────────────────────────────────────╮ 
  │ !  Matrix HQ                             │ 
@@ -25,8 +27,6 @@
    #  Book club                        4.0 MB 
    ⊘  free crypto                   3 members 
    !  Old bridge portal            40 members 
-                                              
-                                              
                                               
                                               
                                               

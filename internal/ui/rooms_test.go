@@ -2,6 +2,7 @@ package ui
 
 import (
 	"net/netip"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -181,5 +182,76 @@ func TestUsersAdminAPI(t *testing.T) {
 	us.update(formDoneMsg{})
 	if _, on := a.cfg.Overrides[deploy.SynapseAdminAPIVar]; on || a.cfg.APIToken != "" {
 		t.Error("turning it off kept it")
+	}
+}
+
+// m turns server notices on first, then sends one to whom it's asked;
+// X deactivates everyone a "gone" filter shows but admins, once the word
+// is typed; Reports asks before acting on a sender of this server's.
+func TestNoticesBulkAndReports(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	openUsers(a)
+	us := a.cur().(*usersScreen)
+	us.mode, us.busy = usersList, false
+	us.update(runes("m"))
+	if us.mode != usersNotice || us.form.get("on") == nil {
+		t.Fatalf("m with notices off: mode %v", us.mode)
+	}
+	us.update(formDoneMsg{})
+	if !deploy.NoticesOn(a.cfg) || !strings.Contains(us.info, "next Update") {
+		t.Fatalf("notices not turned on: %q", us.info)
+	}
+	us.update(runes("m"))
+	us.form.get("text").area.SetValue("down at 22:00")
+	if cmd := us.update(formDoneMsg{}); cmd == nil || !us.busy {
+		t.Fatal("the notice wasn't sent")
+	}
+	us.busy = false
+
+	old := time.Now().AddDate(-1, 0, 0)
+	us.list.Users = append(us.list.Users, deploy.MatrixUser{ID: "@gone:example.org", LastSeen: old, Rooms: -1, Devices: -1},
+		deploy.MatrixUser{ID: "@goneadmin:example.org", Admin: true, LastSeen: old, Rooms: -1, Devices: -1},
+		deploy.MatrixUser{ID: "@neverseen:example.org", Created: old, Rooms: -1, Devices: -1})
+	for userFilters[us.filter] != "gone 6 months" {
+		us.update(runes("f"))
+	}
+	stale := us.stale()
+	for _, id := range stale {
+		for _, u := range us.list.Users {
+			if u.ID == id && (u.Admin || u.Deactivated || !gone(&u, 6)) {
+				t.Errorf("%s would be deactivated", id)
+			}
+		}
+	}
+	if !slices.Contains(stale, "@gone:example.org") || !slices.Contains(stale, "@neverseen:example.org") || slices.Contains(stale, "@goneadmin:example.org") {
+		t.Fatalf("stale: %v", stale)
+	}
+	us.update(runes("X"))
+	if us.mode != usersBulk {
+		t.Fatalf("X: mode %v", us.mode)
+	}
+	if cmd := us.update(formDoneMsg{}); cmd != nil || us.err == nil {
+		t.Error("deactivated without the word")
+	}
+	us.form.get("sure").input.SetValue("deactivate")
+	if cmd := us.update(formDoneMsg{}); cmd == nil || !us.busy {
+		t.Error("typing deactivate didn't deactivate")
+	}
+
+	openReports(a)
+	rs := a.cur().(*reportsScreen)
+	rs.update(runes("d"))
+	if rs.confirm != "deactivate" || !strings.Contains(rs.view(100, 34), "Deactivate @spammer:example.org?") {
+		t.Fatalf("d: %q", rs.view(100, 34))
+	}
+	rs.update(runes("n"))
+	if rs.confirm != "" || rs.busy {
+		t.Error("n didn't cancel")
+	}
+	rs.update(runes("j"))
+	rs.update(tea.KeyMsg{Type: tea.KeyDown})
+	rs.update(runes("d"))
+	if rs.confirm != "" {
+		t.Error("d on another server's sender")
 	}
 }

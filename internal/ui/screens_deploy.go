@@ -443,7 +443,14 @@ func (s *reviewScreen) checksView(w int) []string {
 			sMuted.Render(fmt.Sprintf(" checking %s… %ds  ", s.stage, int(time.Since(s.since).Seconds()))) + keyLink("c") + sMuted.Render(" stop")
 	}
 	lines := []string{head, ""}
-	on := s.cfg.HostServices()
+	return append(lines, findingsLines(s.cfg, s.checks, s.verbose, w)...)
+}
+
+// findingsLines lists checks by group, passed ones collapsed unless
+// verbose; nil checks list the hostnames still to check.
+func findingsLines(c *config.Config, checks []deploy.Finding, verbose bool, w int) []string {
+	var lines []string
+	on := c.HostServices()
 	svcW := 0
 	for _, svc := range on {
 		svcW = max(svcW, lipgloss.Width(svc)+2)
@@ -455,27 +462,27 @@ func (s *reviewScreen) checksView(w int) []string {
 		}
 		return lipgloss.NewStyle().Width(svcW).Render(sMuted.Render(truncate(on[host], svcW-2)))
 	}
-	if s.checks == nil {
-		for _, r := range s.cfg.DNSRecords() {
+	if checks == nil {
+		for _, r := range c.DNSRecords() {
 			lines = append(lines, sFaint.Render("  ○  ")+service(r)+r)
 		}
 		return lines
 	}
 	nameW, dnsW := 18, 18
-	for _, f := range s.checks {
+	for _, f := range checks {
 		if f.Group == "DNS" {
 			dnsW = max(dnsW, min(34, len(f.Name)+2))
 		}
 	}
-	collapsed := map[string]string{"Server": "%d server checks passed", "Ports": "%d ports get through", "Federation": "%d federation checks passed", "Clients": "%d app checks passed"}
-	for _, g := range []string{"Server", "DNS", "Ports", "Federation", "Clients"} {
+	collapsed := map[string]string{"Server": "%d server checks passed", "Ports": "%d ports get through", "Federation": "%d federation checks passed", "Clients": "%d app checks passed", "Certificates": "%d certificates good"}
+	for _, g := range []string{"Server", "DNS", "Ports", "Federation", "Clients", "Certificates"} {
 		passed := 0
 		var rows []string
-		for _, f := range s.checks {
+		for _, f := range checks {
 			if f.Group != g {
 				continue
 			}
-			if f.Level == deploy.Pass && !s.verbose && collapsed[g] != "" {
+			if f.Level == deploy.Pass && !verbose && collapsed[g] != "" {
 				passed++
 				continue
 			}

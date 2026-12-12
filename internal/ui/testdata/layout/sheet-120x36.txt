@@ -6,29 +6,29 @@
 │ ▌ ⌂ Overview           ││   On this screen                               V        Vacuum the database                │
 │   @ Users              ││     ↑↓       select                            P        Upgrade Postgres                   │
 │   # Rooms              ││     enter    run                               C        Compress Synapse's state           │
-│   ⇄ Federations        ││     a–z      shortcuts                         d        Server dashboard                   │
-│   ◉ Live map           ││     u        Update the server                 l        View logs                          │
-│   ▧ Media              ││     c        Check services                    f        Fine-tune the roles                │
-│   ▦ Dashboard          ││     r        Restart all services              $        Database shell                     │
-│   ↻ What's new         ││     n        What's new                        x        Run playbook tags                  │
-│   ◷ Backups            ││     i        Check container images            w        Change the setup                   │
-│   ⚑ Alerts             ││     A        Alerts                            v        Move to another server             │
-│   ↺ Restore            ││     p        Start, stop or reinstall serv…    o        Other servers                      │
-│   ↶ Roll back          ││     U        Update interzone                  X        Uninstall everything               │
-│   ✎ Fine-tune          ││     a        Add a user                                                                    │
-│   ⚒ Maintenance        ││     m        Manage users                    Anywhere                                      │
-│   ⇢ Move server        ││     R        Manage rooms                      ctrl+k   go to a screen or action           │
-│   ▤ Servers            ││     F        Federations                       ctrl+b   the menu                           │
-│                        ││     L        Live map                          esc      back                               │
-│ ▸ Mirrors              ││     M        Media                             ?        these keys                         │
-│                        ││     b        Back up the database              ctrl+s   save answers                       │
-│ ▸ Test                 ││     s        Backups                           ctrl+l   layout: auto (wide)                │
-│                        ││     e        Restore a backup                  ctrl+y   theme: interzone                   │
-│ ▸ Host                 ││     z        Roll back                         q        quit, when not typing              │
-│                        ││     D        Disk space                        ctrl+c   quit                               │
-│ ▾ Servers              ││                                                                                            │
-│   ● example.org        ││                                                                                            │
+│   ⇄ Federations        ││     a–z      shortcuts                         O        Seen from outside                  │
+│   ◉ Live map           ││     u        Update the server                 d        Server dashboard                   │
+│   ▧ Media              ││     c        Check services                    l        View logs                          │
+│   ⚐ Reports            ││     r        Restart all services              f        Fine-tune the roles                │
+│   ▦ Dashboard          ││     n        What's new                        $        Database shell                     │
+│   ◎ Seen from outside  ││     i        Check container images            x        Run playbook tags                  │
+│   ↻ What's new         ││     A        Alerts                            w        Change the setup                   │
+│   ◷ Backups            ││     p        Start, stop or reinstall serv…    v        Move to another server             │
+│   ⚑ Alerts             ││     U        Update interzone                  o        Other servers                      │
+│   ↺ Restore            ││     a        Add a user                        X        Uninstall everything               │
+│   ↶ Roll back          ││     m        Manage users                                                                  │
+│   ✎ Fine-tune          ││     R        Manage rooms                    Anywhere                                      │
+│   ⚒ Maintenance        ││     F        Federations                       ctrl+k   go to a screen or action           │
+│   ⇢ Move server        ││     L        Live map                          ctrl+b   the menu                           │
+│   ▤ Servers            ││     !        Reports                           esc      back                               │
+│                        ││     M        Media                             ?        these keys                         │
+│ ▸ Mirrors              ││     b        Back up the database              ctrl+s   save answers                       │
+│                        ││     s        Backups                           ctrl+l   layout: auto (wide)                │
+│ ▸ Test                 ││     e        Restore a backup                  ctrl+y   theme: interzone                   │
+│                        ││     z        Roll back                         q        quit, when not typing              │
+│ ▸ Host                 ││     D        Disk space                        ctrl+c   quit                               │
 │                        ││                                                                                            │
+│   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │

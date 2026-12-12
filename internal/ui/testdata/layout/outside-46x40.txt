@@ -1,0 +1,40 @@
+ ◢◤ ◆ Manage › Outside                        
+ example.org seen from outside                
+                                              
+ ! 1 warning  checked just now from this comp 
+                                              
+   ✓  Synapse                                 
+      matrix.example.org                      
+      203.0.113.7                             
+   ✓  1 ports get through  (v for details)    
+   ✓  1 federation checks passed  (v for deta 
+   ✓  1 certificates good  (v for details)    
+   !  element.example.org                     
+      11 days left, until 0000-00-00 (R11):   
+      it should have been renewed by now      
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+       ‹ back             ≡ menu          ⋯  

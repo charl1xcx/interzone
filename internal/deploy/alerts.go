@@ -83,9 +83,11 @@ if ! curl -ksS -m 15 -o /dev/null -f --resolve "$IZ_HOST:$IZ_PORT:127.0.0.1" "$I
   problems+=("$IZ_SCHEME://$IZ_HOST doesn't answer")
 fi
 if [ "$IZ_SCHEME" = https ] && command -v openssl >/dev/null; then
-  if ! openssl s_client -connect 127.0.0.1:443 -servername "$IZ_HOST" </dev/null 2>/dev/null | openssl x509 -noout -checkend 1209600 >/dev/null 2>&1; then
-    problems+=("the certificate of $IZ_HOST expires within 14 days, or can't be read")
-  fi
+  for h in ${IZ_CERT_HOSTS:-$IZ_HOST}; do
+    if ! openssl s_client -connect 127.0.0.1:443 -servername "$h" </dev/null 2>/dev/null | openssl x509 -noout -checkend 1209600 >/dev/null 2>&1; then
+      problems+=("the certificate of $h expires within 14 days, or can't be read")
+    fi
+  done
 fi
 while read -r use mount; do
   if [ "${use%?}" -ge 90 ]; then
@@ -336,6 +338,7 @@ const alertsPlay = `- name: Set up alerts
         content: |
           IZ_DOMAIN={{ interzone_domain | quote }}
           IZ_HOST={{ interzone_host | quote }}
+          IZ_CERT_HOSTS={{ interzone_cert_hosts | join(' ') | quote }}
           IZ_SCHEME={{ interzone_scheme | quote }}
           IZ_PORT={{ interzone_port | quote }}
           IZ_URL={{ interzone_url | quote }}
@@ -533,7 +536,7 @@ func (r *Runner) alerts(ctx context.Context) error {
 		"interzone_matrix": a.Matrix, "interzone_matrix_hs": a.Homeserver, "interzone_matrix_room": a.Room,
 		"interzone_matrix_token": a.Token, "interzone_matrix_insecure": insecure,
 		"interzone_url": a.URL, "interzone_json": a.JSON, "interzone_domain": r.cfg.Domain,
-		"interzone_host": r.cfg.HostName(), "interzone_scheme": scheme, "interzone_port": port,
+		"interzone_host": r.cfg.HostName(), "interzone_cert_hosts": r.cfg.DNSRecords(), "interzone_scheme": scheme, "interzone_port": port,
 		"interzone_script": alertsScript, "interzone_mirrors": alertMirrors(r.cfg),
 		"interzone_playbook": r.cfg.Sources.PlaybookGit, "interzone_homeserver": hsName(r.cfg.Homeserver),
 		"interzone_watch": watchWords(r.cfg), "interzone_seen": seenTitles(r.cfg),

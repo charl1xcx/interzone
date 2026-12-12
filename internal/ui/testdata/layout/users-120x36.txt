@@ -9,28 +9,28 @@
 │   ⇄ Federations        ││   ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰────────────╯   │
 │   ◉ Live map           ││    /  search    f  everyone    o  by last seen                                             │
 │   ▧ Media              ││                                                                                            │
-│   ▦ Dashboard          ││   ▌ ●  Alice Liddell  admin       2h ago  ╭────────────────────────────────────────────╮   │
-│   ↻ What's new         ││     ●  Bob                        3d ago  │ ●  Alice Liddell   admin                   │   │
-│   ◷ Backups            ││     ●  Carol                     45d ago  │    @alice:example.org                      │   │
-│   ⚑ Alerts             ││     ○  eve                         never  │                                            │   │
-│   ↺ Restore            ││     ⊘  dave                  deactivated  │ Last seen  2h ago  0000-00-00 00:00        │   │
-│   ↶ Roll back          ││     ⇄  Telegram  3 accounts           ▸   │ Joined     0000-00-00  1y ago              │   │
-│   ✎ Fine-tune          ││     ⇄  WhatsApp  1 account            ▸   │ Sessions   3 devices                       │   │
-│   ⚒ Maintenance        ││                                           │ Rooms      27                              │   │
-│   ⇢ Move server        ││                                           │ Media      380 MB  142 files               │   │
-│   ▤ Servers            ││                                           │ Email      alice@example.org               │   │
-│                        ││                                           │ Picture    set                             │   │
-│ ▸ Mirrors              ││                                           │                                            │   │
+│   ⚐ Reports            ││   ▌ ●  Alice Liddell  admin       2h ago  ╭────────────────────────────────────────────╮   │
+│   ▦ Dashboard          ││     ●  Bob                        3d ago  │ ●  Alice Liddell   admin                   │   │
+│   ◎ Seen from outside  ││     ●  Carol                     45d ago  │    @alice:example.org                      │   │
+│   ↻ What's new         ││     ○  eve                         never  │                                            │   │
+│   ◷ Backups            ││     ⊘  dave                  deactivated  │ Last seen  2h ago  0000-00-00 00:00        │   │
+│   ⚑ Alerts             ││     ⇄  Telegram  3 accounts           ▸   │ Joined     0000-00-00  1y ago              │   │
+│   ↺ Restore            ││     ⇄  WhatsApp  1 account            ▸   │ Sessions   3 devices                       │   │
+│   ↶ Roll back          ││                                           │ Rooms      27                              │   │
+│   ✎ Fine-tune          ││                                           │ Media      380 MB  142 files               │   │
+│   ⚒ Maintenance        ││                                           │ Email      alice@example.org               │   │
+│   ⇢ Move server        ││                                           │ Picture    set                             │   │
+│   ▤ Servers            ││                                           │                                            │   │
 │                        ││                                           │  p  new password    a  remove admin        │   │
-│ ▸ Test                 ││                                           │  s  sign out everywhere    d  deactivate   │   │
+│ ▸ Mirrors              ││                                           │  s  sign out everywhere    d  deactivate   │   │
 │                        ││                                           ╰────────────────────────────────────────────╯   │
+│ ▸ Test                 ││                                                                                            │
+│                        ││                                                                                            │
 │ ▸ Host                 ││                                                                                            │
 │                        ││                                                                                            │
-│ ▾ Servers              ││                                                                                            │
-│   ● example.org        ││                                                                                            │
-│                        ││                                                                                            │
+│   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- / search · f filter · o sort · n new · p password · a admin · d deactivate · s sign out · k admin API · ? all keys     
+ / search · f filter · o sort · n new · p password · a admin · d deactivate · s sign out · i sessions · ? all keys      
