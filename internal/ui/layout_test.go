@@ -220,7 +220,7 @@ func openHostMap(a *App) {
 	localMirror.Store(true) // shootAll clears it
 	a.jump(a.index("Host"))
 	hs := a.cur().(*hostScreen)
-	hs.statsFor, hs.phase = targetKey(hs.target()), 1.3
+	hs.statsFor = targetKey(hs.target())
 	ip := netip.MustParseAddr
 	hs.stats = &deploy.HostStats{Installed: true, Active: true, Mirror: "ipfs", Parts: []string{"oci", "packages", "git", "bin"}, Peers: 4,
 		RepoSize: 19 << 30, DiskFree: 80 << 30, RateIn: 2e5, RateOut: 3e6, TotalIn: 6 << 30, TotalOut: 40 << 30,

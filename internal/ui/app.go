@@ -208,7 +208,11 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if _, ok := msg.(animTickMsg); ok {
 		animFrame++
 		a.animOn = false
-		return a, a.animate()
+		var cmd tea.Cmd
+		if f, ok := a.cur().(interface{ onFrame() tea.Cmd }); ok {
+			cmd = f.onFrame()
+		}
+		return a, tea.Batch(cmd, a.animate())
 	}
 	m, cmd := a.update(msg)
 	return m, tea.Batch(cmd, a.animate())

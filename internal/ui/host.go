@@ -42,13 +42,6 @@ type hostStatsMsg struct {
 }
 type hostTickMsg struct{ n int }
 
-// hostFrameMsg moves the swarm map's pulses on.
-type hostFrameMsg struct{}
-
-func (hostFrameMsg) owner() string { return "Host" }
-
-const hostFrame = 200 * time.Millisecond // five frames a second: each redraws most of the screen
-
 func (hostStatsMsg) owner() string { return "Host" }
 
 // hostStoppedMsg is the end of stopping or removing the node.
@@ -81,14 +74,12 @@ type hostScreen struct {
 	ticks    int       // the newest tick asked for; older ones are dropped
 	in, out  []float64 // recent rates, bytes a second
 
-	ledger    map[string]deploy.Peer // each peer, with its bitswap totals, at ledgerAt
-	ledgerAt  time.Time
-	rates     map[string]peerRate
-	peerHist  map[string][]float64 // each peer's recent rates, in and out together
-	ripples   []ripple
-	comings   []hostComing // newest last
-	phase     float64      // seconds into the map's animation
-	animating bool         // a hostFrameMsg is on its way
+	ledger   map[string]deploy.Peer // each peer, with its bitswap totals, at ledgerAt
+	ledgerAt time.Time
+	rates    map[string]peerRate
+	peerHist map[string][]float64 // each peer's recent rates, in and out together
+	ripples  []ripple
+	comings  []hostComing // newest last
 
 	showForm bool       // on a machine running interzone-mirror's node, s shows the form over the map
 	home     *geo.Place // where the user says this machine is, if they did
@@ -138,12 +129,16 @@ func (s *hostScreen) moving() bool {
 	return false
 }
 
-func (s *hostScreen) frame() tea.Cmd {
-	if s.animating || !s.visible || !s.moving() && !s.mapMode() {
-		return nil
+// animating moves the map on the app's frames, as the other maps do.
+func (s *hostScreen) animating() bool { return s.visible && (s.moving() || s.mapMode()) }
+
+// onFrame asks the mirror's node as soon as it's found, if that's after
+// the screen opened.
+func (s *hostScreen) onFrame() tea.Cmd {
+	if s.mapMode() && s.statsFor != targetKey(s.target()) {
+		return s.poll()
 	}
-	s.animating = true
-	return tea.Tick(hostFrame, func(time.Time) tea.Msg { return hostFrameMsg{} })
+	return nil
 }
 
 // readLedgers turns the peers' bitswap totals into rates since the last
@@ -155,7 +150,8 @@ func (s *hostScreen) readLedgers(st *deploy.HostStats, now time.Time) {
 	s.rates = map[string]peerRate{}
 	came := func(p deploy.Peer, join bool) {
 		s.comings = append(s.comings, hostComing{now, p, join})[max(0, len(s.comings)+1-50):]
-		s.ripples = append(s.ripples, ripple{addr: p.Addr, start: s.phase, join: join})
+		now := livePhase()
+		s.ripples = append(slices.DeleteFunc(s.ripples, func(r ripple) bool { return now-r.start > rippleSecs }), ripple{addr: p.Addr, start: now, join: join})
 	}
 	for _, p := range st.PeerList {
 		next[p.ID] = p
@@ -255,7 +251,7 @@ func (s *hostScreen) enter(c *config.Config) tea.Cmd {
 		}
 	}
 	s.visible = true
-	return tea.Batch(s.poll(), s.frame())
+	return s.poll()
 }
 
 func (s *hostScreen) leave(*config.Config) { s.visible = false }
@@ -371,15 +367,7 @@ func (s *hostScreen) update(msg tea.Msg) tea.Cmd {
 		if !s.visible {
 			return nil
 		}
-		return tea.Batch(s.tick(5*time.Second), s.frame())
-	case hostFrameMsg:
-		s.animating = false
-		s.phase += hostFrame.Seconds()
-		s.ripples = slices.DeleteFunc(s.ripples, func(r ripple) bool { return s.phase-r.start > rippleSecs })
-		if s.mapMode() && s.statsFor != targetKey(s.target()) {
-			return tea.Batch(s.frame(), s.poll()) // the mirror was found after the screen opened
-		}
-		return s.frame()
+		return s.tick(5 * time.Second)
 	case hostTickMsg:
 		if s.visible && m.n == s.ticks {
 			return s.poll()
@@ -444,7 +432,7 @@ func (s *hostScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		if m.String() == "esc" && s.handlesEsc() {
 			s.showForm, s.err = false, nil
-			return tea.Batch(s.tick(0), s.frame())
+			return s.tick(0)
 		}
 		if m.String() == "ctrl+x" && s.hosting() && s.stats.Active {
 			return s.stop(false)
@@ -527,7 +515,7 @@ func (s *hostScreen) view(w, h int) string {
 	// The swarm map, below the numbers, if it still leaves the form 8 rows.
 	if room := h - lipgloss.Height(intro) - len(status) - 3 - 8 - 1; s.statsActive() && room >= 12 {
 		status = append(status, "")
-		status = append(status, swarmMap(mapScene{st: s.stats, rates: s.rates, phase: s.phase, ripples: s.ripples, fx: mapEffects() &^ fxGrid}, min(w, maxFormWidth), min(room, 24))...)
+		status = append(status, swarmMap(mapScene{st: s.stats, rates: s.rates, phase: livePhase(), ripples: s.ripples, fx: mapEffects() &^ fxGrid}, min(w, maxFormWidth), min(room, 24))...)
 	}
 	bottom := strings.Join(status, "\n")
 	formH := max(6, h-lipgloss.Height(intro)-lipgloss.Height(bottom)-3)
