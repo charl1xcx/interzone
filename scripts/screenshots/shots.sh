@@ -16,6 +16,9 @@
 #                                                    DIR/images: the guides' (wiki-*) and the gallery's
 #                                                    (gallery/, 1600x900); the guides' live shots are taken by hand
 #   scripts/screenshots/shots.sh stop
+#   scripts/screenshots/shots.sh demo                run the demo in this terminal, moving
+#   scripts/screenshots/shots.sh gifs                record scripts/screenshots/tapes/*.tape with
+#                                                    VHS (needs vhs and ttyd) as GIFs in WORK-gifs
 #
 # Drive the session between grabs with tmux send-keys or tmux attach -t shot.
 # The demo lives in a temporary directory with its own config, and its
@@ -29,8 +32,8 @@ work=${SHOTS_DIR:-${TMPDIR:-/tmp}/interzone-shots}
 out=$repo/docs/screenshots
 playbook=${INTERZONE_PLAYBOOK:-${XDG_DATA_HOME:-$HOME/.local/share}/interzone/matrix-docker-ansible-deploy}
 
-start() {
-	size=${1:-120x36}
+# setup builds interzone and makes the demo's config in $work.
+setup() {
 	rm -rf "$work" && mkdir -p "$work/raw"
 	(cd "$repo" && go build -o "$work/iz" .)
 	# A relative XDG_CONFIG_HOME makes interzone keep its config in ./.interzone,
@@ -55,10 +58,32 @@ start() {
     "double-puppet": true, "discord": true, "signal": true, "telegram": true, "whatsapp": true}
 }
 JSON
+}
+
+start() {
+	size=${1:-120x36}
+	setup
 	tmux kill-session -t shot 2>/dev/null || true
 	tmux new-session -d -s shot -x "${size%x*}" -y "${size#*x}" -c "$work" \
 		"env -u XDG_CONFIG_HOME XDG_CONFIG_HOME=rel XDG_DATA_HOME='~/.local/share' INTERZONE_HEALTH=off INTERZONE_MOTION=off COLORTERM=truecolor ./iz 2>iz.err"
 	echo "running in tmux session shot ($size); attach with: tmux attach -t shot"
+}
+
+# demo runs the demo here, moving, for the tapes.
+demo() {
+	setup >/dev/null
+	cd "$work"
+	exec env -u XDG_CONFIG_HOME XDG_CONFIG_HOME=rel XDG_DATA_HOME='~/.local/share' INTERZONE_HEALTH=off COLORTERM=truecolor ./iz 2>iz.err
+}
+
+# gifs records each tape in scripts/screenshots/tapes as NAME.gif in
+# $work-gifs (not $work, which demo starts afresh).
+gifs() {
+	mkdir -p "$work-gifs"
+	for t in "$repo"/scripts/screenshots/tapes/*.tape; do
+		(cd "$work-gifs" && IZ_REPO="$repo" SHOTS_DIR="$work" vhs "$t")
+	done
+	ls "$work-gifs"/*.gif
 }
 
 grab() {
@@ -209,12 +234,12 @@ all() {
 
 cmd=${1:-}
 case $cmd in
-start | grab | phone | users | wiki | stop | all)
+start | demo | gifs | grab | phone | users | wiki | stop | all)
 	shift
 	"$cmd" "$@"
 	;;
 *)
-	sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'
 	exit 1
 	;;
 esac
