@@ -121,6 +121,12 @@ func TestLayout(t *testing.T) {
 					{Name: "matrix_element_version", Old: "v1.11.90", New: "v1.11.91"}, {Name: "matrix_cinny_version", New: "v4.2.0"}},
 				Notices: []deploy.Notice{{Title: "Synapse needs Postgres 15", Body: "Upgrade **Postgres** before updating: run `just run-tags upgrade-postgres`.", Yours: []string{"synapse"}}}}})
 		}},
+		{"backups-simple", func(a *App) {
+			installed(a)
+			a.simple = true
+			a.cfg.Backups = config.BackupSchedule{Enabled: true, When: "daily", Keep: 7}
+			a.jump(a.index("BackupsSimple"))
+		}},
 		{"home-new", func(a *App) {
 			a.simple = true
 			a.jump(a.index("Home"))

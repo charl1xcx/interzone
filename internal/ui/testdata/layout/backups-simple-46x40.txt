@@ -1,0 +1,40 @@
+ ◢◤ Backups of example.org                    
+╭────────────────────────────────────────────╮
+│                                            │
+│ Backups of example.org                     │
+│                                            │
+│ ✓ The server makes a copy every day, and   │
+│ keeps the last 7.                          │
+│ There are no copies on this computer.      │
+│                                            │
+│ ┃ What would you like to do?               │
+│ ┃ > Make a copy now, and bring it to this  │
+│ computer                                   │
+│ ┃   Change how often copies are made       │
+│ ┃   Stop making copies by itself           │
+│ ┃   Bring the server's copies to this      │
+│ computer                                   │
+│                                            │
+│ To put an old copy back, press ctrl+g for  │
+│ everything, then Restore.                  │
+│                                            │
+│                                            │
+│                                            │
+│                                            │
+│                                            │
+│                                            │
+│                                            │
+│                                            │
+│                                            │
+│                                            │
+│                                            │
+│                                            │
+│                                            │
+│                                            │
+│                                            │
+│                                            │
+│                                            │
+│                                            │
+│                                            │
+╰────────────────────────────────────────────╯
+ enter next · esc back · ? all keys           

@@ -80,7 +80,7 @@ var homeTiles = []homeTile{
 	{"p", "@", "People", "Add someone, give someone a new password, or remove someone.", "People", "Users"},
 	{"r", "#", "Rooms", "See the rooms, and stop or delete one that causes trouble.", "RoomsSimple", "Rooms"},
 	{"u", "↻", "Updates", "See whether there's a new version, and install it.", "UpdatesSimple", "Updates"},
-	{"b", "◷", "Backups", "Keep copies of everything, on a schedule.", "Backups", "Backups"},
+	{"b", "◷", "Backups", "Keep copies of everything, on a schedule.", "BackupsSimple", "Backups"},
 	{"h", "♥", "Health", "Check that other servers and apps can reach yours.", "Outside", "Outside"},
 	{"?", "?", "Help", "Every key, and how to see all the options.", "", ""},
 }

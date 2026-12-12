@@ -46,7 +46,7 @@ func TestSimpleMode(t *testing.T) {
 	a.frame() // rows are as wide as last drawn
 	a.Update(tea.KeyPressMsg{Code: tea.KeyDown})
 	run(tea.KeyPressMsg{Code: tea.KeyEnter})
-	if a.cur().name() != "Backups" { // down a row from People, three to a row
+	if a.cur().name() != "BackupsSimple" { // down a row from People, three to a row
 		t.Errorf("down, enter opened %s", a.cur().name())
 	}
 	if New(a.cfg, true).cur().name() != "Home" {
@@ -217,19 +217,45 @@ func TestSimpleUpdates(t *testing.T) {
 			t.Errorf("no %q in:\n%s", want, v)
 		}
 	}
-	var opts *deploy.Options
-	pending := []tea.Msg{tea.KeyPressMsg{Code: tea.KeyEnter}}
-	for len(pending) > 0 { // as runner, but a deploy is caught, not started
-		m := pending[0]
-		pending = pending[1:]
-		if r, ok := m.(runActionMsg); ok {
-			opts = &r.opts
-			continue
-		}
-		_, cmd := a.Update(m)
-		pending = append(pending, quick(cmd)...)
-	}
+	opts := keysCatchingRuns(a, tea.KeyPressMsg{Code: tea.KeyEnter})
 	if opts == nil || opts.Action != deploy.ActionInstall || a.cfg.PinnedCommit != "" {
 		t.Errorf("enter ran %v, pin %q", opts, a.cfg.PinnedCommit)
+	}
+}
+
+// keysCatchingRuns delivers keys as runner does, but returns the action a
+// screen asks to run instead of starting it.
+func keysCatchingRuns(a *App, keys ...tea.Msg) *deploy.Options {
+	var opts *deploy.Options
+	for _, k := range keys {
+		pending := []tea.Msg{k}
+		for len(pending) > 0 {
+			m := pending[0]
+			pending = pending[1:]
+			if r, ok := m.(runActionMsg); ok {
+				opts = &r.opts
+				continue
+			}
+			_, cmd := a.Update(m)
+			pending = append(pending, quick(cmd)...)
+		}
+	}
+	return opts
+}
+
+// Backups turns on weekly copies, saved and applied on the server.
+func TestSimpleBackups(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	installed(a)
+	a.simple = true
+	_, cmd := a.Update(gotoMsg("BackupsSimple"))
+	runner(a)(quick(cmd)...)
+	enter, down := tea.KeyPressMsg{Code: tea.KeyEnter}, tea.KeyPressMsg{Code: tea.KeyDown}
+	opts := keysCatchingRuns(a, down, enter, down, enter, down, enter) // schedule: weekly, keep 14
+	if b := a.cfg.Backups; opts == nil || opts.Action != deploy.ActionSchedule || b != (config.BackupSchedule{Enabled: true, When: "weekly", Keep: 14}) {
+		t.Errorf("ran %v with %+v", opts, b)
+	}
+	if v := ansi.Strip(a.frame()); !strings.Contains(v, "makes a copy every week, and keeps the last 14") || !strings.Contains(v, "Stop making copies") {
+		t.Errorf("not shown as on:\n%s", v)
 	}
 }

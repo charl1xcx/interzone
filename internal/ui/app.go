@@ -137,6 +137,7 @@ func New(cfg *config.Config, loaded bool) *App {
 		newPeopleScreen(),  // and its screens
 		newSimpleRoomsScreen(),
 		newSimpleUpdatesScreen(),
+		newSimpleBackupsScreen(),
 	}
 	a.deployBack = a.index("Review")
 	if cfg.Installed() || cfg.APIOnly {
