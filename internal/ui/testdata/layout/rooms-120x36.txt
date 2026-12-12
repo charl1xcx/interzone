@@ -8,26 +8,26 @@
 │ ▌ # Rooms              ││   ▌ !  Matrix HQ                  2.3 GB  ╭────────────────────────────────────────────╮   │
 │   ⇄ Federations        ││     #  Lounge                     334 MB  │ !  Matrix HQ                               │   │
 │   ◉ Live map           ││     #  Book club                  4.0 MB  │    #matrix:matrix.org                      │   │
-│   ▦ Dashboard          ││     ⊘  free crypto             3 members  │                                            │   │
-│   ↻ What's new         ││     !  Old bridge portal      40 members  │ Members    9120  2 from here               │   │
-│   ◷ Backups            ││                                           │ Size       2.3 GB on disk                  │   │
-│   ⚑ Alerts             ││                                           │ History    2.2 GB in the database          │   │
-│   ↺ Restore            ││                                           │ Created    0000-00-00                      │   │
-│   ↶ Roll back          ││                                           │ Active     0000-00-00                      │   │
-│   ✎ Fine-tune          ││                                           │ Media      6.0 MB in 31 files              │   │
-│   ⚒ Maintenance        ││                                           │            public                          │   │
-│   ⇢ Move server        ││                                           │ ID         !Hw2:matrix.org                 │   │
-│   ▤ Servers            ││                                           │                                            │   │
-│                        ││                                           │ ! a big history in the database            │   │
-│ ▸ Mirrors              ││                                           │   h deletes old history                    │   │
-│                        ││                                           │                                            │   │
-│ ▸ Test                 ││                                           │  b  block    h  old history    x  delete   │   │
-│                        ││                                           ╰────────────────────────────────────────────╯   │
+│   ▧ Media              ││     ⊘  free crypto             3 members  │                                            │   │
+│   ▦ Dashboard          ││     !  Old bridge portal      40 members  │ Members    9120  2 from here               │   │
+│   ↻ What's new         ││                                           │ Size       2.3 GB on disk                  │   │
+│   ◷ Backups            ││                                           │ History    2.2 GB in the database          │   │
+│   ⚑ Alerts             ││                                           │ Created    0000-00-00                      │   │
+│   ↺ Restore            ││                                           │ Active     0000-00-00                      │   │
+│   ↶ Roll back          ││                                           │ Media      6.0 MB in 31 files              │   │
+│   ✎ Fine-tune          ││                                           │            public                          │   │
+│   ⚒ Maintenance        ││                                           │ ID         !Hw2:matrix.org                 │   │
+│   ⇢ Move server        ││                                           │                                            │   │
+│   ▤ Servers            ││                                           │ ! a big history in the database            │   │
+│                        ││                                           │   h deletes old history                    │   │
+│ ▸ Mirrors              ││                                           │                                            │   │
+│                        ││                                           │  b  block    h  old history    x  delete   │   │
+│ ▸ Test                 ││                                           ╰────────────────────────────────────────────╯   │
+│                        ││                                                                                            │
 │ ▸ Host                 ││                                                                                            │
 │                        ││                                                                                            │
 │ ▾ Servers              ││                                                                                            │
 │   ● example.org        ││                                                                                            │
-│                        ││                                                                                            │
 │                        ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

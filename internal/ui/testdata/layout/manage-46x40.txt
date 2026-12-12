@@ -25,6 +25,7 @@
    ◉  Live map                           L    
                                               
  Data ─────────────────────────────────────── 
+   ▧  Media                              M    
    ⇩  Back up the database               b    
    ◷  Backups                            s    
    ↺  Restore a backup                   e    
@@ -35,6 +36,5 @@
    ⇲  Compress Synapse's state           C    
                                               
  Look closer ──────────────────────────────── 
-   ▦  Server dashboard                   d    
    ▼ more below                               
     ‹ back       ≡ menu       run ›       ⋯  

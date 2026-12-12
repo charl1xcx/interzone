@@ -78,3 +78,37 @@ func TestRoomsCare(t *testing.T) {
 		t.Errorf("f again shows all: %d", len(rs.list))
 	}
 }
+
+// Media's changes need the word typed where they can't be undone.
+func TestMediaKeys(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	openMedia(a)
+	ms := a.cur().(*mediaScreen)
+	ms.update(runes("x"))
+	if ms.confirm != "delete" || !strings.Contains(ms.view(100, 30), "Delete the 1203 files @alice:example.org uploaded?") {
+		t.Fatalf("x: %q", ms.view(100, 30))
+	}
+	if cmd := ms.submit(); cmd != nil || ms.err == nil {
+		t.Error("deleted without the word")
+	}
+	ms.form.get("sure").input.SetValue("delete")
+	if cmd := ms.submit(); cmd == nil || ms.form != nil {
+		t.Error("typing delete didn't delete")
+	}
+	ms.busy = false
+	ms.update(runes("p"))
+	ms.form.get("days").input.SetValue("0")
+	if cmd := ms.submit(); cmd != nil || ms.err == nil {
+		t.Error("took 0 days")
+	}
+	ms.form.get("days").input.SetValue("60")
+	if cmd := ms.submit(); cmd == nil {
+		t.Error("clearing cached copies needs no word")
+	}
+	ms.busy = false
+	ms.update(tea.KeyMsg{Type: tea.KeyTab})
+	ms.update(runes("q"))
+	if ms.confirm != "" {
+		t.Error("q on a server")
+	}
+}

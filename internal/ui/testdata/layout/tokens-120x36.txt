@@ -8,14 +8,15 @@
 │   # Rooms              ││   ▌ ●  q7KzR2mWx9P…  interzone   14 used  ╭────────────────────────────────────────────╮   │
 │   ⇄ Federations        ││     ●  book-club               4/10 used  │ ●  q7KzR2mWx9PtL4vNb8Hc                    │   │
 │   ◉ Live map           ││     ⊘  family2025                used up  │    the token interzone made for sign-up    │   │
-│ ▌ ⚿ Sign-up tokens     ││     ⊘  old-link                  revoked  │                                            │   │
-│   ▦ Dashboard          ││                                           │ Used       14  no limit                    │   │
-│   ↻ What's new         ││                                           │ Last used  3h ago                          │   │
-│   ◷ Backups            ││                                           │ Made       0000-00-00  40d ago             │   │
-│   ⚑ Alerts             ││                                           │ Expires    never                           │   │
-│   ↺ Restore            ││                                           │                                            │   │
-│   ↶ Roll back          ││                                           │  x  revoke    n  new token                 │   │
-│   ✎ Fine-tune          ││                                           ╰────────────────────────────────────────────╯   │
+│   ▧ Media              ││     ⊘  old-link                  revoked  │                                            │   │
+│ ▌ ⚿ Sign-up tokens     ││                                           │ Used       14  no limit                    │   │
+│   ▦ Dashboard          ││                                           │ Last used  3h ago                          │   │
+│   ↻ What's new         ││                                           │ Made       0000-00-00  40d ago             │   │
+│   ◷ Backups            ││                                           │ Expires    never                           │   │
+│   ⚑ Alerts             ││                                           │                                            │   │
+│   ↺ Restore            ││                                           │  x  revoke    n  new token                 │   │
+│   ↶ Roll back          ││                                           ╰────────────────────────────────────────────╯   │
+│   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││                                                                                            │
@@ -28,7 +29,6 @@
 │                        ││                                                                                            │
 │ ▾ Servers              ││                                                                                            │
 │   ● example.org        ││                                                                                            │
-│                        ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │

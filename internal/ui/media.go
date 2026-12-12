@@ -1,0 +1,407 @@
+package ui
+
+import (
+	"context"
+	"fmt"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/charmbracelet/bubbles/spinner"
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
+
+	"interzone/internal/config"
+	"interzone/internal/deploy"
+)
+
+// ── Manage › Media ─────────────────────────────────────────────────
+//
+// What the media store holds: this server's uploads, by who uploaded
+// them, and the copies of other servers' files, by where they're from,
+// with how much nobody has opened lately. p deletes cached copies nobody
+// opened for a while (they're fetched again if someone does), o this
+// server's own old uploads; on an uploader, q quarantines their files and
+// x deletes them. Synapse only; it signs in as Users does.
+
+type mediaMsg struct {
+	server string
+	gen    int
+	use    *deploy.MediaUse
+	token  string
+	err    error
+}
+
+func (mediaMsg) owner() string { return "Media" }
+
+type mediaOpMsg struct {
+	info, token string
+	err         error
+}
+
+func (mediaOpMsg) owner() string { return "Media" }
+
+type mediaScreen struct {
+	cfg     *config.Config
+	server  string
+	use     *deploy.MediaUse
+	servers bool // tab: the list is servers, not uploaders
+	cursor  int
+	form    *form
+	confirm string // "purge", "old" or "delete" with a form; "quarantine" with y
+	narrow  bool
+
+	busy bool
+	gen  int
+	err  error
+	info string
+	spin spinner.Model
+}
+
+func newMediaScreen() *mediaScreen { return &mediaScreen{spin: newSpinner()} }
+
+func (s *mediaScreen) tool()                {}
+func (s *mediaScreen) name() string         { return "Media" }
+func (s *mediaScreen) title() string        { return "Media on " + s.cfg.Domain }
+func (s *mediaScreen) typing() bool         { return s.form != nil && s.form.typing() }
+func (s *mediaScreen) handlesEsc() bool     { return s.form != nil || s.confirm != "" }
+func (s *mediaScreen) leave(*config.Config) {}
+func (s *mediaScreen) setCompact(on bool)   { s.narrow = on }
+func (s *mediaScreen) activeForm() *form    { return s.form }
+
+func (s *mediaScreen) keys() [][2]string {
+	switch {
+	case s.form != nil:
+		return [][2]string{{"enter", "do it"}, {"esc", "cancel"}}
+	case s.confirm != "":
+		return [][2]string{{"y", "quarantine"}, {"esc", "cancel"}}
+	}
+	keys := [][2]string{{"↑↓", "select"}, {"tab", map[bool]string{true: "uploaders", false: "servers"}[s.servers]}}
+	if _, ok := s.uploader(); ok {
+		keys = append(keys, [2]string{"q", "quarantine their files"}, [2]string{"x", "delete their files"})
+	}
+	return append(keys, [2]string{"p", "clear cached copies"}, [2]string{"o", "delete old uploads"}, [2]string{"r", "reload"})
+}
+
+func (s *mediaScreen) enter(c *config.Config) tea.Cmd {
+	s.cfg = c
+	s.form, s.confirm, s.info = nil, "", ""
+	if srv := config.Active(); srv != s.server {
+		s.server, s.use, s.cursor = srv, nil, 0
+	}
+	if c.Homeserver != "synapse" {
+		return nil
+	}
+	return s.reload()
+}
+
+func (s *mediaScreen) login() deploy.AdminLogin {
+	return deploy.AdminLogin{User: s.cfg.AdminUser, Password: s.cfg.AdminPassword, Token: s.cfg.AdminToken}
+}
+
+func (s *mediaScreen) saveToken(t string) {
+	if t != "" && s.cfg.AdminToken != t {
+		s.cfg.AdminToken = t
+		_ = s.cfg.Save()
+	}
+}
+
+func (s *mediaScreen) reload() tea.Cmd {
+	s.busy, s.err = true, nil
+	s.gen++
+	cfg, login, srv, gen := *s.cfg.Clone(), s.login(), s.server, s.gen
+	return tea.Batch(s.spin.Tick, func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+		defer cancel()
+		use, err := deploy.ReadMedia(ctx, &cfg, &login)
+		return mediaMsg{srv, gen, use, login.Token, err}
+	})
+}
+
+// do runs a change, saying how many files it dealt with, then reloads.
+func (s *mediaScreen) do(info string, fn func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) (int, error)) tea.Cmd {
+	s.busy, s.err, s.info = true, nil, ""
+	cfg, login := *s.cfg.Clone(), s.login()
+	return tea.Batch(s.spin.Tick, func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+		defer cancel()
+		n, err := fn(ctx, &cfg, &login)
+		return mediaOpMsg{fmt.Sprintf(info, plural(n, "file")), login.Token, err}
+	})
+}
+
+func (s *mediaScreen) rows() []deploy.MediaOwner {
+	if s.use == nil {
+		return nil
+	}
+	if s.servers {
+		return s.use.Servers
+	}
+	return s.use.Users
+}
+
+// uploader is the uploader under the cursor, when the list is of them.
+func (s *mediaScreen) uploader() (deploy.MediaOwner, bool) {
+	rows := s.rows()
+	if s.servers || s.cursor < 0 || s.cursor >= len(rows) {
+		return deploy.MediaOwner{}, false
+	}
+	return rows[s.cursor], true
+}
+
+func daysField(def, help string) *field {
+	f := textField("days", "Not opened for", def, def, help)
+	f.required = true
+	return f
+}
+
+func sureField() *field {
+	f := textField("sure", "Type delete to confirm", "", "", "")
+	f.required = true
+	return f
+}
+
+// submit does what the form asks.
+func (s *mediaScreen) submit() tea.Cmd {
+	days := 0
+	if s.confirm != "delete" {
+		var err error
+		days, err = strconv.Atoi(strings.TrimSpace(s.form.value("days")))
+		if err != nil || days < 1 {
+			s.err = fmt.Errorf("days should be a whole number above 0")
+			return nil
+		}
+	}
+	if s.confirm != "purge" && strings.TrimSpace(strings.ToLower(s.form.value("sure"))) != "delete" {
+		s.err = fmt.Errorf("type the word delete, or press esc")
+		return nil
+	}
+	before := time.Now().AddDate(0, 0, -days)
+	what := s.confirm
+	s.form, s.confirm = nil, ""
+	switch what {
+	case "purge":
+		return s.do(fmt.Sprintf("cleared %%s cached from other servers, not opened for %d days", days),
+			func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) (int, error) {
+				return deploy.PurgeRemoteMedia(ctx, c, l, before)
+			})
+	case "old":
+		return s.do(fmt.Sprintf("deleted %%s uploaded here, not opened for %d days", days),
+			func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) (int, error) {
+				return deploy.DeleteOldUploads(ctx, c, l, before)
+			})
+	}
+	u, ok := s.uploader()
+	if !ok {
+		return nil
+	}
+	return s.do("deleted %s "+u.Name+" uploaded", func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) (int, error) {
+		return deploy.DeleteUserMedia(ctx, c, l, u.Name)
+	})
+}
+
+func (s *mediaScreen) update(msg tea.Msg) tea.Cmd {
+	switch m := msg.(type) {
+	case mediaMsg:
+		if m.server != s.server || m.gen != s.gen {
+			return nil
+		}
+		s.busy, s.err = false, m.err
+		s.saveToken(m.token)
+		if m.err == nil {
+			s.use = m.use
+			s.cursor = min(s.cursor, max(0, len(s.rows())-1))
+		}
+		return nil
+	case mediaOpMsg:
+		s.busy = false
+		s.saveToken(m.token)
+		if m.err != nil {
+			s.err = m.err
+			return nil
+		}
+		s.info = "✓ " + m.info
+		return s.reload()
+	case spinner.TickMsg:
+		return spinning(s.busy, &s.spin, m)
+	case formDoneMsg:
+		if s.form != nil {
+			return s.submit()
+		}
+		return nil
+	}
+	k, ok := msg.(tea.KeyMsg)
+	if !ok {
+		return nil
+	}
+	if s.form != nil {
+		if k.String() == "esc" {
+			s.form, s.err, s.confirm = nil, nil, ""
+			return nil
+		}
+		return s.form.Update(msg)
+	}
+	if s.confirm == "quarantine" {
+		u, ok := s.uploader()
+		s.confirm = ""
+		if k.String() == "y" && ok {
+			return s.do("quarantined %s "+u.Name+" uploaded", func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) (int, error) {
+				return deploy.QuarantineUserMedia(ctx, c, l, u.Name)
+			})
+		}
+		return nil
+	}
+	s.cursor = cursorKey(k.String(), s.cursor, len(s.rows()))
+	if k.String() == "tab" {
+		s.servers, s.cursor = !s.servers, 0
+		return nil
+	}
+	if s.busy || s.cfg.Homeserver != "synapse" {
+		return nil
+	}
+	_, isUser := s.uploader()
+	switch k.String() {
+	case "r":
+		return s.reload()
+	case "p":
+		s.err, s.info, s.confirm = nil, "", "purge"
+		s.form = newForm(daysField("30", "Copies of other servers' files nobody here opened since are deleted; they're fetched again if someone does."))
+	case "o":
+		s.err, s.info, s.confirm = nil, "", "old"
+		s.form = newForm(daysField("365", "Files uploaded here that nobody opened since are deleted for good, avatars kept."), sureField())
+	case "q":
+		if isUser {
+			s.err, s.info, s.confirm = nil, "", "quarantine"
+		}
+	case "x":
+		if isUser {
+			s.err, s.info, s.confirm = nil, "", "delete"
+			s.form = newForm(sureField())
+		}
+	}
+	return nil
+}
+
+func (s *mediaScreen) click(id string) (tea.Cmd, bool) {
+	if s.form != nil || s.confirm != "" || s.busy {
+		return nil, false
+	}
+	return listClick(id, &s.cursor, len(s.rows()), s.update)
+}
+
+func (s *mediaScreen) view(w, h int) string {
+	if s.cfg.Homeserver != "synapse" {
+		return sMuted.Width(min(w, 70)).Render("Media figures come from Synapse's database, and this server runs " + homeserverName(s.cfg.Homeserver) + ".")
+	}
+	if s.form != nil {
+		head := ""
+		switch s.confirm {
+		case "purge":
+			head = sSub.Render("Clear cached copies of other servers' files")
+		case "old":
+			head = confirmView(w, sWarn.Render("Delete old files uploaded here?"), sSub.Render("They're gone for good: messages linking to them show nothing."))
+		case "delete":
+			u, _ := s.uploader()
+			head = confirmView(w, sWarn.Render(fmt.Sprintf("Delete the %s %s uploaded?", plural(u.Count, "file"), u.Name)),
+				sSub.Render("They're gone for good, avatars included. This can't be undone."))
+		}
+		if s.err != nil {
+			head += "\n" + sBad.Render("✗ "+s.err.Error())
+		}
+		return head + "\n\n" + s.form.View(w, h-4)
+	}
+	foot := s.footer(w)
+	if s.use == nil {
+		return foot
+	}
+	u := s.use
+	ages := func(label string, a deploy.MediaAges) string {
+		out := sMuted.Render(fmt.Sprintf("%-15s", label)) + sTitle.Render(humanBytes(a.Bytes)) + sMuted.Render(" in "+plural(a.Count, "file"))
+		if a.Idle90 > 0 {
+			out += sMuted.Render(" · ") + sWarn.Render(humanBytes(a.Idle90)) + sMuted.Render(" unopened 90 days")
+		}
+		return truncate(out, w)
+	}
+	top := []string{
+		ages("Uploaded here", u.Local),
+		ages("Cached copies", u.Remote),
+	}
+	if u.Quarantined > 0 {
+		top = append(top, truncate(sMuted.Render(fmt.Sprintf("%-15s", "Quarantined"))+sTitle.Render(plural(u.Quarantined, "file")), w))
+	}
+	tabs := func(on bool, k, label string) string {
+		if on {
+			return sAccent.Render("▸ " + label)
+		}
+		return mark("key:"+k, sMuted.Render("  "+label))
+	}
+	tabRow := tabs(!s.servers, "tab", fmt.Sprintf("Uploaders (%d)", len(u.Users))) + "   " + tabs(s.servers, "tab", fmt.Sprintf("Cached from (%d)", len(u.Servers)))
+	acts := mark("key:p", keyChip("p")+sMuted.Render(" clear cached")) + "  " + mark("key:o", keyChip("o")+sMuted.Render(" delete old uploads"))
+	wide := w >= 80
+	if wide {
+		top = append(top, "", tabRow+"   "+acts, "")
+	} else {
+		top = append(top, "", acts, "", tabRow, "")
+	}
+	listH := max(3, h-len(top)-lipgloss.Height(foot)-2)
+	rows := s.rows()
+	var lines []string
+	var most int64 = 1
+	for _, r := range rows {
+		most = max(most, r.Bytes)
+	}
+	for i, r := range rows {
+		id := "row:" + fmt.Sprint(i)
+		right := sTitle.Render(fmt.Sprintf("%8s", humanBytes(r.Bytes)))
+		if wide {
+			right = sMuted.Render(fmt.Sprintf("%6s", plural(r.Count, "file"))) + "  " + right + " " + barOf(float64(r.Bytes)/float64(most), 10)
+		}
+		name := truncate(r.Name, max(8, w-lipgloss.Width(right)-6))
+		cursor := "  "
+		if i == s.cursor {
+			cursor, name = sAccent.Render("▌")+" ", sTitle.Render(name)
+		}
+		line := cursor + name
+		lines = append(lines, markRow(id, line+strings.Repeat(" ", max(1, w-lipgloss.Width(line)-lipgloss.Width(right)))+right, w))
+	}
+	if len(lines) == 0 {
+		lines = []string{sMuted.Render("Nothing here.")}
+	}
+	if u, ok := s.uploader(); ok && !u.Last.IsZero() {
+		listH--
+		foot = sFaint.Render(truncate(u.Name+" last uploaded "+u.Last.Format("2006-01-02")+" · q quarantines their files, x deletes them", w)) + "\n" + foot
+	}
+	out := strings.Join(top, "\n") + "\n" + windowAround(strings.Join(lines, "\n"), s.cursor, listH)
+	if foot != "" {
+		out += "\n\n" + foot
+	}
+	return out
+}
+
+// barOf is a bar f (0 to 1) of w cells.
+func barOf(f float64, w int) string {
+	n := int(f*float64(w) + 0.5)
+	return sAccent.Render(strings.Repeat("▰", n)) + sFaint.Render(strings.Repeat("▱", w-n))
+}
+
+func (s *mediaScreen) footer(w int) string {
+	switch {
+	case s.busy && s.use == nil:
+		return s.spin.View() + sMuted.Render(" adding up the media store…")
+	case s.busy:
+		return s.spin.View() + sMuted.Render(" talking to Synapse on the server…")
+	case s.err != nil:
+		out := sBad.Render("✗ " + s.err.Error())
+		if _, bad := s.err.(deploy.ErrAdminLogin); bad || s.cfg.AdminUser == "" {
+			out += "\n" + sMuted.Render("Sign in on Users first; Media uses the same admin account.")
+		}
+		return out
+	case s.confirm == "quarantine":
+		u, _ := s.uploader()
+		return confirmView(w, sWarn.Render(fmt.Sprintf("Quarantine the %s %s uploaded?", plural(u.Count, "file"), u.Name)),
+			sSub.Render("Nobody can download them any more; an admin can release them."), "", confirmKeys("y", "quarantine"))
+	case s.info != "":
+		return sGood.Render(s.info)
+	}
+	return ""
+}

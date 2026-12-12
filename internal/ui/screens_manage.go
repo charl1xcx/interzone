@@ -54,14 +54,14 @@ var manageGroups = []string{"Keep it running", "People", "Data", "Look closer", 
 var actionGroup = map[string]int{
 	"update": 0, "check": 0, "alerts": 0, "restart": 0, "services": 0, "changes": 0, "images": 0, "selfupdate": 0,
 	"user": 1, "registration": 1, "users": 1, "rooms": 1, "federations": 1, "live": 1, "tokens": 1,
-	"backup": 2, "schedule": 2, "restore": 2, "rollback": 2, "disk": 2, "vacuum": 2, "pgupgrade": 2, "compress": 2,
+	"backup": 2, "schedule": 2, "restore": 2, "rollback": 2, "disk": 2, "vacuum": 2, "pgupgrade": 2, "compress": 2, "media": 2,
 	"dashboard": 3, "logs": 3, "tuning": 3, "psql": 3, "tags": 3,
 	"setup": 4, "migrate": 4, "servers": 4, "uninstall": 4,
 }
 
 var actionIcons = map[string]string{
 	"update": "↻", "check": "✓", "alerts": "⚑", "restart": "↯", "changes": "±", "images": "▣", "selfupdate": "⇪",
-	"user": "+", "registration": "⊕", "users": "@", "rooms": "#", "federations": "⇄", "live": "◉", "tokens": "⚿",
+	"user": "+", "registration": "⊕", "users": "@", "rooms": "#", "federations": "⇄", "live": "◉", "media": "▧", "tokens": "⚿",
 	"backup": "⇩", "schedule": "◷", "restore": "↺", "rollback": "↶",
 	"dashboard": "▦", "logs": "≡", "tuning": "✎",
 	"setup": "◇", "migrate": "⇢", "servers": "▤",
@@ -80,7 +80,7 @@ var hotkeys = map[string]string{"update": "u", "check": "c", "restart": "r", "us
 	"restore": "e", "rollback": "z", "logs": "l", "tuning": "f", "setup": "w", "migrate": "v", "servers": "o",
 	"services": "p", "tags": "x",
 	// No lowercase letter left that means them: the capital of their name.
-	"alerts": "A", "rooms": "R", "federations": "F", "live": "L", "selfupdate": "U", "disk": "D", "vacuum": "V", "pgupgrade": "P", "compress": "C",
+	"alerts": "A", "rooms": "R", "federations": "F", "live": "L", "media": "M", "selfupdate": "U", "disk": "D", "vacuum": "V", "pgupgrade": "P", "compress": "C",
 	"psql": "$", "uninstall": "X"}
 
 type manageScreen struct {
@@ -200,6 +200,8 @@ func (s *manageScreen) actions() []manageAction {
 			desc: "Every server yours federates with, on a map: whether sending to it works, what you share, its software. Have Synapse try a failing one again."},
 		manageAction{id: "live", title: "Live map",
 			desc: "Your people on the map as they use the server, each line shining with their requests a minute."},
+		manageAction{id: "media", title: "Media",
+			desc: "What the media store holds, by uploader and by server; clear cached copies, old uploads, or one person's files."},
 		manageAction{id: "dashboard", title: "Server dashboard",
 			desc: "Load, memory, disk space, certificate expiry and the state of every container."},
 		manageAction{id: "changes", title: "What's new",
@@ -253,7 +255,7 @@ func (s *manageScreen) actions() []manageAction {
 		switch {
 		case acts[i].id == "user" && c.Homeserver != "synapse" && c.Homeserver != "dendrite":
 			acts[i].disabled = "Only Synapse and Dendrite can register users from Ansible; use a registration token or open registration instead."
-		case (acts[i].id == "users" || acts[i].id == "rooms" || acts[i].id == "federations" || acts[i].id == "live") && c.Homeserver != "synapse":
+		case (acts[i].id == "users" || acts[i].id == "rooms" || acts[i].id == "federations" || acts[i].id == "live" || acts[i].id == "media") && c.Homeserver != "synapse":
 			acts[i].disabled = "Needs Synapse's admin API; " + homeserverName(c.Homeserver) + " doesn't have one."
 		case acts[i].id == "tokens" && c.Components["external-postgres"]:
 			acts[i].disabled = "MAS's tokens are read from the bundled Postgres; you use an external one."
@@ -363,7 +365,7 @@ func (s *manageScreen) update(msg tea.Msg) tea.Cmd {
 }
 
 // actionScreens are the actions that open a screen of the Manage menu.
-var actionScreens = map[string]string{"alerts": "Alerts", "users": "Users", "rooms": "Rooms", "federations": "Federations", "live": "Live", "tokens": "Tokens", "dashboard": "Dashboard", "changes": "Updates", "schedule": "Backups",
+var actionScreens = map[string]string{"alerts": "Alerts", "users": "Users", "rooms": "Rooms", "federations": "Federations", "live": "Live", "media": "Media", "tokens": "Tokens", "dashboard": "Dashboard", "changes": "Updates", "schedule": "Backups",
 	"restore": "Restore", "rollback": "Rollback", "tuning": "Tuning", "servers": "Servers", "migrate": "Move"}
 
 func run(opts deploy.Options) tea.Cmd { return func() tea.Msg { return runActionMsg{opts} } }
@@ -393,7 +395,7 @@ func (s *manageScreen) choose(id string) tea.Cmd {
 		return run(deploy.Options{Action: deploy.ActionImages})
 	case "selfupdate":
 		return run(deploy.Options{Action: deploy.ActionSelfUpdate})
-	case "users", "rooms", "federations", "live", "tokens", "dashboard", "changes", "schedule", "restore", "rollback", "tuning", "servers", "migrate", "alerts":
+	case "users", "rooms", "federations", "live", "media", "tokens", "dashboard", "changes", "schedule", "restore", "rollback", "tuning", "servers", "migrate", "alerts":
 		return func() tea.Msg { return gotoMsg(actionScreens[id]) }
 	case "psql":
 		return databaseShell(s.cfg)

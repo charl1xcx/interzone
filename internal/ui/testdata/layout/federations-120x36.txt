@@ -8,26 +8,26 @@
 │   # Rooms              ││   ⠠◂US⠤⢤⠤⠤⠤⠤⠤⠬⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠬⠤⠤⠤⠤⠤⢬⡤DE⠬⠤⠤⢤⣿⣿⣿⣿◆you⢿⢿⣮⡾⠿⠿⠵⠯⠮⠥⢭⡽⠭⢬⠭⠭⠧⠭⠥⠤⠥⠤⠤⠤⠤⠤⠥⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤JP▸⠤   │
 │ ▌ ⇄ Federations        ││              ⠐     ⢀     ⠐     ⢸⠔⣊⠅⡀ ⠈ ⠛⢵⠞⢧⣖⣸⢶⣇⡌⡻⠇Birjand⡎  ⠘⡦     ⠄     ⠄     ⠄     ⠄     │
 │   ◉ Live map           ││        ⠈     ⠠           ⠠    ⢀ ⠥⠂ ⠈⠑⢆⢐⠐⢼⡵⢿⣟⡍⢶⡌⠳⣌⣑⢮Zahedan  ⢴⠁    ⢀      ⡀     ⡀     ⡀     │
-│   ▦ Dashboard          ││   ⡀    ⠐      ⡀     ⠁     ⠠   ⠰⡌⠈    ⠄⠉⠉⠙⢆⠘⠯⣄⡆⡿⣶ ⡿▾AU    ⡠⠄⠎                               │
-│   ↻ What's new         ││         ⠄           ⠐      ⢀   ⠈⢄Persian Gulf⠙⢫⡿⠽⣧⣄⣞⢉⣁⡠⡀ ⠱⡄⠈      ⠁     ⠈     ⠈     ⠈      │
-│   ◷ Backups            ││   ◆ this server  ● servers it federates with  ⠒ requests to it                             │
-│   ⚑ Alerts             ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
-│   ↺ Restore            ││                                                                                            │
-│   ↶ Roll back          ││   7 servers of 7    /  search                                                              │
-│   ✎ Fine-tune          ││    s  status any   c  country any                                                          │
-│   ⚒ Maintenance        ││    v  software any   o  by users                                                           │
-│   ⇢ Move server        ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
-│   ▤ Servers            ││                                                                                            │
-│                        ││   ▌ ● matrix.example.de                                                        340 users   │
-│ ▸ Mirrors              ││     ● chat.example.nl                                                           61 users   │
-│                        ││     ● talk.example.ir                                                           25 users   │
-│ ▸ Test                 ││     ▼ more below                                                                           │
-│                        ││                                                                                            │
-│ ▸ Host                 ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
-│                        ││   │ ●  matrix.example.de                                                               │   │
-│ ▾ Servers              ││   │ Sending   works                                                                    │   │
-│   ● example.org        ││   │ Shares    12 rooms, 340 users of theirs                                            │   │
-│                        ││   │ Runs      Synapse 1.142.0                                                          │   │
+│   ▧ Media              ││   ⡀    ⠐      ⡀     ⠁     ⠠   ⠰⡌⠈    ⠄⠉⠉⠙⢆⠘⠯⣄⡆⡿⣶ ⡿▾AU    ⡠⠄⠎                               │
+│   ▦ Dashboard          ││         ⠄           ⠐      ⢀   ⠈⢄Persian Gulf⠙⢫⡿⠽⣧⣄⣞⢉⣁⡠⡀ ⠱⡄⠈      ⠁     ⠈     ⠈     ⠈      │
+│   ↻ What's new         ││   ◆ this server  ● servers it federates with  ⠒ requests to it                             │
+│   ◷ Backups            ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
+│   ⚑ Alerts             ││                                                                                            │
+│   ↺ Restore            ││   7 servers of 7    /  search                                                              │
+│   ↶ Roll back          ││    s  status any   c  country any                                                          │
+│   ✎ Fine-tune          ││    v  software any   o  by users                                                           │
+│   ⚒ Maintenance        ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
+│   ⇢ Move server        ││                                                                                            │
+│   ▤ Servers            ││   ▌ ● matrix.example.de                                                        340 users   │
+│                        ││     ● chat.example.nl                                                           61 users   │
+│ ▸ Mirrors              ││     ● talk.example.ir                                                           25 users   │
+│                        ││     ▼ more below                                                                           │
+│ ▸ Test                 ││                                                                                            │
+│                        ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
+│ ▸ Host                 ││   │ ●  matrix.example.de                                                               │   │
+│                        ││   │ Sending   works                                                                    │   │
+│ ▾ Servers              ││   │ Shares    12 rooms, 340 users of theirs                                            │   │
+│   ● example.org        ││   │ Runs      Synapse 1.142.0                                                          │   │
 │                        ││   │ To us     40 requests a minute                                                     │   │
 │ ◫ auto (wide)  ctrl+l  ││   │ Address   5.9.10.1  DE                                                             │   │
 │ ◐ interzone  ctrl+y    ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │

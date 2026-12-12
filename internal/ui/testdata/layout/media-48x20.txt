@@ -1,0 +1,20 @@
+ ◢◤ ◆ Manage › Media                            
+ Media on example.org                           
+ Uploaded here  12.0 GB in 4512 files · 5.0 GB… 
+ Cached copies  31.0 GB in 90210 files · 22.0 … 
+                                                
+  p  clear cached   o  delete old uploads       
+                                                
+ ▸ Uploaders (3)     Cached from (2)            
+                                                
+ ▌ @alice:example.org                    6.0 GB 
+   @telegram_88:example.org              4.0 GB 
+   @bob:example.org                      2.0 GB 
+                                                
+ @alice:example.org last uploaded 0000-00-00 ·… 
+                                                
+                                                
+                                                
+                                                
+                                                
+       ‹ back               ≡ menu          ⋯  

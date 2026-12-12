@@ -343,6 +343,14 @@ The short list is in the [README](../README.md).
     access log (`synapse.access` at INFO, the rest stays at WARNING),
     which says exactly who made each request, from the next Update;
     `e` again turns it off.
+  - **Media** (Synapse): what the media store holds, from the database:
+    files uploaded here and copies cached from other servers, each with how
+    much nobody opened in 90 days, then the uploaders (`tab`: the servers
+    the copies are from), biggest first. `p` clears cached copies nobody
+    opened for some days (they're fetched again when someone does), `o`
+    deletes this server's own uploads nobody opened for longer (avatars
+    kept; `delete` is typed), and on an uploader `q` quarantines their
+    files and `x` deletes them.
   - **Dashboard:** tiles for CPU, memory, disk and containers; the OS,
     kernel, Docker version and uptime; load, swap, every disk and the
     backup timer; the containers using the most; certificate expiry for

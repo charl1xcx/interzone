@@ -1,0 +1,36 @@
+ ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
+╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ▸ Setup                ││                                                                                            │
+│                        ││   Media on example.org                                                                     │
+│ ▾ Manage example.org   ││                                                                                            │
+│   ⌂ Overview           ││   Uploaded here  12.0 GB in 4512 files · 5.0 GB unopened 90 days                           │
+│   @ Users              ││   Cached copies  31.0 GB in 90210 files · 22.0 GB unopened 90 days                         │
+│   # Rooms              ││                                                                                            │
+│   ⇄ Federations        ││   ▸ Uploaders (3)     Cached from (2)    p  clear cached   o  delete old uploads           │
+│   ◉ Live map           ││                                                                                            │
+│ ▌ ▧ Media              ││   ▌ @alice:example.org                                   1203 files    6.0 GB ▰▰▰▰▰▰▰▰▰▰   │
+│   ▦ Dashboard          ││     @telegram_88:example.org                             2890 files    4.0 GB ▰▰▰▰▰▰▰▱▱▱   │
+│   ↻ What's new         ││     @bob:example.org                                      419 files    2.0 GB ▰▰▰▱▱▱▱▱▱▱   │
+│   ◷ Backups            ││                                                                                            │
+│   ⚑ Alerts             ││   @alice:example.org last uploaded 0000-00-00 · q quarantines their files, x deletes th…   │
+│   ↺ Restore            ││                                                                                            │
+│   ↶ Roll back          ││                                                                                            │
+│   ✎ Fine-tune          ││                                                                                            │
+│   ⚒ Maintenance        ││                                                                                            │
+│   ⇢ Move server        ││                                                                                            │
+│   ▤ Servers            ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Mirrors              ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Test                 ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Host                 ││                                                                                            │
+│                        ││                                                                                            │
+│ ▾ Servers              ││                                                                                            │
+│   ● example.org        ││                                                                                            │
+│                        ││                                                                                            │
+│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
+│ ◐ interzone  ctrl+y    ││                                                                                            │
+│ ◂ fold   ctrl+b menu   ││                                                                                            │
+╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+ tab servers · q quarantine their files · x delete their files · p clear cached copies · ? all keys                     

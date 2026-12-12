@@ -95,6 +95,7 @@ var manageMenu = []struct{ screen, label, icon string }{
 	{"Rooms", "Rooms", "#"},
 	{"Federations", "Federations", "⇄"},
 	{"Live", "Live map", "◉"},
+	{"Media", "Media", "▧"},
 	{"Tokens", "Sign-up tokens", "⚿"},
 	{"Dashboard", "Dashboard", "▦"},
 	{"Updates", "What's new", "↻"},
@@ -263,7 +264,7 @@ func (a *App) menu() []menuSection {
 			cur = a.manageCurrent()
 		}
 		for _, m := range manageMenu {
-			if (m.screen == "Users" || m.screen == "Rooms" || m.screen == "Federations" || m.screen == "Live") && a.cfg.Homeserver != "synapse" || m.screen == "Tokens" && !a.cfg.UsesMAS() {
+			if (m.screen == "Users" || m.screen == "Rooms" || m.screen == "Federations" || m.screen == "Live" || m.screen == "Media") && a.cfg.Homeserver != "synapse" || m.screen == "Tokens" && !a.cfg.UsesMAS() {
 				continue
 			}
 			it := menuItem{id: "side:manage:" + m.screen, icon: sMuted.Render(m.icon), label: m.label, on: m.screen == cur}

@@ -3,31 +3,31 @@
 │ ▸ Setup                ││                                                                                            │
 │                        ││   Keys  any key closes this                                                                │
 │ ▾ Manage example.org   ││                                                                                            │
-│ ▌ ⌂ Overview           ││   On this screen                               P        Upgrade Postgres                   │
-│   @ Users              ││     ↑↓       select                            C        Compress Synapse's state           │
-│   # Rooms              ││     enter    run                               d        Server dashboard                   │
-│   ⇄ Federations        ││     a–z      shortcuts                         l        View logs                          │
-│   ◉ Live map           ││     u        Update the server                 f        Fine-tune the roles                │
-│   ▦ Dashboard          ││     c        Check services                    $        Database shell                     │
-│   ↻ What's new         ││     r        Restart all services              x        Run playbook tags                  │
-│   ◷ Backups            ││     n        What's new                        w        Change the setup                   │
-│   ⚑ Alerts             ││     i        Check container images            v        Move to another server             │
-│   ↺ Restore            ││     A        Alerts                            o        Other servers                      │
-│   ↶ Roll back          ││     p        Start, stop or reinstall serv…    X        Uninstall everything               │
-│   ✎ Fine-tune          ││     U        Update interzone                                                              │
-│   ⚒ Maintenance        ││     a        Add a user                      Anywhere                                      │
-│   ⇢ Move server        ││     m        Manage users                      ctrl+k   go to a screen or action           │
-│   ▤ Servers            ││     R        Manage rooms                      ctrl+b   the menu                           │
-│                        ││     F        Federations                       esc      back                               │
-│ ▸ Mirrors              ││     L        Live map                          ?        these keys                         │
+│ ▌ ⌂ Overview           ││   On this screen                               V        Vacuum the database                │
+│   @ Users              ││     ↑↓       select                            P        Upgrade Postgres                   │
+│   # Rooms              ││     enter    run                               C        Compress Synapse's state           │
+│   ⇄ Federations        ││     a–z      shortcuts                         d        Server dashboard                   │
+│   ◉ Live map           ││     u        Update the server                 l        View logs                          │
+│   ▧ Media              ││     c        Check services                    f        Fine-tune the roles                │
+│   ▦ Dashboard          ││     r        Restart all services              $        Database shell                     │
+│   ↻ What's new         ││     n        What's new                        x        Run playbook tags                  │
+│   ◷ Backups            ││     i        Check container images            w        Change the setup                   │
+│   ⚑ Alerts             ││     A        Alerts                            v        Move to another server             │
+│   ↺ Restore            ││     p        Start, stop or reinstall serv…    o        Other servers                      │
+│   ↶ Roll back          ││     U        Update interzone                  X        Uninstall everything               │
+│   ✎ Fine-tune          ││     a        Add a user                                                                    │
+│   ⚒ Maintenance        ││     m        Manage users                    Anywhere                                      │
+│   ⇢ Move server        ││     R        Manage rooms                      ctrl+k   go to a screen or action           │
+│   ▤ Servers            ││     F        Federations                       ctrl+b   the menu                           │
+│                        ││     L        Live map                          esc      back                               │
+│ ▸ Mirrors              ││     M        Media                             ?        these keys                         │
 │                        ││     b        Back up the database              ctrl+s   save answers                       │
 │ ▸ Test                 ││     s        Backups                           ctrl+l   layout: auto (wide)                │
 │                        ││     e        Restore a backup                  ctrl+y   theme: interzone                   │
 │ ▸ Host                 ││     z        Roll back                         q        quit, when not typing              │
 │                        ││     D        Disk space                        ctrl+c   quit                               │
-│ ▾ Servers              ││     V        Vacuum the database                                                           │
+│ ▾ Servers              ││                                                                                            │
 │   ● example.org        ││                                                                                            │
-│                        ││                                                                                            │
 │                        ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

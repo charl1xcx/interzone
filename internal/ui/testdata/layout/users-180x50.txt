@@ -8,26 +8,26 @@
 │   # Rooms              ││   │ people           │ │ active (30 days) │ │ admin            │ │ new (30 days)    │ │ rooms            │ │ media            │ │ bridged          │   │
 │   ⇄ Federations        ││   ╰──────────────────╯ ╰──────────────────╯ ╰──────────────────╯ ╰──────────────────╯ ╰──────────────────╯ ╰──────────────────╯ ╰──────────────────╯   │
 │   ◉ Live map           ││    /  search    f  everyone    o  by last seen                                                                                                         │
-│   ▦ Dashboard          ││                                                                                                                                                        │
-│   ↻ What's new         ││   ▌ ●  Alice Liddell  admin                         2h ago  ╭──────────────────────────────────────────────────────────────────────────────────────╮   │
-│   ◷ Backups            ││     ●  Bob                                          3d ago  │ ●  Alice Liddell   admin                                                             │   │
-│   ⚑ Alerts             ││     ●  Carol                                       45d ago  │    @alice:example.org                                                                │   │
-│   ↺ Restore            ││     ○  eve                                           never  │                                                                                      │   │
-│   ↶ Roll back          ││     ⊘  dave                                    deactivated  │ Last seen  2h ago  0000-00-00 00:00                                                  │   │
-│   ✎ Fine-tune          ││     ⇄  Telegram  3 accounts                             ▸   │ Joined     0000-00-00  1y ago                                                        │   │
-│   ⚒ Maintenance        ││     ⇄  WhatsApp  1 account                              ▸   │ Sessions   3 devices                                                                 │   │
-│   ⇢ Move server        ││                                                             │ Rooms      27                                                                        │   │
-│   ▤ Servers            ││                                                             │ Media      380 MB  142 files                                                         │   │
-│                        ││                                                             │ Email      alice@example.org                                                         │   │
-│ ▸ Mirrors              ││                                                             │ Picture    set                                                                       │   │
-│                        ││                                                             │                                                                                      │   │
-│ ▸ Test                 ││                                                             │  p  new password    a  remove admin    s  sign out everywhere    d  deactivate       │   │
-│                        ││                                                             ╰──────────────────────────────────────────────────────────────────────────────────────╯   │
+│   ▧ Media              ││                                                                                                                                                        │
+│   ▦ Dashboard          ││   ▌ ●  Alice Liddell  admin                         2h ago  ╭──────────────────────────────────────────────────────────────────────────────────────╮   │
+│   ↻ What's new         ││     ●  Bob                                          3d ago  │ ●  Alice Liddell   admin                                                             │   │
+│   ◷ Backups            ││     ●  Carol                                       45d ago  │    @alice:example.org                                                                │   │
+│   ⚑ Alerts             ││     ○  eve                                           never  │                                                                                      │   │
+│   ↺ Restore            ││     ⊘  dave                                    deactivated  │ Last seen  2h ago  0000-00-00 00:00                                                  │   │
+│   ↶ Roll back          ││     ⇄  Telegram  3 accounts                             ▸   │ Joined     0000-00-00  1y ago                                                        │   │
+│   ✎ Fine-tune          ││     ⇄  WhatsApp  1 account                              ▸   │ Sessions   3 devices                                                                 │   │
+│   ⚒ Maintenance        ││                                                             │ Rooms      27                                                                        │   │
+│   ⇢ Move server        ││                                                             │ Media      380 MB  142 files                                                         │   │
+│   ▤ Servers            ││                                                             │ Email      alice@example.org                                                         │   │
+│                        ││                                                             │ Picture    set                                                                       │   │
+│ ▸ Mirrors              ││                                                             │                                                                                      │   │
+│                        ││                                                             │  p  new password    a  remove admin    s  sign out everywhere    d  deactivate       │   │
+│ ▸ Test                 ││                                                             ╰──────────────────────────────────────────────────────────────────────────────────────╯   │
+│                        ││                                                                                                                                                        │
 │ ▸ Host                 ││                                                                                                                                                        │
 │                        ││                                                                                                                                                        │
 │ ▾ Servers              ││                                                                                                                                                        │
 │   ● example.org        ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
 │                        ││                                                                                                                                                        │
 │                        ││                                                                                                                                                        │
 │                        ││                                                                                                                                                        │

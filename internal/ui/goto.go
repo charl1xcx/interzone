@@ -42,7 +42,7 @@ func (a *App) gotoEntries() []gotoEntry {
 		}
 	}
 	for _, m := range manageMenu {
-		if (m.screen == "Users" || m.screen == "Rooms" || m.screen == "Federations" || m.screen == "Live") && a.cfg.Homeserver != "synapse" || m.screen == "Tokens" && !a.cfg.UsesMAS() {
+		if (m.screen == "Users" || m.screen == "Rooms" || m.screen == "Federations" || m.screen == "Live" || m.screen == "Media") && a.cfg.Homeserver != "synapse" || m.screen == "Tokens" && !a.cfg.UsesMAS() {
 			continue
 		}
 		es = append(es, gotoEntry{label: "Manage › " + m.label, id: "side:manage:" + m.screen})

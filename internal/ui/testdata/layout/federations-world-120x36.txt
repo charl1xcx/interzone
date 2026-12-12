@@ -8,26 +8,26 @@
 │   # Rooms              ││       ⠐     ⢀     ⠐ ⠈⠙⢦⠤⢤⠤⠤⠴⠄⠤⡙⣀⣤⣶⡾⠯⢁      NL●●]⣾⣿⣼⣕⡵⣴⣾⣒⠛⡁⠍⣙⡾⢦⢾⡷⡷⢾⣶⣏⣳⣤⠮⣯⡀⡒⠩⠨ ⡂⡐⡈⠠⠡⠠⠠⡐ ⠂⢂   │
 │ ▌ ⇄ Federations        ││       ⠠           ⠠   ⠣⣀⡀    ●US⠁⠁        ⠐⢸⢭DE⡧⢟⣷⡿[●]⡿⢿⣽⣿⣿⣿⢕⢅⡪⡌⡇⡙⡕⡿⣿⣙●JP⠄⠅⠅⠅⣒⢐⣐⢐⡂⣁⡁⣁⢉⣈⢀   │
 │   ◉ Live map           ││    ⠠ ⠠⢀⠠ ⠠ ⠠⠈⠠ ⠠ ⠠⢀⠠ ⠠ ⠨⢻⣬⠒⡶⠚⢱⣧⡤ ⠠ ⠠⠈⠠ ⠠ ⠠⢰⡷⣍⡡⠨⣧⡉⢹⣈⣿⡉⠛◆you⡿⠿⠿⣾⣾⣾⢵⠯⣮⣿⠭⠥⠭⠬⠭⠬⠥⠭⠥⠤⠥⠤⠤⠤⠤⠤⠥⠤⠤⠤   │
-│   ▦ Dashboard          ││             ⠐   ⠙       ⠐⠈⠒⠰⠾⣧⢜⢛⡓⠂⡀ ⠐     ⣟⣤⣆⣭⣏⣠⠋⡬ ⣠⢯⣖⣾⠛⠠ ⢩⢠⠊⠉⠱⣟⣿⣏⡄⣶⡀   ⠄     ⠄     ⠄      │
-│   ↻ What's new         ││       ⠈     ⠠     ⠈     ⠠    ⠈⢛⡏⣻⣭⣷⣦⡠     ⠘⠻⠽⠛⢶⣾⡿⢽⢽⣿⠤⡥⠏   ⠢⡛⠂ ⠐⣽⡋⣠⣽⣿⣃  ⢀     ⢀      ⡀      │
-│   ◷ Backups            ││       ⠐      ⡀    ⠐      ⡀    ⢿⢹⡋⡀  ⠁⠱⢲    ⠈  ⠈⠾⠧⢄⣸⣉⣎⠐⠈ ⠂   ⠠  ⠐⠵⠷⣺⣿⣚⢿⣳⣵⣼⠲⢄⡀               │
-│   ⚑ Alerts             ││        ⠄           ⠄           ⠲⣽⣁⣲   ⢅     ⠈ ⠐⠮⢠⡯⡝⣿⠕⡖⡏       ⢂ ⠁ ⣀⡰⠒⠉⢫⠗⢄  ⣰ ⠡⠆    ⠈       │
-│   ↺ Restore            ││        ⢀     ⠈      ⠄    ⠈      ⡽⠉⢙⣇⠖⠉  ⡀  ⢀ ⠁⠈⠈⢶⠒⡽⠏ ⠓⠈     ⠠  ⠈ ⡀⡇ ⡀⣈ ●AU ⠈⠂     ⠐        │
-│   ↶ Roll back          ││               ⠂     ⢀     ⠈    ⢰⡇⣠⠜⠁     ⢀⠄     ⠈⠉⠈  ⠂⠈⠐  ⠁       ⠩⠉⠃ ⠙⢲⡖  ⠂⣨⡷   ⠠         │
-│   ✎ Fine-tune          ││   ⠄     ⠁     ⠠            ⠐   ⢺⣿⠃⡤⠄   ⢀ ⠁ ⠠          ⠈  ⠰⠄     ⢀ ⠈⠈ ⡀   ⠠ ⠈⠋   ⠠      ⡀   │
-│   ⚒ Maintenance        ││   ◆ this server  ● servers it federates with  ⠒ requests to it                             │
-│   ⇢ Move server        ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
-│   ▤ Servers            ││                                                                                            │
-│                        ││   7 servers of 7    /  search                                                              │
-│ ▸ Mirrors              ││    s  status any   c  country any                                                          │
-│                        ││    v  software any   o  by users                                                           │
-│ ▸ Test                 ││    1  sweep   2  sonar   3  blips   4  grid   w  Iran map                                  │
-│                        ││                                                                                            │
-│ ▸ Host                 ││   ▌ ● matrix.example.de                                                        340 users   │
-│                        ││     ● chat.example.nl                                                           61 users   │
-│ ▾ Servers              ││     ▼ more below                                                                           │
-│   ● example.org        ││                                                                                            │
-│                        ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
+│   ▧ Media              ││             ⠐   ⠙       ⠐⠈⠒⠰⠾⣧⢜⢛⡓⠂⡀ ⠐     ⣟⣤⣆⣭⣏⣠⠋⡬ ⣠⢯⣖⣾⠛⠠ ⢩⢠⠊⠉⠱⣟⣿⣏⡄⣶⡀   ⠄     ⠄     ⠄      │
+│   ▦ Dashboard          ││       ⠈     ⠠     ⠈     ⠠    ⠈⢛⡏⣻⣭⣷⣦⡠     ⠘⠻⠽⠛⢶⣾⡿⢽⢽⣿⠤⡥⠏   ⠢⡛⠂ ⠐⣽⡋⣠⣽⣿⣃  ⢀     ⢀      ⡀      │
+│   ↻ What's new         ││       ⠐      ⡀    ⠐      ⡀    ⢿⢹⡋⡀  ⠁⠱⢲    ⠈  ⠈⠾⠧⢄⣸⣉⣎⠐⠈ ⠂   ⠠  ⠐⠵⠷⣺⣿⣚⢿⣳⣵⣼⠲⢄⡀               │
+│   ◷ Backups            ││        ⠄           ⠄           ⠲⣽⣁⣲   ⢅     ⠈ ⠐⠮⢠⡯⡝⣿⠕⡖⡏       ⢂ ⠁ ⣀⡰⠒⠉⢫⠗⢄  ⣰ ⠡⠆    ⠈       │
+│   ⚑ Alerts             ││        ⢀     ⠈      ⠄    ⠈      ⡽⠉⢙⣇⠖⠉  ⡀  ⢀ ⠁⠈⠈⢶⠒⡽⠏ ⠓⠈     ⠠  ⠈ ⡀⡇ ⡀⣈ ●AU ⠈⠂     ⠐        │
+│   ↺ Restore            ││               ⠂     ⢀     ⠈    ⢰⡇⣠⠜⠁     ⢀⠄     ⠈⠉⠈  ⠂⠈⠐  ⠁       ⠩⠉⠃ ⠙⢲⡖  ⠂⣨⡷   ⠠         │
+│   ↶ Roll back          ││   ⠄     ⠁     ⠠            ⠐   ⢺⣿⠃⡤⠄   ⢀ ⠁ ⠠          ⠈  ⠰⠄     ⢀ ⠈⠈ ⡀   ⠠ ⠈⠋   ⠠      ⡀   │
+│   ✎ Fine-tune          ││   ◆ this server  ● servers it federates with  ⠒ requests to it                             │
+│   ⚒ Maintenance        ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
+│   ⇢ Move server        ││                                                                                            │
+│   ▤ Servers            ││   7 servers of 7    /  search                                                              │
+│                        ││    s  status any   c  country any                                                          │
+│ ▸ Mirrors              ││    v  software any   o  by users                                                           │
+│                        ││    1  sweep   2  sonar   3  blips   4  grid   w  Iran map                                  │
+│ ▸ Test                 ││                                                                                            │
+│                        ││   ▌ ● matrix.example.de                                                        340 users   │
+│ ▸ Host                 ││     ● chat.example.nl                                                           61 users   │
+│                        ││     ▼ more below                                                                           │
+│ ▾ Servers              ││                                                                                            │
+│   ● example.org        ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
 │                        ││   │ ●  matrix.example.de                                                               │   │
 │ ◫ auto (wide)  ctrl+l  ││   │ Sending   works                                                                    │   │
 │ ◐ interzone  ctrl+y    ││   │ Shares    12 rooms, 340 users of theirs                                            │   │

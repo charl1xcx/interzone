@@ -102,6 +102,7 @@ func TestLayout(t *testing.T) {
 		{"rooms", openRooms},
 		{"federations", openFederations},
 		{"live", openLive},
+		{"media", openMedia},
 		{"federations-world", func(a *App) { openFederations(a); worldKey("Federations") }},
 		{"test", openTest},
 		{"host", func(a *App) {
@@ -252,6 +253,21 @@ func openFederations(a *App) {
 		}
 	}
 	fs.live.add(&deploy.TrafficRead{Hits: hits}, now, fs.fedKey)
+}
+
+func openMedia(a *App) {
+	a.jump(a.index("Media"))
+	ms := a.cur().(*mediaScreen)
+	ms.busy = false
+	day := func(y, m, d int) time.Time { return time.Date(y, time.Month(m), d, 12, 0, 0, 0, time.UTC) }
+	ms.use = &deploy.MediaUse{
+		Local:  deploy.MediaAges{Count: 4512, Bytes: 12 << 30, Idle30: 9 << 30, Idle90: 5 << 30, Idle365: 1 << 30},
+		Remote: deploy.MediaAges{Count: 90210, Bytes: 31 << 30, Idle30: 25 << 30, Idle90: 22 << 30, Idle365: 9 << 30},
+		Users: []deploy.MediaOwner{{Name: "@alice:example.org", Count: 1203, Bytes: 6 << 30, Last: day(2026, 12, 1)},
+			{Name: "@telegram_88:example.org", Count: 2890, Bytes: 4 << 30, Last: day(2026, 12, 11)},
+			{Name: "@bob:example.org", Count: 419, Bytes: 2 << 30, Last: day(2025, 3, 2)}},
+		Servers: []deploy.MediaOwner{{Name: "matrix.org", Count: 61000, Bytes: 20 << 30}, {Name: "mozilla.org", Count: 9000, Bytes: 6 << 30}},
+	}
 }
 
 // openLive shows people in Iran and abroad, guessed from addresses.

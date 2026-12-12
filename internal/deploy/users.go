@@ -235,6 +235,32 @@ LEFT JOIN (SELECT room_id, count(len) AS n, sum(len) AS bytes FROM media GROUP B
                 out[room][2] += size * n // total
     db.close()
     return out
+def media_stats():
+    # What the media store holds, from the database, read only: this
+    # server's uploads (by who uploaded them) and the copies cached from
+    # other servers (by where they're from), each with how much of it
+    # nobody has looked at lately. Files only; thumbnails come on top.
+    import time
+    db, cfg = database()
+    cur = db.cursor()
+    now = int(time.time() * 1000)
+    day = 86400 * 1000
+    def ages(table):
+        cur.execute("SELECT count(*), coalesce(sum(media_length), 0), " +
+            ", ".join("coalesce(sum(media_length) FILTER (WHERE coalesce(last_access_ts, 0) < %d), 0)" % (now - d * day) for d in (30, 90, 365)) +
+            " FROM " + table)
+        return [int(x) for x in cur.fetchone()]
+    out = {"local": ages("local_media_repository"), "remote": ages("remote_media_cache")}
+    cur.execute("SELECT count(*) FROM local_media_repository WHERE quarantined_by IS NOT NULL")
+    out["quarantined"] = cur.fetchone()[0]
+    cur.execute("""SELECT user_id, count(*), coalesce(sum(media_length), 0), max(created_ts) FROM local_media_repository
+      WHERE user_id IS NOT NULL GROUP BY 1 ORDER BY 3 DESC LIMIT 300""")
+    out["users"] = [[u, n, int(b), t or 0] for u, n, b, t in cur.fetchall()]
+    cur.execute("""SELECT media_origin, count(*), coalesce(sum(media_length), 0), max(last_access_ts) FROM remote_media_cache
+      GROUP BY 1 ORDER BY 3 DESC LIMIT 300""")
+    out["servers"] = [[o, n, int(b), t or 0] for o, n, b, t in cur.fetchall()]
+    db.close()
+    return out
 def run(tok):
     if req["op"] == "list":
         users, frm = [], "0"
@@ -313,6 +339,16 @@ def run(tok):
         return {"rooms": rooms}
     if req["op"] == "federation":
         return federation(tok)
+    if req["op"] == "media":
+        return media_stats()
+    if req["op"] == "delete_user_media":
+        # The admin API deletes a page of a user's files a call.
+        path, n = "/_synapse/admin/v1/users/%s/media?limit=500" % urllib.parse.quote(req["user"]), 0
+        while True:
+            got = call("DELETE", path, token=tok).get("total", 0)
+            n += got
+            if not got:
+                return {"result": {"total": n}}
     if req["op"] == "calls":
         return {"results": [call(c["method"], c["path"], c.get("body"), token=tok) for c in req["calls"]]}
     if req["op"] == "call":
