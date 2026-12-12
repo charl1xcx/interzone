@@ -191,6 +191,8 @@ func TestLayout(t *testing.T) {
 				Last:           "fetching bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi"}
 		}},
 		{"host-map", openHostMap},
+		{"tuning-roles", openTuningRoles}, {"tuning-vars", openTuningVars}, {"services", openServices},
+		{"rollback", openRollback}, {"restore", openRestore}, {"servers", openServers},
 		{"maintenance", func(a *App) { deliver(a, maintainMsg("vacuum")) }},
 		{"users-bridge", func(a *App) {
 			openUsers(a)
@@ -597,5 +599,67 @@ func TestTinyWindows(t *testing.T) {
 				}()
 			}
 		}
+	}
+}
+
+func openTuning(a *App) *tuningScreen {
+	a.jump(a.index("Tuning"))
+	ts := a.cur().(*tuningScreen)
+	ts.err, ts.role = nil, -1
+	ts.roles = []tuneRole{
+		{Role: config.Role{Name: "matrix-synapse", Vars: []config.RoleVar{
+			{Name: "matrix_synapse_max_upload_size_mb", Default: "50"},
+			{Name: "matrix_synapse_url_preview_enabled", Default: "true"},
+			{Name: "matrix_synapse_federation_domain_whitelist", Default: "\"{{ matrix_synapse_federation_domain_whitelist_default }}\"", Derived: true},
+		}}, label: "Synapse", inUse: true},
+		{Role: config.Role{Name: "matrix-element-web", Vars: []config.RoleVar{{Name: "matrix_client_element_default_theme", Default: "light"}}}, label: "Element", inUse: true},
+		{Role: config.Role{Name: "ntfy", Galaxy: true, Vars: []config.RoleVar{{Name: "ntfy_enabled", Default: "false"}}}, label: "ntfy"},
+	}
+	a.cfg.Overrides["matrix_synapse_max_upload_size_mb"] = "200"
+	return ts
+}
+
+func openTuningRoles(a *App) { openTuning(a) }
+
+func openTuningVars(a *App) {
+	ts := openTuning(a)
+	ts.role, ts.cursor = 0, 0
+}
+
+func openServices(a *App) {
+	a.jump(a.index("Manage"))
+	ms := a.cur().(*manageScreen)
+	ms.mode, ms.loading, ms.unitsErr = modeServices, false, nil
+	ms.units = []string{"matrix-synapse", "matrix-postgres", "matrix-traefik", "matrix-client-element", "matrix-coturn"}
+	ms.unit = 2
+}
+
+func openRollback(a *App) {
+	a.jump(a.index("Rollback"))
+	hs := a.cur().(*historyScreen)
+	at := time.Date(2026, 11, 2, 14, 5, 0, 0, time.Local)
+	hs.list = []deploy.Deploy{
+		{Time: at, Commit: "4f1c2a9e0b7d", Subject: "Upgrade Synapse (v1.141.0 -> v1.142.0)", Homeserver: "synapse", Components: 9},
+		{Time: at.Add(-240 * time.Hour), Commit: "a03d77e1c2f4", Subject: "Merge pull request #4120 from fork/element-v1.12", Homeserver: "synapse", Components: 8},
+	}
+}
+
+func openRestore(a *App) {
+	a.jump(a.index("Restore"))
+	rs := a.cur().(*restoreScreen)
+	at := time.Date(2026, 12, 1, 3, 0, 0, 0, time.Local)
+	rs.list = []deploy.LocalBackup{
+		{Path: "/home/demo/.local/share/interzone/backups/example.org/2026-12-01.sql.gz", Time: at, Size: 412 << 20},
+		{Path: "/home/demo/.local/share/interzone/backups/example.org/2026-11-24.sql.gz", Time: at.Add(-168 * time.Hour), Size: 398 << 20},
+	}
+}
+
+func openServers(a *App) {
+	a.jump(a.index("Servers"))
+	ss := a.cur().(*serversScreen)
+	ss.list = []config.Profile{
+		{Name: "default", Domain: "example.org", Host: "root@203.0.113.7"},
+		{Name: "lab", Domain: "lab.example.net", Host: "this machine"},
+		{Name: "friends", Host: "admin@198.51.100.20"},
 	}
 }

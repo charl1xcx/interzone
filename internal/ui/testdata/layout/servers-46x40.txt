@@ -1,0 +1,40 @@
+ ◢◤ ▤ Servers                                 
+ Your servers                                 
+                                              
+ name                                         
+ ──────────────────────────────────────────── 
+ default                           ● active   
+ lab                                          
+ friends                                      
+                                              
+ Each server has its own answers and playbook 
+ INTERZONE_SERVER=name picks another for a si 
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+    ‹ back       ≡ menu    switch to i…   ⋯  

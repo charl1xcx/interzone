@@ -5,19 +5,19 @@
 │ ▾ Manage example.org   ││                                                                                            │
 │   ⌂ Overview           ││   2 reports, newest first                                                                  │
 │   @ Users              ││                                                                                            │
-│   # Rooms              ││   ▌ Lounge  @spammer:example.org  spam links                                      2h ago   │
-│   ⇄ Federations        ││     Matrix HQ  @troll:matrix.org                                                  2d ago   │
-│   ◉ Live map           ││                                                                                            │
-│   ▧ Media              ││   Report ─────────────────────────────────────────────────────────────────                 │
-│ ▌ ⚐ Reports            ││   Room      Lounge  !kQx:example.org                                                       │
-│   ▦ Dashboard          ││   Sent by   @spammer:example.org                                                           │
-│   ◎ Seen from outside  ││   Reported  @bob:example.org  2h ago                                                       │
-│   ↻ What's new         ││   Reason    spam links                                                                     │
-│   ◷ Backups            ││   Message                                                                                  │
-│   ⚑ Alerts             ││     Free crypto for everyone who clicks https://example.com/claim before                   │
-│   ↺ Restore            ││     midnight!                                                                              │
-│   ↶ Roll back          ││                                                                                            │
-│   ✎ Fine-tune          ││                                                                                            │
+│   # Rooms              ││   when       room                 reason                    sent by                        │
+│   ⇄ Federations        ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ◉ Live map           ││   2h ago     Lounge               spam links                @spammer:example.org           │
+│   ▧ Media              ││   2d ago     Matrix HQ                                      @troll:matrix.org              │
+│ ▌ ⚐ Reports            ││                                                                                            │
+│   ▦ Dashboard          ││   Report ─────────────────────────────────────────────────────────────────                 │
+│   ◎ Seen from outside  ││   Room      Lounge  !kQx:example.org                                                       │
+│   ↻ What's new         ││   Sent by   @spammer:example.org                                                           │
+│   ◷ Backups            ││   Reported  @bob:example.org  2h ago                                                       │
+│   ⚑ Alerts             ││   Reason    spam links                                                                     │
+│   ↺ Restore            ││   Message                                                                                  │
+│   ↶ Roll back          ││     Free crypto for everyone who clicks https://example.com/claim before                   │
+│   ✎ Fine-tune          ││     midnight!                                                                              │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││                                                                                            │

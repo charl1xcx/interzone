@@ -1,0 +1,40 @@
+ ◢◤ ◆ Manage › Tuning                         
+ Fine-tune the playbook's roles               
+                                              
+ 3 roles, 5 settings  ·  1 changed            
+ / to search every role's settings            
+                                              
+ role                                         
+ ──────────────────────────────────────────── 
+ ● matrix-synapse                3 1±         
+   matrix-element-web            1            
+   ntfy                          1            
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+    ‹ back       ≡ menu       open ›      ⋯  

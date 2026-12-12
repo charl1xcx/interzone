@@ -345,33 +345,32 @@ func (s *mediaScreen) view(w, h int) string {
 	}
 	listH := max(3, h-len(top)-lipgloss.Height(foot)-2)
 	rows := s.rows()
-	var lines []string
 	var most int64 = 1
 	for _, r := range rows {
 		most = max(most, r.Bytes)
 	}
-	for i, r := range rows {
-		id := "row:" + fmt.Sprint(i)
-		right := sTitle.Render(fmt.Sprintf("%8s", humanBytes(r.Bytes)))
-		if wide {
-			right = sMuted.Render(fmt.Sprintf("%6s", plural(r.Count, "file"))) + "  " + right + " " + barOf(float64(r.Bytes)/float64(most), 10)
-		}
-		name := truncate(r.Name, max(8, w-lipgloss.Width(right)-6))
-		cursor := "  "
-		if i == s.cursor {
-			cursor, name = sAccent.Render("▌")+" ", sTitle.Render(name)
-		}
-		line := cursor + name
-		lines = append(lines, markRow(id, line+strings.Repeat(" ", max(1, w-lipgloss.Width(line)-lipgloss.Width(right)))+right, w))
+	who := "uploader"
+	if s.servers {
+		who = "server"
 	}
-	if len(lines) == 0 {
-		lines = []string{sMuted.Render("Nothing here.")}
+	cols := []col{{title: who}, {title: "size", w: 9, right: true}, {title: "files", w: 7, right: true}}
+	if wide {
+		cols = append(cols, col{title: "share", w: 10})
 	}
+	cols = fitCols(w-colGap, "", cols...)
+	row := func(i int) []string {
+		r := rows[i]
+		return []string{r.Name, sTitle.Render(humanBytes(r.Bytes)), sMuted.Render(fmt.Sprint(r.Count)), barOf(float64(r.Bytes)/float64(most), 10)}
+	}
+	list := sMuted.Render("Nothing here.")
 	if u, ok := s.uploader(); ok && !u.Last.IsZero() {
 		listH--
 		foot = sFaint.Render(truncate(u.Name+" last uploaded "+u.Last.Format("2006-01-02")+" · q quarantines their files, x deletes them", w)) + "\n" + foot
 	}
-	out := strings.Join(top, "\n") + "\n" + windowAround(strings.Join(lines, "\n"), s.cursor, listH)
+	if len(rows) > 0 {
+		list = tableView(cols, "", len(rows), row, s.cursor, listH, w, func(i int) string { return "row:" + fmt.Sprint(i) })
+	}
+	out := strings.Join(top, "\n") + "\n" + list
 	if foot != "" {
 		out += "\n\n" + foot
 	}

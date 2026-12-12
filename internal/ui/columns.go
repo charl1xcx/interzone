@@ -2,6 +2,7 @@ package ui
 
 import (
 	"charm.land/bubbles/v2/table"
+	"slices"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -10,34 +11,45 @@ import (
 
 // ── Columns ────────────────────────────────────────────────────────
 //
-// The Users, Rooms and Federations lists lay their rows out in columns
-// under a header. The first column (the name) takes what the others
-// leave; columns that don't fit go, from the right, but never the one
-// the list is sorted by.
+// Lists lay their rows out in columns under a header. The column with
+// no width (the first, unless another is) takes what the others leave;
+// columns that don't fit go, from the right, but never that one or the
+// one the list is sorted by.
 
 type col struct {
 	title string
 	w     int
 	right bool // figures
+	cell  int  // which of a row's cells it shows: its place before fitCols dropped any
 }
 
 const colGap = 2
 
 func fitCols(w int, sorted string, cols ...col) []col {
+	cols = slices.Clone(cols)
+	for i := range cols {
+		cols[i].cell = i
+	}
+	flex := max(0, slices.IndexFunc(cols, func(c col) bool { return c.w == 0 }))
 	for {
 		rest := 0
-		for _, c := range cols[1:] {
-			rest += c.w + colGap
-		}
-		if w-rest >= 16 || len(cols) == 1 {
-			cols[0].w = max(1, w-rest)
-			return cols
+		for i, c := range cols {
+			if i != flex {
+				rest += c.w + colGap
+			}
 		}
 		drop := len(cols) - 1
-		if cols[drop].title == sorted && drop > 1 {
+		for drop >= 0 && (drop == flex || cols[drop].title == sorted) {
 			drop--
 		}
-		cols = append(cols[:drop], cols[drop+1:]...)
+		if w-rest >= 16 || drop < 0 {
+			cols[flex].w = max(1, w-rest)
+			return cols
+		}
+		cols = slices.Delete(cols, drop, drop+1)
+		if drop < flex {
+			flex--
+		}
 	}
 }
 
@@ -46,8 +58,8 @@ func cells(cols []col, vals ...string) string {
 	var b strings.Builder
 	for i, c := range cols {
 		v := ""
-		if i < len(vals) {
-			v = ansi.Truncate(vals[i], c.w, "…")
+		if c.cell < len(vals) {
+			v = ansi.Truncate(vals[c.cell], c.w, "…")
 		}
 		st := lipgloss.NewStyle().Width(c.w)
 		if c.right {
@@ -64,20 +76,25 @@ func cells(cols []col, vals ...string) string {
 // colHeader is the columns' titles, lit on the one sorted by, in the
 // list's two-column margin.
 func colHeader(cols []col, sorted string) string {
-	titles := make([]string, len(cols))
-	for i, c := range cols {
-		titles[i] = sFaint.Render(c.title)
+	n := 0
+	for _, c := range cols {
+		n = max(n, c.cell+1)
+	}
+	titles := make([]string, n)
+	for _, c := range cols {
+		titles[c.cell] = sFaint.Render(c.title)
 		if c.title == sorted {
-			titles[i] = sAccent.Render(c.title)
+			titles[c.cell] = sAccent.Render(c.title)
 		}
 	}
 	return "  " + cells(cols, titles...)
 }
 
-// tableView draws rows with bubbles' table, h lines with its header, the
-// cursor's row picked; id names each row for clicks. The screen keeps
-// its own cursor and keys: the table is given the rows in view.
-func tableView(cols []col, sorted string, rows [][]string, cursor, h, w int, id func(int) string) string {
+// tableView draws n rows with bubbles' table, h lines with its header,
+// the cursor's row picked; row gives a row's cells and id names it for
+// clicks. The screen keeps its own cursor and keys: the table is given
+// the rows in view, so only those are drawn.
+func tableView(cols []col, sorted string, n int, row func(int) []string, cursor, h, w int, id func(int) string) string {
 	tc := make([]table.Column, len(cols))
 	for i, c := range cols {
 		t := c.title
@@ -89,14 +106,15 @@ func tableView(cols []col, sorted string, rows [][]string, cursor, h, w int, id 
 		}
 		tc[i] = table.Column{Title: t, Width: c.w}
 	}
-	n := max(1, h-2) // the header and its rule
-	start := max(0, min(cursor-n/3, len(rows)-n))
-	view := make([]table.Row, 0, n)
-	for i := start; i < min(len(rows), start+n); i++ {
+	fit := max(1, h-2) // the header and its rule
+	start := max(0, min(cursor-fit/3, n-fit))
+	view := make([]table.Row, 0, fit)
+	for i := start; i < min(n, start+fit); i++ {
+		cells := row(i)
 		r := make(table.Row, len(cols))
 		for j := range cols {
-			if j < len(rows[i]) {
-				r[j] = rows[i][j]
+			if c := cols[j].cell; c < len(cells) {
+				r[j] = cells[c]
 			}
 			if cols[j].right {
 				r[j] = lipgloss.NewStyle().Width(cols[j].w).Align(lipgloss.Right).Render(r[j])

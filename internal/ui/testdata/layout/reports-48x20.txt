@@ -2,8 +2,10 @@
  Reports on example.org                         
  2 reports, newest first                        
                                                 
- ▌ Lounge  @spammer:example.org  s…      2h ago 
-   Matrix HQ  @troll:matrix.org          2d ago 
+ when       room                                
+ ────────────────────────────────────────────── 
+ 2h ago     Lounge                              
+ 2d ago     Matrix HQ                           
                                                 
  Report ─────────────────────────────────────── 
  Room      Lounge  !kQx:example.org             
@@ -13,8 +15,6 @@
  Message                                        
    Free crypto for everyone who clicks          
    https://example.com/claim before midnight!   
-                                                
-                                                
                                                 
                                                 
        ‹ back               ≡ menu          ⋯  

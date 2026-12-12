@@ -1,0 +1,36 @@
+ ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
+╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
+│   ▲ more               ││                                                                                            │
+│ ▾ Manage example.org   ││   Restore a database backup                                                                │
+│   ⌂ Overview           ││                                                                                            │
+│   @ Users              ││   ~/.local/share/interzone/backups                                                         │
+│   # Rooms              ││                                                                                            │
+│   ⇄ Federations        ││   made                                                size  file                           │
+│   ◉ Live map           ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ▧ Media              ││   0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz              │
+│   ⚐ Reports            ││   0000-00-00 00:00                                398.0 MB  0000-00-00.sql.gz              │
+│   ▦ Dashboard          ││                                                                                            │
+│   ◎ Seen from outside  ││                                                                                            │
+│   ↻ What's new         ││                                                                                            │
+│   ◷ Backups            ││                                                                                            │
+│   ⚑ Alerts             ││                                                                                            │
+│ ▌ ↺ Restore            ││                                                                                            │
+│   ↶ Roll back          ││                                                                                            │
+│   ✎ Fine-tune          ││                                                                                            │
+│   ⚒ Maintenance        ││                                                                                            │
+│   ⇢ Move server        ││                                                                                            │
+│   ▤ Servers            ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Mirrors              ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Test                 ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Host                 ││                                                                                            │
+│                        ││                                                                                            │
+│ ▾ Servers              ││                                                                                            │
+│   ● example.org        ││                                                                                            │
+│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
+│ ◐ interzone  ctrl+y    ││                                                                                            │
+│ ◂ fold   ctrl+b menu   ││                                                                                            │
+╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ select · enter restore this · d download the server's backups · esc back · ? all keys · ctrl+c quit                 

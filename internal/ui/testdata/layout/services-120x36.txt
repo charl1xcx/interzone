@@ -1,0 +1,36 @@
+ ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
+╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ▸ Setup                ││                                                                                            │
+│                        ││   Which service's logs?                                                                    │
+│ ▾ Manage example.org   ││                                                                                            │
+│ ▌ ⌂ Overview           ││   service                                                                                  │
+│   @ Users              ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   # Rooms              ││   matrix-synapse                                                                           │
+│   ⇄ Federations        ││   matrix-postgres                                                                          │
+│   ◉ Live map           ││   matrix-traefik                                                                           │
+│   ▧ Media              ││   matrix-client-element                                                                    │
+│   ⚐ Reports            ││   matrix-coturn                                                                            │
+│   ▦ Dashboard          ││                                                                                            │
+│   ◎ Seen from outside  ││                                                                                            │
+│   ↻ What's new         ││                                                                                            │
+│   ◷ Backups            ││                                                                                            │
+│   ⚑ Alerts             ││                                                                                            │
+│   ↺ Restore            ││                                                                                            │
+│   ↶ Roll back          ││                                                                                            │
+│   ✎ Fine-tune          ││                                                                                            │
+│   ⚒ Maintenance        ││                                                                                            │
+│   ⇢ Move server        ││                                                                                            │
+│   ▤ Servers            ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Mirrors              ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Test                 ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Host                 ││                                                                                            │
+│                        ││                                                                                            │
+│   ▼ more               ││                                                                                            │
+│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
+│ ◐ interzone  ctrl+y    ││                                                                                            │
+│ ◂ fold   ctrl+b menu   ││                                                                                            │
+╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ select   ·   enter show logs   ·   esc back   ·   ? all keys   ·   ctrl+c quit                                      

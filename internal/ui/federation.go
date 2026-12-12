@@ -454,11 +454,8 @@ func (s *fedScreen) side(rows []deploy.FedServer, w, h int, foot string) []strin
 		list = []string{sMuted.Render("No server matches.")}
 	} else {
 		cols := s.cols(w - colGap)
-		cells := make([][]string, len(rows))
-		for i, r := range rows {
-			cells[i] = s.rowCells(r, cols, i == s.cursor)
-		}
-		list = strings.Split(tableView(cols, fedSorts[s.sortBy], cells, s.cursor, listH, w, func(i int) string { return "row:" + fmt.Sprint(i) }), "\n")
+		cells := func(i int) []string { return s.rowCells(rows[i], cols, i == s.cursor) }
+		list = strings.Split(tableView(cols, fedSorts[s.sortBy], len(rows), cells, s.cursor, listH, w, func(i int) string { return "row:" + fmt.Sprint(i) }), "\n")
 	}
 	out := append(append(append(head, list...), card...), tail...)
 	return out[:min(len(out), max(h, 0))]
@@ -475,8 +472,8 @@ func fedDot(r deploy.FedServer) string {
 }
 
 func (s *fedScreen) cols(w int) []col {
-	return fitCols(w, fedSorts[s.sortBy], col{title: "name"}, col{"users", 6, true}, col{"rooms", 6, true},
-		col{"software", 18, false}, col{"where", 5, false})
+	return fitCols(w, fedSorts[s.sortBy], col{title: "name"}, col{title: "users", w: 6, right: true}, col{title: "rooms", w: 6, right: true},
+		col{title: "software", w: 18}, col{title: "where", w: 5})
 }
 
 func (s *fedScreen) rowCells(r deploy.FedServer, cols []col, on bool) []string {

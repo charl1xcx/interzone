@@ -15,9 +15,9 @@
  │                                          │ 
  │  x  revoke    n  new token               │ 
  ╰──────────────────────────────────────────╯ 
-   ●  book-club                     4/10 used 
-   ⊘  family2025                      used up 
-   ⊘  old-link                        revoked 
+   ●  book-club           4/10 used  active   
+   ⊘  family2025           5/5 used  used up  
+   ⊘  old-link               2 used  revoked  
                                               
                                               
                                               

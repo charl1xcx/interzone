@@ -1,0 +1,40 @@
+ ◢◤ ◆ Manage › Restore                        
+ Restore a database backup                    
+                                              
+ ~/.local/share/interzone/backups             
+                                              
+ made                                  size   
+ ──────────────────────────────────────────── 
+ 0000-00-00 00:00                  412.0 MB   
+ 0000-00-00 00:00                  398.0 MB   
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+    ‹ back       ≡ menu    restore thi…   ⋯  

@@ -5,12 +5,12 @@
 │ ▾ Manage example.org   ││                                                                                            │
 │   ⌂ Overview           ││   ● Sign-up is open to anyone with an active token.                                        │
 │   @ Users              ││                                                                                            │
-│   # Rooms              ││   ▌ ●  q7KzR2mWx9P…  interzone   14 used  ╭────────────────────────────────────────────╮   │
-│   ⇄ Federations        ││     ●  book-club               4/10 used  │ ●  q7KzR2mWx9PtL4vNb8Hc                    │   │
-│   ◉ Live map           ││     ⊘  family2025                used up  │    the token interzone made for sign-up    │   │
-│   ▧ Media              ││     ⊘  old-link                  revoked  │                                            │   │
-│   ⚐ Reports            ││                                           │ Used       14  no limit                    │   │
-│ ▌ ⚿ Sign-up tokens     ││                                           │ Last used  3h ago                          │   │
+│   # Rooms              ││   token                           used    ╭────────────────────────────────────────────╮   │
+│   ⇄ Federations        ││   ──────────────────────────────────────  │ ●  q7KzR2mWx9PtL4vNb8Hc                    │   │
+│   ◉ Live map           ││   ●  q7KzR2mWx…  interzone     14 used    │    the token interzone made for sign-up    │   │
+│   ▧ Media              ││   ●  book-club               4/10 used    │                                            │   │
+│   ⚐ Reports            ││   ⊘  family2025               5/5 used    │ Used       14  no limit                    │   │
+│ ▌ ⚿ Sign-up tokens     ││   ⊘  old-link                   2 used    │ Last used  3h ago                          │   │
 │   ▦ Dashboard          ││                                           │ Made       0000-00-00  40d ago             │   │
 │   ◎ Seen from outside  ││                                           │ Expires    never                           │   │
 │   ↻ What's new         ││                                           │                                            │   │

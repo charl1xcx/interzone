@@ -559,11 +559,8 @@ func (s *roomsScreen) footer(w int) string {
 func (s *roomsScreen) listView(w, h int, inline bool) string {
 	if !inline || tight {
 		cols := s.cols(w - colGap)
-		rows := make([][]string, len(s.list))
-		for i, r := range s.list {
-			rows[i] = s.rowCells(r, cols, i == s.cursor)
-		}
-		return tableView(cols, roomSortCol(roomSorts[s.sortBy]), rows, s.cursor, h, w, func(i int) string { return "row:" + fmt.Sprint(i) })
+		row := func(i int) []string { return s.rowCells(s.list[i], cols, i == s.cursor) }
+		return tableView(cols, roomSortCol(roomSorts[s.sortBy]), len(s.list), row, s.cursor, h, w, func(i int) string { return "row:" + fmt.Sprint(i) })
 	}
 	var lines []string
 	cur := 0
@@ -599,8 +596,8 @@ func roomSortCol(sort string) string {
 }
 
 func (s *roomsScreen) cols(w int) []col {
-	return fitCols(w, roomSortCol(roomSorts[s.sortBy]), col{title: "name"}, col{"members", 7, true}, col{"size", 8, true},
-		col{"media", 9, true}, col{"created", 10, false}, col{"active", 10, false})
+	return fitCols(w, roomSortCol(roomSorts[s.sortBy]), col{title: "name"}, col{title: "members", w: 7, right: true}, col{title: "size", w: 8, right: true},
+		col{title: "media", w: 9, right: true}, col{title: "created", w: 10}, col{title: "active", w: 10})
 }
 
 func (s *roomsScreen) rowLine(r deploy.Room, w int, on bool) string {

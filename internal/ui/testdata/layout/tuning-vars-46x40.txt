@@ -1,0 +1,40 @@
+ ◢◤ ◆ Manage › Tuning                         
+ Fine-tune Synapse (matrix-synapse)           
+                                              
+ 3 settings in the matrix-synapse role  ·  1  
+ / to filter                                  
+                                              
+ setting                                      
+ ──────────────────────────────────────────── 
+ ● matrix_synapse_max_upload_size_mb          
+   matrix_synapse_url_preview_enabled         
+   matrix_synapse_fede…ion_domain_whitelist   
+                                              
+ ╭──────────────────────────────────────────╮ 
+ │  matrix_synapse_max_upload_size_mb       │ 
+ │                                          │ 
+ │  Default  50                             │ 
+ │  Yours    200                            │ 
+ ╰──────────────────────────────────────────╯ 
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+    ‹ back       ≡ menu      change ›     ⋯  

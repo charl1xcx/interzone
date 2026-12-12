@@ -880,11 +880,8 @@ func (s *usersScreen) toolbar(w int) string {
 func (s *usersScreen) listView(rows []userRow, w, h int, inline bool) string {
 	if !inline || tight {
 		cols := s.cols(w - colGap)
-		cells := make([][]string, len(rows))
-		for i, r := range rows {
-			cells[i] = s.rowCells(r, cols, i == s.cursor)
-		}
-		return tableView(cols, userSorts[s.sortBy], cells, s.cursor, h, w, func(i int) string { return "row:" + fmt.Sprint(i) })
+		cells := func(i int) []string { return s.rowCells(rows[i], cols, i == s.cursor) }
+		return tableView(cols, userSorts[s.sortBy], len(rows), cells, s.cursor, h, w, func(i int) string { return "row:" + fmt.Sprint(i) })
 	}
 	var lines []string
 	cur := 0
@@ -906,8 +903,8 @@ func (s *usersScreen) listView(rows []userRow, w, h int, inline bool) string {
 
 // rowLine is one row of the list, w wide.
 func (s *usersScreen) cols(w int) []col {
-	return fitCols(w, userSorts[s.sortBy], col{title: "name"}, col{"last seen", 9, false}, col{"joined", 10, false},
-		col{"media", 8, true}, col{"rooms", 5, true}, col{"devices", 7, true})
+	return fitCols(w, userSorts[s.sortBy], col{title: "name"}, col{title: "last seen", w: 9}, col{title: "joined", w: 10},
+		col{title: "media", w: 8, right: true}, col{title: "rooms", w: 5, right: true}, col{title: "devices", w: 7, right: true})
 }
 
 func (s *usersScreen) rowLine(r userRow, w int, on bool) string {

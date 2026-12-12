@@ -562,14 +562,6 @@ func (s *manageScreen) servicesView(w, h int) string {
 		head = sBad.Render(truncate("✗ "+s.unitsErr.Error(), w)) + "\n\n"
 	}
 	h -= lipgloss.Height(head)
-	start := max(0, min(s.unit-h/2, len(s.units)-h))
-	var rows []string
-	for i := start; i < len(s.units) && i < start+h; i++ {
-		if i == s.unit {
-			rows = append(rows, mark("unit:"+strconv.Itoa(i), sAccent.Render("▌")+"  "+sTitle.Render(s.units[i])))
-		} else {
-			rows = append(rows, mark("unit:"+strconv.Itoa(i), "   "+sMuted.Render(s.units[i])))
-		}
-	}
-	return head + strings.Join(rows, "\n")
+	row := func(i int) []string { return []string{sMuted.Render(s.units[i])} }
+	return head + tableView(fitCols(w-colGap, "", col{title: "service"}), "", len(s.units), row, s.unit, h, w, func(i int) string { return "unit:" + strconv.Itoa(i) })
 }

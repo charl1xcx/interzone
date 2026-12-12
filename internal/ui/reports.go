@@ -249,23 +249,13 @@ func (s *reportsScreen) view(w, h int) string {
 	top := sMuted.Render(plural(len(s.reports), "report") + ", newest first")
 	card := s.card(w)
 	listH := max(3, h-2-lipgloss.Height(card)-lipgloss.Height(foot)-3)
-	var lines []string
-	for i, r := range s.reports {
-		right := sMuted.Render(fmt.Sprintf("%10s", ago(r.At)))
-		left := truncate(roomLabel(r), 24)
-		left += sMuted.Render("  " + truncate(r.Sender, 30))
-		if r.Reason != "" {
-			left += sFaint.Render("  " + r.Reason)
-		}
-		left = truncate(left, max(8, w-lipgloss.Width(right)-4))
-		cursor := "  "
-		if i == s.cursor {
-			cursor = sAccent.Render("▌") + " "
-		}
-		line := cursor + left
-		lines = append(lines, markRow(fmt.Sprintf("row:%d", i), line+strings.Repeat(" ", max(1, w-lipgloss.Width(line)-lipgloss.Width(right)))+right, w))
+	cols := fitCols(w-colGap, "", col{title: "when", w: 9}, col{title: "room"}, col{title: "reason", w: 24}, col{title: "sent by", w: 26})
+	row := func(i int) []string {
+		r := s.reports[i]
+		return []string{sMuted.Render(ago(r.At)), roomLabel(r), sFaint.Render(r.Reason), sMuted.Render(r.Sender)}
 	}
-	out := top + "\n\n" + windowAround(strings.Join(lines, "\n"), s.cursor, listH) + "\n\n" + card
+	list := tableView(cols, "", len(s.reports), row, s.cursor, listH+2, w, func(i int) string { return fmt.Sprintf("row:%d", i) })
+	out := top + "\n\n" + list + "\n\n" + card
 	if foot != "" {
 		out += "\n\n" + foot
 	}

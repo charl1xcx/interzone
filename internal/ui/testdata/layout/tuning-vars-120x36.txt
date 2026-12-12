@@ -1,0 +1,36 @@
+ ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
+╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
+│   ▲ more               ││                                                                                            │
+│ ▾ Manage example.org   ││   Fine-tune Synapse (matrix-synapse)                                                       │
+│   ⌂ Overview           ││                                                                                            │
+│   @ Users              ││   3 settings in the matrix-synapse role  ·  1 changed                                      │
+│   # Rooms              ││   / to filter                                                                              │
+│   ⇄ Federations        ││                                                                                            │
+│   ◉ Live map           ││   setting                                      value                                       │
+│   ▧ Media              ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ⚐ Reports            ││   ● matrix_synapse_max_upload_size_mb          200                                         │
+│   ▦ Dashboard          ││     matrix_synapse_url_preview_enabled         true                                        │
+│   ◎ Seen from outside  ││     matrix_synapse_federation_domain_whiteli…  "{{ matrix_synapse_federation_domain_w…     │
+│   ↻ What's new         ││                                                                                            │
+│   ◷ Backups            ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
+│   ⚑ Alerts             ││   │  matrix_synapse_max_upload_size_mb                                                 │   │
+│   ↺ Restore            ││   │                                                                                    │   │
+│   ↶ Roll back          ││   │  Default  50                                                                       │   │
+│ ▌ ✎ Fine-tune          ││   │  Yours    200                                                                      │   │
+│   ⚒ Maintenance        ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
+│   ⇢ Move server        ││                                                                                            │
+│   ▤ Servers            ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Mirrors              ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Test                 ││                                                                                            │
+│                        ││                                                                                            │
+│ ▸ Host                 ││                                                                                            │
+│                        ││                                                                                            │
+│ ▾ Servers              ││                                                                                            │
+│   ● example.org        ││                                                                                            │
+│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
+│ ◐ interzone  ctrl+y    ││                                                                                            │
+│ ◂ fold   ctrl+b menu   ││                                                                                            │
+╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ move · enter change · del reset · / filter · c changed only · esc back · ? all keys · ctrl+c quit                   

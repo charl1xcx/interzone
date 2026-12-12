@@ -3,12 +3,12 @@
  ● Sign-up is open to anyone with an active     
  token.                                         
                                                 
- ▌ ●  q7KzR2mWx9PtL4vNb8Hc  interzone   14 used 
-   ●  book-club                       4/10 used 
-   ⊘  family2025                        used up 
-   ⊘  old-link                          revoked 
-                                                
-                                                
+ token                         used  state      
+ ────────────────────────────────────────────── 
+ ●  q7KzR2m…  interzone     14 used  active     
+ ●  book-club             4/10 used  active     
+ ⊘  family2025             5/5 used  used up    
+ ⊘  old-link                 2 used  revoked    
                                                 
                                                 
                                                 

@@ -1,0 +1,36 @@
+ ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
+╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ▸ Setup                ││                                                                                            │
+│                        ││   Your servers                                                                             │
+│ ▸ Manage example.org   ││                                                                                            │
+│                        ││   name                            domain                      host                         │
+│ ▸ Mirrors              ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│                        ││   default               ● active  example.org                 root@203.0.113.7             │
+│ ▸ Test                 ││   lab                             lab.example.net             this machine                 │
+│                        ││   friends                         (not set up yet)            admin@198.51.100.20          │
+│ ▸ Host                 ││                                                                                            │
+│                        ││   Each server has its own answers and playbook copy. Commands use the active one;          │
+│ ▾ Servers              ││   INTERZONE_SERVER=name picks another for a single run.                                    │
+│ ▌ ● example.org        ││                                                                                            │
+│                        ││                                                                                            │
+│                        ││                                                                                            │
+│                        ││                                                                                            │
+│                        ││                                                                                            │
+│                        ││                                                                                            │
+│                        ││                                                                                            │
+│                        ││                                                                                            │
+│                        ││                                                                                            │
+│                        ││                                                                                            │
+│                        ││                                                                                            │
+│                        ││                                                                                            │
+│                        ││                                                                                            │
+│                        ││                                                                                            │
+│                        ││                                                                                            │
+│                        ││                                                                                            │
+│                        ││                                                                                            │
+│                        ││                                                                                            │
+│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
+│ ◐ interzone  ctrl+y    ││                                                                                            │
+│ ◂ fold   ctrl+b menu   ││                                                                                            │
+╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+ enter switch to it · n add a server · i import one · a add by admin API · x forget · R start fresh · ? all keys        

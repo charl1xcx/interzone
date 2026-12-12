@@ -8,13 +8,13 @@
 │   # Rooms              ││                                                                                            │
 │   ⇄ Federations        ││   ▸ Uploaders (3)     Cached from (2)    p  clear cached   o  delete old uploads           │
 │   ◉ Live map           ││                                                                                            │
-│ ▌ ▧ Media              ││   ▌ @alice:example.org                                   1203 files    6.0 GB ▰▰▰▰▰▰▰▰▰▰   │
-│   ⚐ Reports            ││     @telegram_88:example.org                             2890 files    4.0 GB ▰▰▰▰▰▰▰▱▱▱   │
-│   ▦ Dashboard          ││     @bob:example.org                                      419 files    2.0 GB ▰▰▰▱▱▱▱▱▱▱   │
-│   ◎ Seen from outside  ││                                                                                            │
-│   ↻ What's new         ││   @alice:example.org last uploaded 0000-00-00 · q quarantines their files, x deletes th…   │
+│ ▌ ▧ Media              ││   uploader                                                   size    files  share          │
+│   ⚐ Reports            ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ▦ Dashboard          ││   @alice:example.org                                       6.0 GB     1203  ▰▰▰▰▰▰▰▰▰▰     │
+│   ◎ Seen from outside  ││   @telegram_88:example.org                                 4.0 GB     2890  ▰▰▰▰▰▰▰▱▱▱     │
+│   ↻ What's new         ││   @bob:example.org                                         2.0 GB      419  ▰▰▰▱▱▱▱▱▱▱     │
 │   ◷ Backups            ││                                                                                            │
-│   ⚑ Alerts             ││                                                                                            │
+│   ⚑ Alerts             ││   @alice:example.org last uploaded 0000-00-00 · q quarantines their files, x deletes th…   │
 │   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │

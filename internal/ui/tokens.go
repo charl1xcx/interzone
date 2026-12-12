@@ -263,7 +263,7 @@ func (s *tokensScreen) view(w, h int) string {
 	case len(s.list) == 0:
 		body = sMuted.Render("No tokens yet. ") + mark("key:n", keyChip("n")+sMuted.Render(" makes one."))
 	case w >= 84 && !s.narrow:
-		lw := min(56, w*9/20)
+		lw := max(min(56, w*9/20), w-62) // the card needs no more than 60
 		card := ""
 		if t, ok := s.current(); ok {
 			card = s.card(t, w-lw-2)
@@ -310,6 +310,11 @@ func (s *tokensScreen) footer(w int) string {
 }
 
 func (s *tokensScreen) listView(w, h int, inline bool) string {
+	if !inline || tight {
+		cols := s.cols(w - colGap)
+		row := func(i int) []string { return s.rowCells(s.list[i], cols, i == s.cursor) }
+		return tableView(cols, "", len(s.list), row, s.cursor, h, w, func(i int) string { return "row:" + fmt.Sprint(i) })
+	}
 	var lines []string
 	cur := 0
 	for i, t := range s.list {
@@ -336,7 +341,11 @@ func stateDot(state string) string {
 	return sFaint.Render("⊘")
 }
 
-func (s *tokensScreen) rowLine(t deploy.RegToken, w int, on bool) string {
+func (s *tokensScreen) cols(w int) []col {
+	return fitCols(w, "", col{title: "token"}, col{title: "used", w: 9, right: true}, col{title: "state", w: 8}, col{title: "expires", w: 10})
+}
+
+func (s *tokensScreen) rowCells(t deploy.RegToken, cols []col, on bool) []string {
 	state := t.State(time.Now())
 	name := lipgloss.NewStyle().Foreground(cText)
 	if on {
@@ -345,17 +354,24 @@ func (s *tokensScreen) rowLine(t deploy.RegToken, w int, on bool) string {
 	if state != "active" {
 		name = sFaint
 	}
-	right := sMuted.Render(tokenUses(t))
-	if state != "active" {
-		right = sFaint.Render(state)
-	}
 	var tags string
 	if t.Token == s.cfg.SignupToken {
 		tags = " " + tagChip("interzone", cPink)
 	}
-	room := w - 3 - lipgloss.Width(tags) - lipgloss.Width(right) - 2
-	left := stateDot(state) + "  " + name.Render(truncate(t.Token, max(6, room))) + tags
-	return left + strings.Repeat(" ", max(1, w-lipgloss.Width(left)-lipgloss.Width(right))) + right
+	st, expires := sGood.Render(state), sFaint.Render("never")
+	if state != "active" {
+		st = sFaint.Render(state)
+	}
+	if t.ExpiresAt != nil {
+		expires = sMuted.Render(t.ExpiresAt.Local().Format("2006-01-02"))
+	}
+	return []string{stateDot(state) + "  " + name.Render(truncate(t.Token, max(4, cols[0].w-3-lipgloss.Width(tags)))) + tags,
+		sMuted.Render(tokenUses(t)), st, expires}
+}
+
+func (s *tokensScreen) rowLine(t deploy.RegToken, w int, on bool) string {
+	cols := s.cols(w)
+	return cells(cols, s.rowCells(t, cols, on)...)
 }
 
 // tokenUses is how much of a token has been used.

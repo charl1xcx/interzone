@@ -496,42 +496,34 @@ func (s *tuningScreen) view(w, h int) string {
 
 	detail := s.detailView(w)
 	listH := max(3, h-lipgloss.Height(detail)-5)
-	nameW := min(54, w/2)
-	narrow := w < 70 // no value column; the panel below shows it
-	if narrow {
-		nameW = w - 4
+	cols := []col{{title: "setting", w: min(54, w/2)}, {title: "value"}}
+	if w < 70 { // no value column; the panel below shows it
+		cols = []col{{title: "setting"}}
 	}
-	start := max(0, min(s.cursor-listH/2, len(items)-listH))
-	var rows []string
-	for i := start; i < len(items) && i < start+listH; i++ {
+	cols = fitCols(w-colGap, "", cols...)
+	row := func(i int) []string {
 		v := items[i]
 		val, over := s.value(v)
 		first, _, more := strings.Cut(val, "\n")
 		if more {
 			first += " …"
 		}
-		bar, nameStyle := "   ", sMuted
-		if i == s.cursor {
-			bar, nameStyle = sAccent.Render("▌")+"  ", sTitle
-		}
-		dot := " "
-		valStyle := sFaint
+		dot, valStyle := " ", sFaint
 		if over {
 			dot, valStyle = sPink.Render("●"), sPink
 		} else if !v.Derived {
 			valStyle = sSub
 		}
-		name := lipgloss.NewStyle().Width(nameW).Render(nameStyle.Render(truncate(v.Name, nameW-2)))
-		if narrow {
-			rows = append(rows, markRow("tvar:"+strconv.Itoa(i), bar+dot+" "+nameStyle.Render(truncateMid(v.Name, nameW-1)), w))
-			continue
+		if len(cols) == 1 {
+			return []string{dot + " " + sMuted.Render(truncateMid(v.Name, cols[0].w-2))}
 		}
-		rows = append(rows, markRow("tvar:"+strconv.Itoa(i), bar+dot+" "+name+valStyle.Render(truncate(first, max(8, w-nameW-6))), w))
+		return []string{dot + " " + sMuted.Render(truncate(v.Name, cols[0].w-2)), valStyle.Render(first)}
 	}
-	if len(items) == 0 {
-		rows = append(rows, sMuted.Render("   nothing matches"))
+	list := sMuted.Render("   nothing matches")
+	if len(items) > 0 {
+		list = tableView(cols, "", len(items), row, s.cursor, listH, w, func(i int) string { return "tvar:" + strconv.Itoa(i) })
 	}
-	return head + "\n" + mark("tfilter", filter) + "\n\n" + strings.Join(rows, "\n") + "\n\n" + detail
+	return head + "\n" + mark("tfilter", filter) + "\n\n" + list + "\n\n" + detail
 }
 
 func (s *tuningScreen) rolesView(w, h int) string {
@@ -556,57 +548,50 @@ func (s *tuningScreen) rolesView(w, h int) string {
 	if !galaxy {
 		foot = "\n\n" + sFaint.Render("Roles from requirements.yml (Traefik, Postgres, ntfy, Jitsi …) appear after the first install installs them.")
 	}
-	nameW, labelW := min(40, w/3), min(36, w/3)
+	cols := []col{{title: "role", w: min(40, w/3)}, {title: "what it is"}, {title: "settings", w: 12}, {title: "", w: 18}}
 	narrow := w < 70 // name and counts only
 	if narrow {
-		nameW, labelW = w-18, 0
+		cols = []col{{title: "role"}, {title: "", w: 10}}
 	}
+	cols = fitCols(w-colGap, "", cols...)
 	count := func(row roleRow) string {
 		if s.query() != "" && row.matching > 0 {
 			return fmt.Sprintf("%d matching", row.matching)
 		}
 		return plural(len(s.roles[row.idx].Vars), "setting")
 	}
-	countW := 0 // so "in use" lines up whatever the count's digits
-	for _, row := range rows {
-		countW = max(countW, len(count(row)))
-	}
-	var lines []string
-	for i, row := range rows {
+	cells := func(i int) []string {
+		row := rows[i]
 		r := s.roles[row.idx]
-		bar, nameStyle := "   ", sMuted
-		if i == s.roleCursor {
-			bar, nameStyle = sAccent.Render("▌")+"  ", sTitle
-		}
 		dot := " "
 		if row.change > 0 {
 			dot = sPink.Render("●")
 		}
-		info := sFaint.Render(fmt.Sprintf("%-*s", countW, count(row)))
-		if row.change > 0 {
-			info += sPink.Render(fmt.Sprintf("  %d changed", row.change))
-		}
-		if r.inUse {
-			info += sGood.Render("  in use")
-		}
+		name := dot + " " + sMuted.Render(truncate(r.Name, cols[0].w-2))
 		if narrow {
-			info = sFaint.Render(fmt.Sprint(len(r.Vars)))
+			info := sFaint.Render(fmt.Sprint(len(r.Vars)))
 			if s.query() != "" && row.matching > 0 {
 				info = sFaint.Render(fmt.Sprint(row.matching))
 			}
 			if row.change > 0 {
 				info += sPink.Render(fmt.Sprintf(" %d±", row.change))
 			}
+			return []string{name, info}
 		}
-		lines = append(lines, markRow("trole:"+strconv.Itoa(i), truncateANSI(bar+dot+" "+lipgloss.NewStyle().Width(nameW).Render(nameStyle.Render(truncate(r.Name, nameW-2)))+
-			labelCol(r.label, labelW)+info, w), w))
+		var notes []string
+		if row.change > 0 {
+			notes = append(notes, sPink.Render(fmt.Sprintf("%d changed", row.change)))
+		}
+		if r.inUse {
+			notes = append(notes, sGood.Render("in use"))
+		}
+		return []string{name, sSub.Render(r.label), sFaint.Render(count(row)), strings.Join(notes, "  ")}
 	}
-	if len(rows) == 0 {
-		lines = append(lines, sMuted.Render("   nothing matches"))
+	list := sMuted.Render("   nothing matches")
+	if len(rows) > 0 {
+		list = tableView(cols, "", len(rows), cells, s.roleCursor, max(3, h-lipgloss.Height(foot)-4), w, func(i int) string { return "trole:" + strconv.Itoa(i) })
 	}
-	listH := max(3, h-lipgloss.Height(foot)-4)
-	start := max(0, min(s.roleCursor-listH/2, len(lines)-listH))
-	return head + "\n" + mark("tfilter", filter) + "\n\n" + strings.Join(lines[start:min(len(lines), start+listH)], "\n") + foot
+	return head + "\n" + mark("tfilter", filter) + "\n\n" + list + foot
 }
 
 // labelCol is a role's label in a column w wide, or nothing when w is 0.

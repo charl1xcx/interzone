@@ -1,0 +1,20 @@
+ ◢◤ ◆ Manage › Rollback                         
+ Roll back to an earlier deploy                 
+ when              playbook change              
+ ────────────────────────────────────────────── 
+ 0000-00-00 00:00  latest  Upgrade Synapse (…   
+ 0000-00-00 00:00  Merge pull request #4120 …   
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+    ‹ back       ≡ menu    roll back to …   ⋯  

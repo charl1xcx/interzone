@@ -1,0 +1,20 @@
+ ◢◤ ▤ Servers                                   
+ Your servers                                   
+ name                                           
+ ────────────────────────────────────────────── 
+ default                             ● active   
+ lab                                            
+ friends                                        
+                                                
+ Each server has its own answers and playbook c 
+ INTERZONE_SERVER=name picks another for a sing 
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+    ‹ back       ≡ menu    switch to it ›   ⋯  

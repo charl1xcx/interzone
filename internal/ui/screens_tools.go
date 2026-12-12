@@ -66,18 +66,10 @@ func confirmKey(k string, cursor *int, confirm *bool, n int) bool {
 	return false
 }
 
-// listRows renders a scrolled list with the cursor row highlighted.
-func listRows(rows []string, cur, h, w int) string {
-	start := max(0, min(cur-h/2, len(rows)-h))
-	var out []string
-	for i := start; i < len(rows) && i < start+h; i++ {
-		if i == cur {
-			out = append(out, markRow("row:"+strconv.Itoa(i), sAccent.Render("▌")+"  "+rows[i], w))
-		} else {
-			out = append(out, markRow("row:"+strconv.Itoa(i), "   "+rows[i], w))
-		}
-	}
-	return strings.Join(out, "\n")
+// listTable is a table of n rows in cols, the cursor's picked, each
+// row's id "row:N".
+func listTable(cols []col, n int, row func(int) []string, cur, h, w int) string {
+	return tableView(fitCols(w-colGap, "", cols...), "", n, row, cur, h, w, func(i int) string { return "row:" + strconv.Itoa(i) })
 }
 
 func errorView(err error) string {
@@ -339,16 +331,17 @@ func (s *historyScreen) view(w, h int) string {
 	if len(s.list) == 0 {
 		return sMuted.Render("No deploys recorded yet. Every successful install from now on is recorded here,\nwith the playbook commit and your answers, so it can be restored later.")
 	}
-	var rows []string
-	for i, d := range s.list {
-		line := sTitle.Render(d.Time.Local().Format("2006-01-02 15:04")) + "  " + sPink.Render(d.Commit[:min(10, len(d.Commit))]) + "  " +
-			sMuted.Render(truncate(d.Subject, max(10, w-60))) + sFaint.Render(fmt.Sprintf("  %s · %d components", d.Homeserver, d.Components))
+	row := func(i int) []string {
+		d := s.list[i]
+		change := sMuted.Render(d.Subject)
 		if i == 0 {
-			line += sGood.Render("  latest")
+			change = sGood.Render("latest") + "  " + change
 		}
-		rows = append(rows, line)
+		return []string{sTitle.Render(d.Time.Local().Format("2006-01-02 15:04")), sPink.Render(d.Commit[:min(10, len(d.Commit))]),
+			change, sFaint.Render(d.Homeserver), sFaint.Render(fmt.Sprint(d.Components))}
 	}
-	out := listRows(rows, s.cursor, h-10, w)
+	out := listTable([]col{{title: "when", w: 16}, {title: "commit", w: 10}, {title: "playbook change"}, {title: "homeserver", w: 11}, {title: "components", w: 10, right: true}},
+		len(s.list), row, s.cursor, h-10, w)
 	if s.confirm {
 		d := s.list[s.cursor]
 		out += "\n\n" + confirmView(w,
@@ -424,12 +417,12 @@ func (s *restoreScreen) view(w, h int) string {
 			sMuted.Render("Make one with Manage › Back up the database, or press ") + keyLink("d") +
 			sMuted.Render(" to download the server's scheduled backups.")
 	}
-	var rows []string
-	for _, b := range s.list {
-		rows = append(rows, sTitle.Render(b.Time.Local().Format("2006-01-02 15:04"))+"  "+
-			lipgloss.NewStyle().Width(10).Render(sMuted.Render(deploy.HumanSize(b.Size)))+sFaint.Render(filepath.Base(b.Path)))
+	row := func(i int) []string {
+		b := s.list[i]
+		return []string{sTitle.Render(b.Time.Local().Format("2006-01-02 15:04")), sMuted.Render(deploy.HumanSize(b.Size)), sFaint.Render(filepath.Base(b.Path))}
 	}
-	out := sMuted.Render(tildePath(deploy.BackupDir())) + "\n\n" + listRows(rows, s.cursor, h-12, w)
+	out := sMuted.Render(tildePath(deploy.BackupDir())) + "\n\n" +
+		listTable([]col{{title: "made"}, {title: "size", w: 10, right: true}, {title: "file", w: 26}}, len(s.list), row, s.cursor, h-12, w)
 	if s.confirm {
 		b := s.list[s.cursor]
 		out += "\n\n" + confirmView(w,
@@ -802,20 +795,19 @@ func (s *serversScreen) view(w, h int) string {
 		}
 		return out
 	}
-	var rows []string
-	for _, p := range s.list {
+	row := func(i int) []string {
+		p := s.list[i]
 		domain := p.Domain
 		if domain == "" {
 			domain = "(not set up yet)"
 		}
-		line := lipgloss.NewStyle().Width(20).Render(sTitle.Render(p.Name)) +
-			lipgloss.NewStyle().Width(28).Render(sSub.Render(domain)) + sFaint.Render(p.Host)
+		active := ""
 		if p.Name == config.Active() {
-			line += sGood.Render("  ● active")
+			active = sGood.Render("● active")
 		}
-		rows = append(rows, line)
+		return []string{sTitle.Render(p.Name), active, sSub.Render(domain), sFaint.Render(p.Host)}
 	}
-	out := listRows(rows, s.cursor, h-8, w) + "\n\n" +
+	out := listTable([]col{{title: "name"}, {title: "", w: 8}, {title: "domain", w: 26}, {title: "host", w: 24}}, len(s.list), row, s.cursor, h-8, w) + "\n\n" +
 		sFaint.Render("Each server has its own answers and playbook copy. Commands use the active one;\nINTERZONE_SERVER=name picks another for a single run.")
 	if s.confirm {
 		out += "\n\n" + confirmView(w, sWarn.Render("Forget "+s.list[s.cursor].Name+"?"),

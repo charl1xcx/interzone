@@ -8,13 +8,13 @@
                                               
  ▸ Uploaders (3)     Cached from (2)          
                                               
- ▌ @alice:example.org                  6.0 GB 
-   @telegram_88:example.org            4.0 GB 
-   @bob:example.org                    2.0 GB 
+ uploader                     size    files   
+ ──────────────────────────────────────────── 
+ @alice:example.org         6.0 GB     1203   
+ @telegram_88:example.…     4.0 GB     2890   
+ @bob:example.org           2.0 GB      419   
                                               
  @alice:example.org last uploaded 0000-00-00… 
-                                              
-                                              
                                               
                                               
                                               

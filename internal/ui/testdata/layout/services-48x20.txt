@@ -1,0 +1,20 @@
+ ◢◤ ◆ Manage                                    
+ Which service's logs?                          
+ service                                        
+ ────────────────────────────────────────────── 
+ matrix-synapse                                 
+ matrix-postgres                                
+ matrix-traefik                                 
+ matrix-client-element                          
+ matrix-coturn                                  
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+    ‹ back       ≡ menu     show logs ›     ⋯  
