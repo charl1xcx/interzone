@@ -2,6 +2,7 @@ package ui
 
 import (
 	"context"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -275,6 +276,9 @@ func (s *manageScreen) actions() []manageAction {
 		}
 	}
 	sort.SliceStable(acts, func(i, j int) bool { return actionGroup[acts[i].id] < actionGroup[acts[j].id] })
+	if c.APIOnly { // reached by its admin API only: nothing over SSH
+		acts = slices.DeleteFunc(acts, func(a manageAction) bool { return !apiOnlyScreens[actionScreens[a.id]] })
+	}
 	return acts
 }
 

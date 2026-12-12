@@ -148,7 +148,7 @@ func (s *roomsScreen) reload() tea.Cmd {
 		done := make(chan struct{})
 		go func() { // the database's own size, alongside: Synapse's Postgres only
 			defer close(done)
-			if cfg.Homeserver == "synapse" {
+			if cfg.Homeserver == "synapse" && !cfg.APIOnly {
 				dbLogin := login
 				db, _ = deploy.ReadDBSize(ctx, &cfg, &dbLogin)
 			}

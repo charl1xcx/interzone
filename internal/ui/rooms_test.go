@@ -255,3 +255,49 @@ func TestNoticesBulkAndReports(t *testing.T) {
 		t.Error("d on another server's sender")
 	}
 }
+
+// A server added by its admin API gets only what the API can do: no
+// setup, and Manage with Users, Rooms, Federations and Reports.
+func TestAPIOnlyServer(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	a.jump(a.index("Servers"))
+	ss := a.cur().(*serversScreen)
+	ss.update(runes("a"))
+	if !ss.remote || ss.form.get("token") == nil {
+		t.Fatal("a didn't open the form")
+	}
+	ss.form.get("name").input.SetValue("work")
+	cmd := ss.addRemote(remoteMsg{name: "work", base: "https://matrix.work.example", token: "t",
+		r: &deploy.Remote{Domain: "work.example", Homeserver: "synapse", Admin: true}})
+	if cmd == nil {
+		t.Fatalf("not added: %s", ss.err)
+	}
+	a.Update(cmd())
+	if !a.cfg.APIOnly || a.cfg.Domain != "work.example" || a.cur().name() != "Manage" {
+		t.Fatalf("switched to %+v on %s", a.cfg.APIOnly, a.cur().name())
+	}
+	a.sideOpen[sideManage] = true
+	for _, sec := range a.menu() {
+		if sec.sec == sideSetup {
+			t.Error("Setup is offered")
+		}
+		if sec.sec != sideManage {
+			continue
+		}
+		var got []string
+		for _, it := range sec.items {
+			got = append(got, strings.TrimPrefix(it.id, "side:manage:"))
+		}
+		if strings.Join(got, ",") != "Manage,Users,Rooms,Federations,Reports" {
+			t.Errorf("Manage lists %v", got)
+		}
+	}
+	for _, act := range a.screens[a.index("Manage")].(*manageScreen).actions() {
+		if !apiOnlyScreens[actionScreens[act.id]] {
+			t.Errorf("Manage offers %s", act.id)
+		}
+	}
+	if err := ss.addRemote(remoteMsg{name: "x", r: &deploy.Remote{Domain: "y", Homeserver: "synapse"}}); err != nil || ss.err == "" {
+		t.Error("a non-admin's token was taken")
+	}
+}

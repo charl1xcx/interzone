@@ -9,7 +9,6 @@ import (
 	"github.com/charmbracelet/lipgloss"
 
 	"interzone/internal/config"
-	"interzone/internal/deploy"
 )
 
 // ── Go to ──────────────────────────────────────────────────────────
@@ -43,7 +42,7 @@ func (a *App) gotoEntries() []gotoEntry {
 		}
 	}
 	for _, m := range manageMenu {
-		if ((m.screen == "Users" || m.screen == "Rooms") && !deploy.HasAdminAPI(a.cfg) && !deploy.RoomAdmin(a.cfg) || m.screen == "Federations" && !deploy.HasAdminAPI(a.cfg) || (m.screen == "Live" || m.screen == "Media" || m.screen == "Reports") && a.cfg.Homeserver != "synapse") || m.screen == "Tokens" && !a.cfg.UsesMAS() {
+		if manageHidden(a.cfg, m.screen) {
 			continue
 		}
 		es = append(es, gotoEntry{label: "Manage › " + m.label, id: "side:manage:" + m.screen})

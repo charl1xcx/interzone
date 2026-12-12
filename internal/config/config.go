@@ -88,6 +88,11 @@ type Config struct {
 	// APIToken is an admin's access token, pasted in Users, for reaching
 	// the homeserver's admin API over HTTPS instead of through SSH.
 	APIToken string `json:",omitempty"`
+	// APIOnly marks a server interzone doesn't deploy: it's managed only
+	// through its admin API (or admin room) at APIBase, with APIToken, and
+	// never over SSH.
+	APIOnly bool   `json:",omitempty"`
+	APIBase string `json:",omitempty"`
 	// CloseRegistration turns off the open registration Conduit, Continuwuity
 	// and Tuwunel need for creating the first account.
 	CloseRegistration bool

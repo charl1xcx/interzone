@@ -133,7 +133,7 @@ func New(cfg *config.Config, loaded bool) *App {
 		newHostScreen(),    // and this
 	}
 	a.deployBack = a.index("Review")
-	if cfg.Installed() {
+	if cfg.Installed() || cfg.APIOnly {
 		a.step = a.index("Manage") // esc still leads to Welcome
 	}
 	a.openSection(a.section())
@@ -603,7 +603,7 @@ func (a *App) switchServer(m switchServerMsg) tea.Cmd {
 	switch {
 	case m.fresh:
 		target = a.index("Server")
-	case a.cfg.Installed():
+	case a.cfg.Installed() || a.cfg.APIOnly:
 		target = a.index("Manage")
 	}
 	a.step = target

@@ -216,6 +216,14 @@ The short list is in the [README](../README.md).
   deploy, for the server's architecture (once it's installed), with the
   ones your enabled services need listed apart from the rest. `m` on
   Welcome opens it.
+- **Servers set up some other way:** `a` on Servers adds a homeserver
+  interzone didn't deploy, by its address and a server admin's access
+  token. interzone asks it who the token is and what it runs (Synapse,
+  Tuwunel, Continuwuity or Conduit; you pick when it can't tell), then
+  manages its users, rooms, federation and reports through its admin API,
+  or its admin room on Continuwuity and Conduit. It never logs into that
+  machine or deploys anything, so Setup and everything needing SSH (media,
+  the live map, the database, backups, updates) are left out.
 - **Test:** another section of the menu tests any Matrix servers, yours
   or not: type one or more names (or user IDs, or URLs) and each is
   looked at from this computer as other servers and apps see it:

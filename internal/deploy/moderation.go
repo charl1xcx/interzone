@@ -94,7 +94,8 @@ func RedactUserIn(ctx context.Context, c *config.Config, login *AdminLogin, user
 const NoticesVar = "matrix_synapse_server_notices_enabled"
 
 // NoticesOn is whether Synapse sends server notices.
-func NoticesOn(c *config.Config) bool { return c.Overrides[NoticesVar] == "true" }
+// A server interzone doesn't deploy is asked: its config can't be changed from here.
+func NoticesOn(c *config.Config) bool { return c.APIOnly || c.Overrides[NoticesVar] == "true" }
 
 // SendNotice sends text to each user as a server notice: a message from
 // the server, in a room of its own they can't leave or answer in.
@@ -109,7 +110,10 @@ func SendNotice(ctx context.Context, c *config.Config, login *AdminLogin, users 
 	}
 	_, err := adminCall(ctx, c, login, map[string]any{"op": "calls", "calls": calls})
 	if err != nil && strings.Contains(err.Error(), "not enabled") {
-		return fmt.Errorf("server notices are off: turn them on with n, then Update")
+		if c.APIOnly {
+			return fmt.Errorf("server notices are off there: set server_notices in its homeserver.yaml")
+		}
+		return fmt.Errorf("server notices are off: turn them on with m, then Update")
 	}
 	return err
 }
@@ -183,6 +187,9 @@ type DBTable struct {
 
 // ReadDBSize asks the database itself, over SSH (Synapse only).
 func ReadDBSize(ctx context.Context, c *config.Config, login *AdminLogin) (*DBSize, error) {
+	if c.APIOnly {
+		return nil, fmt.Errorf("the database's size needs SSH")
+	}
 	out, e, err := adminOverSSH(ctx, c, login, map[string]any{"op": "db", "parts": []string{"db_size"}}, false)
 	if err != nil {
 		return nil, err

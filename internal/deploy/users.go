@@ -470,10 +470,13 @@ func adminCall(ctx context.Context, c *config.Config, login *AdminLogin, req map
 	if !HasAdminAPI(c) {
 		return nil, fmt.Errorf("user admin needs Synapse's admin API")
 	}
+	if c.APIOnly && c.APIToken == "" {
+		return nil, fmt.Errorf("paste an admin's access token: k on Users")
+	}
 	if c.Homeserver != "synapse" && (c.APIToken == "" || !AdminAPIOpen(c)) {
 		return nil, fmt.Errorf("%s's admin API is reached over HTTPS: press k on Users to serve it and paste an admin's token", hsName(c.Homeserver))
 	}
-	mas := UsesMAS(c)
+	mas := UsesMAS(c) && !c.APIOnly
 	if mas && login.Token == "" {
 		if err := masSession(ctx, c, login); err != nil {
 			return nil, err
@@ -506,6 +509,9 @@ func adminRun(ctx context.Context, c *config.Config, login *AdminLogin, req map[
 	if out, e, err, ok := adminOverAPI(ctx, c, login, req); ok {
 		return out, e, err
 	}
+	if c.APIOnly {
+		return nil, adminError{}, fmt.Errorf("that needs SSH to the server, and interzone only reaches this one through its admin API")
+	}
 	return adminOverSSH(ctx, c, login, req, mas)
 }
 
@@ -529,7 +535,7 @@ func AdminAPIVar(c *config.Config) string {
 // AdminAPIOpen is whether the homeserver's admin API answers on its
 // public hostname: turned on in Users, or by an admin web app.
 func AdminAPIOpen(c *config.Config) bool {
-	return HasAdminAPI(c) && (c.Overrides[AdminAPIVar(c)] == "true" || c.Components["ketesa"] || c.Components["element-admin"])
+	return HasAdminAPI(c) && (c.APIOnly || c.Overrides[AdminAPIVar(c)] == "true" || c.Components["ketesa"] || c.Components["element-admin"])
 }
 
 // adminParts are the ops the API path does, with what each needs from
@@ -540,6 +546,9 @@ var adminParts = map[string][]string{"list": {"appservices"}, "rooms": {"room_st
 
 // adminAPIBase is where the homeserver's public admin API is.
 var adminAPIBase = func(c *config.Config) string {
+	if c.APIBase != "" {
+		return strings.TrimRight(c.APIBase, "/")
+	}
 	return map[bool]string{true: "http://", false: "https://"}[c.SSL.Mode == "none"] + c.HostName()
 }
 
@@ -566,7 +575,7 @@ func adminOverAPI(ctx context.Context, c *config.Config, login *AdminLogin, req 
 		return nil, e, nil, false
 	}
 	local := maps.Clone(req)
-	if c.Homeserver != "synapse" {
+	if c.Homeserver != "synapse" || c.APIOnly {
 		local["db"] = map[string]any{} // no Postgres of Synapse's to read: without those figures
 	} else if len(parts) > 0 {
 		out, _, err := adminOverSSH(ctx, c, login, map[string]any{"op": "db", "parts": parts}, false)
@@ -591,6 +600,8 @@ func adminOverAPI(ctx context.Context, c *config.Config, login *AdminLogin, req 
 		return nil, e, fmt.Errorf("unexpected answer from the admin API: %.200s", out), true
 	}
 	switch {
+	case e.Errcode == "IZ_UNREACHABLE" && c.APIOnly:
+		return nil, e, fmt.Errorf("%s", e.Error), true
 	case e.Errcode == "IZ_UNREACHABLE" && c.Homeserver != "synapse":
 		return nil, e, fmt.Errorf("%s (served from the next Update after turning it on with k on Users)", e.Error), true
 	case e.Errcode == "IZ_UNREACHABLE":

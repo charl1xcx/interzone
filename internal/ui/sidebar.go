@@ -88,6 +88,18 @@ func (a *App) toggleSection(sec sideSection) {
 	a.saveSideOpen()
 }
 
+// apiOnlyScreens are what a server reached by its admin API only has.
+var apiOnlyScreens = map[string]bool{"Manage": true, "Users": true, "Rooms": true, "Federations": true, "Reports": true}
+
+// manageHidden is whether Manage leaves screen out for c's server.
+func manageHidden(c *config.Config, screen string) bool {
+	return c.APIOnly && !apiOnlyScreens[screen] ||
+		(screen == "Users" || screen == "Rooms") && !deploy.HasAdminAPI(c) && !deploy.RoomAdmin(c) ||
+		screen == "Federations" && !deploy.HasAdminAPI(c) ||
+		(screen == "Live" || screen == "Media" || screen == "Reports") && c.Homeserver != "synapse" ||
+		screen == "Tokens" && !c.UsesMAS()
+}
+
 // manageMenu is the Manage section in the order Manage lists its tools.
 var manageMenu = []struct{ screen, label, icon string }{
 	{"Manage", "Overview", "⌂"},
@@ -266,7 +278,7 @@ func (a *App) menu() []menuSection {
 			cur = a.manageCurrent()
 		}
 		for _, m := range manageMenu {
-			if ((m.screen == "Users" || m.screen == "Rooms") && !deploy.HasAdminAPI(a.cfg) && !deploy.RoomAdmin(a.cfg) || m.screen == "Federations" && !deploy.HasAdminAPI(a.cfg) || (m.screen == "Live" || m.screen == "Media" || m.screen == "Reports") && a.cfg.Homeserver != "synapse") || m.screen == "Tokens" && !a.cfg.UsesMAS() {
+			if manageHidden(a.cfg, m.screen) {
 				continue
 			}
 			it := menuItem{id: "side:manage:" + m.screen, icon: sMuted.Render(m.icon), label: m.label, on: m.screen == cur}
@@ -339,6 +351,9 @@ func (a *App) menu() []menuSection {
 			it.icon = sGood.Render("✓")
 		}
 		host.items = append(host.items, it)
+	}
+	if a.cfg.APIOnly {
+		return []menuSection{manage, mirrors, test, host, servers} // nothing to set up or deploy
 	}
 	return []menuSection{setup, manage, mirrors, test, host, servers}
 }

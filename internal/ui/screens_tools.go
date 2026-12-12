@@ -537,7 +537,18 @@ type serversScreen struct {
 	reset   bool  // asking before starting from nothing
 	err     string
 	imp     *importState // taking over a server set up by hand (import.go)
+	remote  bool         // the form adds a server reached by its admin API only
+	probing bool
 }
+
+// remoteMsg is what a server added by its admin API said about itself.
+type remoteMsg struct {
+	name, base, token, hs string
+	r                     *deploy.Remote
+	err                   error
+}
+
+func (remoteMsg) owner() string { return "Servers" }
 
 func newServersScreen() *serversScreen { return &serversScreen{} }
 
@@ -563,6 +574,8 @@ func (s *serversScreen) keys() [][2]string {
 	switch {
 	case s.imp != nil:
 		return s.importKeys()
+	case s.form != nil && s.remote:
+		return [][2]string{{"tab/↑↓", "move"}, {"←→", "choose"}, {"ctrl+r", "reveal"}, {"enter", "add it"}, {"esc", "cancel"}}
 	case s.form != nil:
 		return [][2]string{{"enter", "set up this server"}, {"esc", "cancel"}}
 	case s.confirm:
@@ -570,11 +583,11 @@ func (s *serversScreen) keys() [][2]string {
 	case s.reset:
 		return [][2]string{{"R", "start fresh"}, {"esc", "cancel"}}
 	}
-	return [][2]string{{"↑↓", "select"}, {"enter", "switch to it"}, {"n", "add a server"}, {"i", "import one"}, {"x", "forget"}, {"R", "start fresh"}}
+	return [][2]string{{"↑↓", "select"}, {"enter", "switch to it"}, {"n", "add a server"}, {"i", "import one"}, {"a", "add by admin API"}, {"x", "forget"}, {"R", "start fresh"}}
 }
 
 func (s *serversScreen) enter(c *config.Config) tea.Cmd {
-	s.cfg, s.form, s.confirm, s.reset, s.err, s.imp = c, nil, false, false, "", nil
+	s.cfg, s.form, s.confirm, s.reset, s.err, s.imp, s.remote = c, nil, false, false, "", nil, false
 	s.list = config.Profiles()
 	if len(s.list) == 0 { // nothing saved yet: the answers so far are the default server
 		s.list = []config.Profile{{Name: config.DefaultProfile, Domain: c.Domain}}
@@ -595,6 +608,12 @@ func (s *serversScreen) update(msg tea.Msg) tea.Cmd {
 	if s.imp != nil {
 		return s.importUpdate(msg)
 	}
+	if m, ok := msg.(remoteMsg); ok {
+		return s.addRemote(m)
+	}
+	if _, ok := msg.(formDoneMsg); ok && s.form != nil && s.remote {
+		return s.probeRemote()
+	}
 	if _, ok := msg.(formDoneMsg); ok && s.form != nil {
 		return s.create()
 	}
@@ -604,7 +623,10 @@ func (s *serversScreen) update(msg tea.Msg) tea.Cmd {
 	}
 	if s.form != nil {
 		if k.String() == "esc" {
-			s.form = nil
+			s.form, s.remote = nil, false
+			return nil
+		}
+		if s.probing {
 			return nil
 		}
 		return s.form.Update(msg)
@@ -660,6 +682,16 @@ func (s *serversScreen) update(msg tea.Msg) tea.Cmd {
 		s.form = newForm(f)
 	case "i":
 		s.startImport()
+	case "a":
+		name := textField("name", "A short name for it", "", "work, friends", "Lowercase letters, digits, dots and dashes.")
+		name.required = true
+		base := textField("base", "Homeserver address", "https://", "https://matrix.example.org", "Where apps reach it: the client API's base URL.")
+		base.required = true
+		tok := secretField("token", "Admin access token", "", "A server admin's token: sign in with them in Element and copy it from Settings › Help & About › Access token; don't sign that session out. On Continuwuity and Conduit, an account in the admin room.")
+		tok.required = true
+		hs := choiceField("hs", "Homeserver", []string{"", "synapse", "tuwunel", "continuwuity", "conduit"},
+			[]string{"find out", "Synapse", "Tuwunel", "Continuwuity", "Conduit"}, "", "What it runs; interzone asks it when left to find out.")
+		s.form, s.remote, s.err = newForm(name, base, tok, hs), true, ""
 	case "x":
 		p := s.list[s.cursor]
 		switch {
@@ -674,6 +706,63 @@ func (s *serversScreen) update(msg tea.Msg) tea.Cmd {
 		s.cursor = cursorKey(k.String(), s.cursor, len(s.list))
 	}
 	return nil
+}
+
+// probeRemote asks the server in the form who the token is and what it runs.
+func (s *serversScreen) probeRemote() tea.Cmd {
+	name := strings.ToLower(strings.TrimSpace(s.form.value("name")))
+	if err := config.ValidProfileName(name); err != nil {
+		s.err = err.Error()
+		return nil
+	}
+	if _, err := os.Stat(config.ProfilePath(name)); err == nil || name == config.DefaultProfile {
+		s.err = "there is already a server called " + name
+		return nil
+	}
+	base := strings.TrimRight(strings.TrimSpace(s.form.value("base")), "/")
+	if !strings.HasPrefix(base, "https://") && !strings.HasPrefix(base, "http://") {
+		base = "https://" + strings.TrimPrefix(base, "https://")
+	}
+	tok, hs := strings.TrimSpace(s.form.value("token")), s.form.value("hs")
+	s.probing, s.err = true, ""
+	return func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		r, err := deploy.ProbeRemote(ctx, base, tok, false)
+		return remoteMsg{name, base, tok, hs, r, err}
+	}
+}
+
+// addRemote saves a server reached by its admin API only, and switches to it.
+func (s *serversScreen) addRemote(m remoteMsg) tea.Cmd {
+	s.probing = false
+	if m.err != nil {
+		s.err = m.err.Error()
+		return nil
+	}
+	hs := m.hs
+	if hs == "" {
+		hs = m.r.Homeserver
+	}
+	switch {
+	case hs == "":
+		s.err = "couldn't tell what it runs (" + strings.TrimSpace(m.r.Software+" ") + "): choose it under Homeserver"
+		return nil
+	case !m.r.Admin:
+		s.err = "that token's account isn't a server admin there"
+		return nil
+	}
+	c := config.NewProfile(m.name, s.cfg)
+	c.Domain, c.Homeserver = m.r.Domain, hs
+	c.APIOnly, c.APIBase, c.APIToken = true, m.base, m.token
+	if err := c.SaveFile(config.ProfilePath(m.name)); err != nil {
+		s.err = err.Error()
+		return nil
+	}
+	s.form, s.remote = nil, false
+	return func() tea.Msg {
+		return switchServerMsg{name: m.name, cfg: c, note: "✓ " + m.r.Domain + " added: Manage has what its admin API can do"}
+	}
 }
 
 func (s *serversScreen) create() tea.Cmd {
@@ -701,6 +790,12 @@ func (s *serversScreen) view(w, h int) string {
 	}
 	if s.form != nil {
 		out := s.form.View(w, h-2)
+		if s.remote {
+			out = sMuted.Width(min(w, maxFormWidth)).Render("A server interzone didn't set up, however it was installed: interzone manages its users, rooms, federation and reports through its admin API with an admin's token, and never logs into it or deploys anything.") + "\n\n" + s.form.View(w, h-6)
+		}
+		if s.probing {
+			out += "\n\n" + sMuted.Render("asking it…")
+		}
 		if s.err != "" {
 			out += "\n\n" + sBad.Render("✗ "+s.err)
 		}

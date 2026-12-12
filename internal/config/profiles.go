@@ -129,7 +129,10 @@ func Profiles() []Profile {
 			return
 		}
 		p := Profile{Name: name, Domain: c.Domain, Host: "this machine"}
-		if c.Target.Mode == "ssh" {
+		switch {
+		case c.APIOnly:
+			p.Host = "admin API at " + c.APIBase
+		case c.Target.Mode == "ssh":
 			p.Host = c.Target.User + "@" + c.Target.Host
 		}
 		out = append(out, p)
