@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/charmbracelet/bubbles/spinner"
+	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
@@ -60,6 +61,9 @@ type roomsScreen struct {
 	sortBy  int
 	db      *deploy.DBSize
 
+	search    textinput.Model // /: rooms whose name, alias or ID has this
+	searching bool
+
 	busy bool
 	gen  int
 	err  error
@@ -67,13 +71,22 @@ type roomsScreen struct {
 	spin spinner.Model
 }
 
-func newRoomsScreen() *roomsScreen { return &roomsScreen{spin: newSpinner()} }
+func newRoomsScreen() *roomsScreen {
+	in := textinput.New()
+	in.Prompt = "/ "
+	in.PromptStyle = sAccent
+	in.Placeholder = "name, #alias or !id…"
+	in.PlaceholderStyle = sFaint
+	return &roomsScreen{spin: newSpinner(), search: in}
+}
 
-func (s *roomsScreen) tool()                {}
-func (s *roomsScreen) name() string         { return "Rooms" }
-func (s *roomsScreen) title() string        { return "Rooms on " + s.cfg.Domain }
-func (s *roomsScreen) typing() bool         { return s.form != nil && s.form.typing() }
-func (s *roomsScreen) handlesEsc() bool     { return s.form != nil || s.confirm != "" }
+func (s *roomsScreen) tool()         {}
+func (s *roomsScreen) name() string  { return "Rooms" }
+func (s *roomsScreen) title() string { return "Rooms on " + s.cfg.Domain }
+func (s *roomsScreen) typing() bool  { return s.searching || s.form != nil && s.form.typing() }
+func (s *roomsScreen) handlesEsc() bool {
+	return s.form != nil || s.confirm != "" || s.searching || s.search.Value() != ""
+}
 func (s *roomsScreen) leave(*config.Config) {}
 func (s *roomsScreen) setCompact(on bool)   { s.narrow = on }
 func (s *roomsScreen) activeForm() *form    { return s.form }
@@ -88,8 +101,10 @@ func (s *roomsScreen) keys() [][2]string {
 		return [][2]string{{"enter", "delete history"}, {"esc", "cancel"}}
 	case s.confirm != "":
 		return [][2]string{{"enter", "do it"}, {"esc", "cancel"}}
+	case s.searching:
+		return [][2]string{{"enter", "done"}, {"esc", "clear"}}
 	}
-	keys := [][2]string{{"↑↓", "select"}}
+	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}}
 	if r, ok := s.current(); ok {
 		keys = append(keys, [2]string{"b", map[bool]string{true: "unblock", false: "block"}[r.Blocked]},
 			[2]string{"h", "delete old history"}, [2]string{"x", "delete room"})
@@ -98,7 +113,11 @@ func (s *roomsScreen) keys() [][2]string {
 	if len(s.abandoned()) > 0 {
 		keys = append(keys, [2]string{"X", "delete rooms none of yours are in"})
 	}
-	return append(keys, [2]string{"o", "sort"}, [2]string{"r", "reload"})
+	keys = append(keys, [2]string{"o", "sort"}, [2]string{"r", "reload"})
+	if s.search.Value() != "" {
+		keys = append(keys, [2]string{"esc", "clear search"})
+	}
+	return keys
 }
 
 // abandoned are the rooms none of this server's people are in, which
@@ -258,7 +277,30 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 	}
 	k, ok := msg.(tea.KeyMsg)
 	if !ok {
+		if s.searching {
+			var cmd tea.Cmd
+			s.search, cmd = s.search.Update(msg)
+			return cmd
+		}
 		return nil
+	}
+	if s.searching {
+		switch k.String() {
+		case "enter", "esc", "up", "down":
+			s.searching = false
+			s.search.Blur()
+			if k.String() == "esc" {
+				s.search.SetValue("")
+			}
+			s.cursor = 0
+			s.sortRooms("")
+			return nil
+		}
+		var cmd tea.Cmd
+		s.search, cmd = s.search.Update(msg)
+		s.cursor = 0
+		s.sortRooms("")
+		return cmd
 	}
 	if s.form != nil {
 		if k.String() == "esc" {
@@ -289,6 +331,18 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		return nil
 	}
 	s.cursor = cursorKey(k.String(), s.cursor, len(s.list))
+	switch k.String() {
+	case "esc":
+		r, _ := s.current()
+		s.search.SetValue("")
+		s.sortRooms(r.ID)
+		return nil
+	case "/":
+		if s.loaded {
+			s.searching = true
+			return s.search.Focus()
+		}
+	}
 	if s.busy || !deploy.HasAdminAPI(s.cfg) && !deploy.RoomAdmin(s.cfg) {
 		return nil
 	}
@@ -357,11 +411,11 @@ func (s *roomsScreen) sortRooms(keep string) {
 		}
 		return a.Bytes() > b.Bytes()
 	})
-	s.list = s.all
-	if s.care {
-		now := time.Now()
-		s.list = slices.DeleteFunc(slices.Clone(s.all), func(r deploy.Room) bool { return len(r.Problems(now)) == 0 })
-	}
+	now, q := time.Now(), strings.ToLower(strings.TrimSpace(s.search.Value()))
+	s.list = slices.DeleteFunc(slices.Clone(s.all), func(r deploy.Room) bool {
+		return s.care && len(r.Problems(now)) == 0 ||
+			q != "" && !strings.Contains(strings.ToLower(r.Name+" "+r.Alias+" "+r.ID), q)
+	})
 	s.cursor = min(s.cursor, max(0, len(s.list)-1))
 	for i, r := range s.list {
 		if r.ID == keep {
@@ -402,7 +456,12 @@ func (s *roomsScreen) view(w, h int) string {
 	if !s.loaded {
 		return foot
 	}
-	top := sMuted.Render(plural(len(s.list), "room"))
+	search := mark("key:/", keyChip("/")+sMuted.Render(" search"))
+	if s.searching || s.search.Value() != "" {
+		s.search.Width = max(8, min(30, w/3))
+		search = s.search.View()
+	}
+	top := search + "   " + sMuted.Render(plural(len(s.list), "room"))
 	var total int64
 	for _, r := range s.list {
 		total += r.Bytes()
@@ -433,6 +492,8 @@ func (s *roomsScreen) view(w, h int) string {
 	listH := max(3, h-lipgloss.Height(top)-lipgloss.Height(foot)-4)
 	var body string
 	switch {
+	case len(s.list) == 0 && s.search.Value() != "":
+		body = sMuted.Render("No room matches " + strings.TrimSpace(s.search.Value()) + ".")
 	case len(s.list) == 0 && s.care:
 		body = sGood.Render("✓ No room needs care.")
 	case len(s.list) == 0:

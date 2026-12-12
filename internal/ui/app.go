@@ -367,6 +367,7 @@ func (a *App) back() tea.Cmd {
 }
 
 func (a *App) View() (out string) {
+	defer func() { out = visualRTL(out) }()
 	if plain {
 		defer func() { out = plainText.Replace(out) }()
 	}

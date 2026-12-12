@@ -301,3 +301,25 @@ func TestAPIOnlyServer(t *testing.T) {
 		t.Error("a non-admin's token was taken")
 	}
 }
+
+func TestRoomsSearch(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	all := len(rs.list)
+	rs.update(runes("/"))
+	for _, r := range "hq" {
+		rs.update(runes(string(r)))
+	}
+	if !rs.typing() || len(rs.list) != 1 || rs.list[0].Name != "Matrix HQ" {
+		t.Fatalf("searching hq: %d rooms", len(rs.list))
+	}
+	rs.update(tea.KeyMsg{Type: tea.KeyEnter})
+	if rs.typing() || len(rs.list) != 1 || !strings.Contains(rs.view(100, 30), "/ hq") {
+		t.Errorf("enter: %v %d", rs.typing(), len(rs.list))
+	}
+	rs.update(tea.KeyMsg{Type: tea.KeyEsc})
+	if len(rs.list) != all || rs.search.Value() != "" {
+		t.Errorf("esc left %d of %d", len(rs.list), all)
+	}
+}

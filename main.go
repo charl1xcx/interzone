@@ -105,6 +105,12 @@ func main() {
 		ui.SetTheme(*theme)
 	}
 	p := tea.NewProgram(app, opts...)
+	if os.Getenv("INTERZONE_BIDI") != "terminal" {
+		// interzone orders right-to-left text itself: terminals that would
+		// again (VTE's implicit mode) are asked not to, and back after.
+		fmt.Print("\x1b[8l")
+		defer fmt.Print("\x1b[8h")
+	}
 	if _, err := p.Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "interzone:", err)
 		os.Exit(1)

@@ -3,29 +3,29 @@
 │ ▸ Setup                ││                                                                                            │
 │                        ││   Rooms on example.org                                                                     │
 │ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││   5 rooms · 2.6 GB on disk    o  by size    f  2 need care    X  delete 1 abandoned        │
-│   @ Users              ││   Database 18.0 GB · state_groups_state 11.0 GB · event_json 3.0 GB · events 1.0 GB        │
-│ ▌ # Rooms              ││   Mostly room state: Manage › C compresses it, then V gives the space back.                │
-│   ⇄ Federations        ││                                                                                            │
-│   ◉ Live map           ││   ▌ !  Matrix HQ                  2.3 GB  ╭────────────────────────────────────────────╮   │
-│   ▧ Media              ││     #  Lounge                     334 MB  │ !  Matrix HQ                               │   │
-│   ⚐ Reports            ││     #  Book club                  4.0 MB  │    #matrix:matrix.org                      │   │
-│   ▦ Dashboard          ││     ⊘  free crypto             3 members  │                                            │   │
-│   ◎ Seen from outside  ││     !  Old bridge portal      40 members  │ Members    9120  2 from here               │   │
-│   ↻ What's new         ││                                           │ Size       2.3 GB on disk                  │   │
-│   ◷ Backups            ││                                           │ History    2.2 GB in the database          │   │
-│   ⚑ Alerts             ││                                           │ Created    0000-00-00                      │   │
-│   ↺ Restore            ││                                           │ Active     0000-00-00                      │   │
-│   ↶ Roll back          ││                                           │ Media      6.0 MB in 31 files              │   │
-│   ✎ Fine-tune          ││                                           │            public                          │   │
-│   ⚒ Maintenance        ││                                           │ ID         !Hw2:matrix.org                 │   │
-│   ⇢ Move server        ││                                           │                                            │   │
-│   ▤ Servers            ││                                           │ ! a big history in the database            │   │
-│                        ││                                           │   h deletes old history                    │   │
-│ ▸ Mirrors              ││                                           │                                            │   │
-│                        ││                                           │  b  block    h  old history    x  delete   │   │
-│ ▸ Test                 ││                                           ╰────────────────────────────────────────────╯   │
-│                        ││                                                                                            │
+│   ⌂ Overview           ││    /  search   5 rooms · 2.6 GB on disk    o  by size    f  2 need care    X  delete 1     │
+│   @ Users              ││   abandoned                                                                                │
+│ ▌ # Rooms              ││   Database 18.0 GB · state_groups_state 11.0 GB · event_json 3.0 GB · events 1.0 GB        │
+│   ⇄ Federations        ││   Mostly room state: Manage › C compresses it, then V gives the space back.                │
+│   ◉ Live map           ││                                                                                            │
+│   ▧ Media              ││   ▌ !  Matrix HQ                  2.3 GB  ╭────────────────────────────────────────────╮   │
+│   ⚐ Reports            ││     #  Lounge                     334 MB  │ !  Matrix HQ                               │   │
+│   ▦ Dashboard          ││     #  Book club                  4.0 MB  │    #matrix:matrix.org                      │   │
+│   ◎ Seen from outside  ││     ⊘  free crypto             3 members  │                                            │   │
+│   ↻ What's new         ││     !  Old bridge portal      40 members  │ Members    9120  2 from here               │   │
+│   ◷ Backups            ││                                           │ Size       2.3 GB on disk                  │   │
+│   ⚑ Alerts             ││                                           │ History    2.2 GB in the database          │   │
+│   ↺ Restore            ││                                           │ Created    0000-00-00                      │   │
+│   ↶ Roll back          ││                                           │ Active     0000-00-00                      │   │
+│   ✎ Fine-tune          ││                                           │ Media      6.0 MB in 31 files              │   │
+│   ⚒ Maintenance        ││                                           │            public                          │   │
+│   ⇢ Move server        ││                                           │ ID         !Hw2:matrix.org                 │   │
+│   ▤ Servers            ││                                           │                                            │   │
+│                        ││                                           │ ! a big history in the database            │   │
+│ ▸ Mirrors              ││                                           │   h deletes old history                    │   │
+│                        ││                                           │                                            │   │
+│ ▸ Test                 ││                                           │  b  block    h  old history    x  delete   │   │
+│                        ││                                           ╰────────────────────────────────────────────╯   │
 │ ▸ Host                 ││                                                                                            │
 │                        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
@@ -33,4 +33,4 @@
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- b block · h delete old history · x delete room · f needing care · X delete rooms none of yours are in · ? all keys     
+ / search · b block · h delete old history · x delete room · f needing care · ? all keys                                

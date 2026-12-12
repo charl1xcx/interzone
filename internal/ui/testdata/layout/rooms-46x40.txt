@@ -1,7 +1,7 @@
  ◢◤ ◆ Manage › Rooms                          
  Rooms on example.org                         
                                               
- 5 rooms · 2.6 GB on disk    o  by size    f  
+  /  search   5 rooms · 2.6 GB on disk    o   
  Database 18.0 GB · state_groups_state 11.0 G 
  Mostly room state: Manage › C compresses it… 
                                               

@@ -216,6 +216,11 @@ The short list is in the [README](../README.md).
   deploy, for the server's architecture (once it's installed), with the
   ones your enabled services need listed apart from the rest. `m` on
   Welcome opens it.
+- **Right-to-left text:** Persian, Arabic and Hebrew names, rooms and
+  messages are shown in reading order, with Arabic letters joined, on
+  terminals that only draw left to right (most do). Terminals that order
+  it themselves are asked not to; if one still does, run with
+  `INTERZONE_BIDI=terminal`.
 - **Servers set up some other way:** `a` on Servers adds a homeserver
   interzone didn't deploy, by its address and a server admin's access
   token. interzone asks it who the token is and what it runs (Synapse,
@@ -336,7 +341,8 @@ The short list is in the [README](../README.md).
     listing accounts (it leaves deactivated ones out) and rooms, creating
     accounts and deactivating them. It can't set passwords, make admins,
     sign people out or ban rooms from there.
-  - **Rooms** (Synapse): every room the server knows of, biggest first,
+  - **Rooms** (Synapse): every room the server knows of, biggest first
+    (`/` searches their names, aliases and IDs),
     with its members (and how many are from this server), size, alias,
     creator, when it was created, and all it takes on the server's disk:
     its history (its share of the database, each table with rooms in it
