@@ -47,3 +47,28 @@ func TestDashboardPanels(t *testing.T) {
 		t.Error("a click on the focused panel didn't zoom it")
 	}
 }
+
+// A new reading springs the meter there over a few frames, then frames
+// stop.
+func TestDashboardSprings(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	openDashboard(a)
+	ds := a.cur().(*dashboardScreen)
+	defer func(f int) { animFrame = f }(animFrame)
+	animFrame = 1
+	ds.bars = [4]springBar{}
+	ds.aim()
+	want := ds.cpuFrac()
+	var seen []float64
+	for range 60 {
+		animFrame++
+		a.frame() // moves every meter one frame
+		seen = append(seen, ds.bars[0].pos)
+		if !ds.animating() {
+			break
+		}
+	}
+	if len(seen) < 3 || seen[0] >= want || seen[len(seen)-1] < want-0.01 || ds.animating() {
+		t.Errorf("want %.2f, moved %v, still animating %v", want, seen, ds.animating())
+	}
+}

@@ -72,6 +72,7 @@ type dashboardScreen struct {
 	follow bool // scroll the focused panel into view next draw
 	drawn  []int
 	at     map[int][2]int // a panel's first line and height
+	bars   [4]springBar   // the meters' springs (dashsprings.go)
 }
 
 func newDashboardScreen() *dashboardScreen { return &dashboardScreen{spin: newSpinner()} }
@@ -94,6 +95,7 @@ func (s *dashboardScreen) enter(c *config.Config) tea.Cmd {
 		s.server, s.st, s.err, s.loading, s.scroll, s.certsAt = srv, nil, nil, false, 0, time.Time{}
 		if st, _, ok := loadCache[deploy.ServerStatus]("status"); ok {
 			s.st = &st // shown while the fresh one loads
+			s.aim()
 		}
 	}
 	return s.refresh()
@@ -143,6 +145,7 @@ func (s *dashboardScreen) update(msg tea.Msg) tea.Cmd {
 				m.st.Certs, m.st.History = s.st.Certs, s.st.History
 			}
 			s.st = m.st
+			s.aim()
 			saveCache("status", *m.st)
 		}
 		return s.next()
@@ -394,6 +397,15 @@ func (s *dashboardScreen) rootDisk() (deploy.Disk, float64) {
 	return d, max(0, frac)
 }
 
+// containerFrac is the share of containers running and healthy.
+func (s *dashboardScreen) containerFrac() float64 {
+	running, _, unhealthy, _ := s.counts()
+	if len(s.st.Containers) == 0 {
+		return 0
+	}
+	return float64(running-unhealthy) / float64(len(s.st.Containers))
+}
+
 func (s *dashboardScreen) counts() (running, stopped, unhealthy, restarted int) {
 	for _, c := range s.st.Containers {
 		switch {
@@ -443,10 +455,7 @@ func (s *dashboardScreen) tiles() []func(w, h int) string {
 	d, df := s.rootDisk()
 	running, stopped, unhealthy, _ := s.counts()
 	total := len(st.Containers)
-	cf := 0.0
-	if total > 0 {
-		cf = float64(running-unhealthy) / float64(total)
-	}
+	cf := s.containerFrac()
 	cnote, cstyle, cborder := "all running", sGood, cFaint
 	switch {
 	case stopped > 0 && unhealthy > 0:
@@ -459,10 +468,10 @@ func (s *dashboardScreen) tiles() []func(w, h int) string {
 		cnote = "none yet"
 	}
 	return []func(w, h int) string{
-		tile("CPU", pct(cpu), fmt.Sprintf("load %.2f on %d cores", st.Load[0], st.CPUs), cpu, usageStyle(cpu), s.border(pCPU, usageColor(cpu))),
-		tile("Memory", pct(mem), deploy.HumanSize(st.MemTotal-st.MemAvail)+" of "+deploy.HumanSize(st.MemTotal), mem, usageStyle(mem), s.border(pMem, usageColor(mem))),
-		tile("Disk "+d.Mount, pct(df), deploy.HumanSize(d.Avail)+" free", df, usageStyle(df), s.border(pDisk, usageColor(df))),
-		tile("Containers", fmt.Sprintf("%d/%d", running, total), cnote, cf, cstyle, s.border(pCtr, cborder)),
+		tile("CPU", pct(cpu), fmt.Sprintf("load %.2f on %d cores", st.Load[0], st.CPUs), s.eased(0, cpu), usageStyle(cpu), s.border(pCPU, usageColor(cpu))),
+		tile("Memory", pct(mem), deploy.HumanSize(st.MemTotal-st.MemAvail)+" of "+deploy.HumanSize(st.MemTotal), s.eased(1, mem), usageStyle(mem), s.border(pMem, usageColor(mem))),
+		tile("Disk "+d.Mount, pct(df), deploy.HumanSize(d.Avail)+" free", s.eased(2, df), usageStyle(df), s.border(pDisk, usageColor(df))),
+		tile("Containers", fmt.Sprintf("%d/%d", running, total), cnote, s.eased(3, cf), cstyle, s.border(pCtr, cborder)),
 	}
 }
 
