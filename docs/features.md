@@ -3,7 +3,9 @@
 The short list is in the [README](../README.md).
 
 - **Any homeserver:** Synapse, Continuwuity, Tuwunel, Conduit or Dendrite.
-  Synapse-only components are greyed out for the others. Conduit,
+  Synapse-only components are greyed out for the others, and Element Call
+  and Matrix RTC for all but Synapse and Tuwunel (their JWT service needs
+  homeserver features the others lack). Conduit,
   Continuwuity and Tuwunel federate over 443, so port 8448 stays closed.
   Continuwuity and Tuwunel have their own OAuth login and sign-up page,
   which apps like Element X use.

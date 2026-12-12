@@ -148,7 +148,7 @@ func (c *Config) ApplyPreset(p catalog.Preset) {
 	c.Homeserver = p.Homeserver
 	c.Components = map[string]bool{}
 	for _, comp := range catalog.Components {
-		if slices.Contains(p.Components, comp.ID) && (!comp.SynapseOnly || p.Homeserver == "synapse") {
+		if slices.Contains(p.Components, comp.ID) && comp.Supports(p.Homeserver) {
 			c.Components[comp.ID] = true
 		}
 	}
@@ -161,7 +161,7 @@ func (c *Config) ApplyPreset(p catalog.Preset) {
 func (c *Config) Stack() catalog.Preset {
 	p := catalog.Preset{Homeserver: c.Homeserver}
 	for _, comp := range catalog.Components {
-		if c.Components[comp.ID] && (!comp.SynapseOnly || c.Homeserver == "synapse") {
+		if c.Components[comp.ID] && comp.Supports(c.Homeserver) {
 			p.Components = append(p.Components, comp.ID)
 		}
 	}

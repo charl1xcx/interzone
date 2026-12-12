@@ -21,8 +21,8 @@ func TestPresets(t *testing.T) {
 			switch {
 			case !ok:
 				t.Errorf("%s: no component %q", p.ID, id)
-			case c.SynapseOnly && p.Homeserver != "synapse":
-				t.Errorf("%s: %s needs Synapse", p.ID, id)
+			case !c.Supports(p.Homeserver):
+				t.Errorf("%s: %s doesn't work with %s", p.ID, id, p.Homeserver)
 			case c.Status != "":
 				t.Errorf("%s: %s is %s", p.ID, id, c.Status)
 			}

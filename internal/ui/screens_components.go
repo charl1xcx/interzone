@@ -101,7 +101,7 @@ func (s *componentsScreen) items() []catalog.Component {
 }
 
 func (s *componentsScreen) available(c catalog.Component) bool {
-	return !c.SynapseOnly || s.cfg.Homeserver == "synapse"
+	return c.Supports(s.cfg.Homeserver)
 }
 
 // toggles reports whether c can be ticked or unticked now.
@@ -319,7 +319,11 @@ func (s *componentsScreen) row(c catalog.Component, i int, cur bool, w int) stri
 	if !s.available(c) {
 		box = sFaint.Render("⊘")
 		style = sFaint
-		tags = append(tags, tagChip("Synapse only", cMuted))
+		var only []string
+		for _, h := range c.Homeservers {
+			only = append(only, homeserverName(h))
+		}
+		tags = append(tags, tagChip(strings.Join(only, " or ")+" only", cMuted))
 	}
 	locked := s.available(c) && s.cfg.Locked(c.ID) != ""
 	if locked {

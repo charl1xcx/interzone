@@ -291,7 +291,7 @@ func (c *Config) UsesMAS() bool {
 
 // Enabled reports whether a component is active for the chosen homeserver.
 func (c *Config) Enabled(comp catalog.Component) bool {
-	if comp.SynapseOnly && c.Homeserver != "synapse" {
+	if !comp.Supports(c.Homeserver) {
 		return false
 	}
 	return c.Components[comp.ID]

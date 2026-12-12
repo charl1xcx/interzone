@@ -3,7 +3,10 @@
 // with the vars.yml variables each one needs.
 package catalog
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // Kind controls how a field is edited in the UI and rendered into vars.yml.
 type Kind int
@@ -44,9 +47,10 @@ type Component struct {
 	// Suggested components are pointed out on the Components step.
 	Suggested bool
 	// Extra variables written verbatim when the component is enabled.
-	Extra       map[string]string
-	Fields      []Field
-	SynapseOnly bool
+	Extra  map[string]string
+	Fields []Field
+	// Homeservers, when set, are the only homeservers it works with.
+	Homeservers []string
 	Status      string // "", "unmaintained" or "deprecated"
 	Doc         string
 	// Subdomain is the DNS label the component needs ("" if it lives on matrix.<domain>).
@@ -54,6 +58,16 @@ type Component struct {
 	// Host is the variable holding its hostname, when that isn't the
 	// enable variable's <prefix>_hostname.
 	Host string
+}
+
+var (
+	synapseOnly    = []string{"synapse"}
+	rtcHomeservers = []string{"synapse", "tuwunel"}
+)
+
+// Supports reports whether the component works with homeserver hs.
+func (c Component) Supports(hs string) bool {
+	return len(c.Homeservers) == 0 || slices.Contains(c.Homeservers, hs)
 }
 
 // HostVar is the variable that sets the component's address, or "" when
@@ -133,7 +147,7 @@ var Components = []Component{
 			{Var: "matrix_synapse_database_database", Label: "Database name", Kind: Text, Default: "synapse"},
 		}},
 	{ID: "telemetry", Name: "Report anonymous usage stats", Category: "Core services", EnableVar: "matrix_synapse_report_stats",
-		Description: "Send anonymous statistics to matrix.org (needs internet).", Doc: "configuring-playbook-telemetry.md", SynapseOnly: true},
+		Description: "Send anonymous statistics to matrix.org (needs internet).", Doc: "configuring-playbook-telemetry.md", Homeservers: synapseOnly},
 
 	// ── Clients ────────────────────────────────────────────────────
 	{ID: "element", Name: "Element Web", Category: "Clients", EnableVar: "matrix_client_element_enabled", DefaultOn: true, Subdomain: "element",
@@ -152,21 +166,21 @@ var Components = []Component{
 		Description: "A feature-rich Matrix web client.", Doc: "configuring-playbook-client-commet.md"},
 
 	// ── Authentication ─────────────────────────────────────────────
-	{ID: "mas", Name: "Matrix Authentication Service", Category: "Authentication", EnableVar: "matrix_authentication_service_enabled", SynapseOnly: true,
+	{ID: "mas", Name: "Matrix Authentication Service", Category: "Authentication", EnableVar: "matrix_authentication_service_enabled", Homeservers: synapseOnly,
 		Description: "OAuth 2.0/OIDC logins, which Element X needs. On by default with Synapse; untick it to keep Synapse's own logins.", Doc: "configuring-playbook-matrix-authentication-service.md"},
 	{ID: "double-puppet", Name: "Appservice Double Puppet", Category: "Authentication", EnableVar: "matrix_appservice_double_puppet_enabled",
 		Description: "Lets bridges show your messages sent from other apps as coming from you.", Doc: "configuring-playbook-appservice-double-puppet.md"},
-	{ID: "ketesa", Name: "Ketesa admin panel", Category: "Authentication", EnableVar: "matrix_ketesa_enabled", SynapseOnly: true,
+	{ID: "ketesa", Name: "Ketesa admin panel", Category: "Authentication", EnableVar: "matrix_ketesa_enabled", Homeservers: synapseOnly,
 		Description: "Web UI for managing users, rooms and media (synapse-admin successor).", Doc: "configuring-playbook-ketesa.md"},
 	{ID: "element-admin", Name: "Element Admin", Category: "Authentication", EnableVar: "matrix_element_admin_enabled",
 		Description: "Element's admin web app. Works best together with MAS.", Doc: "configuring-playbook-element-admin.md", Subdomain: "admin.element"},
-	{ID: "rest-auth", Name: "REST auth password provider", Category: "Authentication", EnableVar: "matrix_synapse_ext_password_provider_rest_auth_enabled", SynapseOnly: true,
+	{ID: "rest-auth", Name: "REST auth password provider", Category: "Authentication", EnableVar: "matrix_synapse_ext_password_provider_rest_auth_enabled", Homeservers: synapseOnly,
 		Description: "Authenticate users against your own REST endpoint.", Doc: "configuring-playbook-rest-auth.md",
 		Fields: []Field{{Var: "matrix_synapse_ext_password_provider_rest_auth_endpoint", Label: "Endpoint URL", Kind: Text, Required: true}}},
-	{ID: "shared-secret-auth", Name: "Shared Secret Auth", Category: "Authentication", EnableVar: "matrix_synapse_ext_password_provider_shared_secret_auth_enabled", SynapseOnly: true,
+	{ID: "shared-secret-auth", Name: "Shared Secret Auth", Category: "Authentication", EnableVar: "matrix_synapse_ext_password_provider_shared_secret_auth_enabled", Homeservers: synapseOnly,
 		Description: "Log in as any user with a shared secret (used by bots and integrations).", Doc: "configuring-playbook-shared-secret-auth.md",
 		Fields: []Field{{Var: "matrix_synapse_ext_password_provider_shared_secret_auth_shared_secret", Label: "Shared secret", Kind: Secret, Required: true}}},
-	{ID: "ldap-auth", Name: "LDAP auth password provider", Category: "Authentication", EnableVar: "matrix_synapse_ext_password_provider_ldap_enabled", SynapseOnly: true,
+	{ID: "ldap-auth", Name: "LDAP auth password provider", Category: "Authentication", EnableVar: "matrix_synapse_ext_password_provider_ldap_enabled", Homeservers: synapseOnly,
 		Description: "Log in with accounts from an LDAP directory.", Doc: "configuring-playbook-ldap-auth.md",
 		Fields: []Field{
 			{Var: "matrix_synapse_ext_password_provider_ldap_uri", Label: "LDAP URIs", Kind: List, Required: true, Help: "e.g. ldap://ldap.example.com:389"},
@@ -178,7 +192,7 @@ var Components = []Component{
 			{Var: "matrix_synapse_ext_password_provider_ldap_bind_dn", Label: "Bind DN", Kind: Text},
 			{Var: "matrix_synapse_ext_password_provider_ldap_bind_password", Label: "Bind password", Kind: Text},
 		}},
-	{ID: "simple-antispam", Name: "Synapse Simple Antispam", Category: "Authentication", EnableVar: "matrix_synapse_ext_spam_checker_synapse_simple_antispam_enabled", SynapseOnly: true,
+	{ID: "simple-antispam", Name: "Synapse Simple Antispam", Category: "Authentication", EnableVar: "matrix_synapse_ext_spam_checker_synapse_simple_antispam_enabled", Homeservers: synapseOnly,
 		Description: "Block invites from specific homeservers.", Doc: "configuring-playbook-synapse-simple-antispam.md",
 		Fields: []Field{{Var: "matrix_synapse_ext_spam_checker_synapse_simple_antispam_config_blocked_homeservers", Label: "Blocked homeservers", Kind: List, Required: true}}},
 	{ID: "uvs", Name: "User Verification Service", Category: "Authentication", EnableVar: "matrix_user_verification_service_enabled",
@@ -192,7 +206,7 @@ var Components = []Component{
 	{ID: "media-repo", Name: "matrix-media-repo", Category: "File storage", EnableVar: "matrix_media_repo_enabled",
 		Description: "Advanced media repository with deduplication and multiple backends.", Doc: "configuring-playbook-matrix-media-repo.md",
 		Fields: []Field{{Var: "matrix_media_repo_datastore_file_id", Label: "Datastore ID", Kind: Secret}}},
-	{ID: "s3-provider", Name: "S3 storage provider", Category: "File storage", EnableVar: "matrix_synapse_ext_synapse_s3_storage_provider_enabled", SynapseOnly: true,
+	{ID: "s3-provider", Name: "S3 storage provider", Category: "File storage", EnableVar: "matrix_synapse_ext_synapse_s3_storage_provider_enabled", Homeservers: synapseOnly,
 		Description: "Offload Synapse media to S3-compatible object storage.", Doc: "configuring-playbook-synapse-s3-storage-provider.md",
 		Fields: []Field{
 			{Var: "matrix_synapse_ext_synapse_s3_storage_provider_config_bucket", Label: "Bucket", Kind: Text, Required: true},
@@ -201,7 +215,7 @@ var Components = []Component{
 			{Var: "matrix_synapse_ext_synapse_s3_storage_provider_config_access_key_id", Label: "Access key ID", Kind: Text, Required: true},
 			{Var: "matrix_synapse_ext_synapse_s3_storage_provider_config_secret_access_key", Label: "Secret access key", Kind: Text, Required: true},
 		}},
-	{ID: "goofys", Name: "S3 via Goofys", Category: "File storage", EnableVar: "matrix_s3_media_store_enabled", SynapseOnly: true,
+	{ID: "goofys", Name: "S3 via Goofys", Category: "File storage", EnableVar: "matrix_s3_media_store_enabled", Homeservers: synapseOnly,
 		Description: "Mount an S3 bucket as Synapse's media store.", Doc: "configuring-playbook-s3-goofys.md",
 		Fields: []Field{
 			{Var: "matrix_s3_media_store_bucket_name", Label: "Bucket", Kind: Text, Required: true},
@@ -343,9 +357,9 @@ var Components = []Component{
 			{Var: "matrix_alertmanager_receiver_config_matrix_access_token", Label: "Bot access token", Kind: Text, Required: true},
 			{Var: "matrix_alertmanager_receiver_config_matrix_room_mapping", Label: "Room mapping", Kind: YAML, Required: true, Default: "alerts: \"!roomid:{{ matrix_domain }}\""},
 		}},
-	{ID: "usage-exporter", Name: "synapse-usage-exporter", Category: "Administration", EnableVar: "matrix_synapse_usage_exporter_enabled", SynapseOnly: true,
+	{ID: "usage-exporter", Name: "synapse-usage-exporter", Category: "Administration", EnableVar: "matrix_synapse_usage_exporter_enabled", Homeservers: synapseOnly,
 		Description: "Collect Synapse usage statistics.", Doc: "configuring-playbook-synapse-usage-exporter.md"},
-	{ID: "auto-compressor", Name: "synapse-auto-compressor", Category: "Administration", EnableVar: "matrix_synapse_auto_compressor_enabled", SynapseOnly: true,
+	{ID: "auto-compressor", Name: "synapse-auto-compressor", Category: "Administration", EnableVar: "matrix_synapse_auto_compressor_enabled", Homeservers: synapseOnly,
 		Description: "Periodically compress Synapse's state tables.", Doc: "configuring-playbook-synapse-auto-compressor.md"},
 	{ID: "cleanup", Name: "System cleanup", Category: "Administration", EnableVar: "system_cleanup_docker_timer_enabled",
 		Description: "Daily timer that removes old Docker images and logs.", Doc: "configuring-playbook-system-cleanup.md"},
@@ -358,9 +372,11 @@ var Components = []Component{
 		}},
 
 	// ── Calls & extras ─────────────────────────────────────────────
-	{ID: "element-call", Name: "Element Call", Category: "Calls & extras", EnableVar: "matrix_element_call_enabled", Subdomain: "call.element",
+	// LiveKit's JWT service (v0.11) runs as an application service using
+	// MSC4502 and MSC4512, which only Synapse and Tuwunel have.
+	{ID: "element-call", Name: "Element Call", Category: "Calls & extras", EnableVar: "matrix_element_call_enabled", Subdomain: "call.element", Homeservers: rtcHomeservers,
 		Description: "Native Matrix group video calls (includes LiveKit).", Doc: "configuring-playbook-element-call.md"},
-	{ID: "matrix-rtc", Name: "Matrix RTC stack", Category: "Calls & extras", EnableVar: "matrix_rtc_enabled",
+	{ID: "matrix-rtc", Name: "Matrix RTC stack", Category: "Calls & extras", EnableVar: "matrix_rtc_enabled", Homeservers: rtcHomeservers,
 		Description: "LiveKit + JWT service for Element X calls, without the Element Call web app.", Doc: "configuring-playbook-matrix-rtc.md"},
 	{ID: "jitsi", Name: "Jitsi Meet", Category: "Calls & extras", EnableVar: "jitsi_enabled", Subdomain: "jitsi",
 		Description: "Self-hosted video conferencing.", Doc: "configuring-playbook-jitsi.md"},
@@ -374,7 +390,7 @@ var Components = []Component{
 			Default: "com.example.myapp.android:\n  type: gcm\n  api_key: your_api_key_for_gcm"}}},
 	{ID: "ntfy", Name: "ntfy push server", Category: "Calls & extras", EnableVar: "ntfy_enabled", Subdomain: "ntfy",
 		Description: "UnifiedPush notifications without Google. Very useful when Google services are blocked.", Doc: "configuring-playbook-ntfy.md"},
-	{ID: "corporal", Name: "Matrix Corporal", Category: "Calls & extras", EnableVar: "matrix_corporal_enabled", SynapseOnly: true,
+	{ID: "corporal", Name: "Matrix Corporal", Category: "Calls & extras", EnableVar: "matrix_corporal_enabled", Homeservers: synapseOnly,
 		Description: "Manage users and rooms from a central policy (advanced).", Doc: "configuring-playbook-matrix-corporal.md",
 		Extra: map[string]string{
 			"matrix_synapse_ext_password_provider_rest_auth_enabled":  "true",

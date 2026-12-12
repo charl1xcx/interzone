@@ -368,7 +368,7 @@ func (im *Import) mapVars(c *Config, v *varsFile) error {
 	}
 
 	for _, comp := range catalog.Components {
-		if comp.SynapseOnly && c.Homeserver != "synapse" {
+		if !comp.Supports(c.Homeserver) {
 			continue
 		}
 		on := comp.DefaultOn

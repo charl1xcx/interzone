@@ -120,3 +120,17 @@ func TestSignupWithToken(t *testing.T) {
 		t.Errorf("%s left sign-up open:\n%s", catalog.Presets[0].ID, y)
 	}
 }
+
+// Element Call's JWT service needs Synapse or Tuwunel: on another
+// homeserver a ticked Element Call is left out instead of failing the deploy.
+func TestCallsHomeservers(t *testing.T) {
+	ec, _ := catalog.ByID("element-call")
+	for hs, want := range map[string]bool{"synapse": true, "tuwunel": true, "continuwuity": false, "conduit": false, "dendrite": false} {
+		c := Default()
+		c.Homeserver = hs
+		c.Components["element-call"] = true
+		if got := c.Enabled(ec); got != want {
+			t.Errorf("%s: Element Call enabled %v, want %v", hs, got, want)
+		}
+	}
+}
