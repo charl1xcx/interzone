@@ -117,7 +117,7 @@ func (s *roomsScreen) enter(c *config.Config) tea.Cmd {
 	if srv := config.Active(); srv != s.server {
 		s.server, s.all, s.list, s.loaded, s.cursor = srv, nil, nil, false, 0
 	}
-	if c.Homeserver != "synapse" {
+	if !deploy.HasAdminAPI(c) {
 		return nil
 	}
 	return s.reload()
@@ -277,7 +277,7 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		return nil
 	}
 	s.cursor = cursorKey(k.String(), s.cursor, len(s.list))
-	if s.busy || s.cfg.Homeserver != "synapse" {
+	if s.busy || !deploy.HasAdminAPI(s.cfg) {
 		return nil
 	}
 	_, ok = s.current()
@@ -366,7 +366,7 @@ func (s *roomsScreen) click(id string) (tea.Cmd, bool) {
 }
 
 func (s *roomsScreen) view(w, h int) string {
-	if s.cfg.Homeserver != "synapse" {
+	if !deploy.HasAdminAPI(s.cfg) {
 		return sMuted.Width(min(w, 70)).Render("Room admin uses Synapse's admin API, and this server runs " + homeserverName(s.cfg.Homeserver) + ".")
 	}
 	if s.form != nil {

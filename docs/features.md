@@ -314,6 +314,10 @@ The short list is in the [README](../README.md).
     hasn't (the bridges' registrations, room sizes and activity, who
     shares rooms with each server, Media's figures). When the API doesn't
     answer, SSH does it all, as before.
+    **Tuwunel** serves most of the same admin API, so Users, Rooms and
+    Federations work on it too, through the API alone once `k` has set it
+    up (without Synapse's database figures; Media and Live map need
+    Synapse).
   - **Rooms** (Synapse): every room the server knows of, biggest first,
     with its members (and how many are from this server), size, alias,
     creator, when it was created, and all it takes on the server's disk:

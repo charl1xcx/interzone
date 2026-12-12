@@ -107,3 +107,31 @@ func TestAdminScriptWithParts(t *testing.T) {
 		t.Errorf("bridge %q, alice %+v, rooms %d: %s", bridge, alice, l.Rooms, out)
 	}
 }
+
+// Tuwunel serves Synapse's admin API but has no SSH path: without the
+// API set up it says how, and the database's parts are simply missing.
+func TestAdminOverAPITuwunel(t *testing.T) {
+	if _, err := exec.LookPath("python3"); err != nil {
+		t.Skip("python3 isn't installed")
+	}
+	t.Setenv("no_proxy", "127.0.0.1")
+	c := &config.Config{Homeserver: "tuwunel", Overrides: map[string]string{}}
+	if _, err := adminCall(context.Background(), c, &AdminLogin{}, map[string]any{"op": "rooms"}); err == nil || !strings.Contains(err.Error(), "press k on Users") {
+		t.Errorf("not set up: %v", err)
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, `{"rooms": [{"room_id": "!a:x", "name": "A"}], "total_rooms": 1}`)
+	}))
+	old := adminAPIBase
+	adminAPIBase = func(*config.Config) string { return srv.URL }
+	defer func() { adminAPIBase = old }()
+	c.Overrides[AdminAPIVar(c)], c.APIToken = "true", "tok"
+	out, err := adminCall(context.Background(), c, &AdminLogin{}, map[string]any{"op": "rooms"})
+	if err != nil || !strings.Contains(string(out), `"room_id": "!a:x"`) {
+		t.Fatalf("rooms: %v %s", err, out)
+	}
+	srv.Close()
+	if _, err := adminCall(context.Background(), c, &AdminLogin{}, map[string]any{"op": "rooms"}); err == nil || !strings.Contains(err.Error(), "doesn't answer") {
+		t.Errorf("unreachable: %v", err)
+	}
+}

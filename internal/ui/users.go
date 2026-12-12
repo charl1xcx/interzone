@@ -143,7 +143,7 @@ func (s *usersScreen) keys() [][2]string {
 	if s.search.Value() != "" {
 		keys = append(keys, [2]string{"esc", "clear search"})
 	}
-	if s.cfg.Homeserver == "synapse" {
+	if deploy.HasAdminAPI(s.cfg) {
 		keys = append(keys, [2]string{"k", "admin API"})
 	}
 	return append(keys, [2]string{"r", "reload"})
@@ -170,9 +170,9 @@ func (s *usersScreen) saveAPI() {
 		if s.cfg.Overrides == nil {
 			s.cfg.Overrides = map[string]string{}
 		}
-		s.cfg.Overrides[deploy.SynapseAdminAPIVar] = "true"
+		s.cfg.Overrides[deploy.AdminAPIVar(s.cfg)] = "true"
 	} else if !on {
-		delete(s.cfg.Overrides, deploy.SynapseAdminAPIVar)
+		delete(s.cfg.Overrides, deploy.AdminAPIVar(s.cfg))
 	}
 	s.cfg.APIToken = ""
 	if on {
@@ -181,10 +181,14 @@ func (s *usersScreen) saveAPI() {
 	s.mode, s.err = usersList, nil
 	s.info = "✓ Saved."
 	switch {
+	case on && !was && s.cfg.Homeserver != "synapse":
+		s.info = "✓ Saved: the admin API is served from the next Update (Manage › Update)."
 	case on && !was:
 		s.info = "✓ Saved: the admin API is served from the next Update (Manage › Update); SSH does the work until then."
 	case on && s.cfg.APIToken == "":
 		s.info = "✓ Saved, but without a token SSH still does the work."
+	case on && s.cfg.Homeserver != "synapse":
+		s.info = "✓ Saved: Users, Rooms and Federations go through the admin API."
 	case on:
 		s.info = "✓ Saved: changes go through the admin API, and the database's figures still come over SSH."
 	case !on && was && deploy.AdminAPIOpen(s.cfg):
@@ -501,7 +505,7 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 		s.searching = true
 		return s.search.Focus()
 	case "k":
-		if s.cfg.Homeserver == "synapse" {
+		if deploy.HasAdminAPI(s.cfg) {
 			s.apiForm()
 		}
 		return nil

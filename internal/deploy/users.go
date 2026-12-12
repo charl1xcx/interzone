@@ -442,8 +442,11 @@ const adminPlay = `- name: interzone admin
 `
 
 func adminCall(ctx context.Context, c *config.Config, login *AdminLogin, req map[string]any) (json.RawMessage, error) {
-	if c.Homeserver != "synapse" {
+	if !HasAdminAPI(c) {
 		return nil, fmt.Errorf("user admin needs Synapse's admin API")
+	}
+	if c.Homeserver != "synapse" && (c.APIToken == "" || !AdminAPIOpen(c)) {
+		return nil, fmt.Errorf("%s's admin API is reached over HTTPS: press k on Users to serve it and paste an admin's token", hsName(c.Homeserver))
 	}
 	mas := UsesMAS(c)
 	if mas && login.Token == "" {
@@ -484,10 +487,24 @@ func adminRun(ctx context.Context, c *config.Config, login *AdminLogin, req map[
 // SynapseAdminAPIVar exposes Synapse's admin API on its public hostname.
 const SynapseAdminAPIVar = "matrix_synapse_container_labels_public_client_synapse_admin_api_enabled"
 
+// HasAdminAPI is whether the homeserver serves Synapse's admin API:
+// Synapse, and Tuwunel, which serves most of it (no quarantine).
+func HasAdminAPI(c *config.Config) bool {
+	return c.Homeserver == "synapse" || c.Homeserver == "tuwunel"
+}
+
+// AdminAPIVar exposes the homeserver's admin API on its public hostname.
+func AdminAPIVar(c *config.Config) string {
+	if c.Homeserver == "tuwunel" {
+		return "matrix_tuwunel_container_labels_public_client_synapse_admin_api_enabled"
+	}
+	return SynapseAdminAPIVar
+}
+
 // AdminAPIOpen is whether the homeserver's admin API answers on its
 // public hostname: turned on in Users, or by an admin web app.
 func AdminAPIOpen(c *config.Config) bool {
-	return c.Homeserver == "synapse" && (c.Overrides[SynapseAdminAPIVar] == "true" || c.Components["ketesa"] || c.Components["element-admin"])
+	return HasAdminAPI(c) && (c.Overrides[AdminAPIVar(c)] == "true" || c.Components["ketesa"] || c.Components["element-admin"])
 }
 
 // adminParts are the ops the API path does, with what each needs from
@@ -524,7 +541,9 @@ func adminOverAPI(ctx context.Context, c *config.Config, login *AdminLogin, req 
 		return nil, e, nil, false
 	}
 	local := maps.Clone(req)
-	if len(parts) > 0 {
+	if c.Homeserver != "synapse" {
+		local["db"] = map[string]any{} // no Postgres of Synapse's to read: without those figures
+	} else if len(parts) > 0 {
 		out, _, err := adminOverSSH(ctx, c, login, map[string]any{"op": "db", "parts": parts}, false)
 		if err != nil {
 			return nil, e, err, true
@@ -547,6 +566,8 @@ func adminOverAPI(ctx context.Context, c *config.Config, login *AdminLogin, req 
 		return nil, e, fmt.Errorf("unexpected answer from the admin API: %.200s", out), true
 	}
 	switch {
+	case e.Errcode == "IZ_UNREACHABLE" && c.Homeserver != "synapse":
+		return nil, e, fmt.Errorf("%s (served from the next Update after turning it on with k on Users)", e.Error), true
 	case e.Errcode == "IZ_UNREACHABLE":
 		apiDownMu.Lock()
 		apiDown[base] = time.Now()

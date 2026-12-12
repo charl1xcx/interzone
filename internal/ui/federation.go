@@ -114,7 +114,7 @@ func (s *fedScreen) enter(c *config.Config) tea.Cmd {
 	if srv := config.Active(); srv != s.server {
 		s.server, s.fed, s.cursor, s.country, s.software = srv, nil, 0, "", ""
 	}
-	if c.Homeserver != "synapse" {
+	if !deploy.HasAdminAPI(c) {
 		return nil
 	}
 	poll := s.live.open(c, s.server)
@@ -305,8 +305,8 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		s.cursor = 0
 		return cmd
 	}
-	if s.cfg.Homeserver != "synapse" || s.fed == nil {
-		if k.String() == "r" && !s.busy && s.cfg.Homeserver == "synapse" {
+	if !deploy.HasAdminAPI(s.cfg) || s.fed == nil {
+		if k.String() == "r" && !s.busy && deploy.HasAdminAPI(s.cfg) {
 			return s.reload()
 		}
 		return nil
@@ -360,7 +360,7 @@ func (s *fedScreen) click(id string) (tea.Cmd, bool) {
 func (s *fedScreen) view(w, h int) string { return s.live.around(w, h, s.body) }
 
 func (s *fedScreen) body(w, h int) string {
-	if s.cfg.Homeserver != "synapse" {
+	if !deploy.HasAdminAPI(s.cfg) {
 		return sMuted.Width(min(w, 70)).Render("The list of servers comes from Synapse's admin API, and this server runs " + homeserverName(s.cfg.Homeserver) + ".")
 	}
 	foot := s.footer()
