@@ -12,22 +12,22 @@
 │ ▌ ⇄ Federations        ││                                ⠈⢢Persian Gulf⠙⣻⠹⠿⣧⣥⡾⠭⠤⠤⡀ ⢣                                 │
 │   ◉ Live map           ││   ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users             │
 │   ◎ Seen from outside  ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
-│  ▾ Insights            ││                                                                                            │
-│   ▦ Dashboard          ││   7 servers of 7    /  search                                                              │
-│   ∿ Trends             ││    s  status any   c  country any                                                          │
-│   ☷ Audit log         ││    v  software any   o  by users   g  map                                                  │
-│  ▾ Safety              ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
-│   ◷ Backups            ││                                                                                            │
-│   ↺ Restore            ││   name                     users   rooms  req/min  software            where  15 min       │
-│   ↶ Roll back          ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ⚑ Alerts             ││   ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁     │
-│  ▾ Server              ││                                                                                            │
-│   ↻ What's new         ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
-│   ▧ Media              ││   │ ●  matrix.example.de                                                               │   │
-│   ✎ Fine-tune          ││   │ Sending   works                                                                    │   │
-│   ⚒ Maintenance        ││   │ Shares    12 rooms, 340 users of theirs                                            │   │
-│   ⇢ Move server        ││   │ Runs      Synapse 1.142.0                                                          │   │
-│   ▤ Servers            ││   │ To us     40 requests a minute                                                     │   │
+│   ⇋ Reachability       ││                                                                                            │
+│  ▾ Insights            ││   7 servers of 7    /  search                                                              │
+│   ▦ Dashboard          ││    s  status any   c  country any                                                          │
+│   ∿ Trends             ││    v  software any   o  by users   g  map                                                  │
+│   ☷ Audit log         ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
+│  ▾ Safety              ││                                                                                            │
+│   ◷ Backups            ││   name                     users   rooms  req/min  software            where  15 min       │
+│   ↺ Restore            ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ↶ Roll back          ││   ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁     │
+│   ⚑ Alerts             ││                                                                                            │
+│  ▾ Server              ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
+│   ↻ What's new         ││   │ ●  matrix.example.de                                                               │   │
+│   ▧ Media              ││   │ Sending   works                                                                    │   │
+│   ✎ Fine-tune          ││   │ Shares    12 rooms, 340 users of theirs                                            │   │
+│   ⚒ Maintenance        ││   │ Runs      Synapse 1.142.0                                                          │   │
+│   ⇢ Move server        ││   │ To us     40 requests a minute                                                     │   │
 │   ▼ more               ││   │ Last hour ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁                                           │   │
 │ ◫ auto (wide)  ctrl+l  ││   │ Address   5.9.10.1  DE                                                             │   │
 │ ◐ interzone  ctrl+y    ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │

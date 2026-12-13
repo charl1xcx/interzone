@@ -12,22 +12,22 @@
 │   ⇄ Federations        ││   name                       last seen    ╭────────────────────────────────────────────╮   │
 │   ◉ Live map           ││   ──────────────────────────────────────  │ ⇄  Telegram  bridge                        │   │
 │   ◎ Seen from outside  ││   ●  Alice Liddell  admin    2h ago       │                                            │   │
-│  ▾ Insights            ││   ●  Bob                     3d ago       │ Accounts   3  1 active this month          │   │
-│   ▦ Dashboard          ││   ●  Carol                   45d ago      │ Bot        @telegrambot:example.org        │   │
-│   ∿ Trends             ││   ○  eve                     never        │ Media      4.0 MB                          │   │
-│   ☷ Audit log         ││   ⊘  dave                    gone         │                                            │   │
-│  ▾ Safety              ││   ▾ ⇄  Telegram  3 accounts               │ Puppets stand in for people on the other n │   │
-│   ◷ Backups            ││      ●  Telegram bri…  bot   1h ago       │ the bridge creates and manages them.       │   │
-│   ↺ Restore            ││      ○  Nikolai (Telegram)   never        ╰────────────────────────────────────────────╯   │
-│   ↶ Roll back          ││      ○  Pavel (Telegram)     never                                                         │
-│   ⚑ Alerts             ││   ▸ ⇄  WhatsApp  1 account                                                                 │
+│   ⇋ Reachability       ││   ●  Bob                     3d ago       │ Accounts   3  1 active this month          │   │
+│  ▾ Insights            ││   ●  Carol                   45d ago      │ Bot        @telegrambot:example.org        │   │
+│   ▦ Dashboard          ││   ○  eve                     never        │ Media      4.0 MB                          │   │
+│   ∿ Trends             ││   ⊘  dave                    gone         │                                            │   │
+│   ☷ Audit log         ││   ▾ ⇄  Telegram  3 accounts               │ Puppets stand in for people on the other n │   │
+│  ▾ Safety              ││      ●  Telegram bri…  bot   1h ago       │ the bridge creates and manages them.       │   │
+│   ◷ Backups            ││      ○  Nikolai (Telegram)   never        ╰────────────────────────────────────────────╯   │
+│   ↺ Restore            ││      ○  Pavel (Telegram)     never                                                         │
+│   ↶ Roll back          ││   ▸ ⇄  WhatsApp  1 account                                                                 │
+│   ⚑ Alerts             ││                                                                                            │
 │  ▾ Server              ││                                                                                            │
 │   ↻ What's new         ││                                                                                            │
 │   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
-│   ▤ Servers            ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

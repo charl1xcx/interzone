@@ -12,12 +12,13 @@
 │   ⇄ Federations        ││                                                                                            │
 │   ◉ Live map           ││   Report ─────────────────────────────────────────────────────────────────                 │
 │   ◎ Seen from outside  ││   Room      Lounge  !kQx:example.org                                                       │
-│  ▾ Insights            ││   Sent by   @spammer:example.org                                                           │
-│   ▦ Dashboard          ││   Reported  @bob:example.org  2h ago                                                       │
-│   ∿ Trends             ││   Reason    spam links                                                                     │
-│   ☷ Audit log         ││   Message                                                                                  │
-│  ▾ Safety              ││     Free crypto for everyone who clicks https://example.com/claim before                   │
-│   ◷ Backups            ││     midnight!                                                                              │
+│   ⇋ Reachability       ││   Sent by   @spammer:example.org                                                           │
+│  ▾ Insights            ││   Reported  @bob:example.org  2h ago                                                       │
+│   ▦ Dashboard          ││   Reason    spam links                                                                     │
+│   ∿ Trends             ││   Message                                                                                  │
+│   ☷ Audit log         ││     Free crypto for everyone who clicks https://example.com/claim before                   │
+│  ▾ Safety              ││     midnight!                                                                              │
+│   ◷ Backups            ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
 │   ⚑ Alerts             ││                                                                                            │
@@ -27,7 +28,6 @@
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
-│   ▤ Servers            ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

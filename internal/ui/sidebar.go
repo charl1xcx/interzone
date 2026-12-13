@@ -145,6 +145,7 @@ var manageMenu = []struct{ screen, label, icon, group string }{
 	{"Federations", "Federations", "⇄", "network"},
 	{"Live", "Live map", "◉", "network"},
 	{"Outside", "Seen from outside", "◎", "network"},
+	{"Reach", "Reachability", "⇋", "network"},
 	{"Dashboard", "Dashboard", "▦", "insights"},
 	{"Trends", "Trends", "∿", "insights"},
 	{"Audit", "Audit log", "☷", "insights"},

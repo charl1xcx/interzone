@@ -1,13 +1,13 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│   @ Users              ││   Restore a database backup                                                                │
-│   # Rooms              ││                                                                                            │
-│   ⚐ Reports            ││   ~/.local/share/interzone/backups                                                         │
-│  ▾ Network             ││                                                                                            │
-│   ⇄ Federations        ││   made                                                size  file                           │
-│   ◉ Live map           ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ◎ Seen from outside  ││   0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz              │
+│   # Rooms              ││   Restore a database backup                                                                │
+│   ⚐ Reports            ││                                                                                            │
+│  ▾ Network             ││   ~/.local/share/interzone/backups                                                         │
+│   ⇄ Federations        ││                                                                                            │
+│   ◉ Live map           ││   made                                                size  file                           │
+│   ◎ Seen from outside  ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ⇋ Reachability       ││   0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz              │
 │  ▾ Insights            ││   0000-00-00 00:00                                398.0 MB  0000-00-00.sql.gz              │
 │   ▦ Dashboard          ││                                                                                            │
 │   ∿ Trends             ││                                                                                            │

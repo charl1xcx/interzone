@@ -12,18 +12,19 @@
 │   ⇄ Federations        ││   name                               last seen  joined         media  rooms  devices    ╭──────────────────────────────────────────────────────────╮   │
 │   ◉ Live map           ││   ────────────────────────────────────────────────────────────────────────────────────  │ ●  Alice Liddell   admin                                 │   │
 │   ◎ Seen from outside  ││   ●  Alice Liddell  admin            2h ago     0000-00-00    380 MB     27        3    │    @alice:example.org                                    │   │
-│  ▾ Insights            ││   ●  Bob                             3d ago     0000-00-00   12.0 MB     11        1    │                                                          │   │
-│   ▦ Dashboard          ││   ●  Carol                           45d ago    0000-00-00         –      4        1    │ Last seen  2h ago  0000-00-00 00:00                      │   │
-│   ∿ Trends             ││   ○  eve                             never      0000-00-00         –      0        0    │ Joined     0000-00-00  1y ago                            │   │
-│   ☷ Audit log         ││   ⊘  dave                            gone       0000-00-00         –      0        0    │ Sessions   3 devices                                     │   │
-│  ▾ Safety              ││   ▸ ⇄  Telegram  3 accounts                                                             │ Rooms      27                                            │   │
-│   ◷ Backups            ││   ▸ ⇄  WhatsApp  1 account                                                              │ Media      380 MB  142 files                             │   │
-│   ↺ Restore            ││                                                                                         │ Email      alice@example.org                             │   │
-│   ↶ Roll back          ││                                                                                         │ Picture    set                                           │   │
-│   ⚑ Alerts             ││                                                                                         │                                                          │   │
-│  ▾ Server              ││                                                                                         │  p  new password    a  remove admin                      │   │
-│   ↻ What's new         ││                                                                                         │  s  sign out everywhere    d  deactivate                 │   │
-│   ▧ Media              ││                                                                                         ╰──────────────────────────────────────────────────────────╯   │
+│   ⇋ Reachability       ││   ●  Bob                             3d ago     0000-00-00   12.0 MB     11        1    │                                                          │   │
+│  ▾ Insights            ││   ●  Carol                           45d ago    0000-00-00         –      4        1    │ Last seen  2h ago  0000-00-00 00:00                      │   │
+│   ▦ Dashboard          ││   ○  eve                             never      0000-00-00         –      0        0    │ Joined     0000-00-00  1y ago                            │   │
+│   ∿ Trends             ││   ⊘  dave                            gone       0000-00-00         –      0        0    │ Sessions   3 devices                                     │   │
+│   ☷ Audit log         ││   ▸ ⇄  Telegram  3 accounts                                                             │ Rooms      27                                            │   │
+│  ▾ Safety              ││   ▸ ⇄  WhatsApp  1 account                                                              │ Media      380 MB  142 files                             │   │
+│   ◷ Backups            ││                                                                                         │ Email      alice@example.org                             │   │
+│   ↺ Restore            ││                                                                                         │ Picture    set                                           │   │
+│   ↶ Roll back          ││                                                                                         │                                                          │   │
+│   ⚑ Alerts             ││                                                                                         │  p  new password    a  remove admin                      │   │
+│  ▾ Server              ││                                                                                         │  s  sign out everywhere    d  deactivate                 │   │
+│   ↻ What's new         ││                                                                                         ╰──────────────────────────────────────────────────────────╯   │
+│   ▧ Media              ││                                                                                                                                                        │
 │   ✎ Fine-tune          ││                                                                                                                                                        │
 │   ⚒ Maintenance        ││                                                                                                                                                        │
 │   ⇢ Move server        ││                                                                                                                                                        │
@@ -33,7 +34,6 @@
 │                        ││                                                                                                                                                        │
 │ ▾ Servers              ││                                                                                                                                                        │
 │   ● example.org        ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
 │                        ││                                                                                                                                                        │
 │                        ││                                                                                                                                                        │
 │                        ││                                                                                                                                                        │

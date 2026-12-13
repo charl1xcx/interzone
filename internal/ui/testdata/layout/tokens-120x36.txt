@@ -13,9 +13,10 @@
 │   ⇄ Federations        ││   ⊘  old-link                   2 used    │ Last used  3h ago                          │   │
 │   ◉ Live map           ││                                           │ Made       0000-00-00  40d ago             │   │
 │   ◎ Seen from outside  ││                                           │ Expires    never                           │   │
-│  ▾ Insights            ││                                           │                                            │   │
-│   ▦ Dashboard          ││                                           │  x  revoke    n  new token                 │   │
-│   ∿ Trends             ││                                           ╰────────────────────────────────────────────╯   │
+│   ⇋ Reachability       ││                                           │                                            │   │
+│  ▾ Insights            ││                                           │  x  revoke    n  new token                 │   │
+│   ▦ Dashboard          ││                                           ╰────────────────────────────────────────────╯   │
+│   ∿ Trends             ││                                                                                            │
 │   ☷ Audit log         ││                                                                                            │
 │  ▾ Safety              ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │
@@ -27,7 +28,6 @@
 │   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
-│   ⇢ Move server        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

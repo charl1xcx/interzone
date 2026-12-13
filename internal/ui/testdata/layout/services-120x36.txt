@@ -12,6 +12,7 @@
 │   ⇄ Federations        ││   matrix-coturn                                                                            │
 │   ◉ Live map           ││                                                                                            │
 │   ◎ Seen from outside  ││                                                                                            │
+│   ⇋ Reachability       ││                                                                                            │
 │  ▾ Insights            ││                                                                                            │
 │   ▦ Dashboard          ││                                                                                            │
 │   ∿ Trends             ││                                                                                            │
@@ -27,7 +28,6 @@
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
-│   ▤ Servers            ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

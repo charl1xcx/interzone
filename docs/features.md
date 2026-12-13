@@ -527,6 +527,15 @@ The short list is in the [README](../README.md).
   - **Database** (Rooms, Synapse): the database's size and its biggest
     tables, over SSH; when room state is most of it, a pointer to
     compressing it and vacuuming after.
+  - **Reachability:** the other way round, what the server itself
+    reaches, checked from it over SSH: two sites inside Iran and two
+    outside, Docker Hub, GitHub, the interzone mirror and the IPFS swarm,
+    matrix.org and the three busiest servers it federates with. Each
+    shows its time or why it failed, and a strip of the last 24 hours.
+    It's checked every 5 minutes while the screen is open, and the strip
+    only covers those times, kept per server. When the world outside Iran
+    is cut off but Iran answers, it says so, and if installs don't already
+    come from in-country mirrors, points at Blackout in the setup.
   - **Seen from outside** (key `O`): the server as the internet sees it,
     from this computer, any time: DNS, ports, federation, what apps find,
     and every hostname's certificate with the days it has left (a warning

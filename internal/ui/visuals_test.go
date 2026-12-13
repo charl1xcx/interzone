@@ -699,3 +699,33 @@ func TestPunchcard(t *testing.T) {
 		t.Errorf("not on Trends:\n%s", f)
 	}
 }
+
+// Reachability lists what the server reaches, with the day's strip, and
+// when the world is cut off but Iran isn't, says so and points at the
+// mirror.
+func TestReachability(t *testing.T) {
+	a := demoApp(t, 150, 48)
+	a.jump(a.index("Reach"))
+	s := a.cur().(*reachScreen)
+	ts := deploy.ReachTargets(nil)
+	var res []deploy.ReachResult
+	for _, x := range ts {
+		ok := x.Group == deploy.ReachIran || x.Name == "interzone mirror" || x.Name == "IPFS swarm"
+		res = append(res, deploy.ReachResult{Name: x.Name, OK: ok, Ms: 40, Err: map[bool]string{false: "timed out"}[ok]})
+	}
+	a.Update(reachMsg{server: s.server, targets: ts, res: res})
+	f := ansi.Strip(a.frame())
+	for _, want := range []string{"a national cut", "Setup › network, Blackout", "Aparat", "40 ms", "timed out", "Docker Hub"} {
+		if !strings.Contains(f, want) {
+			t.Errorf("no %q:\n%s", want, f)
+		}
+	}
+	if h, _, _ := loadCache[map[string][]reachSample]("reach"); len(h["GitHub"]) != 1 || h["GitHub"][0].OK {
+		t.Errorf("history: %+v", h)
+	}
+	now := time.Now()
+	strip := ansi.Strip(reachStrip([]reachSample{{At: now.Add(-23 * time.Hour), OK: true}, {At: now, OK: false}}, 24, now))
+	if strip != "▮"+strings.Repeat("·", 22)+"▮" {
+		t.Errorf("strip %q", strip)
+	}
+}

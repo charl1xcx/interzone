@@ -142,6 +142,7 @@ func New(cfg *config.Config, loaded bool) *App {
 		newMediaScreen(),
 		newReportsScreen(),
 		newOutsideScreen(),
+		newReachScreen(),
 		newTokensScreen(),
 		newDashboardScreen(),
 		newTrendsScreen(),

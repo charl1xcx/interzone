@@ -1,13 +1,13 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│   @ Users              ││   Roll back to an earlier deploy                                                           │
-│   # Rooms              ││                                                                                            │
-│   ⚐ Reports            ││   when              commit      playbook change                homeserver   components     │
-│  ▾ Network             ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ⇄ Federations        ││   0000-00-00 00:00  4f1c2a9e0b  latest  Upgrade Synapse (v1.…  synapse               9     │
-│   ◉ Live map           ││   0000-00-00 00:00  a03d77e1c2  Merge pull request #4120 fro…  synapse               8     │
-│   ◎ Seen from outside  ││                                                                                            │
+│   # Rooms              ││   Roll back to an earlier deploy                                                           │
+│   ⚐ Reports            ││                                                                                            │
+│  ▾ Network             ││   when              commit      playbook change                homeserver   components     │
+│   ⇄ Federations        ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ◉ Live map           ││   0000-00-00 00:00  4f1c2a9e0b  latest  Upgrade Synapse (v1.…  synapse               9     │
+│   ◎ Seen from outside  ││   0000-00-00 00:00  a03d77e1c2  Merge pull request #4120 fro…  synapse               8     │
+│   ⇋ Reachability       ││                                                                                            │
 │  ▾ Insights            ││                                                                                            │
 │   ▦ Dashboard          ││                                                                                            │
 │   ∿ Trends             ││                                                                                            │

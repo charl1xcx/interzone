@@ -1,13 +1,13 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│   @ Users              ││   Fine-tune Synapse (matrix-synapse)                                                       │
-│   # Rooms              ││                                                                                            │
-│   ⚐ Reports            ││   3 settings in the matrix-synapse role  ·  1 changed                                      │
-│  ▾ Network             ││   / to filter                                                                              │
-│   ⇄ Federations        ││                                                                                            │
-│   ◉ Live map           ││   setting                                      value                                       │
-│   ◎ Seen from outside  ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   # Rooms              ││   Fine-tune Synapse (matrix-synapse)                                                       │
+│   ⚐ Reports            ││                                                                                            │
+│  ▾ Network             ││   3 settings in the matrix-synapse role  ·  1 changed                                      │
+│   ⇄ Federations        ││   / to filter                                                                              │
+│   ◉ Live map           ││                                                                                            │
+│   ◎ Seen from outside  ││   setting                                      value                                       │
+│   ⇋ Reachability       ││   ──────────────────────────────────────────────────────────────────────────────────────   │
 │  ▾ Insights            ││   ● matrix_synapse_max_upload_size_mb          200                                         │
 │   ▦ Dashboard          ││     matrix_synapse_url_preview_enabled         true                                        │
 │   ∿ Trends             ││     matrix_synapse_federation_domain_whiteli…  "{{ matrix_synapse_federation_domain_w…     │

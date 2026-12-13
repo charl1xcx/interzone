@@ -12,22 +12,22 @@
 │   ⇄ Federations        ││   ──────────────────────────────────────  │ !  Matrix HQ                               │   │
 │   ◉ Live map           ││   !  Matrix HQ          9120    2.3 GB    │    #matrix:matrix.org                      │   │
 │   ◎ Seen from outside  ││   #  Lounge              214    334 MB    │                                            │   │
-│  ▾ Insights            ││   #  Book club             7    4.0 MB    │ Members    9120  2 from here               │   │
-│   ▦ Dashboard          ││   ⊘  free crypto           3         ?    │ Size       2.3 GB on disk                  │   │
-│   ∿ Trends             ││   !  Old bridge po…       40         ?    │ History    2.2 GB in the database          │   │
-│   ☷ Audit log         ││                                           │ Created    0000-00-00                      │   │
-│  ▾ Safety              ││                                           │ Active     0000-00-00                      │   │
-│   ◷ Backups            ││                                           │ Media      6.0 MB in 31 files              │   │
-│   ↺ Restore            ││                                           │            public                          │   │
-│   ↶ Roll back          ││                                           │ ID         !Hw2:matrix.org                 │   │
-│   ⚑ Alerts             ││                                           │                                            │   │
-│  ▾ Server              ││                                           │ ! a big history in the database            │   │
-│   ↻ What's new         ││                                           │   h deletes old history                    │   │
-│   ▧ Media              ││                                           │                                            │   │
-│   ✎ Fine-tune          ││                                           │  b  block    h  old history    x  delete   │   │
-│   ⚒ Maintenance        ││                                           ╰────────────────────────────────────────────╯   │
+│   ⇋ Reachability       ││   #  Book club             7    4.0 MB    │ Members    9120  2 from here               │   │
+│  ▾ Insights            ││   ⊘  free crypto           3         ?    │ Size       2.3 GB on disk                  │   │
+│   ▦ Dashboard          ││   !  Old bridge po…       40         ?    │ History    2.2 GB in the database          │   │
+│   ∿ Trends             ││                                           │ Created    0000-00-00                      │   │
+│   ☷ Audit log         ││                                           │ Active     0000-00-00                      │   │
+│  ▾ Safety              ││                                           │ Media      6.0 MB in 31 files              │   │
+│   ◷ Backups            ││                                           │            public                          │   │
+│   ↺ Restore            ││                                           │ ID         !Hw2:matrix.org                 │   │
+│   ↶ Roll back          ││                                           │                                            │   │
+│   ⚑ Alerts             ││                                           │ ! a big history in the database            │   │
+│  ▾ Server              ││                                           │   h deletes old history                    │   │
+│   ↻ What's new         ││                                           │                                            │   │
+│   ▧ Media              ││                                           │  b  block    h  old history    x  delete   │   │
+│   ✎ Fine-tune          ││                                           ╰────────────────────────────────────────────╯   │
+│   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
-│   ▤ Servers            ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

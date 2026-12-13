@@ -1,13 +1,13 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│   @ Users              ││   Media on example.org                                                                     │
-│   # Rooms              ││                                                                                            │
-│   ⚐ Reports            ││   Uploaded here  12.0 GB in 4512 files · 5.0 GB unopened 90 days                           │
-│  ▾ Network             ││   Cached copies  31.0 GB in 90210 files · 22.0 GB unopened 90 days                         │
-│   ⇄ Federations        ││                                                                                            │
-│   ◉ Live map           ││   ▸ Uploaders (3)     Cached from (2)    p  clear cached   o  delete old uploads           │
-│   ◎ Seen from outside  ││    /  search                                                                               │
+│   # Rooms              ││   Media on example.org                                                                     │
+│   ⚐ Reports            ││                                                                                            │
+│  ▾ Network             ││   Uploaded here  12.0 GB in 4512 files · 5.0 GB unopened 90 days                           │
+│   ⇄ Federations        ││   Cached copies  31.0 GB in 90210 files · 22.0 GB unopened 90 days                         │
+│   ◉ Live map           ││                                                                                            │
+│   ◎ Seen from outside  ││   ▸ Uploaders (3)     Cached from (2)    p  clear cached   o  delete old uploads           │
+│   ⇋ Reachability       ││    /  search                                                                               │
 │  ▾ Insights            ││                                                                                            │
 │   ▦ Dashboard          ││   uploader                                                   size    files  share          │
 │   ∿ Trends             ││   ──────────────────────────────────────────────────────────────────────────────────────   │

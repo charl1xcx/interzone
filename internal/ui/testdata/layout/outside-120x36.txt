@@ -12,8 +12,9 @@
 │   ⇄ Federations        ││     !  element.example…  11 days left, until 0000-00-00 (R11): it should have been         │
 │   ◉ Live map           ││                          renewed by now                                                    │
 │ ▌ ◎ Seen from outside  ││     ✓  1 hostnames not seen blocked  (v for details)                                       │
-│  ▾ Insights            ││     !  matrix.example.…  blocked in IR: 12 of 20 tests blocked, since 0000-00-00. Change   │
-│   ▦ Dashboard          ││                          the address in Manage to give apps a new one.                     │
+│   ⇋ Reachability       ││     !  matrix.example.…  blocked in IR: 12 of 20 tests blocked, since 0000-00-00. Change   │
+│  ▾ Insights            ││                          the address in Manage to give apps a new one.                     │
+│   ▦ Dashboard          ││                                                                                            │
 │   ∿ Trends             ││                                                                                            │
 │   ☷ Audit log         ││                                                                                            │
 │  ▾ Safety              ││                                                                                            │
@@ -27,7 +28,6 @@
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
-│   ▤ Servers            ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

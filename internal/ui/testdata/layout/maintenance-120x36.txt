@@ -1,13 +1,13 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│   @ Users              ││   Maintenance                                                                              │
-│   # Rooms              ││                                                                                            │
-│   ⚐ Reports            ││   ▌  Task                                                                                  │
-│  ▾ Network             ││   ▌   ○ Services    ○ Disk space    ◉ Vacuum    ○ Upgrade    ○ Compress    ○ Tags          │
-│   ⇄ Federations        ││   ▌   ○ Uninstall                                                                          │
-│   ◉ Live map           ││   ▌  Give the disk space of deleted rows back (Postgres VACUUM). Do it after deleting      │
-│   ◎ Seen from outside  ││   ▌  a lot, e.g. after compressing Synapse's state.                                        │
+│   # Rooms              ││   Maintenance                                                                              │
+│   ⚐ Reports            ││                                                                                            │
+│  ▾ Network             ││   ▌  Task                                                                                  │
+│   ⇄ Federations        ││   ▌   ○ Services    ○ Disk space    ◉ Vacuum    ○ Upgrade    ○ Compress    ○ Tags          │
+│   ◉ Live map           ││   ▌   ○ Uninstall                                                                          │
+│   ◎ Seen from outside  ││   ▌  Give the disk space of deleted rows back (Postgres VACUUM). Do it after deleting      │
+│   ⇋ Reachability       ││   ▌  a lot, e.g. after compressing Synapse's state.                                        │
 │  ▾ Insights            ││                                                                                            │
 │   ▦ Dashboard          ││      Kind of vacuum                                                                        │
 │   ∿ Trends             ││       ◉ Complete (FULL, ANALYZE; services stop)    ○ Full (services stop)                  │

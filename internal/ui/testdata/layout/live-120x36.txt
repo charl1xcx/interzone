@@ -12,22 +12,22 @@
 │   ⇄ Federations        ││                        ⢠⠤⠒⠁         ⠈⡣⢁Ahvaz⣅ Yazd⠡⡁⠁ ⣋⣀               ⢠⠊                  │
 │ ▌ ◉ Live map           ││                        ⣀⠕            ⢩⣴⣥⣗⣹⠗⠁ ⢣⠇⠉ ⠡Kerman              ⡠⠎                   │
 │   ◎ Seen from outside  ││                     ⡰⠤⠊              ⢣  ⠈⣯⠃⠐Shiraz⠁ ⢹ ⠙Zahedan      ⢀⠴⠁                    │
-│  ▾ Insights            ││                     ⠉⢆               ⠈⢆  ⠈⠶⢧⡀⢁⢀⢯⣓⠳ ⠙⠁⠁ ⠉⠙⡆       ⢀⠎⠒⠊                      │
-│   ▦ Dashboard          ││                      ⠈⢢       Persian Gulf ⠈⠙⠛⠷⠗⡛Bandar Abbas    ⠑⡄                        │
-│   ∿ Trends             ││                        ⢣                ⠣⢺    ⢠⠔⡇⠈⠛⠛⠷⠷⠖⡿⠒⠒⠒⠒⠒⠑⢄   ⠑⡄                       │
-│   ☷ Audit log         ││   ◆ this server  ● people, where they last connected from  ⠒ requests to it  •●◉ more r…   │
-│  ▾ Safety              ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
-│   ◷ Backups            ││                                                                                            │
-│   ↺ Restore            ││   3 active of 6 this week · 154 requests a minute                                          │
-│   ↶ Roll back          ││   who's who guessed from nginx's log and the addresses Synapse saw them at                 │
-│   ⚑ Alerts             ││    n  hide names   e  access log                                                           │
-│  ▾ Server              ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
-│   ↻ What's new         ││                                                                                            │
-│   ▧ Media              ││     name                                                 req/min  where         15 min     │
-│   ✎ Fine-tune          ││   ● @sara                                                    120  Tehran        ▁▁▁▁▁▁▁▁   │
-│   ⚒ Maintenance        ││   ● @reza                                                     30  Tehran        ▁▁▁▁▁▁▁▁   │
-│   ⇢ Move server        ││   ● @tom                                                       4  DE            ▁▁▁▁▁▁▁▁   │
-│   ▤ Servers            ││   ○ @ana                                                    idle  US            ▁▁▁▁▁▁▁▁   │
+│   ⇋ Reachability       ││                     ⠉⢆               ⠈⢆  ⠈⠶⢧⡀⢁⢀⢯⣓⠳ ⠙⠁⠁ ⠉⠙⡆       ⢀⠎⠒⠊                      │
+│  ▾ Insights            ││                      ⠈⢢       Persian Gulf ⠈⠙⠛⠷⠗⡛Bandar Abbas    ⠑⡄                        │
+│   ▦ Dashboard          ││                        ⢣                ⠣⢺    ⢠⠔⡇⠈⠛⠛⠷⠷⠖⡿⠒⠒⠒⠒⠒⠑⢄   ⠑⡄                       │
+│   ∿ Trends             ││   ◆ this server  ● people, where they last connected from  ⠒ requests to it  •●◉ more r…   │
+│   ☷ Audit log         ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
+│  ▾ Safety              ││                                                                                            │
+│   ◷ Backups            ││   3 active of 6 this week · 154 requests a minute                                          │
+│   ↺ Restore            ││   who's who guessed from nginx's log and the addresses Synapse saw them at                 │
+│   ↶ Roll back          ││    n  hide names   e  access log                                                           │
+│   ⚑ Alerts             ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
+│  ▾ Server              ││                                                                                            │
+│   ↻ What's new         ││     name                                                 req/min  where         15 min     │
+│   ▧ Media              ││   ● @sara                                                    120  Tehran        ▁▁▁▁▁▁▁▁   │
+│   ✎ Fine-tune          ││   ● @reza                                                     30  Tehran        ▁▁▁▁▁▁▁▁   │
+│   ⚒ Maintenance        ││   ● @tom                                                       4  DE            ▁▁▁▁▁▁▁▁   │
+│   ⇢ Move server        ││   ○ @ana                                                    idle  US            ▁▁▁▁▁▁▁▁   │
 │   ▼ more               ││   ○ @nika                                                   idle  Tehran        ▁▁▁▁▁▁▁▁   │
 │ ◫ auto (wide)  ctrl+l  ││   ○ @telegram_42                                            idle  local netwo…  ▁▁▁▁▁▁▁▁   │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

@@ -12,22 +12,22 @@
 │   ⇄ Federations        ││   name                       last seen    ╭────────────────────────────────────────────╮   │
 │   ◉ Live map           ││   ──────────────────────────────────────  │ ●  Alice Liddell   admin                   │   │
 │   ◎ Seen from outside  ││   ●  Alice Liddell  admin    2h ago       │    @alice:example.org                      │   │
-│  ▾ Insights            ││   ●  Bob                     3d ago       │                                            │   │
-│   ▦ Dashboard          ││   ●  Carol                   45d ago      │ Last seen  2h ago  0000-00-00 00:00        │   │
-│   ∿ Trends             ││   ○  eve                     never        │ Joined     0000-00-00  1y ago              │   │
-│   ☷ Audit log         ││   ⊘  dave                    gone         │ Sessions   3 devices                       │   │
-│  ▾ Safety              ││   ▸ ⇄  Telegram  3 accounts               │ Rooms      27                              │   │
-│   ◷ Backups            ││   ▸ ⇄  WhatsApp  1 account                │ Media      380 MB  142 files               │   │
-│   ↺ Restore            ││                                           │ Email      alice@example.org               │   │
-│   ↶ Roll back          ││                                           │ Picture    set                             │   │
-│   ⚑ Alerts             ││                                           │                                            │   │
-│  ▾ Server              ││                                           │  p  new password    a  remove admin        │   │
-│   ↻ What's new         ││                                           │  s  sign out everywhere    d  deactivate   │   │
-│   ▧ Media              ││                                           ╰────────────────────────────────────────────╯   │
+│   ⇋ Reachability       ││   ●  Bob                     3d ago       │                                            │   │
+│  ▾ Insights            ││   ●  Carol                   45d ago      │ Last seen  2h ago  0000-00-00 00:00        │   │
+│   ▦ Dashboard          ││   ○  eve                     never        │ Joined     0000-00-00  1y ago              │   │
+│   ∿ Trends             ││   ⊘  dave                    gone         │ Sessions   3 devices                       │   │
+│   ☷ Audit log         ││   ▸ ⇄  Telegram  3 accounts               │ Rooms      27                              │   │
+│  ▾ Safety              ││   ▸ ⇄  WhatsApp  1 account                │ Media      380 MB  142 files               │   │
+│   ◷ Backups            ││                                           │ Email      alice@example.org               │   │
+│   ↺ Restore            ││                                           │ Picture    set                             │   │
+│   ↶ Roll back          ││                                           │                                            │   │
+│   ⚑ Alerts             ││                                           │  p  new password    a  remove admin        │   │
+│  ▾ Server              ││                                           │  s  sign out everywhere    d  deactivate   │   │
+│   ↻ What's new         ││                                           ╰────────────────────────────────────────────╯   │
+│   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
-│   ▤ Servers            ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

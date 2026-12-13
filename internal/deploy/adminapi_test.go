@@ -262,3 +262,29 @@ func TestRoomInside(t *testing.T) {
 		t.Errorf("%+v", in)
 	}
 }
+
+// The reach script counts any HTTP answer as reached, and a closed port
+// or a dead name as not.
+func TestReachScript(t *testing.T) {
+	if _, err := exec.LookPath("python3"); err != nil {
+		t.Skip("python3 isn't installed")
+	}
+	t.Setenv("no_proxy", "127.0.0.1")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusUnauthorized) }))
+	defer srv.Close()
+	closed := httptest.NewServer(nil)
+	closed.Close()
+	rs, err := CheckReach(context.Background(), config.Target{Mode: "local"}, []ReachTarget{
+		{Name: "up", URL: srv.URL + "/v2/"}, {Name: "port", URL: "tcp://" + strings.TrimPrefix(srv.URL, "http://")},
+		{Name: "closed", URL: "tcp://" + strings.TrimPrefix(closed.URL, "http://")}, {Name: "nowhere", URL: "https://nowhere.invalid/"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := ""
+	for _, r := range rs {
+		got += fmt.Sprint(r.Name, "=", r.OK, " ")
+	}
+	if got != "up=true port=true closed=false nowhere=false " {
+		t.Errorf("%s %+v", got, rs)
+	}
+}
