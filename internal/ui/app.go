@@ -192,7 +192,7 @@ func (a *App) index(name string) int {
 func (a *App) wizard() []screen { return a.screens[1:a.index("Manage")] }
 
 func (a *App) Init() tea.Cmd {
-	return tea.Batch(a.cur().enter(a.cfg), a.checkHealth(), a.animate(), tea.RequestBackgroundColor)
+	return tea.Batch(a.resume(), a.checkHealth(), a.animate(), tea.RequestBackgroundColor)
 }
 
 func (a *App) cur() screen { return a.screens[a.step] }
@@ -823,7 +823,8 @@ func (a *App) switchServer(m switchServerMsg) tea.Cmd {
 		return nil
 	}
 	from := config.Active()
-	held = nil // it was for the server being left
+	a.SavePlace() // before the switch: it's kept under the server being left
+	held = nil    // it was for the server being left
 	if err := config.SetActive(m.name); err != nil {
 		a.status = sBad.Render("couldn't switch: " + err.Error())
 		return nil

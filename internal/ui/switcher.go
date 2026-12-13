@@ -91,6 +91,11 @@ func (a *App) noteServerPlace(from, to string, c *config.Config) string {
 	a.lastScreen[from], a.serverTabs[from] = a.cur().name(), a.tabs
 	a.tabs = slices.DeleteFunc(slices.Clone(a.serverTabs[to]), func(s string) bool { return manageHidden(c, s) })
 	last := a.lastScreen[to]
+	if _, seen := a.lastScreen[to]; !seen { // not this run: as it was left before
+		if p, ok := a.placeFor(to, c); ok {
+			last, a.tabs = p.Screen, p.Tabs
+		}
+	}
 	if last == "" || last == "Servers" || !c.Installed() && !c.APIOnly || manageHidden(c, last) || !a.isTool(a.index(last)) && last != "Manage" {
 		return ""
 	}

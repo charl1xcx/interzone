@@ -110,6 +110,9 @@ How each server's screens were last set to show it (Users' sort and
 filter, Rooms' sort, picture and "needing care", Federations' sort, status
 and graph, Media's tab, Trends' growth target) comes back the next time,
 kept with that server's cached lists in interzone's config folder.
+interzone also starts where you left it: the screen you quit on, its tabs,
+its list's search and settings and the row you were on, for each server,
+on the next start and on switching back to it.
 
 Everything also works with the mouse: click a menu entry, a field, an option,
 a checkbox or a key in the bar at the bottom. A click or tap anywhere on a

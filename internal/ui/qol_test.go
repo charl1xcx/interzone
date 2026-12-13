@@ -170,3 +170,31 @@ func TestLogsShowAndFollow(t *testing.T) {
 		t.Error("still following after leaving")
 	}
 }
+
+// Quitting keeps the screen, tabs, list settings and row; the next start
+// comes back to them.
+func TestResume(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	a.cfg.APIOnly = true
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	logx.Setup()
+	defer slog.SetDefault(slog.New(slog.DiscardHandler))
+	for _, m := range []string{"one", "two", "three"} {
+		slog.Warn(m)
+	}
+	a.Update(gotoMsg("Audit"))
+	a.Update(gotoMsg("Logs"))
+	a.Update(runes("s"))
+	a.cur().(*logsScreen).cursor = 2
+	a.SavePlace()
+
+	b := New(a.cfg, true)
+	b.Init()
+	ls, ok := b.cur().(*logsScreen)
+	if !ok {
+		t.Fatalf("started on %s", b.cur().name())
+	}
+	if logSorts[ls.sortBy] != "level" || ls.cursor != 2 || !slices.Contains(b.tabs, "Audit") {
+		t.Errorf("sort %s, row %d, tabs %v", logSorts[ls.sortBy], ls.cursor, b.tabs)
+	}
+}

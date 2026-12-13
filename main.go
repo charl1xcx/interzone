@@ -120,7 +120,11 @@ func main() {
 		fmt.Print("\x1b[8l")
 		defer fmt.Print("\x1b[8h")
 	}
-	if _, err := p.Run(); err != nil {
+	m, err := p.Run()
+	if app, ok := m.(*ui.App); ok {
+		app.SavePlace()
+	}
+	if err != nil {
 		slog.Error("the app stopped", "err", err)
 		fmt.Fprintln(os.Stderr, "interzone:", err)
 		os.Exit(1)
