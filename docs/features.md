@@ -555,7 +555,10 @@ The short list is in the [README](../README.md).
     container), and `esc` shows them all again.
   - **Trends** (`T`): messages this server's people sent each day over
     the last year, as a heatmap of weeks by weekday (counted in Synapse's
-    database, encrypted ones included); the disk over the days the
+    database, encrypted ones included); **when it's busy**, the last
+    week's requests to the homeserver as a punchcard of weekdays by hour
+    (this computer's clock), with the busiest hour named, counted in
+    Synapse's logs once per visit and again on `r`; the disk over the days the
     `interzone-stats` timer noted it, with the 90% line and, while it
     grows, a line on at the last week's rate to the day it's full; and
     the updates installed from here on a timeline, a rollback (an install

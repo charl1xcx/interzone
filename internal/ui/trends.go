@@ -37,17 +37,20 @@ type trendsMsg struct {
 func (trendsMsg) owner() string { return "Trends" }
 
 type trendsScreen struct {
-	cfg    *config.Config
-	server string
-	gen    int
-	busy   bool
-	spin   spinner.Model
-	act    *deploy.Activity
-	actErr error
-	grow   int // +/-: the people the growth plan is for; 0 until set
-	st     *deploy.ServerStatus
-	stErr  error
-	top    int // first line in view
+	cfg      *config.Config
+	server   string
+	gen      int
+	busy     bool
+	spin     spinner.Model
+	act      *deploy.Activity
+	actErr   error
+	grow     int // +/-: the people the growth plan is for; 0 until set
+	st       *deploy.ServerStatus
+	stErr    error
+	top      int               // first line in view
+	punch    map[time.Time]int // the week's requests an hour
+	punchErr error
+	punching bool
 }
 
 func newTrendsScreen() *trendsScreen { return &trendsScreen{spin: newSpinner()} }
@@ -66,7 +69,7 @@ func (s *trendsScreen) keys() [][2]string {
 func (s *trendsScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
 	if srv := config.Active(); srv != s.server {
-		s.server, s.act, s.st, s.top = srv, nil, nil, 0
+		s.server, s.act, s.st, s.top, s.punch, s.punchErr = srv, nil, nil, 0, nil, nil
 		s.grow = viewPrefs()["trends.grow"] // 0: twice the people, once they're counted
 	}
 	return s.reload()
@@ -79,8 +82,12 @@ func (s *trendsScreen) reload() tea.Cmd {
 	s.busy = true
 	s.gen++
 	cfg, srv, gen := *s.cfg.Clone(), s.server, s.gen
+	var punch tea.Cmd
+	if cfg.Homeserver == "synapse" && !s.punching && s.punch == nil { // a week of logs: once, and again on r
+		s.punching, punch = true, readPunch(&cfg, srv)
+	}
 	login := deploy.AdminLogin{User: cfg.AdminUser, Password: cfg.AdminPassword, Token: cfg.AdminToken}
-	return tea.Batch(s.spin.Tick, func() tea.Msg {
+	return tea.Batch(s.spin.Tick, punch, func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 		defer cancel()
 		m := trendsMsg{server: srv, gen: gen}
@@ -117,11 +124,19 @@ func (s *trendsScreen) update(msg tea.Msg) tea.Cmd {
 			s.st = m.st
 		}
 		return nil
+	case punchMsg:
+		if m.server == s.server {
+			s.punching, s.punch, s.punchErr = false, m.hours, m.err
+		}
+		return nil
 	case spinner.TickMsg:
-		return spinning(s.busy, &s.spin, m)
+		return spinning(s.busy || s.punching, &s.spin, m)
 	case tea.KeyPressMsg:
 		switch m.String() {
 		case "r":
+			if !s.busy {
+				s.punch = nil
+			}
 			return s.reload()
 		case "up", "k":
 			s.top = max(0, s.top-1)
@@ -157,6 +172,19 @@ func (s *trendsScreen) view(w, h int) string {
 		failed(s.actErr)
 	default:
 		out = append(out, s.spin.View()+sMuted.Render(" counting them in the database…"), "")
+	}
+
+	head("When it's busy")
+	switch {
+	case s.cfg.Homeserver != "synapse":
+		out = append(out, sMuted.Render("It's read from Synapse's logs, and this server runs "+homeserverName(s.cfg.Homeserver)+"."), "")
+	case s.punch != nil:
+		out = append(out, strings.Split(punchcard(s.punch), "\n")...)
+		out = append(out, "")
+	case s.punchErr != nil:
+		failed(s.punchErr)
+	default:
+		out = append(out, s.spin.View()+sMuted.Render(" counting the week's requests in the server's logs…"), "")
 	}
 
 	head("Disk")

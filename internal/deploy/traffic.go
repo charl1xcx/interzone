@@ -245,3 +245,60 @@ func SelfAddrs(ctx context.Context, t config.Target, names ...string) []netip.Ad
 	}
 	return out
 }
+
+// punchScript counts the last week's requests per hour, by
+// historyScript's rules. Lines are "hour count".
+// shortcut: a week of journal is read each time, a minute or so on a busy
+// server; keep running counts on the server if that gets too slow.
+const punchScript = `import re, subprocess
+ex_re = re.compile(r"synapse\.access\.http\.\d+ - \d+ - INFO - \S+ - (\S+) - \d+ - \{([^}]*)\} Processed request")
+ng_re = re.compile(r'^(\S+) - \S+ \[[^\]]*\] "\S+ (\S+)[^"]*" \d+ \d+ "[^"]*" "[^"]*" "([^"]*)"')
+j = subprocess.Popen(["journalctl", "-q", "-u", "matrix-synapse*", "-o", "short-unix", "--since=-7d"], stdout=subprocess.PIPE, text=True, errors="replace")
+ex, ng = {}, {}
+for line in j.stdout:
+    stamp, _, rest = line.partition(" ")
+    try:
+        h = int(float(stamp)) // 3600 * 3600
+    except ValueError:
+        continue
+    msg = rest.partition(": ")[2]
+    m = ex_re.search(msg)
+    if m:
+        who = m.group(2).split(" ")[0]
+        if who and who != "None":
+            ex[h] = ex.get(h, 0) + 1
+        continue
+    m = ng_re.search(msg)
+    if m:
+        p = m.group(2)
+        if p.startswith("/_matrix/"):
+            ng[h] = ng.get(h, 0) + 1
+for h, n in sorted((ex or ng).items()):
+    print(h, n)
+`
+
+// ReadPunchcard counts the last week's requests to the homeserver per
+// hour, from its logs: the hours' starts and counts.
+func ReadPunchcard(ctx context.Context, t config.Target) (map[time.Time]int, error) {
+	cmd := targetCmd(ctx, t, asRoot("python3 -c "+shellQuote(punchScript)))
+	cmd.Stdin = strings.NewReader(t.BecomePass + "\n")
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		return nil, fmt.Errorf("%s", lastLine(stderr.String(), err))
+	}
+	return parsePunchcard(out), nil
+}
+
+func parsePunchcard(out []byte) map[time.Time]int {
+	hours := map[time.Time]int{}
+	for line := range strings.Lines(string(out)) {
+		var at int64
+		var n int
+		if _, err := fmt.Sscan(line, &at, &n); err == nil {
+			hours[time.Unix(at, 0)] = n
+		}
+	}
+	return hours
+}

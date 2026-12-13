@@ -679,3 +679,23 @@ func TestRoomInsideCard(t *testing.T) {
 		}
 	}
 }
+
+// Trends' punchcard puts each hour's requests in its weekday's row and
+// names the busiest hour.
+func TestPunchcard(t *testing.T) {
+	mon := time.Date(2026, 12, 7, 0, 0, 0, 0, time.Local) // a Monday
+	p := ansi.Strip(punchcard(map[time.Time]int{mon.Add(14 * time.Hour): 50, mon.Add(48*time.Hour + 9*time.Hour): 10}))
+	lines := strings.Split(p, "\n")
+	if !strings.HasPrefix(lines[1], "Mon  "+strings.Repeat("· ", 14)+"■ ") || strings.Count(lines[3], "■") != 1 {
+		t.Errorf("grid:\n%s", p)
+	}
+	if !strings.Contains(p, "60 requests since Mon 14:00; the busiest hour is Mondays at 14:00 (50)") {
+		t.Errorf("summary:\n%s", p)
+	}
+	a := demoApp(t, 140, 60)
+	a.jump(a.index("Trends"))
+	a.Update(punchMsg{server: a.cur().(*trendsScreen).server, hours: map[time.Time]int{mon: 5}})
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "When it's busy") || !strings.Contains(f, "Sun  ") {
+		t.Errorf("not on Trends:\n%s", f)
+	}
+}
