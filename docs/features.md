@@ -493,7 +493,20 @@ The short list is in the [README](../README.md).
     `interzone-stats` timer noted it, with the 90% line and, while it
     grows, a line on at the last week's rate to the day it's full; and
     the updates installed from here on a timeline, a rollback (an install
-    going back to an earlier one's playbook) marked `↶`.
+    going back to an earlier one's playbook) marked `↶`. **If you grow**
+    scales this server's own figures (messages a day over the last month,
+    the disk's growth over the last week, memory beyond what the setup
+    needs empty, and load) from its people to more (`+` and `-` step
+    through 10 to 100,000), and says what a server for that needs:
+    memory, CPUs, and disk for a year, keeping a fifth free; what's more
+    than this server has is marked.
+  - **Audit log** (`J`): every change made to the server from interzone,
+    newest first: accounts, rooms, media, reports, sign-up tokens, and
+    every install, backup, restore and other run, with when, as which
+    admin account, by which route (admin API, playbook over SSH, admin
+    room, MAS) and whether it worked. Reading isn't noted, and passwords
+    never are. It's kept on this computer, a JSON line a change in
+    `~/.local/share/interzone/audit.jsonl`; `e` saves this server's as CSV.
     The Dashboard, Users and the logs' service list open with what they
     showed last time and refresh in the background.
   - **Health in the header:** once a server is installed, a dot says

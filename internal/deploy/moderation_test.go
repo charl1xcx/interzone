@@ -74,9 +74,9 @@ func TestParseDBSize(t *testing.T) {
 }
 
 func TestParseActivity(t *testing.T) {
-	days, err := parseActivity([]byte(`{"db": {"daily": {"20798": 2, "20800": 1}}}`))
-	if err != nil || len(days) != 2 || days[time.Date(2026, 12, 11, 0, 0, 0, 0, time.UTC)] != 2 {
-		t.Fatalf("%v %v", days, err)
+	a, err := parseActivity([]byte(`{"db": {"daily": {"20798": 2, "20800": 1}, "people": {"all": 40, "active": 12}}}`))
+	if err != nil || len(a.Days) != 2 || a.Days[time.Date(2026, 12, 11, 0, 0, 0, 0, time.UTC)] != 2 || a.People != 40 || a.Active != 12 {
+		t.Fatalf("%+v %v", a, err)
 	}
 	if _, err := parseActivity([]byte(`{"db": {}}`)); err == nil {
 		t.Fatal("no daily part read as no messages")

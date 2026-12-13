@@ -130,6 +130,7 @@ func New(cfg *config.Config, loaded bool) *App {
 		newTokensScreen(),
 		newDashboardScreen(),
 		newTrendsScreen(),
+		newAuditScreen(),
 		newServersScreen(),
 		newMigrateScreen(),
 		newMirrorsScreen(), // its own sidebar section

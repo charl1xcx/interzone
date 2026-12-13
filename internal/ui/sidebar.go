@@ -89,7 +89,7 @@ func (a *App) toggleSection(sec sideSection) {
 }
 
 // apiOnlyScreens are what a server reached by its admin API only has.
-var apiOnlyScreens = map[string]bool{"Manage": true, "Users": true, "Rooms": true, "Federations": true, "Reports": true}
+var apiOnlyScreens = map[string]bool{"Manage": true, "Users": true, "Rooms": true, "Federations": true, "Reports": true, "Audit": true}
 
 // manageHidden is whether Manage leaves screen out for c's server.
 func manageHidden(c *config.Config, screen string) bool {
@@ -112,6 +112,7 @@ var manageMenu = []struct{ screen, label, icon string }{
 	{"Tokens", "Sign-up tokens", "⚿"},
 	{"Dashboard", "Dashboard", "▦"},
 	{"Trends", "Trends", "∿"},
+	{"Audit", "Audit log", "☷"},
 	{"Outside", "Seen from outside", "◎"},
 	{"Updates", "What's new", "↻"},
 	{"Backups", "Backups", "◷"},

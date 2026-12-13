@@ -12,6 +12,7 @@
 │   ⚐ Reports            ││   matrix-coturn                                                                            │
 │   ▦ Dashboard          ││                                                                                            │
 │   ∿ Trends             ││                                                                                            │
+│   ☷ Audit log         ││                                                                                            │
 │   ◎ Seen from outside  ││                                                                                            │
 │   ↻ What's new         ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │
@@ -27,7 +28,6 @@
 │                        ││                                                                                            │
 │ ▸ Test                 ││                                                                                            │
 │                        ││                                                                                            │
-│ ▸ Host                 ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

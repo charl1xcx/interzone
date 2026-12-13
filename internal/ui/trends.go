@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"image/color"
+	"math"
 	"slices"
 	"strings"
 	"time"
@@ -23,28 +24,30 @@ import (
 // installed from here, rollbacks marked.
 
 type trendsMsg struct {
-	server  string
-	gen     int
-	days    map[time.Time]int
-	daysErr error
-	st      *deploy.ServerStatus
-	stErr   error
-	token   string
+	server string
+	gen    int
+	act    *deploy.Activity
+	actErr error
+	grow   int // +/-: the people the growth plan is for; 0 until set
+	st     *deploy.ServerStatus
+	stErr  error
+	token  string
 }
 
 func (trendsMsg) owner() string { return "Trends" }
 
 type trendsScreen struct {
-	cfg     *config.Config
-	server  string
-	gen     int
-	busy    bool
-	spin    spinner.Model
-	days    map[time.Time]int
-	daysErr error
-	st      *deploy.ServerStatus
-	stErr   error
-	top     int // first line in view
+	cfg    *config.Config
+	server string
+	gen    int
+	busy   bool
+	spin   spinner.Model
+	act    *deploy.Activity
+	actErr error
+	grow   int // +/-: the people the growth plan is for; 0 until set
+	st     *deploy.ServerStatus
+	stErr  error
+	top    int // first line in view
 }
 
 func newTrendsScreen() *trendsScreen { return &trendsScreen{spin: newSpinner()} }
@@ -55,13 +58,13 @@ func (s *trendsScreen) title() string        { return "Trends on " + s.cfg.Domai
 func (s *trendsScreen) typing() bool         { return false }
 func (s *trendsScreen) leave(*config.Config) {}
 func (s *trendsScreen) keys() [][2]string {
-	return [][2]string{{"↑↓", "scroll"}, {"r", "reload"}}
+	return [][2]string{{"↑↓", "scroll"}, {"+ -", "grow to more or fewer people"}, {"r", "reload"}}
 }
 
 func (s *trendsScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
 	if srv := config.Active(); srv != s.server {
-		s.server, s.days, s.st, s.top = srv, nil, nil, 0
+		s.server, s.act, s.st, s.top, s.grow = srv, nil, nil, 0, 0
 	}
 	return s.reload()
 }
@@ -84,7 +87,7 @@ func (s *trendsScreen) reload() tea.Cmd {
 			m.st, m.stErr = deploy.Status(ctx, &cfg, false)
 		}()
 		if cfg.Homeserver == "synapse" {
-			m.days, m.daysErr = deploy.ReadActivity(ctx, &cfg, &login)
+			m.act, m.actErr = deploy.ReadActivity(ctx, &cfg, &login)
 		}
 		<-done
 		m.token = login.Token
@@ -103,9 +106,9 @@ func (s *trendsScreen) update(msg tea.Msg) tea.Cmd {
 			s.cfg.AdminToken = m.token
 			_ = s.cfg.Save()
 		}
-		s.daysErr, s.stErr = m.daysErr, m.stErr
-		if m.daysErr == nil {
-			s.days = m.days
+		s.actErr, s.stErr = m.actErr, m.stErr
+		if m.actErr == nil {
+			s.act = m.act
 		}
 		if m.stErr == nil {
 			s.st = m.st
@@ -125,6 +128,10 @@ func (s *trendsScreen) update(msg tea.Msg) tea.Cmd {
 			s.top = max(0, s.top-10)
 		case "pgdown":
 			s.top += 10
+		case "+", "=", "-":
+			if s.act != nil {
+				s.grow = growTarget(s.act.People, map[bool]int{true: -1, false: 1}[m.String() == "-"]*max(1, s.grow))
+			}
 		}
 	}
 	return nil
@@ -140,11 +147,11 @@ func (s *trendsScreen) view(w, h int) string {
 	switch {
 	case s.cfg.Homeserver != "synapse":
 		out = append(out, sMuted.Render("They're counted in Synapse's database, and this server runs "+homeserverName(s.cfg.Homeserver)+"."), "")
-	case s.days != nil:
-		out = append(out, strings.Split(heatmap(s.days, w, time.Now()), "\n")...)
+	case s.act != nil:
+		out = append(out, strings.Split(heatmap(s.act.Days, w, time.Now()), "\n")...)
 		out = append(out, "")
-	case s.daysErr != nil:
-		failed(s.daysErr)
+	case s.actErr != nil:
+		failed(s.actErr)
 	default:
 		out = append(out, s.spin.View()+sMuted.Render(" counting them in the database…"), "")
 	}
@@ -159,6 +166,22 @@ func (s *trendsScreen) view(w, h int) string {
 	default:
 		out = append(out, s.spin.View()+sMuted.Render(" reading the server's notes…"), "")
 	}
+
+	head("If you grow")
+	switch {
+	case s.act != nil && s.st != nil:
+		if s.grow == 0 {
+			s.grow = growTarget(s.act.People, 0)
+		}
+		out = append(out, strings.Split(growthPlan(s.cfg, s.act, s.st, s.grow, w), "\n")...)
+	case s.cfg.Homeserver != "synapse":
+		out = append(out, sMuted.Render("It scales from the people counted in Synapse's database."))
+	case s.actErr != nil || s.stErr != nil:
+		out = append(out, sMuted.Render("It needs both of the above."))
+	default:
+		out = append(out, s.spin.View()+sMuted.Render(" waiting for the figures above…"))
+	}
+	out = append(out, "")
 
 	head("Updates installed from here")
 	out = append(out, strings.Split(updatesTimeline(deploy.History(), w), "\n")...)
@@ -352,5 +375,88 @@ func updatesTimeline(ds []deploy.Deploy, w int) string {
 		}
 		lines = append(lines, truncateANSI(line, w))
 	}
+	return strings.Join(lines, "\n")
+}
+
+// growSteps are the sizes the growth plan steps through.
+var growSteps = []int{10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000}
+
+// growTarget is the next size up from at (or down, at negative), or with
+// at 0 the first at least twice people.
+func growTarget(people, at int) int {
+	switch {
+	case at == 0:
+		for _, n := range growSteps {
+			if n >= 2*people {
+				return n
+			}
+		}
+	case at > 0:
+		for _, n := range growSteps {
+			if n > at {
+				return n
+			}
+		}
+		return at
+	default:
+		for i := len(growSteps) - 1; i >= 0; i-- {
+			if growSteps[i] < -at {
+				return growSteps[i]
+			}
+		}
+		return -at
+	}
+	return growSteps[len(growSteps)-1]
+}
+
+// growthPlan scales this server's own figures (messages a day over the
+// last 30 days, the disk's growth over the last week, memory beyond what
+// the setup needs empty, load) from its people to target people, and says
+// what a server would need for that, a year of growth included.
+func growthPlan(c *config.Config, act *deploy.Activity, st *deploy.ServerStatus, target, w int) string {
+	people := max(1, act.People)
+	f := float64(target) / float64(people)
+	msgs, since := 0, time.Now().AddDate(0, 0, -30)
+	for d, n := range act.Days {
+		if d.After(since) {
+			msgs += n
+		}
+	}
+	perDay := float64(msgs) / 30
+	disk := max(0, st.DiskPerDay())
+	baseMB, _ := c.Estimate()
+	base := float64(baseMB) * (1 << 20)
+	used := float64(st.MemTotal - st.MemAvail)
+	mem := base + max(0, used-base)*f
+	load := st.Load[1] * f // the 5-minute average
+	var diskUsed, diskTotal float64
+	if n := len(st.History); n > 0 {
+		diskUsed, diskTotal = float64(st.History[n-1].DiskUsed), float64(st.History[n-1].DiskTotal)
+	}
+	yearDisk := (diskUsed + disk*f*365) / 0.8 // keeping a fifth free
+	cpus := int(math.Ceil(load / 0.7))
+	gb := func(b float64) string { return humanBytes(int64(b)) }
+	row := func(what, now, then string) string {
+		return sMuted.Render(fmt.Sprintf("%-18s", what)) + lipgloss.NewStyle().Foreground(cText).Render(fmt.Sprintf("%-16s", now)) + sTitle.Render(then)
+	}
+	lines := []string{
+		sMuted.Render(fmt.Sprintf("%-18s", "")) + sSub.Render(fmt.Sprintf("%-16s", fmt.Sprintf("now, %d", act.People))) + sAccent.Render(fmt.Sprintf("at %d people", target)),
+		row("messages a day", fmt.Sprintf("%.0f", perDay), fmt.Sprintf("%.0f", perDay*f)),
+		row("disk growth", gb(disk)+"/day", gb(disk*f)+"/day"),
+		row("memory", gb(used), gb(mem)),
+		row("load", fmt.Sprintf("%.1f", st.Load[1]), fmt.Sprintf("%.1f", load)),
+		"",
+	}
+	need := func(label string, v, have float64, show string) string {
+		s := lipgloss.NewStyle().Foreground(cText).Render(show)
+		if have > 0 && v > have {
+			s = sWarn.Render(show + " (more than this server's " + label + ")")
+		}
+		return s
+	}
+	lines = append(lines, sSub.Render("A server for that: ")+need(gb(float64(st.MemTotal)), mem/0.8, float64(st.MemTotal), gb(mem/0.8)+" memory")+sMuted.Render(", ")+
+		need(fmt.Sprintf("%d", st.CPUs), float64(max(1, cpus)), float64(st.CPUs), fmt.Sprintf("%d CPUs", max(1, cpus)))+sMuted.Render(", ")+
+		need(gb(diskTotal), yearDisk, diskTotal, gb(yearDisk)+" disk for a year"))
+	lines = append(lines, sFaint.Render(truncate("Scaled straight from this server's own month and week: bridges, big public rooms and how much media people send change it a lot.", w)))
 	return strings.Join(lines, "\n")
 }

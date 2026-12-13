@@ -225,13 +225,20 @@ func parseDBSize(out []byte) (*DBSize, error) {
 	return d, nil
 }
 
-// ReadActivity is how many messages this server's people sent each day
-// (UTC midnight) over the last year, from Synapse's database over SSH.
-func ReadActivity(ctx context.Context, c *config.Config, login *AdminLogin) (map[time.Time]int, error) {
+// Activity is how many messages this server's people sent each day (UTC
+// midnight) over the last year, and how many people it has: accounts, and
+// those seen in the last 30 days.
+type Activity struct {
+	Days           map[time.Time]int
+	People, Active int
+}
+
+// ReadActivity reads the Activity from Synapse's database over SSH.
+func ReadActivity(ctx context.Context, c *config.Config, login *AdminLogin) (*Activity, error) {
 	if c.APIOnly || c.Homeserver != "synapse" {
 		return nil, fmt.Errorf("messages a day come from Synapse's database, over SSH")
 	}
-	out, e, err := adminOverSSH(ctx, c, login, map[string]any{"op": "db", "parts": []string{"daily"}}, false)
+	out, e, err := adminOverSSH(ctx, c, login, map[string]any{"op": "db", "parts": []string{"daily", "people"}}, false)
 	if err != nil {
 		return nil, err
 	}
@@ -241,10 +248,13 @@ func ReadActivity(ctx context.Context, c *config.Config, login *AdminLogin) (map
 	return parseActivity(out)
 }
 
-func parseActivity(out []byte) (map[time.Time]int, error) {
+func parseActivity(out []byte) (*Activity, error) {
 	var v struct {
 		DB struct {
-			Daily *map[string]int `json:"daily"`
+			Daily  *map[string]int `json:"daily"`
+			People struct {
+				All, Active int
+			} `json:"people"`
 		} `json:"db"`
 	}
 	if err := json.Unmarshal(out, &v); err != nil || v.DB.Daily == nil {
@@ -256,5 +266,5 @@ func parseActivity(out []byte) (map[time.Time]int, error) {
 			days[time.Unix(i*86400, 0).UTC()] = n
 		}
 	}
-	return days, nil
+	return &Activity{Days: days, People: v.DB.People.All, Active: v.DB.People.Active}, nil
 }

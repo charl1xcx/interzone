@@ -306,7 +306,9 @@ func Start(ctx context.Context, cfg *config.Config, opts Options) <-chan Event {
 	r := &Runner{cfg: cfg, opts: opts, events: make(chan Event, 256)}
 	go func() {
 		defer close(r.events)
-		if err := r.run(ctx); err != nil {
+		err := r.run(ctx)
+		audit(cfg, "", "playbook", actionWhat(cfg, opts), err)
+		if err != nil {
 			r.events <- Event{Err: err}
 			return
 		}

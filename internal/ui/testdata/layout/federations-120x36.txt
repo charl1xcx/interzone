@@ -12,22 +12,22 @@
 │   ⚐ Reports            ││         ⠄           ⠐      ⢀   ⠈⢄Persian Gulf⠙⢫⡿⠽⣧⣄⣞⢉⣁⡠⡀ ⠱⡄⠈      ⠁     ⠈     ⠈     ⠈      │
 │   ▦ Dashboard          ││   ◆ this server  ● servers it federates with  ⠒ requests to it                             │
 │   ∿ Trends             ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
-│   ◎ Seen from outside  ││                                                                                            │
-│   ↻ What's new         ││   7 servers of 7    /  search                                                              │
-│   ◷ Backups            ││    s  status any   c  country any                                                          │
-│   ⚑ Alerts             ││    v  software any   o  by users   g  map                                                  │
-│   ↺ Restore            ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
-│   ↶ Roll back          ││                                                                                            │
-│   ✎ Fine-tune          ││   name                                        users   rooms  software            where     │
-│   ⚒ Maintenance        ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ⇢ Move server        ││   ● matrix.example.de                           340      12  Synapse 1.142.0     DE        │
-│   ▤ Servers            ││   ● chat.example.nl                              61       4  Synapse 1.141.1     NL        │
-│                        ││                                                                                            │
-│ ▸ Mirrors              ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
-│                        ││   │ ●  matrix.example.de                                                               │   │
-│ ▸ Test                 ││   │ Sending   works                                                                    │   │
-│                        ││   │ Shares    12 rooms, 340 users of theirs                                            │   │
-│ ▸ Host                 ││   │ Runs      Synapse 1.142.0                                                          │   │
+│   ☷ Audit log         ││                                                                                            │
+│   ◎ Seen from outside  ││   7 servers of 7    /  search                                                              │
+│   ↻ What's new         ││    s  status any   c  country any                                                          │
+│   ◷ Backups            ││    v  software any   o  by users   g  map                                                  │
+│   ⚑ Alerts             ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
+│   ↺ Restore            ││                                                                                            │
+│   ↶ Roll back          ││   name                                        users   rooms  software            where     │
+│   ✎ Fine-tune          ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ⚒ Maintenance        ││   ● matrix.example.de                           340      12  Synapse 1.142.0     DE        │
+│   ⇢ Move server        ││   ● chat.example.nl                              61       4  Synapse 1.141.1     NL        │
+│   ▤ Servers            ││                                                                                            │
+│                        ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
+│ ▸ Mirrors              ││   │ ●  matrix.example.de                                                               │   │
+│                        ││   │ Sending   works                                                                    │   │
+│ ▸ Test                 ││   │ Shares    12 rooms, 340 users of theirs                                            │   │
+│                        ││   │ Runs      Synapse 1.142.0                                                          │   │
 │   ▼ more               ││   │ To us     40 requests a minute                                                     │   │
 │ ◫ auto (wide)  ctrl+l  ││   │ Address   5.9.10.1  DE                                                             │   │
 │ ◐ interzone  ctrl+y    ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │

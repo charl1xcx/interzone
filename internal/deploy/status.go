@@ -53,9 +53,21 @@ type Sample struct {
 // DiskFull says when the disk fills up if it keeps growing as it did over
 // the last week: zero if it doesn't grow, or there's under a day of history.
 func (st *ServerStatus) DiskFull() time.Time {
+	perDay := st.DiskPerDay()
+	if perDay <= 0 {
+		return time.Time{}
+	}
+	last := st.History[len(st.History)-1]
+	left := float64(last.DiskTotal-last.DiskUsed) / perDay
+	return last.At.Add(time.Duration(left * float64(24*time.Hour)))
+}
+
+// DiskPerDay is how many bytes a day the disk grew over the last week; 0
+// with under a day of history.
+func (st *ServerStatus) DiskPerDay() float64 {
 	h := st.History
 	if len(h) < 2 {
-		return time.Time{}
+		return 0
 	}
 	last := h[len(h)-1]
 	first := h[0]
@@ -66,12 +78,10 @@ func (st *ServerStatus) DiskFull() time.Time {
 		}
 	}
 	span := last.At.Sub(first.At)
-	grew := last.DiskUsed - first.DiskUsed
-	if span < 24*time.Hour || grew <= 0 {
-		return time.Time{}
+	if span < 24*time.Hour {
+		return 0
 	}
-	left := float64(last.DiskTotal-last.DiskUsed) / float64(grew)
-	return last.At.Add(time.Duration(left * float64(span)))
+	return float64(last.DiskUsed-first.DiskUsed) / span.Hours() * 24
 }
 
 type Disk struct {

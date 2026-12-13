@@ -12,12 +12,13 @@
 │ ▌ ⚐ Reports            ││                                                                                            │
 │   ▦ Dashboard          ││   Report ─────────────────────────────────────────────────────────────────                 │
 │   ∿ Trends             ││   Room      Lounge  !kQx:example.org                                                       │
-│   ◎ Seen from outside  ││   Sent by   @spammer:example.org                                                           │
-│   ↻ What's new         ││   Reported  @bob:example.org  2h ago                                                       │
-│   ◷ Backups            ││   Reason    spam links                                                                     │
-│   ⚑ Alerts             ││   Message                                                                                  │
-│   ↺ Restore            ││     Free crypto for everyone who clicks https://example.com/claim before                   │
-│   ↶ Roll back          ││     midnight!                                                                              │
+│   ☷ Audit log         ││   Sent by   @spammer:example.org                                                           │
+│   ◎ Seen from outside  ││   Reported  @bob:example.org  2h ago                                                       │
+│   ↻ What's new         ││   Reason    spam links                                                                     │
+│   ◷ Backups            ││   Message                                                                                  │
+│   ⚑ Alerts             ││     Free crypto for everyone who clicks https://example.com/claim before                   │
+│   ↺ Restore            ││     midnight!                                                                              │
+│   ↶ Roll back          ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
@@ -27,7 +28,6 @@
 │                        ││                                                                                            │
 │ ▸ Test                 ││                                                                                            │
 │                        ││                                                                                            │
-│ ▸ Host                 ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

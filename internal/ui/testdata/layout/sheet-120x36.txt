@@ -5,32 +5,32 @@
 │ ▾ Manage example.org   ││                                                                                            │
 │ ▌ ⌂ Overview           ││   On this screen                               O        Seen from outside                  │
 │   @ Users              ││     ↑↓       select                            T        Trends                             │
-│   # Rooms              ││     enter    run                               d        Server dashboard                   │
-│   ⇄ Federations        ││     a–z      shortcuts                         l        View logs                          │
-│   ◉ Live map           ││     u        Update the server                 f        Fine-tune the roles                │
-│   ▧ Media              ││     c        Check services                    $        Database shell                     │
-│   ⚐ Reports            ││     r        Restart all services              x        Run playbook tags                  │
-│   ▦ Dashboard          ││     n        What's new                        w        Change the setup                   │
-│   ∿ Trends             ││     i        Check container images            K        Keep less                          │
-│   ◎ Seen from outside  ││     A        Alerts                            H        Change the address                 │
-│   ↻ What's new         ││     p        Start, stop or reinstall serv…    v        Move to another server             │
-│   ◷ Backups            ││     U        Update interzone                  o        Other servers                      │
-│   ⚑ Alerts             ││     a        Add a user                        X        Uninstall everything               │
-│   ↺ Restore            ││     I        Invite card                                                                   │
-│   ↶ Roll back          ││     m        Manage users                    Anywhere                                      │
-│   ✎ Fine-tune          ││     R        Manage rooms                      ctrl+k   go to a screen or action           │
-│   ⚒ Maintenance        ││     F        Federations                       ctrl+b   the menu                           │
-│   ⇢ Move server        ││     L        Live map                          esc      back                               │
-│   ▤ Servers            ││     !        Reports                           ?        these keys                         │
-│                        ││     M        Media                             ctrl+s   save answers                       │
-│ ▸ Mirrors              ││     b        Back up the database              ctrl+g   simple or advanced mode            │
-│                        ││     s        Backups                           alt+1…9  go to a tab                        │
-│ ▸ Test                 ││     e        Restore a backup                  ctrl+w   close the tab                      │
-│                        ││     z        Roll back                         ctrl+l   layout: auto (wide)                │
-│ ▸ Host                 ││     D        Disk space                        ctrl+y   theme: interzone                   │
-│   ▼ more               ││     V        Vacuum the database               q        quit, when not typing              │
-│ ◫ auto (wide)  ctrl+l  ││     P        Upgrade Postgres                  ctrl+c   quit                               │
-│ ◐ interzone  ctrl+y    ││     C        Compress Synapse's state                                                      │
+│   # Rooms              ││     enter    run                               J        Audit log                          │
+│   ⇄ Federations        ││     a–z      shortcuts                         d        Server dashboard                   │
+│   ◉ Live map           ││     u        Update the server                 l        View logs                          │
+│   ▧ Media              ││     c        Check services                    f        Fine-tune the roles                │
+│   ⚐ Reports            ││     r        Restart all services              $        Database shell                     │
+│   ▦ Dashboard          ││     n        What's new                        x        Run playbook tags                  │
+│   ∿ Trends             ││     i        Check container images            w        Change the setup                   │
+│   ☷ Audit log         ││     A        Alerts                            K        Keep less                          │
+│   ◎ Seen from outside  ││     p        Start, stop or reinstall serv…    H        Change the address                 │
+│   ↻ What's new         ││     U        Update interzone                  v        Move to another server             │
+│   ◷ Backups            ││     a        Add a user                        o        Other servers                      │
+│   ⚑ Alerts             ││     I        Invite card                       X        Uninstall everything               │
+│   ↺ Restore            ││     m        Manage users                                                                  │
+│   ↶ Roll back          ││     R        Manage rooms                    Anywhere                                      │
+│   ✎ Fine-tune          ││     F        Federations                       ctrl+k   go to a screen or action           │
+│   ⚒ Maintenance        ││     L        Live map                          ctrl+b   the menu                           │
+│   ⇢ Move server        ││     !        Reports                           esc      back                               │
+│   ▤ Servers            ││     M        Media                             ?        these keys                         │
+│                        ││     b        Back up the database              ctrl+s   save answers                       │
+│ ▸ Mirrors              ││     s        Backups                           ctrl+g   simple or advanced mode            │
+│                        ││     e        Restore a backup                  alt+1…9  go to a tab                        │
+│ ▸ Test                 ││     z        Roll back                         ctrl+w   close the tab                      │
+│                        ││     D        Disk space                        ctrl+l   layout: auto (wide)                │
+│   ▼ more               ││     V        Vacuum the database               ctrl+y   theme: interzone                   │
+│ ◫ auto (wide)  ctrl+l  ││     P        Upgrade Postgres                  q        quit, when not typing              │
+│ ◐ interzone  ctrl+y    ││     C        Compress Synapse's state          ctrl+c   quit                               │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
  ↑↓ select   ·   enter run   ·   a–z shortcuts   ·   esc back   ·   ? all keys   ·   ctrl+c quit                        

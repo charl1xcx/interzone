@@ -62,7 +62,8 @@ type AdminLogin struct {
 	Token string
 	// Via forces the route: "api" (the public admin API only) or "ssh"
 	// (a play on the server only); "" tries the API, then SSH.
-	Via string
+	Via  string
+	used string // the route the last call took, for the audit log
 }
 
 // AdminVia is the route tab's admin calls take: "api" or "ssh".
@@ -326,6 +327,16 @@ def daily():
     out = {str(int(d)): int(n) for d, n in cur.fetchall()}
     db.close()
     return out
+def people():
+    # Accounts (not deactivated, guests or bridged), and those seen in the
+    # last 30 days.
+    db, cfg = database()
+    cur = db.cursor()
+    cur.execute("""SELECT (SELECT count(*) FROM users WHERE deactivated = 0 AND is_guest = 0 AND appservice_id IS NULL),
+      (SELECT count(DISTINCT user_id) FROM user_ips WHERE last_seen > (extract(epoch FROM now()) - 30 * 86400) * 1000)""")
+    n, active = cur.fetchone()
+    db.close()
+    return {"all": int(n), "active": int(active)}
 def media_stats():
     # What the media store holds, from the database, read only: this
     # server's uploads (by who uploaded them) and the copies cached from
@@ -466,7 +477,7 @@ if req["op"] == "db":
     out = {}
     for name in req["parts"]:
         try:
-            out[name] = {"appservices": appservices, "room_stats": room_stats, "shared": shared, "db_size": db_size, "daily": daily}[name]()
+            out[name] = {"appservices": appservices, "room_stats": room_stats, "shared": shared, "db_size": db_size, "daily": daily, "people": people}[name]()
         except Exception:
             out[name] = None
     print(json.dumps({"db": out}))
@@ -511,8 +522,12 @@ const adminPlay = `- name: interzone admin
             state: absent
 `
 
-func adminCall(ctx context.Context, c *config.Config, login *AdminLogin, req map[string]any) (json.RawMessage, error) {
+func adminCall(ctx context.Context, c *config.Config, login *AdminLogin, req map[string]any) (out json.RawMessage, err error) {
+	if what := auditWhat(req); what != "" {
+		defer func() { audit(c, login.User, login.used, what, err) }()
+	}
 	if RoomAdmin(c) {
+		login.used = "admin room"
 		return adminRoomCall(ctx, c, req)
 	}
 	if !HasAdminAPI(c) {
@@ -557,11 +572,13 @@ func adminCall(ctx context.Context, c *config.Config, login *AdminLogin, req map
 type adminError struct{ Error, Errcode, Path, Token string }
 
 func adminRun(ctx context.Context, c *config.Config, login *AdminLogin, req map[string]any, mas bool) (json.RawMessage, adminError, error) {
+	login.used = "admin API"
 	if login.Via != "ssh" {
 		if out, e, err, ok := adminOverAPI(ctx, c, login, req); ok {
 			return out, e, err
 		}
 	}
+	login.used = "playbook over SSH"
 	if c.APIOnly {
 		return nil, adminError{}, fmt.Errorf("that needs SSH to the server, and interzone only reaches this one through its admin API")
 	}

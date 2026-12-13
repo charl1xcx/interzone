@@ -1,15 +1,15 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│   ⌂ Overview           ││   Fine-tune the playbook's roles                                                           │
-│   @ Users              ││                                                                                            │
-│   # Rooms              ││   3 roles, 5 settings  ·  1 changed                                                        │
-│   ⇄ Federations        ││   / to search every role's settings                                                        │
-│   ◉ Live map           ││                                                                                            │
-│   ▧ Media              ││   role                          what it is            settings                             │
-│   ⚐ Reports            ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ▦ Dashboard          ││   ● matrix-synapse              Synapse               3 settings    1 changed  in use      │
-│   ∿ Trends             ││     matrix-element-web          Element               1 setting     in use                 │
+│   @ Users              ││   Fine-tune the playbook's roles                                                           │
+│   # Rooms              ││                                                                                            │
+│   ⇄ Federations        ││   3 roles, 5 settings  ·  1 changed                                                        │
+│   ◉ Live map           ││   / to search every role's settings                                                        │
+│   ▧ Media              ││                                                                                            │
+│   ⚐ Reports            ││   role                          what it is            settings                             │
+│   ▦ Dashboard          ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ∿ Trends             ││   ● matrix-synapse              Synapse               3 settings    1 changed  in use      │
+│   ☷ Audit log         ││     matrix-element-web          Element               1 setting     in use                 │
 │   ◎ Seen from outside  ││     ntfy                        ntfy                  1 setting                            │
 │   ↻ What's new         ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │

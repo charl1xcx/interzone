@@ -2,6 +2,8 @@ package ui
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -10,6 +12,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	zone "github.com/lrstanley/bubblezone/v2"
 
+	"interzone/internal/config"
 	"interzone/internal/deploy"
 )
 
@@ -55,9 +58,49 @@ func TestTrends(t *testing.T) {
 	a := demoApp(t, 120, 50)
 	a.jump(a.index("Trends"))
 	s := a.cur().(*trendsScreen)
-	s.busy, s.days, s.st = false, days, &deploy.ServerStatus{History: h}
+	s.busy, s.act = false, &deploy.Activity{Days: days, People: 40}
+	s.st = &deploy.ServerStatus{History: h, MemTotal: 8 << 30, MemAvail: 4 << 30, CPUs: 2, Load: [3]float64{0.4, 0.4, 0.4}}
 	if f := ansi.Strip(a.frame()); !strings.Contains(f, "Messages a day") || !strings.Contains(f, "full around") {
 		t.Fatalf("Trends:\n%s", f)
+	}
+	// The plan starts at twice the people, and + and - step it.
+	if s.grow != 100 {
+		t.Fatalf("grow to %d", s.grow)
+	}
+	s.update(runes("+"))
+	s.update(runes("+"))
+	s.update(runes("-"))
+	if s.grow != 250 {
+		t.Fatalf("after + + -: %d", s.grow)
+	}
+	s.update(tea.KeyPressMsg{Code: tea.KeyPgDown})
+	s.update(tea.KeyPressMsg{Code: tea.KeyPgDown})
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "at 250 people") || !strings.Contains(f, "A server for that") {
+		t.Fatalf("plan:\n%s", f)
+	}
+}
+
+// The plan scales the server's figures by the people and says what's
+// more than the server has.
+func TestGrowthPlan(t *testing.T) {
+	act := &deploy.Activity{People: 10, Days: map[time.Time]int{}}
+	for i := range 30 {
+		act.Days[time.Now().UTC().Truncate(24*time.Hour).AddDate(0, 0, -i)] = 100
+	}
+	var h []deploy.Sample
+	for i := range 8 {
+		h = append(h, deploy.Sample{At: time.Now().Add(-time.Duration(7-i) * 24 * time.Hour), DiskTotal: 100e9, DiskUsed: 10e9 + int64(i)*1e9})
+	}
+	st := &deploy.ServerStatus{History: h, MemTotal: 4 << 30, MemAvail: 1 << 30, CPUs: 2, Load: [3]float64{1, 1, 1}}
+	c := &config.Config{Homeserver: "synapse"}
+	got := ansi.Strip(growthPlan(c, act, st, 100, 120))
+	for _, want := range []string{"at 100 people", "9.3 GB/day", "15 CPUs (more than this server's 2)", "disk for a year (more than this server's"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("no %q in\n%s", want, got)
+		}
+	}
+	if !strings.Contains(strings.Split(got, "\n")[1], "100") || !strings.Contains(strings.Split(got, "\n")[1], "1000") {
+		t.Fatalf("messages a day:\n%s", got)
 	}
 }
 
@@ -168,5 +211,35 @@ func TestRoomServers45(t *testing.T) {
 	got := ansi.Strip(strings.Join(roomServers(rooms, 50, "example.org", 120, 21), "\n"))
 	if !strings.Contains(got, "the 45 rooms with the most members (20 named") || !strings.Contains(got, "room 50") || strings.Contains(got, "room 46") {
 		t.Fatalf("\n%s", got)
+	}
+}
+
+// J on Manage opens the audit log: this server's changes, newest first,
+// a failed one marked, and e saves them as CSV.
+func TestAuditScreen(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	dir := t.TempDir()
+	t.Setenv("XDG_DATA_HOME", dir)
+	_ = os.MkdirAll(filepath.Dir(deploy.AuditFile()), 0o700)
+	srv := config.Active()
+	_ = os.WriteFile(deploy.AuditFile(), []byte(
+		`{"At":"2026-12-01T10:00:00Z","Server":"`+srv+`","Domain":"example.org","Via":"playbook","What":"restarted the services"}`+"\n"+
+			`{"At":"2026-12-02T10:00:00Z","Server":"other","Domain":"other.org","Via":"playbook","What":"not ours"}`+"\n"+
+			`{"At":"2026-12-03T10:00:00Z","Server":"`+srv+`","Domain":"example.org","Account":"admin","Via":"admin API","What":"deleted the room !r:example.org","Err":"M_FORBIDDEN"}`+"\n"), 0o600)
+	a.jump(a.index("Manage"))
+	press(a, runes("J"))
+	s, ok := a.cur().(*auditScreen)
+	if !ok {
+		t.Fatalf("J opened %s", a.cur().name())
+	}
+	f := ansi.Strip(a.frame())
+	if !strings.Contains(f, "2 changes") || strings.Contains(f, "not ours") || !strings.Contains(f, "✗ M_FORBIDDEN") ||
+		strings.Index(f, "deleted the room") > strings.Index(f, "restarted the services") {
+		t.Fatalf("\n%s", f)
+	}
+	s.update(runes("e"))
+	b, err := os.ReadFile(filepath.Join(config.DataDir(), "audit-"+srv+".csv"))
+	if err != nil || !strings.Contains(string(b), "admin API,admin,deleted the room !r:example.org,M_FORBIDDEN") {
+		t.Fatalf("%v\n%s", err, b)
 	}
 }

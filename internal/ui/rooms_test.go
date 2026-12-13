@@ -289,7 +289,7 @@ func TestAPIOnlyServer(t *testing.T) {
 		for _, it := range sec.items {
 			got = append(got, strings.TrimPrefix(it.id, "side:manage:"))
 		}
-		if strings.Join(got, ",") != "Manage,Users,Rooms,Federations,Reports" {
+		if strings.Join(got, ",") != "Manage,Users,Rooms,Federations,Reports,Audit" {
 			t.Errorf("Manage lists %v", got)
 		}
 	}

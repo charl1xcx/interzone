@@ -13,9 +13,10 @@
 │ ▌ ⚿ Sign-up tokens     ││   ⊘  old-link                   2 used    │ Last used  3h ago                          │   │
 │   ▦ Dashboard          ││                                           │ Made       0000-00-00  40d ago             │   │
 │   ∿ Trends             ││                                           │ Expires    never                           │   │
-│   ◎ Seen from outside  ││                                           │                                            │   │
-│   ↻ What's new         ││                                           │  x  revoke    n  new token                 │   │
-│   ◷ Backups            ││                                           ╰────────────────────────────────────────────╯   │
+│   ☷ Audit log         ││                                           │                                            │   │
+│   ◎ Seen from outside  ││                                           │  x  revoke    n  new token                 │   │
+│   ↻ What's new         ││                                           ╰────────────────────────────────────────────╯   │
+│   ◷ Backups            ││                                                                                            │
 │   ⚑ Alerts             ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
@@ -27,7 +28,6 @@
 │ ▸ Mirrors              ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Test                 ││                                                                                            │
-│                        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │
