@@ -361,3 +361,43 @@ func TestMapCharts(t *testing.T) {
 		t.Fatalf("g didn't show Live's charts:\n%s", f)
 	}
 }
+
+// m moves the list beside or below the map; f shows the map alone on the
+// whole terminal, and esc brings the rest back.
+func TestMapLayoutAndFull(t *testing.T) {
+	t.Cleanup(func() { mapLayouts, mapFull = nil, "" })
+	a := demoApp(t, 150, 48)
+	openLive(a)
+	listRow := func() int {
+		for i, l := range strings.Split(ansi.Strip(a.frame()), "\n") {
+			if strings.Contains(l, "@sara") {
+				return i
+			}
+		}
+		t.Fatal("no @sara")
+		return 0
+	}
+	if mapLayout("Live") != 0 {
+		t.Fatal("not auto at first")
+	}
+	beside := listRow()
+	a.Update(runes("m")) // side by side: auto's choice at this width
+	a.Update(runes("m")) // map on top
+	if mapLayoutNames[mapLayout("Live")] != "map on top" || listRow() <= beside+5 {
+		t.Fatalf("m m didn't put the list below the map (row %d, was %d)", listRow(), beside)
+	}
+	mapLayouts = nil // read back from the file
+	if mapLayoutNames[mapLayout("Live")] != "map on top" {
+		t.Error("the layout wasn't kept")
+	}
+
+	a.Update(runes("f"))
+	f := ansi.Strip(a.frame())
+	if strings.Contains(f, "Manage") || strings.Contains(f, "@sara") || strings.Contains(f, "radar effects") || len(strings.Split(f, "\n")) != 48 {
+		t.Fatalf("f left UI around the map:\n%s", f)
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	if mapFull != "" || !strings.Contains(ansi.Strip(a.frame()), "Manage") {
+		t.Fatal("esc didn't bring the UI back")
+	}
+}

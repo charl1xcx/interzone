@@ -27,7 +27,10 @@ func (s *hostScreen) mapView(w, h int) string {
 	}
 	sc := mapScene{st: st, rates: s.rates, phase: livePhase(), ripples: s.ripples, big: true, home: s.home, fx: mapEffects(), world: mapWorld("Host")}
 	join := func(rows []string) string { return strings.Join(rows, "\n") }
-	if w >= 84 {
+	if mapFull == s.name() {
+		return join(swarmMap(sc, w, h))
+	}
+	if mapBeside("Host", w >= 84) {
 		sw := clampInt(w*38/100, 34, 50)
 		node := s.nodeRows(st, sw)
 		rows, side := swarmMap(sc, w-sw-2, h), append(node, s.peerRows(st, sw, h-len(node))...)

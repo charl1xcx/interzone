@@ -120,7 +120,11 @@ The short list is in the [README](../README.md).
   busy contacts with a ripple where they appear, `4` faint range rings.
   Only `3` is on until they're switched, to keep the map calm. Everything that moves in interzone, these
   included, moves on Harmonica springs: it starts and comes to rest
-  smoothly, without wobbling. `w` switches each of them, and
+  smoothly, without wobbling. On each of these maps `m` steps the
+  layout, remembered per screen, from auto (the list beside the map when
+  there's room, below the world map) to the list always beside it and
+  the map always on top; `f` shows the map alone on the whole terminal,
+  with no menu, list or keys, and `f` or esc brings them back. `w` switches each of them, and
   remembers it, between Iran's map and the whole world's (from 75°N to
   56°S, Natural Earth's 1:110m countries): there servers and people abroad
   sit in their country's middle, Iran's still in their town, and links

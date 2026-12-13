@@ -412,11 +412,7 @@ func (s *hostScreen) update(msg tea.Msg) tea.Cmd {
 			if s.placing {
 				return s.placeKey(m)
 			}
-			if fxKey(m.String()) {
-				return nil
-			}
-			if m.String() == "w" {
-				worldKey("Host")
+			if mapKey("Host", m.String()) {
 				return nil
 			}
 			if m.String() == "l" {

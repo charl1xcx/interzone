@@ -365,10 +365,8 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		if i := slices.IndexFunc(s.rows(), func(x deploy.FedServer) bool { return x.Name == r.Name }); i >= 0 {
 			s.cursor = i
 		}
-	case "1", "2", "3", "4":
-		fxKey(k.String())
-	case "w":
-		worldKey("Federations")
+	case "1", "2", "3", "4", "w", "m", "f":
+		mapKey("Federations", k.String())
 	case "g":
 		s.pic = (s.pic + 1) % len(fedPics)
 	case "ctrl+t":
@@ -427,7 +425,10 @@ func (s *fedScreen) body(w, h int) string {
 	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "servers it federates with", fx: mapEffects(), world: mapWorld("Federations"),
 		weight: users, sizeBy: "users"}
 	join := func(l []string) string { return strings.Join(l, "\n") }
-	if w >= 100 && !s.narrow && (!sc.world || s.pic != 0) { // the world is wide: above the list, not beside it
+	if mapFull == s.name() {
+		return join(s.picture(sc, rows, w, h))
+	}
+	if mapBeside("Federations", w >= 100 && !s.narrow && (!sc.world || s.pic != 0)) { // the world is wide: above the list, not beside it
 		sw := clampInt(w*40/100, 40, 60)
 		side := s.side(rows, sw, h, foot)
 		mapRows := s.picture(sc, rows, w-sw-2, h)

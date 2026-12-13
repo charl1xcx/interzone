@@ -382,6 +382,10 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			_ = a.cfg.Save()
 			return a, tea.Quit
 		case "esc":
+			if mapFull == a.cur().name() {
+				mapFull = ""
+				return a, nil
+			}
 			if cs, ok := a.cur().(*componentsScreen); ok && (cs.filtering || cs.filter.Value() != "") {
 				break
 			}
@@ -495,6 +499,12 @@ func (a *App) frame() (out string) {
 	marked = marked[:0]
 	if a.compact() && !a.simple { // Simple has no menu to fold away
 		return a.compactView()
+	}
+	if mapFull != "" { // f: the map alone, the whole terminal
+		if mapFull == a.cur().name() {
+			return a.cur().view(a.w, a.h)
+		}
+		mapFull = ""
 	}
 	a.menuOpen = false // the compact layout's; ? opens the sheet here too
 	header := a.header(a.w)

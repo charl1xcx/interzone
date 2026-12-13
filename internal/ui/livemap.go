@@ -158,12 +158,10 @@ func (s *liveScreen) update(msg tea.Msg) tea.Cmd {
 		s.hide = !s.hide
 	case "e":
 		s.confirm, s.info = true, ""
-	case "w":
-		worldKey("Live")
 	case "g":
 		s.charts = !s.charts
 	default:
-		fxKey(k.String())
+		mapKey("Live", k.String())
 	}
 	return nil
 }
@@ -187,7 +185,10 @@ func (s *liveScreen) body(w, h int) string {
 	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "people, where they last connected from", fx: mapEffects(), names: !s.hide, world: mapWorld("Live"),
 		weight: reqs, sizeBy: "requests"}
 	join := func(l []string) string { return strings.Join(l, "\n") }
-	if w >= 100 && (!sc.world || s.charts) { // the world is wide: above the list, not beside it
+	if mapFull == s.name() {
+		return join(s.picture(sc, users, w, h))
+	}
+	if mapBeside("Live", w >= 100 && (!sc.world || s.charts)) { // the world is wide: above the list, not beside it
 		sw := clampInt(w*36/100, 38, 56)
 		side := s.side(users, sw, h)
 		rows := s.picture(sc, users, w-sw-2, h)

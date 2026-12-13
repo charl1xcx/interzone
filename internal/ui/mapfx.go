@@ -135,7 +135,8 @@ func fxChips(screen string) string {
 
 // fxKeys are the switches for a screen's key list.
 func fxKeys(screen string) [][2]string {
-	return [][2]string{{"w", worldLabel(screen)}, {"1-4", "radar effects"}}
+	next := mapLayoutNames[(mapLayout(screen)+1)%len(mapLayoutNames)]
+	return [][2]string{{"w", worldLabel(screen)}, {"m", "layout: " + next}, {"f", "full screen"}, {"1-4", "radar effects"}}
 }
 
 const (
@@ -238,4 +239,64 @@ func (c *mapCanvas) brackets(cx, cy int, age float64, style int) {
 	}
 	c.put(cx-d, cy, "[", layerPulseOut, style)
 	c.put(cx+d, cy, "]", layerPulseOut, style)
+}
+
+// mapLayouts is how each map screen places its map against its list:
+// mapLayoutNames' index, remembered in map-layout as "screen n" lines.
+var mapLayouts map[string]int
+
+var mapLayoutNames = []string{"auto", "side by side", "map on top"}
+
+func mapLayoutFile() string { return filepath.Join(config.Dir(), "map-layout") }
+
+func mapLayout(screen string) int {
+	if mapLayouts == nil {
+		mapLayouts = map[string]int{}
+		b, _ := os.ReadFile(mapLayoutFile())
+		for _, l := range strings.Split(string(b), "\n") {
+			if f := strings.Fields(l); len(f) == 2 {
+				if n, err := strconv.Atoi(f[1]); err == nil && n >= 0 && n < len(mapLayoutNames) {
+					mapLayouts[f[0]] = n
+				}
+			}
+		}
+	}
+	return mapLayouts[screen]
+}
+
+// mapBeside is whether the list goes beside the map: auto, as the screen
+// would, unless m chose otherwise.
+func mapBeside(screen string, auto bool) bool {
+	switch mapLayoutNames[mapLayout(screen)] {
+	case "side by side":
+		return true
+	case "map on top":
+		return false
+	}
+	return auto
+}
+
+// mapFull is the screen whose map fills the terminal, f's, "" for none.
+var mapFull string
+
+// mapKey handles the keys every map screen shares: w, m, f and 1-4.
+func mapKey(screen, k string) bool {
+	switch k {
+	case "w":
+		worldKey(screen)
+	case "f":
+		mapFull = map[bool]string{true: screen}[mapFull != screen]
+	case "m":
+		mapLayouts[screen] = (mapLayout(screen) + 1) % len(mapLayoutNames)
+		var lines []string
+		for n, v := range mapLayouts {
+			lines = append(lines, n+" "+strconv.Itoa(v))
+		}
+		slices.Sort(lines)
+		_ = os.MkdirAll(config.Dir(), 0o700)
+		_ = os.WriteFile(mapLayoutFile(), []byte(strings.Join(lines, "\n")+"\n"), 0o600)
+	default:
+		return fxKey(k)
+	}
+	return true
 }
