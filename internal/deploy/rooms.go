@@ -19,11 +19,12 @@ type Room struct {
 	Events                   int // state events: what Synapse sorts rooms by size with
 	Public, Encrypted        bool
 	Federated, Blocked       bool
-	Created                  time.Time // zero if the database couldn't say
-	MediaCount               int       // files its messages link to; -1 if unknown
-	MediaBytes               int64     // their size on this server's disk
-	DataBytes                int64     // its share of the database; -1 if unknown
-	Active                   time.Time // its newest event; zero if unknown
+	Created                  time.Time      // zero if the database couldn't say
+	MediaCount               int            // files its messages link to; -1 if unknown
+	MediaBytes               int64          // their size on this server's disk
+	DataBytes                int64          // its share of the database; -1 if unknown
+	Active                   time.Time      // its newest event; zero if unknown
+	Servers                  map[string]int // members joined from each server; nil if unknown
 }
 
 // Room health: what makes a room worth a look.
@@ -98,21 +99,22 @@ func ListRooms(ctx context.Context, c *config.Config, login *AdminLogin) ([]Room
 func parseRooms(out []byte) ([]Room, error) {
 	var v struct {
 		Rooms []struct {
-			ID        string  `json:"room_id"`
-			Name      *string `json:"name"`
-			Alias     *string `json:"canonical_alias"`
-			Creator   string  `json:"creator"`
-			Members   int     `json:"joined_members"`
-			Local     int     `json:"joined_local_members"`
-			Events    int     `json:"state_events"`
-			Public    bool    `json:"public"`
-			Encrypted *string `json:"encryption"`
-			Federated bool    `json:"federatable"`
-			Blocked   bool    `json:"blocked"`
-			Created   int64   `json:"created"`
-			Media     []int64 `json:"media"`
-			Data      *int64  `json:"data"`
-			Active    int64   `json:"active"`
+			ID        string         `json:"room_id"`
+			Name      *string        `json:"name"`
+			Alias     *string        `json:"canonical_alias"`
+			Creator   string         `json:"creator"`
+			Members   int            `json:"joined_members"`
+			Local     int            `json:"joined_local_members"`
+			Events    int            `json:"state_events"`
+			Public    bool           `json:"public"`
+			Encrypted *string        `json:"encryption"`
+			Federated bool           `json:"federatable"`
+			Blocked   bool           `json:"blocked"`
+			Created   int64          `json:"created"`
+			Media     []int64        `json:"media"`
+			Data      *int64         `json:"data"`
+			Active    int64          `json:"active"`
+			Servers   map[string]int `json:"servers"`
 		} `json:"rooms"`
 	}
 	if err := json.Unmarshal(out, &v); err != nil {
@@ -128,7 +130,7 @@ func parseRooms(out []byte) ([]Room, error) {
 	for _, r := range v.Rooms {
 		rooms = append(rooms, Room{ID: r.ID, Name: Printable(str(r.Name)), Alias: Printable(str(r.Alias)), Creator: Printable(r.Creator),
 			Members: r.Members, Local: r.Local, Events: r.Events, Public: r.Public,
-			Encrypted: str(r.Encrypted) != "", Federated: r.Federated, Blocked: r.Blocked, MediaCount: -1, DataBytes: -1})
+			Encrypted: str(r.Encrypted) != "", Federated: r.Federated, Blocked: r.Blocked, MediaCount: -1, DataBytes: -1, Servers: r.Servers})
 		if rm := &rooms[len(rooms)-1]; len(r.Media) == 2 {
 			rm.Created, rm.MediaCount, rm.MediaBytes = msTime(r.Created), int(r.Media[0]), r.Media[1]
 		}

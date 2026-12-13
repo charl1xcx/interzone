@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -92,8 +93,8 @@ func TestGraphAndBubbles(t *testing.T) {
 		t.Fatal("a room isn't clickable")
 	}
 	a.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
-	if rs.cursor != 1 || rs.bubbles {
-		t.Fatalf("clicked room 1: cursor %d, still bubbles %v", rs.cursor, rs.bubbles)
+	if rs.cursor != 1 || rs.shape != 0 {
+		t.Fatalf("clicked room 1: cursor %d, still %s", rs.cursor, roomViews[rs.shape])
 	}
 }
 
@@ -123,5 +124,37 @@ func TestBubbleRTL(t *testing.T) {
 	rs.update(runes("g"))
 	if want := rtlLine(name); !strings.Contains(ansi.Strip(a.frame()), want) {
 		t.Fatalf("no %q (%U) on the bubble:\n%s", want, []rune(want), ansi.Strip(a.frame()))
+	}
+}
+
+// g steps Rooms through every view and G back; in each picture a click on
+// a room goes back to the list on it.
+func TestRoomViews(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	rs.update(runes("G"))
+	if roomViews[rs.shape] != "servers" {
+		t.Fatalf("G from the list went to %s", roomViews[rs.shape])
+	}
+	for v := 1; v < len(roomViews); v++ {
+		rs.shape, rs.cursor = v, len(rs.list)-1 // a room with nothing on disk, in none of the pictures
+		if f := ansi.Strip(a.frame()); !strings.Contains(f, "view "+roomViews[v]) {
+			t.Fatalf("%s:\n%s", roomViews[v], f)
+		}
+		x, y, ok := zoneAt(a, "row:")
+		if !ok {
+			t.Fatalf("no room to click in %s", roomViews[v])
+		}
+		var want int
+		for _, id := range marked {
+			if z := zone.Get(id); strings.HasPrefix(id, "row:") && z.StartX == x && z.StartY == y {
+				_, _ = fmt.Sscanf(id, "row:%d", &want)
+			}
+		}
+		a.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
+		if rs.shape != 0 || rs.cursor != want {
+			t.Fatalf("click in %s: view %s, cursor %d, want %d", roomViews[v], roomViews[rs.shape], rs.cursor, want)
+		}
 	}
 }

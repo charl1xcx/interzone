@@ -2,13 +2,9 @@ package ui
 
 import (
 	"fmt"
-	"image/color"
 	"math"
-	"slices"
 	"strings"
 	"time"
-
-	"charm.land/lipgloss/v2"
 
 	"interzone/internal/deploy"
 )
@@ -19,11 +15,7 @@ import (
 func roomBubbles(rooms []deploy.Room, cursor, w, h int) []string {
 	p := newPlot(w, h-1)
 	W, H := float64(2*w), float64(4*(h-1)) // dots, which are square on screen
-	order := make([]int, len(rooms))
-	for i := range order {
-		order[i] = i
-	}
-	slices.SortStableFunc(order, func(a, b int) int { return int(min(1, max(-1, rooms[b].Bytes()-rooms[a].Bytes()))) })
+	order := heaviest(rooms)
 	order = order[:min(len(order), 200)] // shortcut: the 200 biggest, enough for a screen
 	radii := bubbleRadii(rooms, order, W, H)
 	type circle struct{ x, y, r float64 }
@@ -59,11 +51,7 @@ func roomBubbles(rooms []deploy.Room, cursor, w, h int) []string {
 			continue // no room left on screen
 		}
 		placed = append(placed, *at)
-		c := shade(0.15)
-		if !r.Active.IsZero() {
-			days := max(0, now.Sub(r.Active).Hours()/24)
-			c = shade(1 - 0.85*math.Min(1, math.Log1p(days)/math.Log1p(365)))
-		}
+		c := heat(r, now)
 		if i == cursor {
 			c = cPink
 		}
@@ -73,10 +61,7 @@ func roomBubbles(rooms []deploy.Room, cursor, w, h int) []string {
 			p.label(int(at.x/2)-len([]rune(name))/2, int(at.y/4), name, cText)
 		}
 	}
-	dot := func(c color.Color, s string) string {
-		return lipgloss.NewStyle().Foreground(c).Render("●") + sMuted.Render(" "+s)
-	}
-	legend := sMuted.Render("size: disk use, log scale   ") + dot(shade(1), "active today  ") + dot(shade(0.15), "a year ago or more") + sMuted.Render(fmt.Sprintf("   %d of %d shown · click one to pick it", len(placed), len(rooms)))
+	legend := sMuted.Render("size: disk use, log scale   ") + heatLegend() + sMuted.Render(fmt.Sprintf("   %d of %d shown · click one to pick it", len(placed), len(rooms)))
 	return append(strings.Split(p.String(), "\n"), truncateANSI(legend, w))
 }
 

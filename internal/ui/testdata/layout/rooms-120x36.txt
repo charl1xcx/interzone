@@ -3,8 +3,8 @@
 │ ▸ Setup                ││                                                                                            │
 │                        ││   Rooms on example.org                                                                     │
 │ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││    /  search   5 rooms · 2.6 GB on disk    o  by size    g  list    f  2 need care    X    │
-│   @ Users              ││   delete 1 abandoned                                                                       │
+│   ⌂ Overview           ││    /  search   5 rooms · 2.6 GB on disk    o  by size    g  view list    f  2 need care    │
+│   @ Users              ││   X  delete 1 abandoned                                                                    │
 │ ▌ # Rooms              ││   Database 18.0 GB · state_groups_state 11.0 GB · event_json 3.0 GB · events 1.0 GB        │
 │   ⇄ Federations        ││   Mostly room state: Manage › C compresses it, then V gives the space back.                │
 │   ◉ Live map           ││                                                                                            │

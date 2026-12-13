@@ -384,9 +384,21 @@ The short list is in the [README](../README.md).
     history), heavy state (Maintenance's state compressor), a lot of
     media. `f` shows only those rooms, `o` can sort by the quietest, and
     `X` deletes every room none of your people are in, once `delete` is
-    typed. `g` draws the rooms as **bubbles** instead, each sized by what
-    it takes on disk and brighter the more lately it was active; a click
-    on one goes back to the list on it.
+    typed.
+  - **Room pictures** (on Rooms): `g` steps from the list through seven
+    pictures of the rooms, and `G` back (or click the `g view` chip at the top);
+    the brighter a room, the more lately it was active, and a click on a
+    room in any of them goes back to the list on it.
+    **Bubbles**, sized by disk use on a log scale. A **treemap** tiling the
+    space, each box's area its disk use. **Rings**: the rooms around this
+    server by their share of the disk, and around them how much of each
+    is history and how much media. A **scatter** of members against disk
+    use, where a heavy room with few people stands out. A **waffle** of a
+    hundred squares, each 1% of the rooms' disk use. **By age**: the rooms
+    quietest first, each with a bar as long as its disk use, so big rooms
+    nobody uses come together at the top. **Servers**: the rooms with the
+    most members, joined to the servers their members are on (read from
+    the database).
   - **Federations** (Synapse): every server this one federates with, on
     the Host screen's map (placed by their name's DNS address, so a
     delegated server shows where its domain points) and in a list:

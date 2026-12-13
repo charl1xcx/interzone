@@ -294,10 +294,13 @@ func openRooms(a *App) {
 	day := func(y, m, d int) time.Time { return time.Date(y, time.Month(m), d, 12, 0, 0, 0, time.UTC) }
 	rs.all = []deploy.Room{
 		{ID: "!kQx:example.org", Name: "Lounge", Alias: "#lounge:example.org", Creator: "@alice:example.org", Members: 214, Local: 31, Events: 1840, Public: true, Federated: true,
-			Created: day(2024, 3, 9), MediaCount: 172, MediaBytes: 24 << 20, DataBytes: 310 << 20, Active: time.Now().Add(-time.Hour)},
+			Created: day(2024, 3, 9), MediaCount: 172, MediaBytes: 24 << 20, DataBytes: 310 << 20, Active: time.Now().Add(-time.Hour),
+			Servers: map[string]int{"example.org": 31, "matrix.org": 120, "chat.example.nl": 40, "talk.example.ir": 23}},
 		{ID: "!Hw2:matrix.org", Name: "Matrix HQ", Alias: "#matrix:matrix.org", Members: 9120, Local: 2, Events: 960, Public: true, Federated: true,
-			Created: day(2019, 6, 1), MediaCount: 31, MediaBytes: 6 << 20, DataBytes: 2300 << 20, Active: time.Now().Add(-time.Minute)},
-		{ID: "!p0d:example.org", Name: "Book club", Members: 7, Local: 7, Events: 42, Encrypted: true, Created: day(2025, 11, 2), DataBytes: 4 << 20},
+			Created: day(2019, 6, 1), MediaCount: 31, MediaBytes: 6 << 20, DataBytes: 2300 << 20, Active: time.Now().Add(-time.Minute),
+			Servers: map[string]int{"example.org": 2, "matrix.org": 6100, "matrix.example.de": 2000, "chat.example.nl": 1018}},
+		{ID: "!p0d:example.org", Name: "Book club", Members: 7, Local: 7, Events: 42, Encrypted: true, Created: day(2025, 11, 2), DataBytes: 4 << 20,
+			Servers: map[string]int{"example.org": 7}},
 		{ID: "!sp4m:spam.example", Name: "free crypto", Members: 3, Local: 1, Events: 12, Federated: true, Blocked: true, MediaCount: -1, DataBytes: -1},
 		{ID: "!old:bridge.example", Name: "Old bridge portal", Members: 40, Local: 0, Events: 15200, Federated: true, MediaCount: -1, DataBytes: -1,
 			Created: day(2021, 2, 1), Active: day(2023, 5, 4)},
