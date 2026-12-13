@@ -307,6 +307,19 @@ def db_size():
     tables = [[t, int(n)] for t, n in cur.fetchall()]
     db.close()
     return {"total": int(total), "tables": tables}
+def daily():
+    # Messages this server's people sent each day (UTC) over the last
+    # year, encrypted ones included: the events index on origin_server_ts
+    # keeps it to the year's rows.
+    db, cfg = database()
+    cur = db.cursor()
+    cur.execute("""SELECT origin_server_ts / 86400000, count(*) FROM events
+      WHERE origin_server_ts > (extract(epoch FROM now()) - 371 * 86400) * 1000
+        AND type IN ('m.room.message', 'm.room.encrypted') AND sender LIKE %(me)s
+      GROUP BY 1""", {"me": "%:" + cfg["server_name"]})
+    out = {str(int(d)): int(n) for d, n in cur.fetchall()}
+    db.close()
+    return out
 def media_stats():
     # What the media store holds, from the database, read only: this
     # server's uploads (by who uploaded them) and the copies cached from
@@ -447,7 +460,7 @@ if req["op"] == "db":
     out = {}
     for name in req["parts"]:
         try:
-            out[name] = {"appservices": appservices, "room_stats": room_stats, "shared": shared, "db_size": db_size}[name]()
+            out[name] = {"appservices": appservices, "room_stats": room_stats, "shared": shared, "db_size": db_size, "daily": daily}[name]()
         except Exception:
             out[name] = None
     print(json.dumps({"db": out}))

@@ -11,23 +11,23 @@
 │   ▧ Media              ││       ⠈     ⠠        ⢰⠁⢀⡠⢲⠉       ⠈⢧⡁⢴⠜⣭⣅⡄⢈Isfahan⢡⡌⠄Birjand     ⢠⠘    ⠘⣄     ⡀     ⡀      │
 │   ⚐ Reports            ││       ⠐      ⡀     ⠁  ⠈⡡⠄⠲⠓⠒⢄⡀ ⠈    ⠌⡣⢄Ahvaz⣇ Yazd⠤⡁⠄ ⣎⣀      ⡀⣀⠤⠜      ⠜⠁                 │
 │   ▦ Dashboard          ││        ⠄           ⠐   ⢈⠦ ⢀  ⠈⠐⢄⠈ ⠐ ⢀⣩⣤⣄⣓⣼⠟⠄ ⢦⠇⠌ ⠤Kerman  ⠈  ⢰   ⠁    ⢀⣨⠉    ⠈     ⠈       │
-│   ◎ Seen from outside  ││         ⠄    ⠈      ⢰⠄⠔⠁    ⡀  ⢀⠑⠥⠬⠤⠦⠚⡁ ⠈⣯⠮⠐Shiraz⠄⠈⢼⡀⠜Zahedan  ⠂    ⢀⠔      ⠂     ⠂       │
-│   ↻ What's new         ││   ⠂     ⢀     ⠈     ⠓⢤       ⢀⠄      ⠉⠹⡀ ⠊⠮⢶⡀⢄⢁⠮⠓⠷ ⠜⠁⠄⠠⠌⠛⡆     ⠂  ⡀⠢⠤⠡      ⠄     ⠠        │
-│   ◷ Backups            ││   ⠠            ⠐     ⠐⢄⠄   ⢀ ⠁Persian Gulf⠈⠈⠙⠛⠤⠖⣛Bandar Abbas⠠   ⠘⠠ ⠠      ⡀     ⢀         │
-│   ⚑ Alerts             ││    ⠠     ⠈       ⠂    ⠈⢢⠠ ⠄      ⠐ ⢀    ⠙⡍⡋   ⢀⢔⣻⠈⠗⠚⠷⠤⠆⡼⠤⠤⠤⠠⠦⠒⡄   ⠘⢂      ⡀     ⢀          │
-│   ↺ Restore            ││   ◆ this server  ● people, where they last connected from  ⠒ requests to it                │
-│   ↶ Roll back          ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
-│   ✎ Fine-tune          ││                                                                                            │
-│   ⚒ Maintenance        ││   3 active of 6 this week · 154 requests a minute                                          │
-│   ⇢ Move server        ││   who's who guessed from nginx's log and the addresses Synapse saw them at                 │
-│   ▤ Servers            ││    n  hide names   e  access log                                                           │
-│                        ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
-│ ▸ Mirrors              ││                                                                                            │
-│                        ││   ● @sara                                                                120/min  Tehran   │
-│ ▸ Test                 ││   ● @reza                                                                 30/min  Tehran   │
-│                        ││   ● @tom                                                                       4/min  DE   │
-│ ▸ Host                 ││   ○ @ana                                                                        idle  US   │
-│                        ││   ○ @nika                                                                   idle  Tehran   │
+│   ∿ Trends             ││         ⠄    ⠈      ⢰⠄⠔⠁    ⡀  ⢀⠑⠥⠬⠤⠦⠚⡁ ⠈⣯⠮⠐Shiraz⠄⠈⢼⡀⠜Zahedan  ⠂    ⢀⠔      ⠂     ⠂       │
+│   ◎ Seen from outside  ││   ⠂     ⢀     ⠈     ⠓⢤       ⢀⠄      ⠉⠹⡀ ⠊⠮⢶⡀⢄⢁⠮⠓⠷ ⠜⠁⠄⠠⠌⠛⡆     ⠂  ⡀⠢⠤⠡      ⠄     ⠠        │
+│   ↻ What's new         ││   ⠠            ⠐     ⠐⢄⠄   ⢀ ⠁Persian Gulf⠈⠈⠙⠛⠤⠖⣛Bandar Abbas⠠   ⠘⠠ ⠠      ⡀     ⢀         │
+│   ◷ Backups            ││    ⠠     ⠈       ⠂    ⠈⢢⠠ ⠄      ⠐ ⢀    ⠙⡍⡋   ⢀⢔⣻⠈⠗⠚⠷⠤⠆⡼⠤⠤⠤⠠⠦⠒⡄   ⠘⢂      ⡀     ⢀          │
+│   ⚑ Alerts             ││   ◆ this server  ● people, where they last connected from  ⠒ requests to it                │
+│   ↺ Restore            ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
+│   ↶ Roll back          ││                                                                                            │
+│   ✎ Fine-tune          ││   3 active of 6 this week · 154 requests a minute                                          │
+│   ⚒ Maintenance        ││   who's who guessed from nginx's log and the addresses Synapse saw them at                 │
+│   ⇢ Move server        ││    n  hide names   e  access log                                                           │
+│   ▤ Servers            ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
+│                        ││                                                                                            │
+│ ▸ Mirrors              ││   ● @sara                                                                120/min  Tehran   │
+│                        ││   ● @reza                                                                 30/min  Tehran   │
+│ ▸ Test                 ││   ● @tom                                                                       4/min  DE   │
+│                        ││   ○ @ana                                                                        idle  US   │
+│ ▸ Host                 ││   ○ @nika                                                                   idle  Tehran   │
 │   ▼ more               ││   ○ @telegram_42                                                     idle  local network   │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

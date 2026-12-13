@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"strings"
 	"testing"
+	"time"
 
 	"interzone/internal/config"
 )
@@ -69,5 +70,15 @@ func TestParseDBSize(t *testing.T) {
 	}
 	if _, err := parseDBSize([]byte(`{"db": {"db_size": null}}`)); err == nil {
 		t.Error("no size, no error")
+	}
+}
+
+func TestParseActivity(t *testing.T) {
+	days, err := parseActivity([]byte(`{"db": {"daily": {"20798": 2, "20800": 1}}}`))
+	if err != nil || len(days) != 2 || days[time.Date(2026, 12, 11, 0, 0, 0, 0, time.UTC)] != 2 {
+		t.Fatalf("%v %v", days, err)
+	}
+	if _, err := parseActivity([]byte(`{"db": {}}`)); err == nil {
+		t.Fatal("no daily part read as no messages")
 	}
 }

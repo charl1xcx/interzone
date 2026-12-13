@@ -11,23 +11,23 @@
 │   ▧ Media              ││   │    press r again to run                                                            │   │
 │   ⚐ Reports            ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
 │   ▦ Dashboard          ││     ±  What's new                                                                   n      │
-│   ◎ Seen from outside  ││     ▣  Check container images                                                       i      │
-│   ↻ What's new         ││     ⚑  Alerts                                                                       A      │
-│   ◷ Backups            ││     ⏻  Start, stop or reinstall services                                            p      │
-│   ⚑ Alerts             ││     ⇪  Update interzone                                                             U      │
-│   ↺ Restore            ││                                                                                            │
-│   ↶ Roll back          ││   People ───────────────────────────────────────────────────────────────────────────────   │
-│   ✎ Fine-tune          ││     +  Add a user                                                                   a      │
-│   ⚒ Maintenance        ││     ✉  Invite card                                                                  I      │
-│   ⇢ Move server        ││     @  Manage users                                                                 m      │
-│   ▤ Servers            ││     #  Manage rooms                                                                 R      │
-│                        ││     ⇄  Federations                                                                  F      │
-│ ▸ Mirrors              ││     ◉  Live map                                                                     L      │
-│                        ││     ⚐  Reports                                                                      !      │
-│ ▸ Test                 ││                                                                                            │
-│                        ││   Data ─────────────────────────────────────────────────────────────────────────────────   │
-│ ▸ Host                 ││     ▧  Media                                                                        M      │
-│                        ││     ⇩  Back up the database                                                         b      │
+│   ∿ Trends             ││     ▣  Check container images                                                       i      │
+│   ◎ Seen from outside  ││     ⚑  Alerts                                                                       A      │
+│   ↻ What's new         ││     ⏻  Start, stop or reinstall services                                            p      │
+│   ◷ Backups            ││     ⇪  Update interzone                                                             U      │
+│   ⚑ Alerts             ││                                                                                            │
+│   ↺ Restore            ││   People ───────────────────────────────────────────────────────────────────────────────   │
+│   ↶ Roll back          ││     +  Add a user                                                                   a      │
+│   ✎ Fine-tune          ││     ✉  Invite card                                                                  I      │
+│   ⚒ Maintenance        ││     @  Manage users                                                                 m      │
+│   ⇢ Move server        ││     #  Manage rooms                                                                 R      │
+│   ▤ Servers            ││     ⇄  Federations                                                                  F      │
+│                        ││     ◉  Live map                                                                     L      │
+│ ▸ Mirrors              ││     ⚐  Reports                                                                      !      │
+│                        ││                                                                                            │
+│ ▸ Test                 ││   Data ─────────────────────────────────────────────────────────────────────────────────   │
+│                        ││     ▧  Media                                                                        M      │
+│ ▸ Host                 ││     ⇩  Back up the database                                                         b      │
 │   ▼ more               ││     ◷  Backups                                                                      s      │
 │ ◫ auto (wide)  ctrl+l  ││     ↺  Restore a backup                                                             e      │
 │ ◐ interzone  ctrl+y    ││     ▼ more below                                                                           │

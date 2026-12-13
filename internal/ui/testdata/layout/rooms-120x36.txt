@@ -3,31 +3,31 @@
 │ ▸ Setup                ││                                                                                            │
 │                        ││   Rooms on example.org                                                                     │
 │ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││    /  search   5 rooms · 2.6 GB on disk    o  by size    f  2 need care    X  delete 1     │
-│   @ Users              ││   abandoned                                                                                │
+│   ⌂ Overview           ││    /  search   5 rooms · 2.6 GB on disk    o  by size    g  list    f  2 need care    X    │
+│   @ Users              ││   delete 1 abandoned                                                                       │
 │ ▌ # Rooms              ││   Database 18.0 GB · state_groups_state 11.0 GB · event_json 3.0 GB · events 1.0 GB        │
 │   ⇄ Federations        ││   Mostly room state: Manage › C compresses it, then V gives the space back.                │
 │   ◉ Live map           ││                                                                                            │
 │   ▧ Media              ││   name               members      size    ╭────────────────────────────────────────────╮   │
 │   ⚐ Reports            ││   ──────────────────────────────────────  │ !  Matrix HQ                               │   │
 │   ▦ Dashboard          ││   !  Matrix HQ          9120    2.3 GB    │    #matrix:matrix.org                      │   │
-│   ◎ Seen from outside  ││   #  Lounge              214    334 MB    │                                            │   │
-│   ↻ What's new         ││   #  Book club             7    4.0 MB    │ Members    9120  2 from here               │   │
-│   ◷ Backups            ││   ⊘  free crypto           3         ?    │ Size       2.3 GB on disk                  │   │
-│   ⚑ Alerts             ││   !  Old bridge po…       40         ?    │ History    2.2 GB in the database          │   │
-│   ↺ Restore            ││                                           │ Created    0000-00-00                      │   │
-│   ↶ Roll back          ││                                           │ Active     0000-00-00                      │   │
-│   ✎ Fine-tune          ││                                           │ Media      6.0 MB in 31 files              │   │
-│   ⚒ Maintenance        ││                                           │            public                          │   │
-│   ⇢ Move server        ││                                           │ ID         !Hw2:matrix.org                 │   │
-│   ▤ Servers            ││                                           │                                            │   │
-│                        ││                                           │ ! a big history in the database            │   │
-│ ▸ Mirrors              ││                                           │   h deletes old history                    │   │
-│                        ││                                           │                                            │   │
-│ ▸ Test                 ││                                           │  b  block    h  old history    x  delete   │   │
-│                        ││                                           ╰────────────────────────────────────────────╯   │
-│ ▸ Host                 ││                                                                                            │
+│   ∿ Trends             ││   #  Lounge              214    334 MB    │                                            │   │
+│   ◎ Seen from outside  ││   #  Book club             7    4.0 MB    │ Members    9120  2 from here               │   │
+│   ↻ What's new         ││   ⊘  free crypto           3         ?    │ Size       2.3 GB on disk                  │   │
+│   ◷ Backups            ││   !  Old bridge po…       40         ?    │ History    2.2 GB in the database          │   │
+│   ⚑ Alerts             ││                                           │ Created    0000-00-00                      │   │
+│   ↺ Restore            ││                                           │ Active     0000-00-00                      │   │
+│   ↶ Roll back          ││                                           │ Media      6.0 MB in 31 files              │   │
+│   ✎ Fine-tune          ││                                           │            public                          │   │
+│   ⚒ Maintenance        ││                                           │ ID         !Hw2:matrix.org                 │   │
+│   ⇢ Move server        ││                                           │                                            │   │
+│   ▤ Servers            ││                                           │ ! a big history in the database            │   │
+│                        ││                                           │   h deletes old history                    │   │
+│ ▸ Mirrors              ││                                           │                                            │   │
+│                        ││                                           │  b  block    h  old history    x  delete   │   │
+│ ▸ Test                 ││                                           ╰────────────────────────────────────────────╯   │
 │                        ││                                                                                            │
+│ ▸ Host                 ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

@@ -11,23 +11,23 @@
 │   ▧ Media              ││                                                                                            │
 │   ⚐ Reports            ││   name                       last seen    ╭────────────────────────────────────────────╮   │
 │   ▦ Dashboard          ││   ──────────────────────────────────────  │ ⇄  Telegram  bridge                        │   │
-│   ◎ Seen from outside  ││   ●  Alice Liddell  admin    2h ago       │                                            │   │
-│   ↻ What's new         ││   ●  Bob                     3d ago       │ Accounts   3  1 active this month          │   │
-│   ◷ Backups            ││   ●  Carol                   45d ago      │ Bot        @telegrambot:example.org        │   │
-│   ⚑ Alerts             ││   ○  eve                     never        │ Media      4.0 MB                          │   │
-│   ↺ Restore            ││   ⊘  dave                    gone         │                                            │   │
-│   ↶ Roll back          ││   ▾ ⇄  Telegram  3 accounts               │ Puppets stand in for people on the other n │   │
-│   ✎ Fine-tune          ││      ●  Telegram bri…  bot   1h ago       │ the bridge creates and manages them.       │   │
-│   ⚒ Maintenance        ││      ○  Nikolai (Telegram)   never        ╰────────────────────────────────────────────╯   │
-│   ⇢ Move server        ││      ○  Pavel (Telegram)     never                                                         │
-│   ▤ Servers            ││   ▸ ⇄  WhatsApp  1 account                                                                 │
+│   ∿ Trends             ││   ●  Alice Liddell  admin    2h ago       │                                            │   │
+│   ◎ Seen from outside  ││   ●  Bob                     3d ago       │ Accounts   3  1 active this month          │   │
+│   ↻ What's new         ││   ●  Carol                   45d ago      │ Bot        @telegrambot:example.org        │   │
+│   ◷ Backups            ││   ○  eve                     never        │ Media      4.0 MB                          │   │
+│   ⚑ Alerts             ││   ⊘  dave                    gone         │                                            │   │
+│   ↺ Restore            ││   ▾ ⇄  Telegram  3 accounts               │ Puppets stand in for people on the other n │   │
+│   ↶ Roll back          ││      ●  Telegram bri…  bot   1h ago       │ the bridge creates and manages them.       │   │
+│   ✎ Fine-tune          ││      ○  Nikolai (Telegram)   never        ╰────────────────────────────────────────────╯   │
+│   ⚒ Maintenance        ││      ○  Pavel (Telegram)     never                                                         │
+│   ⇢ Move server        ││   ▸ ⇄  WhatsApp  1 account                                                                 │
+│   ▤ Servers            ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Mirrors              ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Test                 ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Host                 ││                                                                                            │
-│                        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

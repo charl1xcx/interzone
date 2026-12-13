@@ -11,9 +11,10 @@
 │   ▧ Media              ││     ✓  1 certificates good  (v for details)                                                │
 │   ⚐ Reports            ││     !  element.example…  11 days left, until 0000-00-00 (R11): it should have been         │
 │   ▦ Dashboard          ││                          renewed by now                                                    │
-│ ▌ ◎ Seen from outside  ││     ✓  1 hostnames not seen blocked  (v for details)                                       │
-│   ↻ What's new         ││     !  matrix.example.…  blocked in IR: 12 of 20 tests blocked, since 0000-00-00. Change   │
-│   ◷ Backups            ││                          the address in Manage to give apps a new one.                     │
+│   ∿ Trends             ││     ✓  1 hostnames not seen blocked  (v for details)                                       │
+│ ▌ ◎ Seen from outside  ││     !  matrix.example.…  blocked in IR: 12 of 20 tests blocked, since 0000-00-00. Change   │
+│   ↻ What's new         ││                          the address in Manage to give apps a new one.                     │
+│   ◷ Backups            ││                                                                                            │
 │   ⚑ Alerts             ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
@@ -27,7 +28,6 @@
 │ ▸ Test                 ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Host                 ││                                                                                            │
-│                        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

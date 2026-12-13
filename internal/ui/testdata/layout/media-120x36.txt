@@ -11,10 +11,11 @@
 │ ▌ ▧ Media              ││   uploader                                                   size    files  share          │
 │   ⚐ Reports            ││   ──────────────────────────────────────────────────────────────────────────────────────   │
 │   ▦ Dashboard          ││   @alice:example.org                                       6.0 GB     1203  ▰▰▰▰▰▰▰▰▰▰     │
-│   ◎ Seen from outside  ││   @telegram_88:example.org                                 4.0 GB     2890  ▰▰▰▰▰▰▰▱▱▱     │
-│   ↻ What's new         ││   @bob:example.org                                         2.0 GB      419  ▰▰▰▱▱▱▱▱▱▱     │
-│   ◷ Backups            ││                                                                                            │
-│   ⚑ Alerts             ││   @alice:example.org last uploaded 0000-00-00 · q quarantines their files, x deletes th…   │
+│   ∿ Trends             ││   @telegram_88:example.org                                 4.0 GB     2890  ▰▰▰▰▰▰▰▱▱▱     │
+│   ◎ Seen from outside  ││   @bob:example.org                                         2.0 GB      419  ▰▰▰▱▱▱▱▱▱▱     │
+│   ↻ What's new         ││                                                                                            │
+│   ◷ Backups            ││   @alice:example.org last uploaded 0000-00-00 · q quarantines their files, x deletes th…   │
+│   ⚑ Alerts             ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
@@ -27,7 +28,6 @@
 │ ▸ Test                 ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Host                 ││                                                                                            │
-│                        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

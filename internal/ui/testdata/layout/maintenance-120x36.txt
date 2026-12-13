@@ -1,15 +1,15 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│ ▾ Manage example.org   ││   Maintenance                                                                              │
-│   ⌂ Overview           ││                                                                                            │
-│   @ Users              ││   ▌  Task                                                                                  │
-│   # Rooms              ││   ▌   ○ Services    ○ Disk space    ◉ Vacuum    ○ Upgrade    ○ Compress    ○ Tags          │
-│   ⇄ Federations        ││   ▌   ○ Uninstall                                                                          │
-│   ◉ Live map           ││   ▌  Give the disk space of deleted rows back (Postgres VACUUM). Do it after deleting      │
-│   ▧ Media              ││   ▌  a lot, e.g. after compressing Synapse's state.                                        │
-│   ⚐ Reports            ││                                                                                            │
-│   ▦ Dashboard          ││      Kind of vacuum                                                                        │
+│   ⌂ Overview           ││   Maintenance                                                                              │
+│   @ Users              ││                                                                                            │
+│   # Rooms              ││   ▌  Task                                                                                  │
+│   ⇄ Federations        ││   ▌   ○ Services    ○ Disk space    ◉ Vacuum    ○ Upgrade    ○ Compress    ○ Tags          │
+│   ◉ Live map           ││   ▌   ○ Uninstall                                                                          │
+│   ▧ Media              ││   ▌  Give the disk space of deleted rows back (Postgres VACUUM). Do it after deleting      │
+│   ⚐ Reports            ││   ▌  a lot, e.g. after compressing Synapse's state.                                        │
+│   ▦ Dashboard          ││                                                                                            │
+│   ∿ Trends             ││      Kind of vacuum                                                                        │
 │   ◎ Seen from outside  ││       ◉ Complete (FULL, ANALYZE; services stop)    ○ Full (services stop)                  │
 │   ↻ What's new         ││       ○ Plain (services keep running)    ○ Plain + ANALYZE (services keep running)         │
 │   ◷ Backups            ││       ○ ANALYZE only (fastest)                                                             │

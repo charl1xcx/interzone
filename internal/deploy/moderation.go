@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -222,4 +223,38 @@ func parseDBSize(out []byte) (*DBSize, error) {
 		d.Tables = append(d.Tables, DBTable{name, int64(n)})
 	}
 	return d, nil
+}
+
+// ReadActivity is how many messages this server's people sent each day
+// (UTC midnight) over the last year, from Synapse's database over SSH.
+func ReadActivity(ctx context.Context, c *config.Config, login *AdminLogin) (map[time.Time]int, error) {
+	if c.APIOnly || c.Homeserver != "synapse" {
+		return nil, fmt.Errorf("messages a day come from Synapse's database, over SSH")
+	}
+	out, e, err := adminOverSSH(ctx, c, login, map[string]any{"op": "db", "parts": []string{"daily"}}, false)
+	if err != nil {
+		return nil, err
+	}
+	if e.Error != "" {
+		return nil, fmt.Errorf("%s", e.Error)
+	}
+	return parseActivity(out)
+}
+
+func parseActivity(out []byte) (map[time.Time]int, error) {
+	var v struct {
+		DB struct {
+			Daily *map[string]int `json:"daily"`
+		} `json:"db"`
+	}
+	if err := json.Unmarshal(out, &v); err != nil || v.DB.Daily == nil {
+		return nil, fmt.Errorf("couldn't count the messages a day")
+	}
+	days := map[time.Time]int{}
+	for d, n := range *v.DB.Daily {
+		if i, err := strconv.ParseInt(d, 10, 64); err == nil {
+			days[time.Unix(i*86400, 0).UTC()] = n
+		}
+	}
+	return days, nil
 }

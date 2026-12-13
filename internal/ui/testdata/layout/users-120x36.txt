@@ -11,23 +11,23 @@
 │   ▧ Media              ││                                                                                            │
 │   ⚐ Reports            ││   name                       last seen    ╭────────────────────────────────────────────╮   │
 │   ▦ Dashboard          ││   ──────────────────────────────────────  │ ●  Alice Liddell   admin                   │   │
-│   ◎ Seen from outside  ││   ●  Alice Liddell  admin    2h ago       │    @alice:example.org                      │   │
-│   ↻ What's new         ││   ●  Bob                     3d ago       │                                            │   │
-│   ◷ Backups            ││   ●  Carol                   45d ago      │ Last seen  2h ago  0000-00-00 00:00        │   │
-│   ⚑ Alerts             ││   ○  eve                     never        │ Joined     0000-00-00  1y ago              │   │
-│   ↺ Restore            ││   ⊘  dave                    gone         │ Sessions   3 devices                       │   │
-│   ↶ Roll back          ││   ▸ ⇄  Telegram  3 accounts               │ Rooms      27                              │   │
-│   ✎ Fine-tune          ││   ▸ ⇄  WhatsApp  1 account                │ Media      380 MB  142 files               │   │
-│   ⚒ Maintenance        ││                                           │ Email      alice@example.org               │   │
-│   ⇢ Move server        ││                                           │ Picture    set                             │   │
-│   ▤ Servers            ││                                           │                                            │   │
-│                        ││                                           │  p  new password    a  remove admin        │   │
-│ ▸ Mirrors              ││                                           │  s  sign out everywhere    d  deactivate   │   │
-│                        ││                                           ╰────────────────────────────────────────────╯   │
+│   ∿ Trends             ││   ●  Alice Liddell  admin    2h ago       │    @alice:example.org                      │   │
+│   ◎ Seen from outside  ││   ●  Bob                     3d ago       │                                            │   │
+│   ↻ What's new         ││   ●  Carol                   45d ago      │ Last seen  2h ago  0000-00-00 00:00        │   │
+│   ◷ Backups            ││   ○  eve                     never        │ Joined     0000-00-00  1y ago              │   │
+│   ⚑ Alerts             ││   ⊘  dave                    gone         │ Sessions   3 devices                       │   │
+│   ↺ Restore            ││   ▸ ⇄  Telegram  3 accounts               │ Rooms      27                              │   │
+│   ↶ Roll back          ││   ▸ ⇄  WhatsApp  1 account                │ Media      380 MB  142 files               │   │
+│   ✎ Fine-tune          ││                                           │ Email      alice@example.org               │   │
+│   ⚒ Maintenance        ││                                           │ Picture    set                             │   │
+│   ⇢ Move server        ││                                           │                                            │   │
+│   ▤ Servers            ││                                           │  p  new password    a  remove admin        │   │
+│                        ││                                           │  s  sign out everywhere    d  deactivate   │   │
+│ ▸ Mirrors              ││                                           ╰────────────────────────────────────────────╯   │
+│                        ││                                                                                            │
 │ ▸ Test                 ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Host                 ││                                                                                            │
-│                        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

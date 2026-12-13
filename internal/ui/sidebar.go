@@ -111,6 +111,7 @@ var manageMenu = []struct{ screen, label, icon string }{
 	{"Reports", "Reports", "⚐"},
 	{"Tokens", "Sign-up tokens", "⚿"},
 	{"Dashboard", "Dashboard", "▦"},
+	{"Trends", "Trends", "∿"},
 	{"Outside", "Seen from outside", "◎"},
 	{"Updates", "What's new", "↻"},
 	{"Backups", "Backups", "◷"},

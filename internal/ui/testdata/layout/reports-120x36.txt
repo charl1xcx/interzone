@@ -11,13 +11,14 @@
 │   ▧ Media              ││   2d ago     Matrix HQ                                      @troll:matrix.org              │
 │ ▌ ⚐ Reports            ││                                                                                            │
 │   ▦ Dashboard          ││   Report ─────────────────────────────────────────────────────────────────                 │
-│   ◎ Seen from outside  ││   Room      Lounge  !kQx:example.org                                                       │
-│   ↻ What's new         ││   Sent by   @spammer:example.org                                                           │
-│   ◷ Backups            ││   Reported  @bob:example.org  2h ago                                                       │
-│   ⚑ Alerts             ││   Reason    spam links                                                                     │
-│   ↺ Restore            ││   Message                                                                                  │
-│   ↶ Roll back          ││     Free crypto for everyone who clicks https://example.com/claim before                   │
-│   ✎ Fine-tune          ││     midnight!                                                                              │
+│   ∿ Trends             ││   Room      Lounge  !kQx:example.org                                                       │
+│   ◎ Seen from outside  ││   Sent by   @spammer:example.org                                                           │
+│   ↻ What's new         ││   Reported  @bob:example.org  2h ago                                                       │
+│   ◷ Backups            ││   Reason    spam links                                                                     │
+│   ⚑ Alerts             ││   Message                                                                                  │
+│   ↺ Restore            ││     Free crypto for everyone who clicks https://example.com/claim before                   │
+│   ↶ Roll back          ││     midnight!                                                                              │
+│   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││                                                                                            │
@@ -27,7 +28,6 @@
 │ ▸ Test                 ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Host                 ││                                                                                            │
-│                        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

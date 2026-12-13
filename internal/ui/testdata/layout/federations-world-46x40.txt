@@ -15,7 +15,7 @@
                                               
  7 servers of 7    /  search                  
   s  status any   c  country any              
-  v  software any   o  by users               
+  v  software any   o  by users   g  map      
   1  sweep   2  sonar   3  blips   4  grid  … 
                                               
  name                         users   rooms   

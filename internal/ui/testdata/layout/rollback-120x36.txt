@@ -1,15 +1,15 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│ ▾ Manage example.org   ││   Roll back to an earlier deploy                                                           │
-│   ⌂ Overview           ││                                                                                            │
-│   @ Users              ││   when              commit      playbook change                homeserver   components     │
-│   # Rooms              ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ⇄ Federations        ││   0000-00-00 00:00  4f1c2a9e0b  latest  Upgrade Synapse (v1.…  synapse               9     │
-│   ◉ Live map           ││   0000-00-00 00:00  a03d77e1c2  Merge pull request #4120 fro…  synapse               8     │
-│   ▧ Media              ││                                                                                            │
+│   ⌂ Overview           ││   Roll back to an earlier deploy                                                           │
+│   @ Users              ││                                                                                            │
+│   # Rooms              ││   when              commit      playbook change                homeserver   components     │
+│   ⇄ Federations        ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ◉ Live map           ││   0000-00-00 00:00  4f1c2a9e0b  latest  Upgrade Synapse (v1.…  synapse               9     │
+│   ▧ Media              ││   0000-00-00 00:00  a03d77e1c2  Merge pull request #4120 fro…  synapse               8     │
 │   ⚐ Reports            ││                                                                                            │
 │   ▦ Dashboard          ││                                                                                            │
+│   ∿ Trends             ││                                                                                            │
 │   ◎ Seen from outside  ││                                                                                            │
 │   ↻ What's new         ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │

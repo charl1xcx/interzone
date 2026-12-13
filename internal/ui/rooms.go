@@ -59,6 +59,7 @@ type roomsScreen struct {
 	confirm string // "delete" or "block", for the room under the cursor; "abandoned" for X
 	narrow  bool
 	sortBy  int
+	bubbles bool // g: the rooms as circles sized by disk use
 	db      *deploy.DBSize
 
 	search    textinput.Model // /: rooms whose name, alias or ID has this
@@ -112,7 +113,7 @@ func (s *roomsScreen) keys() [][2]string {
 	if len(s.abandoned()) > 0 {
 		keys = append(keys, [2]string{"X", "delete rooms none of yours are in"})
 	}
-	keys = append(append(keys, [2]string{"o", "sort"}, [2]string{"r", "reload"}), viaKeys(s.cfg, s.name())...)
+	keys = append(append(keys, [2]string{"o", "sort"}, [2]string{"g", map[bool]string{true: "list", false: "bubbles"}[s.bubbles]}, [2]string{"r", "reload"}), viaKeys(s.cfg, s.name())...)
 	if s.search.Value() != "" {
 		keys = append(keys, [2]string{"esc", "clear search"})
 	}
@@ -352,6 +353,10 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		s.sortRooms(r.ID)
 		return nil
 	}
+	if k.String() == "g" {
+		s.bubbles = !s.bubbles
+		return nil
+	}
 	if k.String() == "f" {
 		r, _ := s.current()
 		s.care, s.cursor = !s.care, 0
@@ -438,6 +443,9 @@ func (s *roomsScreen) click(id string) (tea.Cmd, bool) {
 	if sortClick(id, roomSorts, roomSortCol, &s.sortBy) {
 		return s.update(oKey), true
 	}
+	if s.bubbles && strings.HasPrefix(id, "row:") { // a bubble: back to the list, on it
+		s.bubbles = false
+	}
 	return listClick(id, &s.cursor, len(s.list), s.update)
 }
 
@@ -479,7 +487,8 @@ func (s *roomsScreen) view(w, h int) string {
 	if total > 0 {
 		top += sMuted.Render(" · " + humanBytes(total) + " on disk")
 	}
-	top += "   " + mark("key:o", keyChip("o")+sMuted.Render(" by ")+sAccent.Render(roomSorts[s.sortBy]))
+	top += "   " + mark("key:o", keyChip("o")+sMuted.Render(" by ")+sAccent.Render(roomSorts[s.sortBy])) +
+		"   " + mark("key:g", keyChip("g")+sMuted.Render(" ")+sAccent.Render(map[bool]string{true: "bubbles", false: "list"}[s.bubbles]))
 	now, care := time.Now(), 0
 	for _, r := range s.all {
 		if len(r.Problems(now)) > 0 {
@@ -508,6 +517,8 @@ func (s *roomsScreen) view(w, h int) string {
 		body = sGood.Render("✓ No room needs care.")
 	case len(s.list) == 0:
 		body = sMuted.Render("The server isn't in any rooms yet.")
+	case s.bubbles:
+		body = strings.Join(roomBubbles(s.list, s.cursor, w, listH), "\n")
 	case w >= 84 && !s.narrow:
 		lw := max(min(56, w*9/20), w-62) // the card needs no more than 60
 		card := ""

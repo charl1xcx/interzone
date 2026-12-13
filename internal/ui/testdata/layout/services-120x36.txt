@@ -11,6 +11,7 @@
 │   ▧ Media              ││   matrix-client-element                                                                    │
 │   ⚐ Reports            ││   matrix-coturn                                                                            │
 │   ▦ Dashboard          ││                                                                                            │
+│   ∿ Trends             ││                                                                                            │
 │   ◎ Seen from outside  ││                                                                                            │
 │   ↻ What's new         ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │
@@ -27,7 +28,6 @@
 │ ▸ Test                 ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Host                 ││                                                                                            │
-│                        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

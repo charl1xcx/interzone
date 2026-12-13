@@ -12,10 +12,11 @@
 │   ⚐ Reports            ││   ⊘  family2025               5/5 used    │ Used       14  no limit                    │   │
 │ ▌ ⚿ Sign-up tokens     ││   ⊘  old-link                   2 used    │ Last used  3h ago                          │   │
 │   ▦ Dashboard          ││                                           │ Made       0000-00-00  40d ago             │   │
-│   ◎ Seen from outside  ││                                           │ Expires    never                           │   │
-│   ↻ What's new         ││                                           │                                            │   │
-│   ◷ Backups            ││                                           │  x  revoke    n  new token                 │   │
-│   ⚑ Alerts             ││                                           ╰────────────────────────────────────────────╯   │
+│   ∿ Trends             ││                                           │ Expires    never                           │   │
+│   ◎ Seen from outside  ││                                           │                                            │   │
+│   ↻ What's new         ││                                           │  x  revoke    n  new token                 │   │
+│   ◷ Backups            ││                                           ╰────────────────────────────────────────────╯   │
+│   ⚑ Alerts             ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
@@ -27,7 +28,6 @@
 │                        ││                                                                                            │
 │ ▸ Test                 ││                                                                                            │
 │                        ││                                                                                            │
-│ ▸ Host                 ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

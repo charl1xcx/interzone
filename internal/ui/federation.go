@@ -57,6 +57,7 @@ type fedScreen struct {
 	fed    *deploy.Federation
 	cursor int
 	narrow bool
+	graph  bool // g: the servers as a graph around this one, not on the map
 
 	search    textinput.Model
 	searching bool
@@ -101,7 +102,8 @@ func (s *fedScreen) keys() [][2]string {
 	if s.live.replay != nil {
 		return s.live.replayKeys()
 	}
-	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}, {"s", "status"}, {"c", "country"}, {"v", "software"}, {"o", "sort"}}
+	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}, {"s", "status"}, {"c", "country"}, {"v", "software"}, {"o", "sort"},
+		{"g", map[bool]string{true: "map", false: "graph"}[s.graph]}}
 	if s.retryable() {
 		keys = append(keys, [2]string{"t", "try again now"})
 	}
@@ -362,6 +364,8 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		fxKey(k.String())
 	case "w":
 		worldKey("Federations")
+	case "g":
+		s.graph = !s.graph
 	case "ctrl+t":
 		note, ok := switchVia(s.cfg, s.name())
 		if ok {
@@ -417,7 +421,7 @@ func (s *fedScreen) body(w, h int) string {
 	if w >= 100 && !s.narrow {
 		sw := clampInt(w*40/100, 40, 60)
 		side := s.side(rows, sw, h, foot)
-		mapRows := swarmMap(sc, w-sw-2, h)
+		mapRows := s.picture(sc, rows, w-sw-2, h)
 		for i := range mapRows {
 			mapRows[i] += "  "
 			if i < len(side) {
@@ -430,7 +434,15 @@ func (s *fedScreen) body(w, h int) string {
 	if sc.world {
 		mh = worldHeight(w, h)
 	}
-	return join(swarmMap(sc, w, mh)) + "\n\n" + join(s.side(rows, w, h-mh-1, foot))
+	return join(s.picture(sc, rows, w, mh)) + "\n\n" + join(s.side(rows, w, h-mh-1, foot))
+}
+
+// picture is the map, or with g the graph, w×h.
+func (s *fedScreen) picture(sc mapScene, rows []deploy.FedServer, w, h int) []string {
+	if s.graph {
+		return fedGraph(rows, s.cursor, s.cfg.Domain, w, h)
+	}
+	return swarmMap(sc, w, h)
 }
 
 // side is the filters, the list and the chosen server's card, in h rows.
@@ -450,7 +462,8 @@ func (s *fedScreen) side(rows []deploy.FedServer, w, h int, foot string) []strin
 	head := []string{
 		sTitle.Render(plural(len(rows), "server")) + sMuted.Render(fmt.Sprintf(" of %d", len(s.fed.Servers))) + "   " + search,
 		chip("s", "status", fedStatuses[s.status]) + "  " + chip("c", "country", s.country),
-		chip("v", "software", s.software) + "  " + mark("key:o", keyChip("o")+sMuted.Render(" by ")+sAccent.Render(fedSorts[s.sortBy])),
+		chip("v", "software", s.software) + "  " + mark("key:o", keyChip("o")+sMuted.Render(" by ")+sAccent.Render(fedSorts[s.sortBy])) +
+			"  " + mark("key:g", keyChip("g")+sMuted.Render(" ")+sAccent.Render(map[bool]string{true: "graph", false: "map"}[s.graph])),
 		fxChips("Federations"),
 		"",
 	}

@@ -1,0 +1,98 @@
+package ui
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
+	zone "github.com/lrstanley/bubblezone/v2"
+
+	"interzone/internal/deploy"
+)
+
+// zoneAt is where the leftmost zone whose id starts with prefix is drawn.
+func zoneAt(a *App, prefix string) (x, y int, ok bool) {
+	a.frame()
+	time.Sleep(50 * time.Millisecond) // bubblezone records zones in the background
+	for _, id := range marked {
+		if z := zone.Get(id); strings.HasPrefix(id, prefix) && !z.IsZero() && (!ok || z.StartX < x) {
+			x, y, ok = z.StartX, z.StartY, true
+		}
+	}
+	return x, y, ok
+}
+
+func TestTrends(t *testing.T) {
+	now := time.Date(2026, 12, 13, 10, 0, 0, 0, time.UTC)
+	day := func(back int) time.Time { return time.Date(2026, 12, 13, 0, 0, 0, 0, time.UTC).AddDate(0, 0, -back) }
+	days := map[time.Time]int{day(0): 5, day(1): 50, day(8): 1, day(400): 999} // the last is past the year
+	got := ansi.Strip(heatmap(days, 120, now))
+	if !strings.Contains(got, "56 messages in 53 weeks") || !strings.Contains(got, "busiest 12 Dec 2026, 50") {
+		t.Fatalf("heatmap:\n%s", got)
+	}
+
+	var h []deploy.Sample
+	for i := range 7 * 48 {
+		h = append(h, deploy.Sample{At: time.Now().Add(-time.Duration(7*48-i) * 30 * time.Minute), DiskTotal: 100e9, DiskUsed: 50e9 + int64(i)*50e6})
+	}
+	if got := ansi.Strip(diskChart(&deploy.ServerStatus{History: h}, 100, 9)); !strings.Contains(got, "full around") {
+		t.Fatalf("a growing disk has no forecast:\n%s", got)
+	}
+
+	ds := []deploy.Deploy{
+		{Time: now, Commit: "aaa", Subject: "Upgrade Synapse"},
+		{Time: now.Add(-time.Hour), Commit: "bbb", Subject: "Upgrade Element"},
+		{Time: now.Add(-48 * time.Hour), Commit: "aaa", Subject: "Upgrade Synapse"},
+	}
+	lines := strings.Split(ansi.Strip(updatesTimeline(ds, 100)), "\n")
+	if !strings.Contains(lines[3], "↶") || !strings.Contains(lines[3], "back to") || strings.Contains(lines[4], "↶") || strings.Contains(lines[5], "↶") {
+		t.Fatalf("only the newest went back to an earlier install:\n%s", strings.Join(lines, "\n"))
+	}
+
+	a := demoApp(t, 120, 50)
+	a.jump(a.index("Trends"))
+	s := a.cur().(*trendsScreen)
+	s.busy, s.days, s.st = false, days, &deploy.ServerStatus{History: h}
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "Messages a day") || !strings.Contains(f, "full around") {
+		t.Fatalf("Trends:\n%s", f)
+	}
+}
+
+// g draws Federations as a graph and Rooms as bubbles; a click on a
+// server or a room picks it, and a bubble goes back to the list.
+func TestGraphAndBubbles(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	openFederations(a)
+	fs := a.cur().(*fedScreen)
+	fs.update(runes("g"))
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "nearer: more rooms shared") {
+		t.Fatalf("no graph:\n%s", f)
+	}
+	fs.cursor = 0
+	x, y, ok := zoneAt(a, "row:3#")
+	if !ok || x > 90 { // the list, right of the graph, has the same ids
+		t.Fatalf("server 3 isn't clickable on the graph (%d,%d)", x, y)
+	}
+	a.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
+	if fs.cursor != 3 {
+		t.Fatalf("clicked server 3, cursor %d", fs.cursor)
+	}
+
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	rs.update(runes("g"))
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "size: disk use") {
+		t.Fatalf("no bubbles:\n%s", f)
+	}
+	rs.cursor = 0
+	x, y, ok = zoneAt(a, "row:1#")
+	if !ok {
+		t.Fatal("a room isn't clickable")
+	}
+	a.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
+	if rs.cursor != 1 || rs.bubbles {
+		t.Fatalf("clicked room 1: cursor %d, still bubbles %v", rs.cursor, rs.bubbles)
+	}
+}

@@ -3,34 +3,34 @@
 │ ▸ Setup                ││                                                                                            │
 │                        ││   Keys  any key closes this                                                                │
 │ ▾ Manage example.org   ││                                                                                            │
-│ ▌ ⌂ Overview           ││   On this screen                               C        Compress Synapse's state           │
-│   @ Users              ││     ↑↓       select                            O        Seen from outside                  │
+│ ▌ ⌂ Overview           ││   On this screen                               O        Seen from outside                  │
+│   @ Users              ││     ↑↓       select                            T        Trends                             │
 │   # Rooms              ││     enter    run                               d        Server dashboard                   │
 │   ⇄ Federations        ││     a–z      shortcuts                         l        View logs                          │
 │   ◉ Live map           ││     u        Update the server                 f        Fine-tune the roles                │
 │   ▧ Media              ││     c        Check services                    $        Database shell                     │
 │   ⚐ Reports            ││     r        Restart all services              x        Run playbook tags                  │
 │   ▦ Dashboard          ││     n        What's new                        w        Change the setup                   │
-│   ◎ Seen from outside  ││     i        Check container images            K        Keep less                          │
-│   ↻ What's new         ││     A        Alerts                            H        Change the address                 │
-│   ◷ Backups            ││     p        Start, stop or reinstall serv…    v        Move to another server             │
-│   ⚑ Alerts             ││     U        Update interzone                  o        Other servers                      │
-│   ↺ Restore            ││     a        Add a user                        X        Uninstall everything               │
-│   ↶ Roll back          ││     I        Invite card                                                                   │
-│   ✎ Fine-tune          ││     m        Manage users                    Anywhere                                      │
-│   ⚒ Maintenance        ││     R        Manage rooms                      ctrl+k   go to a screen or action           │
-│   ⇢ Move server        ││     F        Federations                       ctrl+b   the menu                           │
-│   ▤ Servers            ││     L        Live map                          esc      back                               │
-│                        ││     !        Reports                           ?        these keys                         │
-│ ▸ Mirrors              ││     M        Media                             ctrl+s   save answers                       │
-│                        ││     b        Back up the database              ctrl+g   simple or advanced mode            │
-│ ▸ Test                 ││     s        Backups                           alt+1…9  go to a tab                        │
-│                        ││     e        Restore a backup                  ctrl+w   close the tab                      │
-│ ▸ Host                 ││     z        Roll back                         ctrl+l   layout: auto (wide)                │
-│                        ││     D        Disk space                        ctrl+y   theme: interzone                   │
+│   ∿ Trends             ││     i        Check container images            K        Keep less                          │
+│   ◎ Seen from outside  ││     A        Alerts                            H        Change the address                 │
+│   ↻ What's new         ││     p        Start, stop or reinstall serv…    v        Move to another server             │
+│   ◷ Backups            ││     U        Update interzone                  o        Other servers                      │
+│   ⚑ Alerts             ││     a        Add a user                        X        Uninstall everything               │
+│   ↺ Restore            ││     I        Invite card                                                                   │
+│   ↶ Roll back          ││     m        Manage users                    Anywhere                                      │
+│   ✎ Fine-tune          ││     R        Manage rooms                      ctrl+k   go to a screen or action           │
+│   ⚒ Maintenance        ││     F        Federations                       ctrl+b   the menu                           │
+│   ⇢ Move server        ││     L        Live map                          esc      back                               │
+│   ▤ Servers            ││     !        Reports                           ?        these keys                         │
+│                        ││     M        Media                             ctrl+s   save answers                       │
+│ ▸ Mirrors              ││     b        Back up the database              ctrl+g   simple or advanced mode            │
+│                        ││     s        Backups                           alt+1…9  go to a tab                        │
+│ ▸ Test                 ││     e        Restore a backup                  ctrl+w   close the tab                      │
+│                        ││     z        Roll back                         ctrl+l   layout: auto (wide)                │
+│ ▸ Host                 ││     D        Disk space                        ctrl+y   theme: interzone                   │
 │   ▼ more               ││     V        Vacuum the database               q        quit, when not typing              │
 │ ◫ auto (wide)  ctrl+l  ││     P        Upgrade Postgres                  ctrl+c   quit                               │
-│ ◐ interzone  ctrl+y    ││                                                                                            │
+│ ◐ interzone  ctrl+y    ││     C        Compress Synapse's state                                                      │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
  ↑↓ select   ·   enter run   ·   a–z shortcuts   ·   esc back   ·   ? all keys   ·   ctrl+c quit                        

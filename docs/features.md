@@ -384,7 +384,9 @@ The short list is in the [README](../README.md).
     history), heavy state (Maintenance's state compressor), a lot of
     media. `f` shows only those rooms, `o` can sort by the quietest, and
     `X` deletes every room none of your people are in, once `delete` is
-    typed.
+    typed. `g` draws the rooms as **bubbles** instead, each sized by what
+    it takes on disk and brighter the more lately it was active; a click
+    on one goes back to the list on it.
   - **Federations** (Synapse): every server this one federates with, on
     the Host screen's map (placed by their name's DNS address, so a
     delegated server shows where its domain points) and in a list:
@@ -394,7 +396,11 @@ The short list is in the [README](../README.md).
     asks the 400 working servers sharing the most users for, following
     `.well-known` delegation. `/` searches the names, `s`, `c` and `v`
     filter by status, country and software, `o` sorts by users, rooms,
-    name, software or country, and `t` has Synapse try a failing server again at once. The
+    name, software or country, and `t` has Synapse try a failing server again at once.
+    `g` swaps the map for a **graph**: this server in the middle, the
+    others nearer and joined by a denser line the more rooms they share,
+    amber while Synapse backs off and red when sending fails; a click on
+    one picks it. The
     map is live: comets run from each server as it sends requests, read
     every five seconds from the server's logs, and its card says how many
     a minute. Finding every server's software takes minutes, so the list
@@ -466,6 +472,13 @@ The short list is in the [README](../README.md).
     zooms it across the screen with what goes with it (CPU with the
     heaviest containers and the history, the containers tile with every
     container), and `esc` shows them all again.
+  - **Trends** (`T`): messages this server's people sent each day over
+    the last year, as a heatmap of weeks by weekday (counted in Synapse's
+    database, encrypted ones included); the disk over the days the
+    `interzone-stats` timer noted it, with the 90% line and, while it
+    grows, a line on at the last week's rate to the day it's full; and
+    the updates installed from here on a timeline, a rollback (an install
+    going back to an earlier one's playbook) marked `↶`.
     The Dashboard, Users and the logs' service list open with what they
     showed last time and refresh in the background.
   - **Health in the header:** once a server is installed, a dot says

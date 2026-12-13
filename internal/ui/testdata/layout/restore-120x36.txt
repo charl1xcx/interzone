@@ -1,15 +1,15 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│ ▾ Manage example.org   ││   Restore a database backup                                                                │
-│   ⌂ Overview           ││                                                                                            │
-│   @ Users              ││   ~/.local/share/interzone/backups                                                         │
-│   # Rooms              ││                                                                                            │
-│   ⇄ Federations        ││   made                                                size  file                           │
-│   ◉ Live map           ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ▧ Media              ││   0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz              │
-│   ⚐ Reports            ││   0000-00-00 00:00                                398.0 MB  0000-00-00.sql.gz              │
-│   ▦ Dashboard          ││                                                                                            │
+│   ⌂ Overview           ││   Restore a database backup                                                                │
+│   @ Users              ││                                                                                            │
+│   # Rooms              ││   ~/.local/share/interzone/backups                                                         │
+│   ⇄ Federations        ││                                                                                            │
+│   ◉ Live map           ││   made                                                size  file                           │
+│   ▧ Media              ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ⚐ Reports            ││   0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz              │
+│   ▦ Dashboard          ││   0000-00-00 00:00                                398.0 MB  0000-00-00.sql.gz              │
+│   ∿ Trends             ││                                                                                            │
 │   ◎ Seen from outside  ││                                                                                            │
 │   ↻ What's new         ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │
