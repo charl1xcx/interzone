@@ -8,6 +8,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
+
+	"interzone/internal/deploy"
 )
 
 // ── Small things that save time, anywhere ──────────────────────────
@@ -26,6 +28,15 @@ func (s *usersScreen) selectedID() string {
 	}
 	return ""
 }
+
+func (s *usersScreen) pictureOf() (string, deploy.AdminLogin) {
+	if r, ok := s.current(); ok && r.u != nil && r.u.Avatar {
+		return r.u.ID, s.login
+	}
+	return "", s.login
+}
+
+func (s *roomsScreen) pictureOf() (string, deploy.AdminLogin) { return s.selectedID(), s.login() }
 
 func (s *roomsScreen) selectedID() string {
 	if r, ok := s.current(); ok {

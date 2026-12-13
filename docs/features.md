@@ -367,6 +367,9 @@ The short list is in the [README](../README.md).
     30 days, admins, new, rooms, media), then everyone with how recently
     they were seen; the one selected opens into a card with when they
     joined, their sessions, rooms, uploaded media, email and picture.
+    In kitty and Ghostty (not inside tmux) the card shows the picture
+    itself, and Rooms' card the room's, once the cursor rests on a row
+    for a moment; fetched as a small thumbnail and kept for the run.
     Bridges' puppets and bots are folded into a group per bridge. `/`
     searches, `f` filters (admins, active, inactive, deactivated) and `o`
     sorts (last seen, name, joined, media, rooms, devices), as does a click

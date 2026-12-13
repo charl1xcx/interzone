@@ -898,7 +898,7 @@ func (s *roomsScreen) card(r deploy.Room, w int) string {
 	if r.Alias != "" && r.Name != "" {
 		lines = append(lines, "   "+sMuted.Render(truncate(r.Alias, inner-3)))
 	}
-	lines = append(lines, "")
+	lines = withPicture(append(lines, ""), r.ID, inner)
 	kv := func(k, v string) { lines = append(lines, sMuted.Render(fmt.Sprintf("%-11s", k))+v) }
 	here := sMuted.Render(fmt.Sprintf("  %d from here", r.Local))
 	if r.Local < 0 {

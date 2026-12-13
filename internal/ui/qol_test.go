@@ -1,7 +1,10 @@
 package ui
 
 import (
+	"bytes"
 	"fmt"
+	"image"
+	imgpng "image/png"
 	"log/slog"
 	"slices"
 	"strings"
@@ -11,6 +14,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
+	"interzone/internal/config"
 	"interzone/internal/deploy"
 	"interzone/internal/logx"
 )
@@ -346,5 +350,36 @@ func TestSinceAndSnooze(t *testing.T) {
 	}
 	if !snoozed("cert", "expiring") || snoozed("cert", "expired") {
 		t.Error("until it changes doesn't follow the state")
+	}
+}
+
+// In a terminal that draws images, the card of the person under the
+// cursor gets their picture once it rests there: sent once, then drawn
+// with placeholders.
+func TestPicture(t *testing.T) {
+	if picturesBy(func(k string) string { return map[string]string{"TERM": "xterm-kitty", "TMUX": "/tmp/x"}[k] }) ||
+		!picturesBy(func(k string) string { return map[string]string{"TERM_PROGRAM": "ghostty"}[k] }) {
+		t.Error("which terminals draw pictures")
+	}
+	picturesOK = true
+	defer func() { picturesOK = false }()
+	a := demoApp(t, 140, 44)
+	a.cfg.APIOnly = true
+	openUsers(a)
+	id, _ := a.cur().(pictured).pictureOf()
+	if id != "@alice:example.org" || a.wantPicture() == nil || a.wantPicture() != nil {
+		t.Fatalf("asked for %q, or twice", id)
+	}
+	if a.onPicture(picRestMsg{id}) == nil { // fetches it
+		t.Fatal("not fetched once the cursor rested")
+	}
+	var png bytes.Buffer
+	_ = imgpng.Encode(&png, image.NewRGBA(image.Rect(0, 0, 4, 4)))
+	cmd := a.onPicture(picMsg{config.Active(), id, png.Bytes()})
+	if cmd == nil || !strings.Contains(fmt.Sprint(cmd()), "\x1b_Ga=T,U=1,f=100") {
+		t.Fatal("the image wasn't sent")
+	}
+	if !strings.Contains(a.frame(), "\U0010EEEE") {
+		t.Error("the card doesn't draw it")
 	}
 }

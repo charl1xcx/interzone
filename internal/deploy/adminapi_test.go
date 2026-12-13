@@ -288,3 +288,43 @@ func TestReachScript(t *testing.T) {
 		t.Errorf("%s %+v", got, rs)
 	}
 }
+
+// A picture comes as the thumbnail's bytes; one whose mxc:// URL isn't
+// plain isn't fetched with the admin's token.
+func TestAvatar(t *testing.T) {
+	if _, err := exec.LookPath("python3"); err != nil {
+		t.Skip("python3 isn't installed")
+	}
+	t.Setenv("no_proxy", "127.0.0.1")
+	mxc := "mxc://example.org/AbC_1"
+	var thumbs []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case strings.HasPrefix(r.URL.Path, "/_synapse/admin/v2/users/"):
+			_ = json.NewEncoder(w).Encode(map[string]string{"avatar_url": mxc})
+		case strings.HasPrefix(r.URL.Path, "/_synapse/admin/v1/rooms/"):
+			_, _ = io.WriteString(w, `{"avatar": null}`)
+		case r.URL.Path == "/_matrix/client/v1/media/thumbnail/example.org/AbC_1":
+			thumbs = append(thumbs, r.URL.RawQuery)
+			_, _ = io.WriteString(w, "PNGDATA")
+		default:
+			w.WriteHeader(404)
+		}
+	}))
+	defer srv.Close()
+	old := adminAPIBase
+	adminAPIBase = func(*config.Config) string { return srv.URL }
+	defer func() { adminAPIBase = old }()
+	c := &config.Config{Homeserver: "synapse", APIOnly: true, APIToken: "pasted", Overrides: map[string]string{SynapseAdminAPIVar: "true"}}
+	ctx := context.Background()
+	if img, err := Avatar(ctx, c, &AdminLogin{}, "@a:example.org"); err != nil || string(img) != "PNGDATA" || len(thumbs) != 1 {
+		t.Fatalf("%q %v %v", img, err, thumbs)
+	}
+	if img, err := Avatar(ctx, c, &AdminLogin{}, "!r:example.org"); err != nil || len(img) != 0 {
+		t.Fatalf("room without one: %q %v", img, err)
+	}
+	mxc = "mxc://example.org/../../_synapse/admin/v1/users"
+	if img, err := Avatar(ctx, c, &AdminLogin{}, "@a:example.org"); err != nil || len(img) != 0 || len(thumbs) != 1 {
+		t.Fatalf("odd URL fetched: %q %v", img, err)
+	}
+}

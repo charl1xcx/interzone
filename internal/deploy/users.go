@@ -535,6 +535,25 @@ def run(tok):
         with ThreadPoolExecutor(8) as pool:
             list(pool.map(event, reps))
         return {"reports": reps}
+    if req["op"] == "avatar":
+        # A person's or a room's picture, as a small thumbnail, base64.
+        import base64, re
+        q = urllib.parse.quote
+        if req["id"].startswith("@"):
+            mxc = call("GET", "/_synapse/admin/v2/users/" + q(req["id"]), token=tok).get("avatar_url")
+        else:
+            mxc = call("GET", "/_synapse/admin/v1/rooms/" + q(req["id"]), token=tok).get("avatar")
+        # Anyone sets their picture: only a plain mxc:// URL is fetched (with the admin's token).
+        if not re.fullmatch(r"mxc://[A-Za-z0-9.:\[\]-]+/[A-Za-z0-9_-]+", mxc or ""):
+            return {"image": ""}
+        for p in ("/_matrix/client/v1/media/thumbnail/", "/_matrix/media/v3/thumbnail/"):
+            r = urllib.request.Request(base + p + mxc[6:] + "?width=96&height=96&method=crop", headers={"Authorization": "Bearer " + tok, "User-Agent": "interzone"})
+            try:
+                with urllib.request.urlopen(r, timeout=30, context=tls) as resp:
+                    return {"image": base64.b64encode(resp.read(1 << 20)).decode()}
+            except Exception:
+                pass
+        return {"image": ""}
     if req["op"] == "fedcheck":
         return {"steps": fedcheck(tok, req["name"])}
     if req["op"] == "calls":
@@ -693,7 +712,7 @@ func AdminAPIOpen(c *config.Config) bool {
 // the database and the server's files, which the API hasn't: fetched over
 // SSH first. Media's figures are all from the database, so it isn't here.
 var adminParts = map[string][]string{"list": {"appservices"}, "rooms": {"room_stats"}, "federation": {"shared"},
-	"call": nil, "calls": nil, "reports": nil, "logout_all": nil, "delete_user_media": nil, "update": nil}
+	"call": nil, "calls": nil, "reports": nil, "avatar": nil, "logout_all": nil, "delete_user_media": nil, "update": nil}
 
 // adminAPIBase is where the homeserver's public admin API is.
 var adminAPIBase = func(c *config.Config) string {
@@ -915,4 +934,21 @@ func msTime(n int64) time.Time {
 		return time.Unix(n, 0)
 	}
 	return time.UnixMilli(n)
+}
+
+// Avatar is the picture of a person (@…) or room (!…) as a small
+// thumbnail, nil when there's none. Synapse only.
+func Avatar(ctx context.Context, c *config.Config, login *AdminLogin, id string) ([]byte, error) {
+	if RoomAdmin(c) {
+		return nil, nil // the admin room has no command for it
+	}
+	out, err := adminCall(ctx, c, login, map[string]any{"op": "avatar", "id": id})
+	if err != nil {
+		return nil, err
+	}
+	var v struct{ Image []byte }
+	if err := json.Unmarshal(out, &v); err != nil {
+		return nil, fmt.Errorf("couldn't read the picture: %w", err)
+	}
+	return v.Image, nil
 }

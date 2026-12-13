@@ -265,7 +265,7 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		a.noteKey(k, idle, typing, changes != n)
 	}
 	a.logShown()
-	return m, tea.Batch(cmd, a.animate(), a.runEnded())
+	return m, tea.Batch(cmd, a.animate(), a.runEnded(), a.wantPicture())
 }
 
 func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -336,6 +336,8 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return a, a.onHealth(m)
 	case gotoMsg:
 		return a, a.jump(a.index(string(m)))
+	case picRestMsg, picMsg:
+		return a, a.onPicture(m)
 	case showMsg:
 		return a, a.show(m)
 	case maintainMsg:

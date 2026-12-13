@@ -1148,7 +1148,7 @@ func (s *usersScreen) card(r userRow, w int) string {
 			lines = append(lines, "   "+t)
 		}
 	}
-	lines = append(lines, "   "+sMuted.Render(truncate(u.ID, inner-3)), "")
+	lines = withPicture(append(lines, "   "+sMuted.Render(truncate(u.ID, inner-3)), ""), u.ID, inner)
 	kv := func(k, v string) {
 		lines = append(lines, sMuted.Render(fmt.Sprintf("%-11s", k))+v)
 	}
