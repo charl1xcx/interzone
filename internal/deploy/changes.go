@@ -5,7 +5,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -16,6 +15,7 @@ import (
 
 	"interzone/internal/catalog"
 	"interzone/internal/config"
+	"interzone/internal/logx"
 )
 
 // Changes is what an update would bring in: the playbook commits since
@@ -54,7 +54,7 @@ func PreviewUpdate(ctx context.Context, c *config.Config) (*Changes, error) {
 		return nil, fmt.Errorf("update the server once first: the playbook isn't downloaded yet (or came from an offline bundle without git)")
 	}
 	git := func(args ...string) (string, error) {
-		cmd := exec.CommandContext(ctx, "git", append([]string{"-C", dir}, args...)...)
+		cmd := logx.CommandContext(ctx, "git", append([]string{"-C", dir}, args...)...)
 		cmd.Env = Env(c)
 		var stderr bytes.Buffer
 		cmd.Stderr = &stderr
@@ -227,7 +227,7 @@ func FetchPlaybook(ctx context.Context, c *config.Config) error {
 	if err := os.MkdirAll(filepath.Dir(c.PlaybookDir), 0o755); err != nil {
 		return err
 	}
-	cmd := exec.CommandContext(ctx, "git", "clone", "--depth", "1", "--", c.Sources.PlaybookGit, c.PlaybookDir)
+	cmd := logx.CommandContext(ctx, "git", "clone", "--depth", "1", "--", c.Sources.PlaybookGit, c.PlaybookDir)
 	cmd.Env = Env(c)
 	out, err := cmd.CombinedOutput()
 	if err != nil {

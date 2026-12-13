@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"interzone/internal/config"
+	"interzone/internal/logx"
 )
 
 // portChecks connects to every TCP port Ports lists, at the homeserver's
@@ -245,7 +246,7 @@ func httpClient(insecure bool, dial string) *http.Client {
 			return (&net.Dialer{}).DialContext(ctx, network, dial)
 		}
 	}
-	return &http.Client{Timeout: 10 * time.Second, Transport: tr}
+	return &http.Client{Timeout: 10 * time.Second, Transport: logx.Transport(tr)}
 }
 
 // clientChecks looks at this server as apps do.

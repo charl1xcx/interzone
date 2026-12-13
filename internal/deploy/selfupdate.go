@@ -15,6 +15,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"interzone/internal/logx"
 )
 
 // ReleasesAPI is where interzone looks for new versions: a Forgejo
@@ -42,7 +44,7 @@ func (rel Release) asset(name string) string {
 	return ""
 }
 
-var updateClient = &http.Client{Timeout: 10 * time.Minute}
+var updateClient = &http.Client{Timeout: 10 * time.Minute, Transport: logx.Transport(nil)}
 
 // LatestRelease returns the newest published release.
 func LatestRelease(ctx context.Context) (*Release, error) {

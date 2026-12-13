@@ -12,6 +12,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"interzone/internal/logx"
 )
 
 // PartNames are the parts of a publish, in the order they're fetched.
@@ -155,7 +157,7 @@ func (c apiClient) do(ctx context.Context, cmd string, args ...string) (*http.Re
 	if err != nil {
 		return nil, err
 	}
-	res, err := (&http.Client{Transport: &http.Transport{Proxy: nil}}).Do(req) // the node is local; never a proxy
+	res, err := (&http.Client{Transport: logx.Transport(&http.Transport{Proxy: nil})}).Do(req) // the node is local; never a proxy
 	if err != nil {
 		return nil, err
 	}

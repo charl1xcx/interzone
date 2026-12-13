@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"interzone/internal/config"
+	"interzone/internal/logx"
 )
 
 // Continuwuity and Conduit have no admin API: they're run with commands in
@@ -101,7 +102,7 @@ func openAdminRoom(ctx context.Context, c *config.Config) (*adminRoom, error) {
 	if c.SSL.Mode == "selfsigned" {
 		tr.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
 	}
-	a := &adminRoom{c: c, conduit: c.Homeserver == "conduit", base: adminAPIBase(c), http: &http.Client{Transport: tr, Timeout: 60 * time.Second}}
+	a := &adminRoom{c: c, conduit: c.Homeserver == "conduit", base: adminAPIBase(c), http: &http.Client{Transport: logx.Transport(tr), Timeout: 60 * time.Second}}
 	var dir struct {
 		RoomID string `json:"room_id"`
 	}

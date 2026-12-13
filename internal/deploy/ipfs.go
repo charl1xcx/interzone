@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"interzone/internal/ipfs"
+	"interzone/internal/logx"
 )
 
 // The IPFS source (IPFS.md in interzone-mirror): the server runs an IPFS
@@ -551,7 +552,7 @@ func (r *Runner) ipfsTunnel(ctx context.Context) (string, error) {
 		r.note(StepIPFS, "! "+ipfsRegistry+" is taken on this computer, so the image check can't reach the server's registry")
 	}
 	args := append([]string{"-N", "-o", "ExitOnForwardFailure=yes"}, forwards...)
-	cmd := exec.Command("ssh", append(args, sshArgs(r.cfg.Target)...)...)
+	cmd := logx.Command("ssh", append(args, sshArgs(r.cfg.Target)...)...)
 	if err := cmd.Start(); err != nil {
 		return "", err
 	}

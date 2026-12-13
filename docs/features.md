@@ -612,16 +612,22 @@ The short list is in the [README](../README.md).
     never are. It's kept on this computer, a JSON line a change in
     `~/.local/share/interzone/audit.jsonl`; `e` saves this server's as CSV.
   - **Logs**: everything interzone itself did, on every server, newest
-    first, at four levels. **error**: failed runs, tasks and changes;
-    **warn**: what went wrong on a screen; **info**: interzone starting,
-    runs and their steps, every change and every ✓ note; **debug**: also
-    each admin call (and how long it took), each remote command, each
-    line of a run's output and each screen opened. `v` picks the lowest
-    level shown, `L` the lowest recorded (info at first; kept, and
-    `INTERZONE_LOG=debug` overrides it for a run). `/` searches. Scripts
-    sent to the server aren't logged, as some carry passwords. It's in
+    first, at four levels. **error**: failed runs, tasks and changes, and
+    interzone stopping on one; **warn**: every error a screen shows;
+    **info**: interzone starting and stopping, each key pressed and click
+    (and on what), each screen opened, form sent, run and its steps,
+    change and ✓ note; **debug**: also each message between parts of the
+    app, admin call, Ansible play, command run, HTTP request (with its
+    status and how long it took), line of a run's output, and that
+    something was typed. What's typed, scripts sent to the server, and
+    URLs' queries and logins aren't logged, as they can carry passwords
+    and tokens. `v` picks the lowest level shown, `L` the lowest recorded
+    (everything at first; kept, and `INTERZONE_LOG` overrides it for a
+    run). `/` searches; the columns sort (`s`, `S` or a click on a
+    title), `C` adds the screen and how long a call took, and `E`
+    exports what's shown. It's in
     `~/.local/share/interzone/interzone.log`, JSON lines, moved to
-    `interzone.log.1` past 5 MB. `b` saves a **help bundle** to send to
+    `interzone.log.1` past 10 MB. `b` saves a **help bundle** to send to
     someone helping you: a zip in the home folder with interzone's
     version, the server's setup in outline (homeserver, components,
     sign-up, backups, alerts), its last known state (system, disks,

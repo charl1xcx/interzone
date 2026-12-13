@@ -7,12 +7,12 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
-	"os/exec"
 	"strings"
 	"sync"
 	"time"
 
 	"interzone/internal/config"
+	"interzone/internal/logx"
 )
 
 // User admin talks to Synapse's admin API from inside the matrix-synapse
@@ -595,7 +595,11 @@ const adminPlay = `- name: interzone admin
 
 func adminCall(ctx context.Context, c *config.Config, login *AdminLogin, req map[string]any) (out json.RawMessage, err error) {
 	defer func(start time.Time) {
-		slog.Debug("admin call", "op", req["op"], "took", time.Since(start).Round(time.Millisecond).String(), "err", err)
+		attrs := []any{"op", req["op"], "took", time.Since(start).Round(time.Millisecond).String()}
+		if err != nil {
+			attrs = append(attrs, "err", err.Error())
+		}
+		slog.Debug("admin call", attrs...)
 	}(time.Now())
 	if what := auditWhat(req); what != "" {
 		defer func() { audit(c, login.User, login.used, what, err) }()
@@ -737,7 +741,7 @@ func adminOverAPI(ctx context.Context, c *config.Config, login *AdminLogin, req 
 	local["base"], local["token"], local["mas"] = base, c.APIToken, true // the pasted token only: no logging in
 	local["insecure"] = c.SSL.Mode == "selfsigned"
 	body, _ := json.Marshal(local)
-	cmd := exec.CommandContext(ctx, "python3", "-c", adminScript)
+	cmd := logx.CommandContext(ctx, "python3", "-c", adminScript)
 	cmd.Stdin = bytes.NewReader(body)
 	out, err := cmd.Output()
 	if err != nil && forced {

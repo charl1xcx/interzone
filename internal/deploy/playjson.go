@@ -5,12 +5,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"interzone/internal/config"
+	"interzone/internal/logx"
 )
 
 // TaskResult is one host's result for one task, as Ansible's json callback
@@ -88,12 +90,18 @@ func runPlayJSON(ctx context.Context, c *config.Config, name, play string, vars 
 		defer os.Remove(f)
 		cmdArgs = append(cmdArgs, "-e", "@"+f)
 	}
-	cmd := exec.CommandContext(ctx, bin, append(cmdArgs, args...)...)
+	cmd := logx.CommandContext(ctx, bin, append(cmdArgs, args...)...)
 	cmd.Dir = dir
 	cmd.Env = append(Env(c), "ANSIBLE_STDOUT_CALLBACK=json", "ANSIBLE_CALLBACK_RESULT_FORMAT=json")
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
+	start := time.Now()
 	out, runErr := cmd.Output()
+	if runErr != nil {
+		slog.Debug("play", "name", name, "took", time.Since(start).Round(time.Millisecond).String(), "err", runErr.Error())
+	} else {
+		slog.Debug("play", "name", name, "took", time.Since(start).Round(time.Millisecond).String())
+	}
 
 	var doc struct {
 		Plays []struct {

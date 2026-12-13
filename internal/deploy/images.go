@@ -16,6 +16,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"interzone/internal/config"
+	"interzone/internal/logx"
 )
 
 // The image pre-check asks Ansible which images the enabled services use
@@ -153,7 +154,7 @@ func CheckImages(ctx context.Context, imgs []Image, arch string) []ImageStatus {
 	out := make([]ImageStatus, len(imgs))
 	sem := make(chan struct{}, 8)
 	var wg sync.WaitGroup
-	cl := &registryClient{http: &http.Client{Timeout: 20 * time.Second}, tokens: map[string]string{}}
+	cl := &registryClient{http: &http.Client{Timeout: 20 * time.Second, Transport: logx.Transport(nil)}, tokens: map[string]string{}}
 	for i, im := range imgs {
 		wg.Add(1)
 		go func(i int, im Image) {

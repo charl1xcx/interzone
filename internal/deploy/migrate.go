@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -16,6 +15,7 @@ import (
 	"time"
 
 	"interzone/internal/config"
+	"interzone/internal/logx"
 )
 
 // Migration follows the playbook's docs/maintenance-migrating.md: stop and
@@ -60,13 +60,11 @@ func sshReuse() []string {
 
 // targetCmd runs a shell script on a target as the login user.
 func targetCmd(ctx context.Context, t config.Target, script string) *exec.Cmd {
-	// The script itself isn't logged: some carry passwords or tokens.
-	slog.Debug("remote command", "on", targetName(t), "bytes", len(script))
 	if t.Mode == "ssh" {
 		args := append([]string{"-o", "Compression=yes"}, sshArgs(t)...)
-		return exec.CommandContext(ctx, "ssh", append(args, "sh -c "+shellQuote(script))...)
+		return logx.CommandContext(ctx, "ssh", append(args, "sh -c "+shellQuote(script))...)
 	}
-	return exec.CommandContext(ctx, "sh", "-c", script)
+	return logx.CommandContext(ctx, "sh", "-c", script)
 }
 
 // asRoot wraps a command so it runs as root. The sudo password is read from

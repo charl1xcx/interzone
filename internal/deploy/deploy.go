@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"interzone/internal/config"
+	"interzone/internal/logx"
 )
 
 // Version is the interzone version, recorded in offline bundles.
@@ -427,7 +428,7 @@ func hasWheels(dir string) bool {
 }
 
 func (r *Runner) gitHead(dir string) string {
-	cmd := exec.Command("git", "-C", dir, "rev-parse", "HEAD")
+	cmd := logx.Command("git", "-C", dir, "rev-parse", "HEAD")
 	b, _ := cmd.Output()
 	return strings.TrimSpace(string(b))
 }
@@ -857,7 +858,7 @@ func (r *Runner) exec(ctx context.Context, step Step, dir, name string, args ...
 		name = p
 	}
 	r.emit(Event{Step: step, Line: "$ " + filepath.Base(name) + " " + strings.Join(redact(args), " ")})
-	cmd := exec.CommandContext(ctx, name, args...)
+	cmd := logx.CommandContext(ctx, name, args...)
 	cmd.Dir = dir
 	cmd.Env = r.env
 	// An aborted run's leftover children (ssh's control master) mustn't

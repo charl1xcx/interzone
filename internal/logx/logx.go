@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"io"
 	"log/slog"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
@@ -22,7 +23,7 @@ import (
 // Levels are the levels, lowest first, as named in the app.
 var Levels = []slog.Level{slog.LevelDebug, slog.LevelInfo, slog.LevelWarn, slog.LevelError}
 
-const maxSize = 5 << 20 // then the log moves to .1 and starts again
+const maxSize = 10 << 20 // then the log moves to .1 and starts again
 
 var (
 	level slog.LevelVar
@@ -38,7 +39,7 @@ func levelFile() string { return filepath.Join(config.Dir(), "log-level") }
 // Setup makes slog's default logger write to File at the kept level
 // (INTERZONE_LOG=debug|info|warn|error overrides it for a run).
 func Setup() {
-	level.Set(slog.LevelInfo)
+	level.Set(slog.LevelDebug) // everything, until L says less
 	if b, err := os.ReadFile(levelFile()); err == nil {
 		_ = level.UnmarshalText([]byte(strings.TrimSpace(string(b))))
 	}
@@ -57,6 +58,7 @@ func Setup() {
 	out = f
 	mu.Unlock()
 	slog.SetDefault(slog.New(serverHandler{slog.NewJSONHandler(lockedWriter{}, &slog.HandlerOptions{Level: &level})}))
+	http.DefaultClient.Transport = Transport(http.DefaultClient.Transport) // not DefaultTransport: code clones it as an *http.Transport
 }
 
 // Level is what's recorded: this and above.

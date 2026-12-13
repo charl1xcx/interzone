@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"interzone/internal/config"
+	"interzone/internal/logx"
 )
 
 // A Telegram group's export (Telegram Desktop › Export chat history,
@@ -283,7 +284,7 @@ func adminClient(ctx context.Context, c *config.Config, login *AdminLogin) (*mat
 	if c.SSL.Mode == "selfsigned" {
 		tr.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
 	}
-	return &matrixClient{base: adminAPIBase(c), token: tok, http: &http.Client{Transport: tr, Timeout: 10 * time.Minute}}, nil
+	return &matrixClient{base: adminAPIBase(c), token: tok, http: &http.Client{Transport: logx.Transport(tr), Timeout: 10 * time.Minute}}, nil
 }
 
 // ImportTelegram makes e into a new room; progress hears how many of the

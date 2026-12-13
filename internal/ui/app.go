@@ -88,7 +88,8 @@ type App struct {
 	menuFollow    bool                // scroll the compact menu to the selection
 	menuFocusLine int                 // the selection's line in the compact menu, or -1
 
-	health    *deploy.Health // the header's dot (health.go)
+	health    *deploy.Health       // the header's dot (health.go)
+	shown     map[string][2]string // each screen's error and note when last logged
 	healthGen int
 	animOn    bool // a frame tick is on its way (anim.go)
 }
@@ -215,7 +216,7 @@ func (a *App) jump(n int) tea.Cmd {
 		a.trail = append(a.trail[max(0, len(a.trail)-49):], a.step)
 	}
 	was := a.section()
-	slog.Debug("screen", "from", a.cur().name(), "to", a.screens[n].name())
+	slog.Info("screen", "from", a.cur().name(), "to", a.screens[n].name())
 	a.step = n
 	a.noteTab()
 	visited(a.cur().name())
@@ -245,10 +246,12 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return a, tea.Batch(cmd, a.animate())
 	}
 	m, cmd := a.update(msg)
+	a.logShown()
 	return m, tea.Batch(cmd, a.animate())
 }
 
 func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	a.logMsg(msg)
 	switch m := msg.(type) {
 	case tea.WindowSizeMsg:
 		a.w, a.h = m.Width, m.Height

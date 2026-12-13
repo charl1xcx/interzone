@@ -4,13 +4,13 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"os/exec"
 	"strings"
 	"sync"
 	"time"
 
 	"interzone/internal/config"
 	"interzone/internal/ipfs"
+	"interzone/internal/logx"
 )
 
 type Check struct {
@@ -119,7 +119,7 @@ func ProbeIPFS() []Check {
 }
 
 func gitReachable(ctx context.Context, url string) (string, error) {
-	cmd := exec.CommandContext(ctx, "git", "ls-remote", "--", url, "HEAD")
+	cmd := logx.CommandContext(ctx, "git", "ls-remote", "--", url, "HEAD")
 	cmd.Env = append(cmd.Environ(), "GIT_TERMINAL_PROMPT=0")
 	b, err := cmd.Output()
 	if err != nil {

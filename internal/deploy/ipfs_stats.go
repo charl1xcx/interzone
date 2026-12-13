@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/netip"
-	"os/exec"
 	"slices"
 	"strconv"
 	"strings"
@@ -15,6 +14,7 @@ import (
 
 	"interzone/internal/config"
 	"interzone/internal/ipfs"
+	"interzone/internal/logx"
 )
 
 // HostStats is what a hosting node (ActionHost) is doing, read from the
@@ -124,7 +124,7 @@ const findMirrorNode = `c=$(docker ps -a --filter label=com.docker.compose.servi
 // LocalMirrorNode is the name of interzone-mirror's IPFS container on this
 // machine, if one runs; asked without sudo, as docker's group allows.
 func LocalMirrorNode(ctx context.Context) string {
-	out, _ := exec.CommandContext(ctx, "sh", "-c", findMirrorNode+`
+	out, _ := logx.CommandContext(ctx, "sh", "-c", findMirrorNode+`
 [ -n "$c" ] && docker inspect -f '{{.State.Running}}' "$c" | grep -q true && echo "$c"`).Output()
 	return strings.TrimSpace(string(out))
 }

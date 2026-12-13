@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"interzone/internal/ipfs"
+	"interzone/internal/logx"
 )
 
 // An offline bundle is a .tar.gz holding everything a deploy downloads
@@ -64,7 +65,7 @@ func (r *Runner) wheels(ctx context.Context) error {
 	}
 	// Use the system pip if there is one, else a throwaway venv's.
 	pip := []string{"python3", "-m", "pip"}
-	if exec.Command("python3", "-m", "pip", "--version").Run() != nil {
+	if logx.Command("python3", "-m", "pip", "--version").Run() != nil {
 		venv := filepath.Join(bundleWork(), "venv")
 		if err := r.exec(ctx, StepWheels, "", "python3", "-m", "venv", venv); err != nil {
 			if ctx.Err() != nil {
@@ -98,7 +99,7 @@ func (r *Runner) archive(ctx context.Context) error {
 	}
 	out, _ = filepath.Abs(out)
 
-	py, _ := exec.Command("python3", "-c", "import sys; print('%d.%d' % sys.version_info[:2])").Output()
+	py, _ := logx.Command("python3", "-c", "import sys; print('%d.%d' % sys.version_info[:2])").Output()
 	info := BundleInfo{
 		Created:   time.Now().UTC(),
 		Interzone: Version,

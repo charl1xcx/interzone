@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"interzone/internal/config"
+	"interzone/internal/logx"
 )
 
 type Level int
@@ -69,9 +70,9 @@ func probe(ctx context.Context, c *config.Config) (map[string]string, error) {
 	script := "IZ_PW=" + shellQuote(t.BecomePass) + "\n" + probeScript
 	var cmd *exec.Cmd
 	if t.Mode == "ssh" {
-		cmd = exec.CommandContext(ctx, "ssh", append(sshArgs(t), "sh", "-s")...)
+		cmd = logx.CommandContext(ctx, "ssh", append(sshArgs(t), "sh", "-s")...)
 	} else {
-		cmd = exec.CommandContext(ctx, "sh", "-s")
+		cmd = logx.CommandContext(ctx, "sh", "-s")
 	}
 	cmd.Stdin = strings.NewReader(script)
 	var stderr bytes.Buffer

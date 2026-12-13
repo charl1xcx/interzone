@@ -3,6 +3,7 @@ package ui
 import (
 	"archive/zip"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"image/png"
 	"interzone/internal/logx"
@@ -475,7 +476,7 @@ func TestEveryColumnSorts(t *testing.T) {
 	for _, c := range a.screens {
 		if cs, ok := c.(colScreen); ok {
 			for _, col := range cs.allCols()[1:] {
-				if !slices.Contains(append(append(append(append(slices.Clone(userSorts), roomSorts...), fedSorts...), liveSorts...), "size", "files", "share", "last upload", "last opened", "average", "members", "media", "created", "active"), col.title) {
+				if !slices.Contains(append(append(append(append(slices.Clone(userSorts), roomSorts...), fedSorts...), liveSorts...), append(logSorts, "size", "files", "share", "last upload", "last opened", "average", "members", "media", "created", "active")...), col.title) {
 					t.Errorf("%s's %s column doesn't sort", c.name(), col.title)
 				}
 			}
@@ -849,8 +850,18 @@ func TestLogs(t *testing.T) {
 	if f := ansi.Strip(a.frame()); strings.Contains(f, "deactivated @bob") || !strings.Contains(f, "ssh: no route") {
 		t.Errorf("warn and up still shows info:\n%s", f)
 	}
+	ls := a.cur().(*logsScreen)
+	ls.show = slog.LevelDebug // all of them, to sort
+	a.Update(runes("s"))
+	if logSorts[ls.sortBy] != "level" || ls.entries[0].Msg != "run failed" {
+		t.Errorf("by level: %s first", ls.entries[0].Msg)
+	}
+	ls.click("col:level")
+	if !ls.rev || ls.entries[0].Level == slog.LevelError {
+		t.Error("a second click on level doesn't reverse it")
+	}
 	a.Update(runes("L"))
-	if logx.Level() != slog.LevelWarn {
+	if logx.Level() != slog.LevelInfo { // from debug, the first
 		t.Errorf("recording %v", logx.Level())
 	}
 }
@@ -975,5 +986,41 @@ func TestTelegramImportForm(t *testing.T) {
 	}
 	if s.tg != nil || s.err == nil || !strings.Contains(s.err.Error(), "importing Owls") {
 		t.Errorf("failure: %v", s.err)
+	}
+}
+
+// Everything that happens is logged: keys, screens, and errors screens
+// show, once each; what's typed into a field never is.
+func TestEverythingLogged(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	t.Setenv("INTERZONE_LOG", "debug")
+	logx.Setup()
+	defer slog.SetDefault(slog.New(slog.DiscardHandler))
+	a.Update(gotoMsg("Logs"))
+	a.Update(runes("/"))
+	for _, r := range "hunter2" {
+		a.Update(runes(string(r)))
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	a.Update(roomOpMsg{err: errors.New("the room went away")})
+	a.Update(runes("r"))
+	var lines []string
+	for _, e := range logx.Read(200) {
+		l := e.Level.String() + " " + e.Msg
+		for _, at := range e.Attrs {
+			l += " " + at[0] + "=" + at[1]
+		}
+		lines = append(lines, l)
+	}
+	all := strings.Join(lines, "\n")
+	for _, want := range []string{"INFO screen from=", "to=Logs", "INFO key key=/ screen=Logs", "DEBUG typed screen=Logs", "INFO key key=esc", "INFO key key=r",
+		"DEBUG message what=roomOpMsg", "err=the room went away"} {
+		if !strings.Contains(all, want) {
+			t.Errorf("no %q in\n%s", want, all)
+		}
+	}
+	if strings.Contains(all, "hunter") || strings.Count(all, "WARN the room went away") != 1 {
+		t.Errorf("typed text logged, or the error not once:\n%s", all)
 	}
 }

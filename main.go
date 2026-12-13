@@ -26,10 +26,16 @@ var version = "dev"
 func main() {
 	deploy.Version = version
 	logx.Setup()
-	slog.Info("interzone started", "version", version, "args", len(os.Args)-1)
+	run := "the app"
+	if len(os.Args) > 1 {
+		run = os.Args[1] // a command or a flag; its arguments may be secrets, so they aren't logged
+	}
+	slog.Info("interzone started", "version", version, "run", run)
+	defer slog.Info("interzone stopped")
 	if len(os.Args) > 1 {
 		if cmd, ok := cli.Commands[os.Args[1]]; ok {
 			if err := cmd(os.Args[2:]); err != nil {
+				slog.Error("command failed", "run", os.Args[1], "err", err)
 				var pe *fs.PathError
 				if errors.As(err, &pe) && errors.Is(err, fs.ErrNotExist) {
 					fmt.Fprintln(os.Stderr, "interzone: there's nothing at", pe.Path)
@@ -115,6 +121,7 @@ func main() {
 		defer fmt.Print("\x1b[8h")
 	}
 	if _, err := p.Run(); err != nil {
+		slog.Error("the app stopped", "err", err)
 		fmt.Fprintln(os.Stderr, "interzone:", err)
 		os.Exit(1)
 	}

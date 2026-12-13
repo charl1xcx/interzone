@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"interzone/internal/config"
+	"interzone/internal/logx"
 )
 
 // tagsSafe are the characters playbook tags are made of.
@@ -121,13 +122,13 @@ func DatabaseShell(c *config.Config) *exec.Cmd {
 	const cli = "/matrix/postgres/bin/cli"
 	if c.Target.Mode != "ssh" {
 		if os.Geteuid() == 0 {
-			return exec.Command(cli)
+			return logx.Command(cli)
 		}
-		return exec.Command("sudo", cli)
+		return logx.Command("sudo", cli)
 	}
 	run := "sudo " + cli
 	if c.Target.User == "root" {
 		run = cli
 	}
-	return exec.Command("ssh", append(append([]string{"-t"}, sshArgs(c.Target)...), run)...)
+	return logx.Command("ssh", append(append([]string{"-t"}, sshArgs(c.Target)...), run)...)
 }

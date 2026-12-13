@@ -11,6 +11,8 @@ import (
 	"os"
 	"syscall"
 	"time"
+
+	"interzone/internal/logx"
 )
 
 // Health is whether the homeserver answers over HTTPS, seen from here.
@@ -27,10 +29,10 @@ type Health struct {
 func CheckHealth(ctx context.Context, host string) Health {
 	client := &http.Client{
 		Timeout: 15 * time.Second,
-		Transport: &http.Transport{
+		Transport: logx.Transport(&http.Transport{
 			TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
 			Proxy:           http.ProxyFromEnvironment,
-		},
+		}),
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://"+host+"/_matrix/client/versions", nil)
 	if err != nil {

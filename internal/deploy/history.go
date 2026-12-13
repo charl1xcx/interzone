@@ -5,13 +5,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
 	"time"
 
 	"interzone/internal/config"
+	"interzone/internal/logx"
 )
 
 // Every successful install records the playbook commit and the answers it
@@ -56,7 +56,7 @@ func RecordDeploy(c *config.Config, commit string) error {
 			n++
 		}
 	}
-	subject, _ := exec.Command("git", "-C", c.PlaybookDir, "log", "-1", "--format=%s", commit).Output()
+	subject, _ := logx.Command("git", "-C", c.PlaybookDir, "log", "-1", "--format=%s", commit).Output()
 	d := Deploy{Time: now, Commit: commit, Subject: strings.TrimSpace(string(subject)), Version: Version,
 		Domain: c.Domain, Homeserver: c.Homeserver, Components: n}
 	b, _ := json.MarshalIndent(d, "", "  ")
@@ -108,17 +108,17 @@ func RollbackConfig(cur *config.Config, d Deploy) (*config.Config, error) {
 }
 
 func (r *Runner) detached(dir string) bool {
-	return exec.Command("git", "-C", dir, "symbolic-ref", "-q", "HEAD").Run() != nil
+	return logx.Command("git", "-C", dir, "symbolic-ref", "-q", "HEAD").Run() != nil
 }
 
 // defaultBranch is the branch the clone started on.
 func defaultBranch(dir string) string {
-	out, err := exec.Command("git", "-C", dir, "rev-parse", "--abbrev-ref", "origin/HEAD").Output()
+	out, err := logx.Command("git", "-C", dir, "rev-parse", "--abbrev-ref", "origin/HEAD").Output()
 	if b := strings.TrimPrefix(strings.TrimSpace(string(out)), "origin/"); err == nil && b != "" && b != "HEAD" {
 		return b
 	}
 	for _, b := range []string{"master", "main"} {
-		if exec.Command("git", "-C", dir, "rev-parse", "--verify", "-q", "refs/heads/"+b).Run() == nil {
+		if logx.Command("git", "-C", dir, "rev-parse", "--verify", "-q", "refs/heads/"+b).Run() == nil {
 			return b
 		}
 	}
@@ -133,7 +133,7 @@ func (r *Runner) checkout(ctx context.Context, dir, commit string) error {
 		why = "rollback"
 	}
 	r.note(StepPlaybook, "holding the playbook at "+short(commit)+" ("+why+")")
-	if exec.Command("git", "-C", dir, "cat-file", "-e", commit+"^{commit}").Run() != nil {
+	if logx.Command("git", "-C", dir, "cat-file", "-e", commit+"^{commit}").Run() != nil {
 		if err := r.exec(ctx, StepPlaybook, dir, "git", "fetch", "origin", commit); err != nil {
 			if err := r.exec(ctx, StepPlaybook, dir, "git", "fetch", "--unshallow", "origin"); err != nil {
 				return fmt.Errorf("couldn't fetch commit %s: %w", short(commit), err)
