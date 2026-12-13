@@ -716,24 +716,68 @@ func TestFedDiagnose(t *testing.T) {
 	}
 }
 
-// i on Rooms reads the room's state; its card shows the members' servers,
-// who has power and the latest joins and leaves.
-func TestRoomInsideCard(t *testing.T) {
-	a := demoApp(t, 160, 48)
+// Beside the list, Users' and Rooms' cards fill the screen's height with
+// all there is, read once the cursor rests (or on i), and scroll.
+func TestDetailCards(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	a.cfg.APIOnly, a.cfg.APIToken = true, "t"
 	openRooms(a)
 	rs := a.cur().(*roomsScreen)
 	r, _ := rs.current()
-	a.Update(runes("i")) // its command would SSH: not run
-	if !rs.inside.running {
-		t.Fatal("not reading")
+	if !strings.Contains(ansi.Strip(a.frame()), "More comes once the cursor rests here.") {
+		t.Error("no word of the details to come")
+	}
+	if a.onPicture(restMsg{r.ID}) != nil || a.wantRest() == nil || a.onPicture(restMsg{r.ID}) == nil || !rs.details[r.ID].running {
+		t.Fatal("not read once the cursor rested")
 	}
 	at := time.Date(2026, 12, 13, 14, 2, 0, 0, time.Local)
-	a.Update(roomInsideMsg{id: r.ID, in: &deploy.RoomInside{
-		Servers: []deploy.ServerCount{{Name: "example.org", Members: 12}, {Name: "matrix.org", Members: 3}},
-		Power:   []deploy.PowerLevel{{User: "@sara:example.org", Level: 100}},
-		Changes: []deploy.MemberChange{{User: "@tom:matrix.org", Membership: "leave", At: at}}}})
+	today := int(time.Now().Unix() / 86400)
+	d := &deploy.RoomDetails{Topic: "Talk about cats", JoinRule: "public", History: "shared", Version: "10", Encryption: "m.megolm.v1.aes-sha2",
+		Inside: deploy.RoomInside{
+			Servers: []deploy.ServerCount{{Name: "example.org", Members: 12}, {Name: "matrix.org", Members: 3}},
+			Power:   []deploy.PowerLevel{{User: "@sara:example.org", Level: 100}},
+			Changes: []deploy.MemberChange{{User: "@tom:matrix.org", Membership: "leave", At: at}}},
+		Local: []string{"@sara:example.org"}, Extremities: 40, Children: []string{"!kid:example.org"},
+		Messages: deploy.Messages{Days: map[int]int{today: 5, today - 40: 2}, Last: time.Now().Add(-time.Hour)}}
+	for i := range 40 {
+		d.Local = append(d.Local, fmt.Sprintf("@m%02d:example.org", i))
+	}
+	a.Update(roomDetailsMsg{server: rs.server, id: r.ID, d: d})
 	f := ansi.Strip(a.frame())
-	for _, want := range []string{"Servers    example.org 12 · matrix.org 3", "Power      @sara:example.org 100", "Lately     12-13 14:02 @tom:matrix.org left"} {
+	if !strings.Contains(f, "↓") || !strings.Contains(f, "pgdn") {
+		t.Errorf("no more to scroll to:\n%s", f)
+	}
+	for range 6 {
+		a.Update(tea.KeyPressMsg{Code: tea.KeyPgDown})
+		f += ansi.Strip(a.frame())
+	}
+	for _, want := range []string{"Talk about cats", "Who joins  anyone", "Messages   5 in 30 days · 7 in a year", "Open ends  40 forward extremities",
+		"@sara:example.org  100", "example.org                   12", "@m28:example.org", "and 11 more", "Holds      !kid:example.org", "pgup", "Changed from interzone"} {
+		if !strings.Contains(f, want) {
+			t.Errorf("no %q:\n%s", want, f)
+		}
+	}
+	a.Update(runes("j"))
+	if a.frame(); rs.cardTop != 0 {
+		t.Error("the next room's card doesn't start at its top")
+	}
+
+	openUsers(a)
+	us := a.cur().(*usersScreen)
+	id := us.selectedID()
+	us.loadDetails(id)
+	a.Update(userDetailsMsg{server: us.server, id: id, d: &deploy.UserDetails{
+		Sessions: []deploy.Session{{ID: "ABC", Name: "Element", IP: "203.0.113.5", LastSeen: time.Now()}},
+		IPs:      []deploy.IPSeen{{IP: "198.51.100.1", At: time.Now()}},
+		Rooms:    []string{"!r:example.org", "!dm:example.org"}, DMs: []string{"!dm:example.org"},
+		Power: map[string]int{"!r:example.org": 100}, Suspended: true}})
+	f = ""
+	for range 4 {
+		f += ansi.Strip(a.frame())
+		a.Update(tea.KeyPressMsg{Code: tea.KeyPgDown})
+	}
+	for _, want := range []string{"Sessions · 1", "Element  203.0.113.5", "Connected from · 1", "Rooms · 2, 1 direct", "admin", "suspended",
+		"Messages are read from the database"} {
 		if !strings.Contains(f, want) {
 			t.Errorf("no %q:\n%s", want, f)
 		}

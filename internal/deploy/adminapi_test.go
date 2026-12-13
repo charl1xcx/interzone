@@ -245,24 +245,6 @@ func TestFedCheck(t *testing.T) {
 	}
 }
 
-// A room's state gives its members per server, who has power, and each
-// member's latest change, the newest first.
-func TestRoomInside(t *testing.T) {
-	in, err := parseRoomInside([]byte(`{"result": {"state": [
-		{"type": "m.room.power_levels", "state_key": "", "content": {"users": {"@a:x.org": 100, "@b:y.org": 50, "@c:x.org": 0}}},
-		{"type": "m.room.member", "state_key": "@a:x.org", "origin_server_ts": 1000, "content": {"membership": "join"}},
-		{"type": "m.room.member", "state_key": "@b:y.org", "origin_server_ts": 3000, "content": {"membership": "join"}},
-		{"type": "m.room.member", "state_key": "@c:x.org", "origin_server_ts": 2000, "content": {"membership": "join"}},
-		{"type": "m.room.member", "state_key": "@d:y.org", "origin_server_ts": 4000, "content": {"membership": "leave"}}]}}`))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if fmt.Sprint(in.Servers) != "[{x.org 2} {y.org 1}]" || fmt.Sprint(in.Power) != "[{@a:x.org 100} {@b:y.org 50}]" ||
-		in.Changes[0].User != "@d:y.org" || in.Changes[0].Membership != "leave" || len(in.Changes) != 4 {
-		t.Errorf("%+v", in)
-	}
-}
-
 // The reach script counts any HTTP answer as reached, and a closed port
 // or a dead name as not.
 func TestReachScript(t *testing.T) {
@@ -326,5 +308,73 @@ func TestAvatar(t *testing.T) {
 	mxc = "mxc://example.org/../../_synapse/admin/v1/users"
 	if img, err := Avatar(ctx, c, &AdminLogin{}, "@a:example.org"); err != nil || len(img) != 0 || len(thumbs) != 1 {
 		t.Fatalf("odd URL fetched: %q %v", img, err)
+	}
+}
+
+// A person's and a room's details: every call at once, the room's state
+// cut down on the server, reports matched exactly, and only direct chats
+// read from the account data.
+func TestDetails(t *testing.T) {
+	if _, err := exec.LookPath("python3"); err != nil {
+		t.Skip("python3 isn't installed")
+	}
+	t.Setenv("no_proxy", "127.0.0.1")
+	answers := map[string]string{
+		"/_synapse/admin/v2/users/@a:x.org":                    `{"external_ids": [{"auth_provider": "oidc", "external_id": "42"}], "is_guest": 0, "suspended": true}`,
+		"/_synapse/admin/v2/users/@a:x.org/devices":            `{"devices": [{"device_id": "OLD", "last_seen_ts": 1000}, {"device_id": "NEW", "display_name": "Element", "last_seen_ip": "203.0.113.5", "last_seen_ts": 9000}]}`,
+		"/_synapse/admin/v1/whois/@a:x.org":                    `{"devices": {"NEW": {"sessions": [{"connections": [{"ip": "203.0.113.5", "last_seen": 9000, "user_agent": "Element"}, {"ip": "198.51.100.1", "last_seen": 5000}]}]}}}`,
+		"/_synapse/admin/v1/users/@a:x.org/joined_rooms":       `{"joined_rooms": ["!r:x.org"]}`,
+		"/_synapse/admin/v1/users/@a:x.org/accountdata":        `{"account_data": {"global": {"m.direct": {"@b:x.org": ["!dm:x.org"]}, "m.secret_storage.key": {"secret": 1}}}}`,
+		"/_synapse/admin/v1/users/@a:x.org/media":              `{"media": [{"upload_name": "cat.png", "media_type": "image/png", "media_length": 2048, "created_ts": 7000}]}`,
+		"/_synapse/admin/v1/users/@a:x.org/override_ratelimit": `{}`,
+		"/_synapse/admin/v1/users/@a:x.org/pushers":            `{"pushers": [{"app_display_name": "Element", "device_display_name": "Pixel", "kind": "http"}]}`,
+		"/_synapse/admin/v1/rooms/!r:x.org":                    `{"topic": "Hi", "join_rules": "invite", "history_visibility": "shared", "version": "10", "room_type": "m.space", "public": true}`,
+		"/_synapse/admin/v1/rooms/!r:x.org/state": `{"state": [
+			{"type": "m.room.power_levels", "state_key": "", "content": {"users": {"@a:x.org": 100, "@b:y.org": 50, "@c:x.org": 0}}},
+			{"type": "m.room.member", "state_key": "@a:x.org", "origin_server_ts": 1000, "content": {"membership": "join"}},
+			{"type": "m.room.member", "state_key": "@b:y.org", "origin_server_ts": 3000, "content": {"membership": "join"}},
+			{"type": "m.room.member", "state_key": "@d:y.org", "origin_server_ts": 4000, "content": {"membership": "leave"}},
+			{"type": "m.space.child", "state_key": "!kid:x.org", "content": {"via": ["x.org"]}},
+			{"type": "m.space.child", "state_key": "!gone:x.org", "content": {}}]}`,
+		"/_synapse/admin/v1/rooms/!r:x.org/members": `{"members": ["@a:x.org", "@b:y.org", "@a:x.org.evil"]}`,
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/_synapse/admin/v1/event_reports" {
+			_, _ = io.WriteString(w, `{"event_reports": [{"id": 1, "room_id": "!r:x.org", "user_id": "@a:x.org", "sender": "@b:x.org"},
+				{"id": 2, "room_id": "!r:x.org.evil", "user_id": "@a:x.org.evil", "sender": "@a:x.org"}]}`)
+			return
+		}
+		a, ok := answers[r.URL.Path]
+		if !ok {
+			w.WriteHeader(404)
+			a = `{"errcode": "M_NOT_FOUND", "error": "no"}`
+		}
+		_, _ = io.WriteString(w, a)
+	}))
+	defer srv.Close()
+	old := adminAPIBase
+	adminAPIBase = func(*config.Config) string { return srv.URL }
+	defer func() { adminAPIBase = old }()
+	c := &config.Config{Homeserver: "synapse", Domain: "x.org", APIOnly: true, APIToken: "pasted", Overrides: map[string]string{SynapseAdminAPIVar: "true"}}
+	ctx := context.Background()
+
+	u, err := ReadUserDetails(ctx, c, &AdminLogin{}, "@a:x.org")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprint(u.External) != "[oidc: 42]" || !u.Suspended || u.Guest || len(u.Sessions) != 2 || u.Sessions[0].ID != "NEW" ||
+		len(u.IPs) != 2 || u.IPs[0].IP != "203.0.113.5" || fmt.Sprint(u.Rooms, u.DMs) != "[!r:x.org] [!dm:x.org]" ||
+		len(u.Uploads) != 1 || u.Uploads[0].Bytes != 2048 || u.RateLimit != "" || fmt.Sprint(u.Pushers) != "[Element on Pixel]" ||
+		len(u.ReportedBy) != 1 || u.ReportedBy[0].ID != 1 || len(u.Reported) != 1 || u.Reported[0].ID != 2 || u.Days != nil {
+		t.Errorf("%+v", u)
+	}
+	r, err := ReadRoomDetails(ctx, c, &AdminLogin{}, "!r:x.org")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Topic != "Hi" || r.Type != "m.space" || !r.Directory || fmt.Sprint(r.Children) != "[!kid:x.org]" ||
+		fmt.Sprint(r.Inside.Servers) != "[{x.org 1} {y.org 1}]" || fmt.Sprint(r.Inside.Power) != "[{@a:x.org 100} {@b:y.org 50}]" ||
+		r.Inside.Changes[0].User != "@d:y.org" || fmt.Sprint(r.Local) != "[@a:x.org]" || len(r.Reports) != 1 || r.Extremities != -1 {
+		t.Errorf("%+v", r)
 	}
 }

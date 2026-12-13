@@ -77,6 +77,7 @@ type App struct {
 	forwarding    bool       // alt+→ is going forward: ahead stays
 	away          bool       // the terminal isn't looked at (qol.go)
 	wasRunning    bool       // a run was going at the last message
+	resting       string     // the row whose details come once the cursor rests (picture.go)
 	rec, last     lastAction // the keys since the list last had them; those that made the last change (repeat.go)
 	gotoIn        textinput.Model
 	gotoSel       int
@@ -265,7 +266,7 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		a.noteKey(k, idle, typing, changes != n)
 	}
 	a.logShown()
-	return m, tea.Batch(cmd, a.animate(), a.runEnded(), a.wantPicture())
+	return m, tea.Batch(cmd, a.animate(), a.runEnded(), a.wantRest())
 }
 
 func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -336,7 +337,7 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return a, a.onHealth(m)
 	case gotoMsg:
 		return a, a.jump(a.index(string(m)))
-	case picRestMsg, picMsg:
+	case restMsg, picMsg:
 		return a, a.onPicture(m)
 	case showMsg:
 		return a, a.show(m)

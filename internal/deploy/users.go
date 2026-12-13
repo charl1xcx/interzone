@@ -432,7 +432,88 @@ def media_stats():
     out["servers"] = [[o, n, int(b), t or 0] for o, n, b, t in cur.fetchall()]
     db.close()
     return out
+def activity(col):
+    # Messages a day over the last year, from the database, of a person
+    # (col sender) or in a room (col room_id), and when the last was sent.
+    db, cfg = database()
+    cur = db.cursor()
+    cur.execute("SET statement_timeout = 30000")
+    where = """origin_server_ts > (extract(epoch FROM now()) - 371 * 86400) * 1000
+      AND type IN ('m.room.message', 'm.room.encrypted') AND """ + col + " = %(id)s"
+    cur.execute("SELECT origin_server_ts / 86400000, count(*), max(origin_server_ts) FROM events WHERE " + where + " GROUP BY 1", {"id": req["id"]})
+    rows = cur.fetchall()
+    out = {"days": {str(int(d)): int(n) for d, n, _ in rows}, "last": max([int(t) for _, _, t in rows] or [0])}
+    return db, cur, out
+def user_db():
+    db, cur, out = activity("sender")
+    # Their power in each room they're in, above the default.
+    cur.execute("""SELECT c.room_id, ej.json::jsonb #>> ARRAY['content', 'users', %(id)s] FROM current_state_events c
+      JOIN event_json ej USING (event_id) WHERE c.type = 'm.room.power_levels' AND c.room_id IN
+      (SELECT room_id FROM current_state_events WHERE type = 'm.room.member' AND state_key = %(id)s AND membership = 'join')""", {"id": req["id"]})
+    out["power"] = {r: int(float(l)) for r, l in cur.fetchall() if l is not None}
+    db.close()
+    return out
+def room_db():
+    db, cur, out = activity("room_id")
+    cur.execute("SELECT count(*) FROM event_forward_extremities WHERE room_id = %(id)s", {"id": req["id"]})
+    out["extremities"] = cur.fetchone()[0]
+    # The spaces that list it as theirs.
+    cur.execute("""SELECT c.room_id FROM current_state_events c JOIN event_json ej USING (event_id)
+      WHERE c.type = 'm.space.child' AND c.state_key = %(id)s AND ej.json::jsonb #> '{content,via}' IS NOT NULL""", {"id": req["id"]})
+    out["parents"] = [r for r, in cur.fetchall()]
+    db.close()
+    return out
+def gather(tok, calls, dbpart, fn):
+    # Each call at once; one that fails is left out.
+    from concurrent.futures import ThreadPoolExecutor
+    def get(path):
+        try:
+            return call("GET", path, token=tok)
+        except Failed:
+            return None
+    with ThreadPoolExecutor(8) as pool:
+        out = dict(zip(calls, pool.map(get, calls.values())))
+    try:
+        out["db"] = part(dbpart, fn)
+    except Exception:
+        out["db"] = None
+    return out
 def run(tok):
+    if req["op"] == "user_details":
+        q, a = urllib.parse.quote(req["id"]), "/_synapse/admin/"
+        out = gather(tok, {"user": a + "v2/users/" + q, "devices": a + "v2/users/" + q + "/devices", "whois": a + "v1/whois/" + q,
+            "rooms": a + "v1/users/" + q + "/joined_rooms", "account": a + "v1/users/" + q + "/accountdata",
+            "media": a + "v1/users/" + q + "/media?limit=8&order_by=created_ts&dir=b", "ratelimit": a + "v1/users/" + q + "/override_ratelimit",
+            "pushers": a + "v1/users/" + q + "/pushers", "reporter": a + "v1/event_reports?limit=100&dir=b&user_id=" + q,
+            "sender": a + "v1/event_reports?limit=100&dir=b&event_sender_user_id=" + q}, "user_db", user_db)
+        # Of their account data, only which rooms are direct chats.
+        direct = ((out.pop("account") or {}).get("account_data") or {}).get("global", {}).get("m.direct") or {}
+        out["dms"] = sorted({r for rooms in direct.values() if isinstance(rooms, list) for r in rooms if isinstance(r, str)})
+        return out
+    if req["op"] == "room_details":
+        q, a = urllib.parse.quote(req["id"]), "/_synapse/admin/v1/"
+        out = gather(tok, {"room": a + "rooms/" + q, "state": a + "rooms/" + q + "/state", "members": a + "rooms/" + q + "/members",
+            "reports": a + "event_reports?limit=100&dir=b&room_id=" + q}, "room_db", room_db)
+        # The state, cut to what the card shows: a big room's is megabytes.
+        changes, servers, power, children, parent = [], {}, {}, [], []
+        for e in (out.pop("state") or {}).get("state", []):
+            t, k, c = e.get("type"), e.get("state_key", ""), e.get("content") or {}
+            if t == "m.room.member":
+                changes.append([k, c.get("membership", ""), e.get("origin_server_ts", 0)])
+                if c.get("membership") == "join":
+                    servers[k.split(":", 1)[-1]] = servers.get(k.split(":", 1)[-1], 0) + 1
+            elif t == "m.room.power_levels":
+                d = c.get("users_default", 0)
+                power = {u: l for u, l in (c.get("users") or {}).items() if isinstance(l, int) and l > d}
+            elif t == "m.space.child" and c.get("via"):
+                children.append(k)
+            elif t == "m.space.parent" and c.get("via"):
+                parent.append(k)
+        changes.sort(key=lambda x: -x[2])
+        out["inside"] = {"changes": changes[:20], "servers": servers, "power": power, "children": children, "parent": parent}
+        members = (out.pop("members") or {}).get("members") or []
+        out["local"] = [m for m in members if m.endswith(":" + req["server"])]
+        return out
     if req["op"] == "list":
         users, frm = [], "0"
         while frm is not None:
@@ -567,7 +648,7 @@ if req["op"] == "db":
     out = {}
     for name in req["parts"]:
         try:
-            out[name] = {"appservices": appservices, "room_stats": room_stats, "shared": shared, "db_size": db_size, "daily": daily, "people": people}[name]()
+            out[name] = {"user_db": user_db, "room_db": room_db, "appservices": appservices, "room_stats": room_stats, "shared": shared, "db_size": db_size, "daily": daily, "people": people}[name]()
         except Exception:
             out[name] = None
     print(json.dumps({"db": out}))
@@ -712,7 +793,7 @@ func AdminAPIOpen(c *config.Config) bool {
 // the database and the server's files, which the API hasn't: fetched over
 // SSH first. Media's figures are all from the database, so it isn't here.
 var adminParts = map[string][]string{"list": {"appservices"}, "rooms": {"room_stats"}, "federation": {"shared"},
-	"call": nil, "calls": nil, "reports": nil, "avatar": nil, "logout_all": nil, "delete_user_media": nil, "update": nil}
+	"call": nil, "calls": nil, "reports": nil, "avatar": nil, "user_details": {"user_db"}, "room_details": {"room_db"}, "logout_all": nil, "delete_user_media": nil, "update": nil}
 
 // adminAPIBase is where the homeserver's public admin API is.
 var adminAPIBase = func(c *config.Config) string {
@@ -749,13 +830,17 @@ func adminOverAPI(ctx context.Context, c *config.Config, login *AdminLogin, req 
 	if c.Homeserver != "synapse" || c.APIOnly || forced {
 		local["db"] = map[string]any{} // no Postgres of Synapse's to read: without those figures
 	} else if len(parts) > 0 {
-		out, _, err := adminOverSSH(ctx, c, login, map[string]any{"op": "db", "parts": parts}, false)
-		if err != nil {
-			return nil, e, err, true
-		}
+		out, _, err := adminOverSSH(ctx, c, login, map[string]any{"op": "db", "parts": parts, "id": req["id"]}, false)
 		var v struct{ DB json.RawMessage }
-		_ = json.Unmarshal(out, &v)
-		local["db"] = v.DB
+		switch {
+		case err != nil && strings.HasSuffix(op, "_details"):
+			local["db"] = map[string]any{} // the details without the database's figures
+		case err != nil:
+			return nil, e, err, true
+		default:
+			_ = json.Unmarshal(out, &v)
+			local["db"] = v.DB
+		}
 	}
 	local["base"], local["token"], local["mas"] = base, c.APIToken, true // the pasted token only: no logging in
 	local["insecure"] = c.SSL.Mode == "selfsigned"

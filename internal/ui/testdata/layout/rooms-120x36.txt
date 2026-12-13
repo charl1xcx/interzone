@@ -25,12 +25,12 @@
 │   ⚑ Alerts             ││                                           │   h deletes old history                    │   │
 │  ▾ Server              ││                                           │                                            │   │
 │   ↻ What's new         ││                                           │  b  block    h  old history    x  delete   │   │
-│   ▧ Media              ││                                           ╰────────────────────────────────────────────╯   │
-│   ✎ Fine-tune          ││                                                                                            │
-│   ⚒ Maintenance        ││                                                                                            │
+│   ▧ Media              ││                                           │                                            │   │
+│   ✎ Fine-tune          ││                                           │ More comes once the cursor rests here.     │   │
+│   ⚒ Maintenance        ││                                           ╰────────────────────────────────────────────╯   │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- / search · b block · h delete old history · x delete room · i inside · space mark · f needing care · ? all keys        
+ / search · b block · h delete old history · x delete room · i read again · space mark · f needing care · ? all keys    

@@ -53,10 +53,6 @@ func TestReportsOverAPI(t *testing.T) {
 	if r := rs[0]; r.ID != 7 || r.RoomName != "Lobby" || r.Sender != "@spam:x" || r.Body != "buy crypto" || r.Score != -100 || r.At.IsZero() {
 		t.Errorf("report: %+v", r)
 	}
-	ss, err := UserSessions(ctx, c, login, "@alice:x")
-	if err != nil || len(ss) != 1 || ss[0].IP != "203.0.113.5" || ss[0].Name != "Element" {
-		t.Errorf("sessions: %v %+v", err, ss)
-	}
 	if err := SendNotice(ctx, c, login, []string{"@a:x", "@b:x"}, "down at 22:00"); err != nil || len(posts) != 2 ||
 		!strings.Contains(posts[1], `"user_id": "@b:x"`) || !strings.Contains(posts[1], `"body": "down at 22:00"`) {
 		t.Errorf("notice: %v %q", err, posts)

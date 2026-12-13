@@ -370,6 +370,23 @@ The short list is in the [README](../README.md).
     In kitty and Ghostty (not inside tmux) the card shows the picture
     itself, and Rooms' card the room's, once the cursor rests on a row
     for a moment; fetched as a small thumbnail and kept for the run.
+    Beside the list, the card runs from the top of the screen to the
+    bottom with **all there is about them**, read once the cursor rests
+    on them (`i` reads it again) and kept for the run; `pgup`/`pgdn` and
+    `shift+↑↓` scroll it. Their activity (messages in the last 30 days and
+    year, the last one, a bar a day), every session with its address and
+    app, every address they connected from, their rooms (with admin and
+    mod marked, and direct chats counted), latest uploads, how they sign
+    in (SSO), guest, erased and suspended, the privacy policy accepted, a
+    rate-limit override, the apps getting their notifications, reports of
+    their messages and reports they made, and interzone's changes to
+    them. Rooms' card the same way: topic, who can join, who reads the
+    history, guests, version, encryption and the directory; activity and
+    forward extremities; who has power, members by server, this server's
+    members and the latest joins and leaves; the spaces it's in or holds,
+    its reports and interzone's changes. The activity, the power in each
+    room and the spaces listing a room are read from the database, over
+    SSH: with the admin API alone they're left out.
     Bridges' puppets and bots are folded into a group per bridge. `/`
     searches, `f` filters (admins, active, inactive, deactivated) and `o`
     sorts (last seen, name, joined, media, rooms, devices), as does a click
@@ -441,11 +458,8 @@ The short list is in the [README](../README.md).
     it), `h` deletes its messages older than so many days from this
     server's database, keeping those sent from here, and `x` deletes the
     room: everyone here is made to leave, it's purged and blocked. That
-    can't be undone, so it asks for the word `delete` to be typed. `i`
-    looks **inside** a room, from its state: its members grouped by
-    server, who has more power than the rest, and the latest joins,
-    leaves, bans and invites. It signs in with the same admin account as
-    Users.
+    can't be undone, so it asks for the word `delete` to be typed. It
+    signs in with the same admin account as Users.
   - **Room health** (on Rooms): a `!` marks a room worth a look, and its
     card says why and what helps: none of your people are in it (`x`
     deletes it), quiet for over a year or a big history (`h` deletes old
@@ -552,8 +566,7 @@ The short list is in the [README](../README.md).
   - **Inactive accounts** (Users): the filter also has "gone 6 months" and
     "gone a year" (not seen since, or never and made before then), and
     "new in a day" for a raid's accounts; `X` deactivates everyone such a
-    filter shows but the admins, once `deactivate` is typed. `i` lists a person's sessions with the address,
-    app and time each was last used.
+    filter shows but the admins, once `deactivate` is typed.
   - **Telegram import** (Rooms, `T`): a Telegram group moves over with
     its history. In Telegram Desktop, the group's ⋮ menu › Export chat
     history, as JSON with photos and files; give `T` its folder. A new

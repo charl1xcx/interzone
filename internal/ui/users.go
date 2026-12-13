@@ -69,14 +69,6 @@ type userOp struct {
 	bulk     []string // deactivated, instead
 }
 
-type sessionsMsg struct {
-	user     string
-	sessions []deploy.Session
-	err      error
-}
-
-func (sessionsMsg) owner() string { return "Users" }
-
 // userFilters and userSorts are what f and o step through.
 var (
 	userFilters = []string{"everyone", "admins", "active", "inactive", "gone 6 months", "gone a year", "deactivated", "new in a day"} // new ones last: the saved filter is an index
@@ -113,7 +105,10 @@ type usersScreen struct {
 	password string
 	spin     spinner.Model
 
-	sessions map[string][]deploy.Session // i: the devices of those asked about
+	details map[string]*info[deploy.UserDetails] // the card's, by ID (details.go)
+	cardID  string                               // the card shown, scrolled cardTop lines
+	cardTop int
+	cardH   int
 }
 
 func newUsersScreen() *usersScreen {
@@ -168,7 +163,10 @@ func (s *usersScreen) keys() [][2]string {
 		keys = append(keys, [2]string{"p", "password"}, [2]string{"a", "admin"},
 			[2]string{"d", map[bool]string{true: "reactivate", false: "deactivate"}[r.u.Deactivated]}, [2]string{"s", "sign out"})
 		if deploy.HasAdminAPI(s.cfg) {
-			keys = append(keys, [2]string{"i", "sessions"})
+			keys = append(keys, [2]string{"i", "read again"})
+		}
+		if s.cardH > 0 {
+			keys = append(keys, [2]string{"pgup pgdn", "scroll the card"})
 		}
 	}
 	if s.cfg.Homeserver == "synapse" {
@@ -262,7 +260,7 @@ func (s *usersScreen) enter(c *config.Config) tea.Cmd {
 	s.mode, s.info, s.password, s.err = usersList, "", "", nil
 	if srv := config.Active(); srv != s.server {
 		s.server, s.list, s.cursor, s.busy, s.syncing = srv, nil, 0, false, false
-		s.open, s.picked = map[string]bool{}, nil
+		s.open, s.picked, s.details = map[string]bool{}, nil, nil
 		p := viewPrefs()
 		s.sortBy, s.filter, s.rev = pref(p, "users.sort", len(userSorts)), pref(p, "users.filter", len(userFilters)), p["users.rev"] == 1
 		if list, _, ok := loadCache[deploy.UserList]("userlist"); ok {
@@ -535,13 +533,10 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 		s.info, s.password = "✓ "+m.info, m.password
 		s.patch(m.op)
 		return s.reload()
-	case sessionsMsg:
-		s.info, s.err = "", m.err
-		if m.err == nil {
-			if s.sessions == nil {
-				s.sessions = map[string][]deploy.Session{}
-			}
-			s.sessions[m.user] = m.sessions
+	case userDetailsMsg:
+		if in := s.details[m.id]; in != nil && m.server == s.server {
+			s.saveToken(m.token)
+			took(in, m.d, m.err, m.id)
 		}
 		return nil
 	case spinner.TickMsg:
@@ -623,6 +618,9 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 		s.cursor = 0
 		return cmd
 	}
+	if s.cardH > 0 && scrollKey(k.String(), &s.cardTop, s.cardH) {
+		return nil
+	}
 	s.cursor = cursorKey(k.String(), s.cursor, len(rows))
 	var r userRow
 	if s.cursor < len(rows) {
@@ -699,8 +697,8 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 			s.noticeForm(u)
 		}
 	case "i":
-		if u.ID != "" && deploy.HasAdminAPI(s.cfg) {
-			return s.loadSessions(u.ID)
+		if u.ID != "" {
+			return s.loadDetails(u.ID)
 		}
 	case "X":
 		if n := len(s.bulkIDs()); n > 0 {
@@ -836,10 +834,11 @@ func (s *usersScreen) view(w, h int) string {
 		lw := max(min(56, w*9/20), w-62) // the card needs no more than 60
 		card := ""
 		if r, ok := s.current(); ok {
-			card = s.card(r, w-lw-2)
+			card = s.card(r, w-lw-2, listH)
 		}
 		body = lipgloss.JoinHorizontal(lipgloss.Top, lipgloss.NewStyle().Width(lw+2).Render(s.listView(rows, lw, listH, false)), card)
 	default:
+		s.cardH = 0 // the card is under its row: the keys move the list
 		body = s.listView(rows, w, listH, true)
 	}
 	out := top + gap + body
@@ -980,7 +979,7 @@ func (s *usersScreen) listView(rows []userRow, w, h int, inline bool) string {
 		if i == s.cursor {
 			cur = len(lines)
 			if inline && r.u != nil && !tight {
-				lines = append(lines, markLines(id, s.card(r, min(w, maxFormWidth))))
+				lines = append(lines, markLines(id, s.card(r, min(w, maxFormWidth), 0)))
 				continue
 			}
 			lines = append(lines, markRow(id, sAccent.Render("▌")+" "+s.rowLine(r, w-2, true), w))
@@ -1114,7 +1113,9 @@ func (s *usersScreen) rowCells(r userRow, cols []col, on bool) []string {
 }
 
 // card is everything about the row under the cursor, w wide.
-func (s *usersScreen) card(r userRow, w int) string {
+// card is the selected person's: h > 0, beside the list, h tall with all
+// the details, scrolled; 0, under their row, the list's alone.
+func (s *usersScreen) card(r userRow, w, h int) string {
 	inner := w - 4
 	if r.u == nil {
 		return s.bridgeCard(r, w)
@@ -1181,28 +1182,6 @@ func (s *usersScreen) card(r userRow, w int) string {
 		kv("Bridge", sTitle.Render(bridgeName(u.Bridge)))
 	}
 	kv("Picture", map[bool]string{true: sTitle.Render("set"), false: sFaint.Render("none")}[u.Avatar])
-	if ss, ok := s.sessions[u.ID]; ok {
-		lines = append(lines, "", sMuted.Render("Sessions, last used first"))
-		sort.Slice(ss, func(i, j int) bool { return ss[i].LastSeen.After(ss[j].LastSeen) })
-		for i, d := range ss {
-			if i == 6 {
-				lines = append(lines, sFaint.Render(fmt.Sprintf("  and %d more", len(ss)-i)))
-				break
-			}
-			name := d.Name
-			if name == "" {
-				name = d.ID
-			}
-			lines = append(lines, "  "+sTitle.Render(truncate(name, 24))+sMuted.Render("  "+d.IP+"  "+ago(d.LastSeen)))
-			if d.Agent != "" {
-				lines = append(lines, "    "+sFaint.Render(truncate(d.Agent, inner-4)))
-			}
-		}
-		if len(ss) == 0 {
-			lines = append(lines, "  "+sFaint.Render("none"))
-		}
-	}
-
 	if u.Person() {
 		lines = append(lines, "")
 		var acts []string
@@ -1219,7 +1198,14 @@ func (s *usersScreen) card(r userRow, w int) string {
 	} else {
 		lines = append(lines, "", sFaint.Render("Managed by the "+bridgeName(u.Bridge)+" bridge."))
 	}
-	return picked(withPicture(lines, u.ID, inner), w)
+	if h == 0 {
+		return picked(withPicture(lines, u.ID, inner), w)
+	}
+	if s.cardID != u.ID {
+		s.cardID, s.cardTop = u.ID, 0
+	}
+	s.cardH = h
+	return scrollCard(withPicture(append(lines, s.userDetails(u, inner)...), u.ID, inner), w, h, &s.cardTop)
 }
 
 // bridgeCard sums up a bridge's accounts.
@@ -1399,18 +1385,6 @@ func (s *usersScreen) noticeTo(choice string) []string {
 		}
 	}
 	return to
-}
-
-// loadSessions fetches the devices of the user under the cursor.
-func (s *usersScreen) loadSessions(user string) tea.Cmd {
-	cfg, login := *s.cfg.Clone(), s.login
-	s.info, s.err = "reading "+user+"'s sessions…", nil
-	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
-		defer cancel()
-		ss, err := deploy.UserSessions(ctx, &cfg, &login, user)
-		return sessionsMsg{user, ss, err}
-	}
 }
 
 func seenLately(u *deploy.MatrixUser) bool {

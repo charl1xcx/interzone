@@ -23,28 +23,28 @@
 │   ↺ Restore            ││                                                                                         │                                                          │   │
 │   ↶ Roll back          ││                                                                                         │  p  new password    a  remove admin                      │   │
 │   ⚑ Alerts             ││                                                                                         │  s  sign out everywhere    d  deactivate                 │   │
-│  ▾ Server              ││                                                                                         ╰──────────────────────────────────────────────────────────╯   │
-│   ↻ What's new         ││                                                                                                                                                        │
-│   ▧ Media              ││                                                                                                                                                        │
-│   ✎ Fine-tune          ││                                                                                                                                                        │
-│   ⚒ Maintenance        ││                                                                                                                                                        │
-│   ≠ Drift check        ││                                                                                                                                                        │
-│   ⇢ Move server        ││                                                                                                                                                        │
-│   ▤ Servers            ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│ ▸ Tools                ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│ ▾ Servers              ││                                                                                                                                                        │
-│   ● example.org        ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                                                                                        │
+│  ▾ Server              ││                                                                                         │                                                          │   │
+│   ↻ What's new         ││                                                                                         │ More comes once the cursor rests here.                   │   │
+│   ▧ Media              ││                                                                                         │                                                          │   │
+│   ✎ Fine-tune          ││                                                                                         │                                                          │   │
+│   ⚒ Maintenance        ││                                                                                         │                                                          │   │
+│   ≠ Drift check        ││                                                                                         │                                                          │   │
+│   ⇢ Move server        ││                                                                                         │                                                          │   │
+│   ▤ Servers            ││                                                                                         │                                                          │   │
+│                        ││                                                                                         │                                                          │   │
+│ ▸ Tools                ││                                                                                         │                                                          │   │
+│                        ││                                                                                         │                                                          │   │
+│ ▾ Servers              ││                                                                                         │                                                          │   │
+│   ● example.org        ││                                                                                         │                                                          │   │
+│                        ││                                                                                         │                                                          │   │
+│                        ││                                                                                         │                                                          │   │
+│                        ││                                                                                         │                                                          │   │
+│                        ││                                                                                         │                                                          │   │
+│                        ││                                                                                         │                                                          │   │
+│                        ││                                                                                         │                                                          │   │
+│                        ││                                                                                         │                                                          │   │
+│ ◫ auto (wide)  ctrl+l  ││                                                                                         ╰──────────────────────────────────────────────────────────╯   │
 │ ◐ interzone  ctrl+y    ││                                                                                                                                                        │
 │ ◂ fold   ctrl+b menu   ││                                                                                                                                                        │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- / search · f filter · o sort · n new · space mark · p password · a admin · d deactivate · s sign out · i sessions · m server notice · k admin API · r reload · ? all keys          
+ / search · f filter · o sort · n new · space mark · p password · a admin · d deactivate · s sign out · i read again · m server notice · k admin API · r reload · ? all keys        

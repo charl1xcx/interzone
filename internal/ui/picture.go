@@ -55,56 +55,77 @@ type pic struct {
 }
 
 var pics struct {
-	server  string
-	of      map[string]*pic // by @person or !room; num 0: none
-	byNum   [256]string
-	next    int
-	waiting string // fetched once the cursor rests here
+	server string
+	of     map[string]*pic // by @person or !room; num 0: none
+	byNum  [256]string
+	next   int
 }
 
-type picRestMsg struct{ id string }
+type restMsg struct{ id string }
 type picMsg struct {
 	server, id string
 	image      []byte
 }
 
-// wantPicture asks for the selected row's picture once the cursor rests.
-func (a *App) wantPicture() tea.Cmd {
-	s, ok := a.cur().(pictured)
-	if !ok || !picturesOK {
+// detailer is a screen whose card fills in once the cursor rests on a
+// row: its details, and its picture.
+type detailer interface {
+	pictured
+	selectedID() string
+	asked(id string) bool          // its details are there or coming
+	loadDetails(id string) tea.Cmd // i asks again
+}
+
+// wantRest asks for the selected row's details and picture once the
+// cursor rests on it.
+func (a *App) wantRest() tea.Cmd {
+	s, ok := a.cur().(detailer)
+	if !ok {
 		return nil
 	}
 	if pics.server != config.Active() {
 		pics.server, pics.of = config.Active(), map[string]*pic{}
 	}
-	id, _ := s.pictureOf()
-	if id == "" || pics.of[id] != nil || pics.waiting == id {
+	id := s.selectedID()
+	if id == "" || a.resting == id || s.asked(id) && !a.wantsPicture(s, id) {
 		return nil
 	}
-	pics.waiting = id
-	return tea.Tick(400*time.Millisecond, func(time.Time) tea.Msg { return picRestMsg{id} })
+	a.resting = id
+	return tea.Tick(400*time.Millisecond, func(time.Time) tea.Msg { return restMsg{id} })
+}
+
+func (a *App) wantsPicture(s pictured, id string) bool {
+	pid, _ := s.pictureOf()
+	return picturesOK && pid == id && pics.of[id] == nil
 }
 
 func (a *App) onPicture(msg tea.Msg) tea.Cmd {
 	switch m := msg.(type) {
-	case picRestMsg:
-		s, ok := a.cur().(pictured)
-		if !ok || pics.waiting != m.id {
+	case restMsg:
+		s, ok := a.cur().(detailer)
+		if !ok || a.resting != m.id {
 			return nil
 		}
-		pics.waiting = ""
+		a.resting = ""
+		if s.selectedID() != m.id {
+			return nil
+		}
+		var details tea.Cmd
+		if !s.asked(m.id) {
+			details = s.loadDetails(m.id)
+		}
+		if !a.wantsPicture(s, m.id) {
+			return details
+		}
 		id, login := s.pictureOf()
-		if id != m.id || pics.of[id] != nil {
-			return nil
-		}
 		pics.of[id] = &pic{} // asked: not again
 		c, srv := a.cfg.Clone(), config.Active()
-		return func() tea.Msg {
+		return tea.Batch(details, func() tea.Msg {
 			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 			defer cancel()
 			img, _ := deploy.Avatar(ctx, c, &login, id) // none shown when it fails
 			return picMsg{srv, id, img}
-		}
+		})
 	case picMsg:
 		p := pics.of[m.id]
 		if m.server != pics.server || p == nil {

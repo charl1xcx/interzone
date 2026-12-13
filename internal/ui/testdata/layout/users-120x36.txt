@@ -23,13 +23,13 @@
 │   ↺ Restore            ││                                           │                                            │   │
 │   ↶ Roll back          ││                                           │  p  new password    a  remove admin        │   │
 │   ⚑ Alerts             ││                                           │  s  sign out everywhere    d  deactivate   │   │
-│  ▾ Server              ││                                           ╰────────────────────────────────────────────╯   │
-│   ↻ What's new         ││                                                                                            │
-│   ▧ Media              ││                                                                                            │
-│   ✎ Fine-tune          ││                                                                                            │
-│   ⚒ Maintenance        ││                                                                                            │
-│   ▼ more               ││                                                                                            │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
+│  ▾ Server              ││                                           │                                            │   │
+│   ↻ What's new         ││                                           │ More comes once the cursor rests here.     │   │
+│   ▧ Media              ││                                           │                                            │   │
+│   ✎ Fine-tune          ││                                           │                                            │   │
+│   ⚒ Maintenance        ││                                           │                                            │   │
+│   ▼ more               ││                                           │                                            │   │
+│ ◫ auto (wide)  ctrl+l  ││                                           ╰────────────────────────────────────────────╯   │
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯

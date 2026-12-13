@@ -64,8 +64,11 @@ type roomsScreen struct {
 	shape   int             // g/G: which of roomViews shows the rooms
 	picked  map[string]bool // space: rooms marked for b and x
 	db      *deploy.DBSize
-	inside  roomInside // i: the last room looked inside
-	tg      *tgRun     // T: a Telegram import running
+	details map[string]*info[deploy.RoomDetails] // the card's, by ID (details.go)
+	cardID  string                               // the card shown, scrolled cardTop lines
+	cardTop int
+	cardH   int
+	tg      *tgRun // T: a Telegram import running
 
 	search    textinput.Model // /: rooms whose name, alias or ID has this
 	searching bool
@@ -144,7 +147,10 @@ func (s *roomsScreen) keys() [][2]string {
 		keys = append(keys, [2]string{"b", "block the " + plural(n, "marked")}, [2]string{"x", "delete the " + plural(n, "marked")})
 	} else if r, ok := s.current(); ok {
 		keys = append(keys, [2]string{"b", map[bool]string{true: "unblock", false: "block"}[r.Blocked]},
-			[2]string{"h", "delete old history"}, [2]string{"x", "delete room"}, [2]string{"i", "inside"})
+			[2]string{"h", "delete old history"}, [2]string{"x", "delete room"}, [2]string{"i", "read again"})
+		if s.cardH > 0 {
+			keys = append(keys, [2]string{"pgup pgdn", "scroll the card"})
+		}
 	}
 	if r, ok := s.current(); ok {
 		keys = append(keys, [2]string{"space", map[bool]string{true: "unmark", false: "mark"}[s.picked[r.ID]]})
@@ -178,7 +184,7 @@ func (s *roomsScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
 	s.form, s.confirm, s.info = nil, "", ""
 	if srv := config.Active(); srv != s.server {
-		s.server, s.all, s.list, s.loaded, s.cursor, s.picked = srv, nil, nil, false, 0, nil
+		s.server, s.all, s.list, s.loaded, s.cursor, s.picked, s.details = srv, nil, nil, false, 0, nil, nil
 		p := viewPrefs()
 		s.sortBy, s.shape, s.care = pref(p, "rooms.sort", len(roomSorts)), pref(p, "rooms.view", len(roomViews)), p["rooms.care"] == 1
 		s.rev = p["rooms.rev"] == 1
@@ -313,10 +319,10 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 			s.sortRooms("")
 		}
 		return nil
-	case roomInsideMsg:
-		s.saveToken(m.token)
-		if m.id == s.inside.id {
-			s.inside.running, s.inside.in, s.inside.err = false, m.in, m.err
+	case roomDetailsMsg:
+		if in := s.details[m.id]; in != nil && m.server == s.server {
+			s.saveToken(m.token)
+			took(in, m.d, m.err, m.id)
 		}
 		return nil
 	case roomOpMsg:
@@ -329,7 +335,7 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		s.info = "✓ " + m.info
 		return s.reload()
 	case spinner.TickMsg:
-		return spinning(s.busy || s.inside.running || s.tg != nil, &s.spin, m)
+		return spinning(s.busy || s.tg != nil, &s.spin, m)
 	case tgProgressMsg, tgDoneMsg:
 		return s.tgUpdate(msg)
 	case formDoneMsg:
@@ -408,6 +414,9 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 				s.confirm, s.cursor = "", next
 			}
 		}
+		return nil
+	}
+	if s.cardH > 0 && scrollKey(k.String(), &s.cardTop, s.cardH) {
 		return nil
 	}
 	s.cursor = cursorKey(k.String(), s.cursor, len(s.list))
@@ -503,8 +512,8 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		return nil
 	case "i":
-		if r, ok := s.current(); ok && !s.inside.running {
-			return s.readInside(r.ID)
+		if r, ok := s.current(); ok {
+			return s.loadDetails(r.ID)
 		}
 	case "h":
 		if ok {
@@ -661,15 +670,17 @@ func (s *roomsScreen) view(w, h int) string {
 	case len(s.list) == 0:
 		body = sMuted.Render("The server isn't in any rooms yet.")
 	case s.shape > 0:
+		s.cardH = 0
 		body = strings.Join(roomPicture(roomViews[s.shape], s.list, s.cursor, s.cfg.Domain, w, listH), "\n")
 	case w >= 84 && !s.narrow:
 		lw := max(min(56, w*9/20), w-62) // the card needs no more than 60
 		card := ""
 		if r, ok := s.current(); ok {
-			card = s.card(r, w-lw-2)
+			card = s.card(r, w-lw-2, listH)
 		}
 		body = lipgloss.JoinHorizontal(lipgloss.Top, lipgloss.NewStyle().Width(lw+2).Render(s.listView(lw, listH, false)), card)
 	default:
+		s.cardH = 0 // the card is under its row: the keys move the list
 		body = s.listView(w, listH, true)
 	}
 	out := top + "\n\n" + body
@@ -741,7 +752,7 @@ func (s *roomsScreen) listView(w, h int, inline bool) string {
 		if i == s.cursor {
 			cur = len(lines)
 			if inline && !tight {
-				lines = append(lines, markLines(id, s.card(r, min(w, maxFormWidth))))
+				lines = append(lines, markLines(id, s.card(r, min(w, maxFormWidth), 0)))
 				continue
 			}
 			lines = append(lines, markRow(id, sAccent.Render("▌")+" "+s.rowLine(r, w-2, true), w))
@@ -888,7 +899,9 @@ func roomMedia(r deploy.Room, short bool) string {
 	return out
 }
 
-func (s *roomsScreen) card(r deploy.Room, w int) string {
+// card is the selected room's: h > 0, beside the list, h tall with all
+// the details, scrolled; 0, under its row, the list's alone.
+func (s *roomsScreen) card(r deploy.Room, w, h int) string {
 	inner := w - 4
 	head := roomDot(r) + "  " + gradient(truncate(r.Title(), inner-4))
 	if r.Blocked {
@@ -940,9 +953,6 @@ func (s *roomsScreen) card(r deploy.Room, w int) string {
 		kv("Made by", sTitle.Render(truncate(r.Creator, inner-11)))
 	}
 	kv("ID", sFaint.Render(truncate(r.ID, inner-11)))
-	if s.inside.id == r.ID {
-		lines = append(lines, s.inside.view(inner, s.spin.View())...)
-	}
 	for i, p := range r.Problems(time.Now()) {
 		if i == 0 {
 			lines = append(lines, "")
@@ -953,5 +963,12 @@ func (s *roomsScreen) card(r deploy.Room, w int) string {
 	block := map[bool]string{true: "unblock", false: "block"}[r.Blocked]
 	lines = append(lines, mark("key:b", keyChip("b")+" "+sMuted.Render(block))+"   "+
 		mark("key:h", keyChip("h")+" "+sMuted.Render("old history"))+"   "+mark("key:x", keyChip("x")+" "+sMuted.Render("delete")))
-	return picked(withPicture(lines, r.ID, inner), w)
+	if h == 0 {
+		return picked(withPicture(lines, r.ID, inner), w)
+	}
+	if s.cardID != r.ID {
+		s.cardID, s.cardTop = r.ID, 0
+	}
+	s.cardH = h
+	return scrollCard(withPicture(append(lines, s.roomDetails(r, inner)...), r.ID, inner), w, h, &s.cardTop)
 }

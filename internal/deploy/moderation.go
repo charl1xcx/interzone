@@ -125,33 +125,6 @@ type Session struct {
 	LastSeen            time.Time
 }
 
-// UserSessions lists a user's devices with where and what from they were last used.
-func UserSessions(ctx context.Context, c *config.Config, login *AdminLogin, user string) ([]Session, error) {
-	out, err := adminCall(ctx, c, login, map[string]any{"op": "call", "method": "GET", "path": "/_synapse/admin/v2/users/" + url.PathEscape(user) + "/devices"})
-	if err != nil {
-		return nil, err
-	}
-	var v struct {
-		Result struct {
-			Devices []struct {
-				ID       string `json:"device_id"`
-				Name     string `json:"display_name"`
-				IP       string `json:"last_seen_ip"`
-				Agent    string `json:"last_seen_user_agent"`
-				LastSeen int64  `json:"last_seen_ts"`
-			} `json:"devices"`
-		} `json:"result"`
-	}
-	if err := json.Unmarshal(out, &v); err != nil {
-		return nil, fmt.Errorf("couldn't read the sessions: %w", err)
-	}
-	var ss []Session
-	for _, d := range v.Result.Devices {
-		ss = append(ss, Session{ID: d.ID, Name: Printable(d.Name), IP: d.IP, Agent: Printable(d.Agent), LastSeen: msTime(d.LastSeen)})
-	}
-	return ss, nil
-}
-
 // DeactivateUsers deactivates every one of users: in one go through the
 // admin API, else one at a time.
 func DeactivateUsers(ctx context.Context, c *config.Config, login *AdminLogin, users []string) error {

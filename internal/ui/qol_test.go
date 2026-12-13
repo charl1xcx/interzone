@@ -367,10 +367,10 @@ func TestPicture(t *testing.T) {
 	a.cfg.APIOnly = true
 	openUsers(a)
 	id, _ := a.cur().(pictured).pictureOf()
-	if id != "@alice:example.org" || a.wantPicture() == nil || a.wantPicture() != nil {
+	if id != "@alice:example.org" || a.wantRest() == nil || a.wantRest() != nil {
 		t.Fatalf("asked for %q, or twice", id)
 	}
-	if a.onPicture(picRestMsg{id}) == nil { // fetches it
+	if a.onPicture(restMsg{id}) == nil { // fetches it
 		t.Fatal("not fetched once the cursor rested")
 	}
 	var png bytes.Buffer

@@ -1,12 +1,10 @@
 package deploy
 
 import (
-	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
 	"net/url"
-	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -220,61 +218,4 @@ type PowerLevel struct {
 type MemberChange struct {
 	User, Membership string
 	At               time.Time
-}
-
-// ReadRoomInside reads a room's state through the admin API.
-func ReadRoomInside(ctx context.Context, c *config.Config, login *AdminLogin, id string) (*RoomInside, error) {
-	out, err := adminCall(ctx, c, login, map[string]any{"op": "call", "method": "GET", "path": "/_synapse/admin/v1/rooms/" + url.PathEscape(id) + "/state"})
-	if err != nil {
-		return nil, err
-	}
-	return parseRoomInside(out)
-}
-
-func parseRoomInside(out []byte) (*RoomInside, error) {
-	var v struct {
-		Result struct {
-			State []struct {
-				Type     string          `json:"type"`
-				StateKey string          `json:"state_key"`
-				TS       int64           `json:"origin_server_ts"`
-				Content  json.RawMessage `json:"content"`
-			} `json:"state"`
-		} `json:"result"`
-	}
-	if err := json.Unmarshal(out, &v); err != nil {
-		return nil, fmt.Errorf("couldn't read the room's state: %w", err)
-	}
-	in := &RoomInside{}
-	servers := map[string]int{}
-	for _, e := range v.Result.State {
-		switch e.Type {
-		case "m.room.member":
-			var m struct{ Membership string }
-			_ = json.Unmarshal(e.Content, &m)
-			user := Printable(e.StateKey)
-			in.Changes = append(in.Changes, MemberChange{user, m.Membership, msTime(e.TS)})
-			if _, server, ok := strings.Cut(user, ":"); ok && m.Membership == "join" {
-				servers[server]++
-			}
-		case "m.room.power_levels":
-			var p struct {
-				Users        map[string]int `json:"users"`
-				UsersDefault int            `json:"users_default"`
-			}
-			_ = json.Unmarshal(e.Content, &p)
-			for u, l := range p.Users {
-				if l > p.UsersDefault {
-					in.Power = append(in.Power, PowerLevel{Printable(u), l})
-				}
-			}
-		}
-	}
-	for name, n := range servers {
-		in.Servers = append(in.Servers, ServerCount{name, n})
-	}
-	slices.SortFunc(in.Servers, func(a, b ServerCount) int { return cmp.Or(b.Members-a.Members, strings.Compare(a.Name, b.Name)) })
-	slices.SortFunc(in.Power, func(a, b PowerLevel) int { return cmp.Or(b.Level-a.Level, strings.Compare(a.User, b.User)) })
-	slices.SortFunc(in.Changes, func(a, b MemberChange) int { return b.At.Compare(a.At) })
-	return in, nil
 }
