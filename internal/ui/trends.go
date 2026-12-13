@@ -127,6 +127,9 @@ func (s *trendsScreen) update(msg tea.Msg) tea.Cmd {
 	case punchMsg:
 		if m.server == s.server {
 			s.punching, s.punch, s.punchErr = false, m.hours, m.err
+			if m.err == nil {
+				saveCache("punch", m.hours) // the notice form names the quietest hour
+			}
 		}
 		return nil
 	case spinner.TickMsg:

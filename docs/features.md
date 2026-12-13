@@ -527,9 +527,11 @@ The short list is in the [README](../README.md).
     of this server's, `m` deletes their messages in that room and `d`
     deactivates them; `b` blocks the room.
   - **Server notices** (Users, `m`, Synapse): a message from the server to
-    everyone, the admins, the people the list shows or one person, into a
-    room of its own they can't leave or answer in. The first `m` turns
-    Synapse's server notices on, from the next Update.
+    everyone, the people seen in the last 30 days, the admins, the people
+    the list shows or one person, into a room of its own they can't leave
+    or answer in; to announce maintenance, the form names the quietest
+    hour once Trends has read the week. The first `m` turns Synapse's
+    server notices on, from the next Update.
   - **Inactive accounts** (Users): the filter also has "gone 6 months" and
     "gone a year" (not seen since, or never and made before then); `X`
     deactivates everyone such a filter shows but the admins, once
@@ -577,7 +579,7 @@ The short list is in the [README](../README.md).
     the last year, as a heatmap of weeks by weekday (counted in Synapse's
     database, encrypted ones included); **when it's busy**, the last
     week's requests to the homeserver as a punchcard of weekdays by hour
-    (this computer's clock), with the busiest hour named, counted in
+    (this computer's clock), with the busiest and quietest hours named, counted in
     Synapse's logs once per visit and again on `r`; the disk over the days the
     `interzone-stats` timer noted it, with the 90% line and, while it
     grows, a line on at the last week's rate to the day it's full; and

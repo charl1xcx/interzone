@@ -746,6 +746,15 @@ func TestPunchcard(t *testing.T) {
 	if !strings.HasPrefix(lines[1], "Mon  "+strings.Repeat("· ", 14)+"■ ") || strings.Count(lines[3], "■") != 1 {
 		t.Errorf("grid:\n%s", p)
 	}
+	full := map[time.Time]int{}
+	for h := range 24 {
+		full[mon.Add(time.Duration(h)*time.Hour)] = 10
+		full[mon.Add(time.Duration(24+h)*time.Hour)] = 10
+	}
+	full[mon.Add(28*time.Hour)] = 1 // Tuesday 04:00
+	if got := quietest(full); got != "The quietest hour is 04:00, with 2% of the week's requests." {
+		t.Errorf("quietest: %q", got)
+	}
 	if !strings.Contains(p, "60 requests since Mon 14:00; the busiest hour is Mondays at 14:00 (50)") {
 		t.Errorf("summary:\n%s", p)
 	}

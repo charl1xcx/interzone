@@ -1323,7 +1323,7 @@ func (s *usersScreen) noticeForm(u deploy.MatrixUser) {
 		s.form, s.mode = newForm(on), usersNotice
 		return
 	}
-	choices, labels := []string{"everyone", "admins"}, []string{"everyone", "the admins"}
+	choices, labels := []string{"everyone", "active", "admins"}, []string{"everyone", "seen in 30 days", "the admins"}
 	if n := len(s.shownPeople()); n > 0 && (userFilters[s.filter] != "everyone" || s.search.Value() != "") {
 		choices, labels = append(choices, "shown"), append(labels, fmt.Sprintf("the %d shown", n))
 	}
@@ -1331,7 +1331,11 @@ func (s *usersScreen) noticeForm(u deploy.MatrixUser) {
 		choices, labels = append(choices, "one"), append(labels, u.ID)
 	}
 	to := choiceField("to", "Send to", choices, labels, "everyone", "Deactivated accounts and bridges' are left out.")
-	text := areaField("text", "Message", "", "From the server, e.g. \"Maintenance tonight at 22:00 UTC: about 10 minutes down.\"")
+	help := "From the server, e.g. \"Maintenance tonight at 22:00 UTC: about 10 minutes down.\""
+	if hours, _, ok := loadCache[map[time.Time]int]("punch"); ok && quietest(hours) != "" {
+		help += " " + quietest(hours) + " (Trends)"
+	}
+	text := areaField("text", "Message", "", help)
 	text.required = true
 	s.form, s.mode = newForm(to, text), usersNotice
 }
@@ -1365,26 +1369,33 @@ func (s *usersScreen) sendNotice() tea.Cmd {
 	if text == "" || s.list == nil {
 		return nil
 	}
-	var to []string
-	switch s.form.value("to") {
-	case "shown":
-		to = s.shownPeople()
-	case "one":
-		if r, ok := s.current(); ok && r.u != nil {
-			to = []string{r.u.ID}
-		}
-	default:
-		for _, u := range s.list.Users {
-			if u.Person() && !u.Deactivated && (s.form.value("to") == "everyone" || u.Admin) {
-				to = append(to, u.ID)
-			}
-		}
-	}
+	to := s.noticeTo(s.form.value("to"))
 	if len(to) == 0 {
 		s.err = fmt.Errorf("nobody to send it to")
 		return nil
 	}
 	return s.run(&userOp{desc: "notice sent to " + plural(len(to), "person"), notice: text, to: to})
+}
+
+// noticeTo is who the notice form's choice sends to.
+func (s *usersScreen) noticeTo(choice string) []string {
+	switch choice {
+	case "shown":
+		return s.shownPeople()
+	case "one":
+		if r, ok := s.current(); ok && r.u != nil {
+			return []string{r.u.ID}
+		}
+		return nil
+	}
+	var to []string
+	for _, u := range s.list.Users {
+		active := time.Since(u.LastSeen) < 30*24*time.Hour
+		if u.Person() && !u.Deactivated && (choice == "everyone" || u.Admin && choice == "admins" || active && choice == "active") {
+			to = append(to, u.ID)
+		}
+	}
+	return to
 }
 
 // loadSessions fetches the devices of the user under the cursor.

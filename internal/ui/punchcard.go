@@ -72,6 +72,27 @@ func punchcard(hours map[time.Time]int) string {
 	}
 	day := []string{"Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"}[busy[0]]
 	lines = append(lines, "", sMuted.Render(fmt.Sprintf("%d requests since %s; the busiest hour is %s at %02d:00 (%d).",
-		total, first.Format("Mon 15:00"), day, busy[1], busy[2])))
+		total, first.Format("Mon 15:00"), day, busy[1], busy[2])), sMuted.Render(quietest(hours)))
 	return strings.Join(lines, "\n")
+}
+
+// quietest names the hour of the day with the fewest requests over the
+// week, the best for downtime; "" without any.
+func quietest(hours map[time.Time]int) string {
+	var by [24]int
+	total := 0
+	for at, n := range hours {
+		by[at.Local().Hour()] += n
+		total += n
+	}
+	if total == 0 {
+		return ""
+	}
+	q := 0
+	for h, n := range by {
+		if n < by[q] {
+			q = h
+		}
+	}
+	return fmt.Sprintf("The quietest hour is %02d:00, with %.0f%% of the week's requests.", q, 100*float64(by[q])/float64(total))
 }
