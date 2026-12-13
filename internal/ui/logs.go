@@ -57,7 +57,7 @@ func (s *logsScreen) keys() [][2]string {
 	if s.find.on {
 		return s.find.keys()
 	}
-	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}, {"v", "show " + nextLevel(s.show).String()}, {"L", "record " + nextLevel(logx.Level()).String()}, {"r", "reload"}}
+	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}, {"v", "show " + nextLevel(s.show).String()}, {"L", "record " + nextLevel(logx.Level()).String()}, {"b", "help bundle"}, {"r", "reload"}}
 	if s.find.active() {
 		keys = append(keys, s.find.keys()...)
 	}
@@ -94,6 +94,8 @@ func (s *logsScreen) update(msg tea.Msg) tea.Cmd {
 	case "L":
 		logx.SetLevel(nextLevel(logx.Level()))
 		return s.enter(s.cfg)
+	case "b":
+		return s.bundle()
 	case "r":
 		return s.enter(s.cfg)
 	}

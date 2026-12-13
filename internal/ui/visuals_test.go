@@ -1,10 +1,12 @@
 package ui
 
 import (
+	"archive/zip"
 	"encoding/json"
 	"fmt"
 	"image/png"
 	"interzone/internal/logx"
+	"io"
 	"log/slog"
 	"net/netip"
 	"os"
@@ -839,5 +841,47 @@ func TestLogs(t *testing.T) {
 	a.Update(runes("L"))
 	if logx.Level() != slog.LevelWarn {
 		t.Errorf("recording %v", logx.Level())
+	}
+}
+
+// b on Logs saves a help bundle with names, addresses and secrets out.
+func TestHelpBundle(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	logx.Setup()
+	defer slog.SetDefault(slog.New(slog.DiscardHandler))
+	c := a.cfg
+	c.AdminPassword, c.APIToken, c.Target.Host = "hunter2-pw", "syt_YWRtaW4_abcdefghijklmnop_123", "203.0.113.9"
+	slog.Info("changed", "what", "deactivated @bob:"+c.Domain, "from", "198.51.100.4", "mail", "bob@mail.example.net")
+	slog.Error("run failed", "err", "ssh "+c.Target.Host+": login with hunter2-pw failed", "v6", "2001:db8::1", "at", "12:30:45")
+	slog.Debug("token", "t", "c2VjcmV0c2VjcmV0c2VjcmV0c2VjcmV0", "commit", "0123456789abcdef0123456789abcdef01234567")
+	logx.SetLevel(slog.LevelDebug)
+	slog.Debug("token", "t", "c2VjcmV0c2VjcmV0c2VjcmV0c2VjcmV0", "commit", "0123456789abcdef0123456789abcdef01234567")
+	dir := t.TempDir()
+	path, err := helpBundle(c, dir, time.Date(2026, 12, 13, 10, 0, 0, 0, time.UTC))
+	if err != nil {
+		t.Fatal(err)
+	}
+	z, err := zip.OpenReader(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer z.Close()
+	var all strings.Builder
+	for _, f := range z.File {
+		r, _ := f.Open()
+		b, _ := io.ReadAll(r)
+		all.WriteString("== " + f.Name + "\n" + string(b))
+	}
+	got := all.String()
+	for _, leak := range []string{c.Domain, "hunter2", "203.0.113.9", "198.51.100.4", "2001:db8", "bob@", "@bob", "syt_", "c2VjcmV0"} {
+		if strings.Contains(got, leak) {
+			t.Errorf("%q leaks:\n%s", leak, got)
+		}
+	}
+	for _, keep := range []string{"== about.txt", "homeserver   synapse", "deactivated @<user>", "<ip>", "12:30:45", "0123456789abcdef0123456789abcdef01234567", "login with <secret> failed"} {
+		if !strings.Contains(got, keep) {
+			t.Errorf("no %q:\n%s", keep, got)
+		}
 	}
 }

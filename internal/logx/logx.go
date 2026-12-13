@@ -68,7 +68,7 @@ func SetLevel(l slog.Level) {
 	_ = os.MkdirAll(config.Dir(), 0o700)
 	b, _ := l.MarshalText()
 	_ = os.WriteFile(levelFile(), b, 0o600)
-	slog.Info("log level set", "level", l.String())
+	slog.Info("log level set", "to", l.String())
 }
 
 type lockedWriter struct{}

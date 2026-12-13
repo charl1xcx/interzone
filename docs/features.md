@@ -606,7 +606,14 @@ The short list is in the [README](../README.md).
     `INTERZONE_LOG=debug` overrides it for a run). `/` searches. Scripts
     sent to the server aren't logged, as some carry passwords. It's in
     `~/.local/share/interzone/interzone.log`, JSON lines, moved to
-    `interzone.log.1` past 5 MB.
+    `interzone.log.1` past 5 MB. `b` saves a **help bundle** to send to
+    someone helping you: a zip in the home folder with interzone's
+    version, the server's setup in outline (homeserver, components,
+    sign-up, backups, alerts), its last known state (system, disks,
+    containers, certificates), the log and the changes that failed.
+    Server names, domains, hosts, logins, Matrix IDs, email and IP
+    addresses, passwords and tokens are replaced with placeholders; look
+    through it before sending it anyway.
     The Dashboard, Users and the logs' service list open with what they
     showed last time and refresh in the background.
   - **Health in the header:** once a server is installed, a dot says
