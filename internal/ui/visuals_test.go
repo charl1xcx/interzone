@@ -243,3 +243,45 @@ func TestAuditScreen(t *testing.T) {
 		t.Fatalf("%v\n%s", err, b)
 	}
 }
+
+// / narrows Reports, Media and Audit; esc brings the whole list back, and
+// keys typed into the search don't act on the list.
+func TestListSearch(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	typeIn := func(s screen, text string) {
+		for _, r := range text {
+			s.update(runes(string(r)))
+		}
+	}
+	rp := a.screens[a.index("Reports")].(*reportsScreen)
+	rp.cfg = a.cfg
+	rp.update(reportsMsg{server: rp.server, gen: rp.gen, reports: []deploy.Report{{Sender: "@spam:example.org", Reason: "spam"}, {Sender: "@bob:other.org", Reason: "rude"}}})
+	typeIn(rp, "/rude")
+	if len(rp.reports) != 1 || rp.reports[0].Sender != "@bob:other.org" || rp.confirm != "" {
+		t.Fatalf("reports %v, confirm %q", rp.reports, rp.confirm)
+	}
+	rp.update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if !rp.handlesEsc() || rp.typing() {
+		t.Fatal("after enter the search should stay, not typing")
+	}
+	rp.update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	if len(rp.reports) != 2 || rp.handlesEsc() {
+		t.Fatalf("esc left %d", len(rp.reports))
+	}
+
+	md := a.screens[a.index("Media")].(*mediaScreen)
+	md.cfg = a.cfg
+	md.use = &deploy.MediaUse{Users: []deploy.MediaOwner{{Name: "@alice:example.org"}, {Name: "@bob:example.org"}}}
+	typeIn(md, "/bob")
+	if r := md.rows(); len(r) != 1 || r[0].Name != "@bob:example.org" {
+		t.Fatalf("media rows %v", r)
+	}
+
+	au := a.screens[a.index("Audit")].(*auditScreen)
+	au.all = []deploy.AuditEntry{{What: "restarted the services"}, {What: "deleted the room", Account: "admin"}}
+	au.refilter()
+	typeIn(au, "/room")
+	if len(au.entries) != 1 || au.entries[0].What != "deleted the room" {
+		t.Fatalf("audit %v", au.entries)
+	}
+}

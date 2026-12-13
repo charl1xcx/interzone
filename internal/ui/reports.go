@@ -41,7 +41,9 @@ func (reportOpMsg) owner() string { return "Reports" }
 type reportsScreen struct {
 	cfg     *config.Config
 	server  string
-	reports []deploy.Report
+	all     []deploy.Report
+	reports []deploy.Report // those the search leaves
+	find    searchBox
 	loaded  bool
 	cursor  int
 	confirm string // "redact", "deactivate" or "block", for the report under the cursor
@@ -53,13 +55,22 @@ type reportsScreen struct {
 	spin spinner.Model
 }
 
-func newReportsScreen() *reportsScreen { return &reportsScreen{spin: newSpinner()} }
+func newReportsScreen() *reportsScreen {
+	return &reportsScreen{spin: newSpinner(), find: newSearchBox("room, person or reason…")}
+}
+
+func (s *reportsScreen) refilter() {
+	s.reports = filter(&s.find, s.all, func(r deploy.Report) []string {
+		return []string{roomLabel(r), r.Room, r.Sender, r.Reporter, r.Reason, r.Body}
+	})
+	s.cursor = min(s.cursor, max(0, len(s.reports)-1))
+}
 
 func (s *reportsScreen) tool()                {}
 func (s *reportsScreen) name() string         { return "Reports" }
 func (s *reportsScreen) title() string        { return "Reports on " + s.cfg.Domain }
-func (s *reportsScreen) typing() bool         { return false }
-func (s *reportsScreen) handlesEsc() bool     { return s.confirm != "" }
+func (s *reportsScreen) typing() bool         { return s.find.on }
+func (s *reportsScreen) handlesEsc() bool     { return s.confirm != "" || s.find.active() }
 func (s *reportsScreen) leave(*config.Config) {}
 
 func (s *reportsScreen) current() (deploy.Report, bool) {
@@ -78,7 +89,13 @@ func (s *reportsScreen) keys() [][2]string {
 	if s.confirm != "" {
 		return [][2]string{{"y", "do it"}, {"esc", "cancel"}}
 	}
-	keys := [][2]string{{"↑↓", "select"}}
+	if s.find.on {
+		return s.find.keys()
+	}
+	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}}
+	if s.find.active() {
+		keys = append(keys, s.find.keys()...)
+	}
 	if r, ok := s.current(); ok {
 		keys = append(keys, [2]string{"x", "dismiss"})
 		if s.local(r) {
@@ -93,7 +110,8 @@ func (s *reportsScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
 	s.confirm, s.info = "", ""
 	if srv := config.Active(); srv != s.server {
-		s.server, s.reports, s.loaded, s.cursor = srv, nil, false, 0
+		s.server, s.all, s.reports, s.loaded, s.cursor = srv, nil, nil, false, 0
+		s.find.in.SetValue("")
 	}
 	if c.Homeserver != "synapse" {
 		return nil
@@ -144,8 +162,8 @@ func (s *reportsScreen) update(msg tea.Msg) tea.Cmd {
 		s.busy, s.err = false, m.err
 		s.saveToken(m.token)
 		if m.err == nil {
-			s.reports, s.loaded = m.reports, true
-			s.cursor = min(s.cursor, max(0, len(s.reports)-1))
+			s.all, s.loaded = m.reports, true
+			s.refilter()
 		}
 		return nil
 	case reportOpMsg:
@@ -162,7 +180,14 @@ func (s *reportsScreen) update(msg tea.Msg) tea.Cmd {
 	}
 	k, ok := msg.(tea.KeyPressMsg)
 	if !ok {
-		return nil
+		cmd, _ := s.find.update(msg)
+		return cmd
+	}
+	if s.confirm == "" && s.loaded {
+		if cmd, used := s.find.update(msg); used {
+			s.refilter()
+			return cmd
+		}
 	}
 	r, has := s.current()
 	if s.confirm != "" {
@@ -245,14 +270,17 @@ func (s *reportsScreen) view(w, h int) string {
 	if !s.loaded {
 		return foot
 	}
-	if len(s.reports) == 0 {
+	if len(s.all) == 0 {
 		out := sGood.Render("✓ Nobody has reported anything.")
 		if foot != "" {
 			out += "\n\n" + foot
 		}
 		return out
 	}
-	top := sMuted.Render(plural(len(s.reports), "report") + ", newest first")
+	top := s.find.chip(w) + "   " + sMuted.Render(plural(len(s.reports), "report")+", newest first")
+	if len(s.reports) == 0 {
+		return top + "\n\n" + sMuted.Render("No report matches "+strings.TrimSpace(s.find.in.Value())+".")
+	}
 	card := s.card(w)
 	listH := max(3, h-2-lipgloss.Height(card)-lipgloss.Height(foot)-3)
 	cols := fitCols(w-colGap, "", col{title: "when", w: 9}, col{title: "room"}, col{title: "reason", w: 24}, col{title: "sent by", w: 26})

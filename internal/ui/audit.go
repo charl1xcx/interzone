@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -18,34 +19,55 @@ import (
 
 type auditScreen struct {
 	cfg     *config.Config
-	entries []deploy.AuditEntry
+	all     []deploy.AuditEntry
+	entries []deploy.AuditEntry // those the search leaves
+	find    searchBox
 	cursor  int
 	err     error
 	info    string
 }
 
-func newAuditScreen() *auditScreen { return &auditScreen{} }
+func newAuditScreen() *auditScreen {
+	return &auditScreen{find: newSearchBox("what, account or route…")}
+}
+
+func (s *auditScreen) refilter() {
+	s.entries = filter(&s.find, s.all, func(e deploy.AuditEntry) []string { return []string{e.What, e.Account, e.Via, e.Err} })
+	s.cursor = min(s.cursor, max(0, len(s.entries)-1))
+}
 
 func (s *auditScreen) tool()                {}
 func (s *auditScreen) name() string         { return "Audit" }
 func (s *auditScreen) title() string        { return "Changes made to " + s.cfg.Domain + " from interzone" }
-func (s *auditScreen) typing() bool         { return false }
+func (s *auditScreen) typing() bool         { return s.find.on }
+func (s *auditScreen) handlesEsc() bool     { return s.find.active() }
 func (s *auditScreen) leave(*config.Config) {}
 func (s *auditScreen) keys() [][2]string {
-	return [][2]string{{"↑↓", "select"}, {"e", "save as CSV"}, {"r", "reload"}}
+	if s.find.on {
+		return s.find.keys()
+	}
+	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}, {"e", "save as CSV"}, {"r", "reload"}}
+	if s.find.active() {
+		keys = append(keys, s.find.keys()...)
+	}
+	return keys
 }
 
 func (s *auditScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg, s.info = c, ""
-	s.entries, s.err = deploy.ReadAudit(config.Active())
-	s.cursor = min(s.cursor, max(0, len(s.entries)-1))
+	s.all, s.err = deploy.ReadAudit(config.Active())
+	s.refilter()
 	return nil
 }
 
 func (s *auditScreen) update(msg tea.Msg) tea.Cmd {
+	cmd, used := s.find.update(msg)
+	if used {
+		s.refilter()
+	}
 	k, ok := msg.(tea.KeyPressMsg)
-	if !ok {
-		return nil
+	if !ok || used {
+		return cmd
 	}
 	switch k.String() {
 	case "up", "k":
@@ -101,14 +123,17 @@ func (s *auditScreen) view(w, h int) string {
 	case s.info != "":
 		foot = sGood.Render(s.info)
 	}
-	if len(s.entries) == 0 {
+	if len(s.all) == 0 {
 		out := sMuted.Width(min(w, 70)).Render("Nothing changed from interzone yet. Each change to accounts, rooms, media, reports, sign-up tokens, and each install, backup or other run is noted here, with how it was made and whether it worked.")
 		if foot != "" {
 			out += "\n\n" + foot
 		}
 		return out
 	}
-	head := sTitle.Render(plural(len(s.entries), "change")) + sMuted.Render(" · kept on this computer in "+deploy.AuditFile())
+	head := s.find.chip(w) + "   " + sTitle.Render(plural(len(s.entries), "change")) + sMuted.Render(" · kept on this computer in "+deploy.AuditFile())
+	if len(s.entries) == 0 {
+		return head + "\n\n" + sMuted.Render("No change matches "+strings.TrimSpace(s.find.in.Value())+".")
+	}
 	cols := fitCols(w-colGap, "", col{title: "when", w: 16}, col{title: "what"}, col{title: "via", w: 17}, col{title: "", w: 2})
 	row := func(i int) []string {
 		e := s.entries[i]

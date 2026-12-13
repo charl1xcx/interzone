@@ -1,7 +1,7 @@
  ◢◤ ◆ Manage › Reports                        
  Reports on example.org                       
                                               
- 2 reports, newest first                      
+  /  search   2 reports, newest first         
                                               
  when       room                              
  ──────────────────────────────────────────── 

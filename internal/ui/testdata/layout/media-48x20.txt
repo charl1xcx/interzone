@@ -6,6 +6,7 @@
   p  clear cached   o  delete old uploads       
                                                 
  ▸ Uploaders (3)     Cached from (2)            
+  /  search                                     
                                                 
  uploader                       size    files   
  ────────────────────────────────────────────── 
@@ -14,7 +15,6 @@
  @bob:example.org             2.0 GB      419   
                                                 
  @alice:example.org last uploaded 0000-00-00 ·… 
-                                                
                                                 
                                                 
        ‹ back               ≡ menu          ⋯  

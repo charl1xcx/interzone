@@ -338,11 +338,12 @@ func openReports(a *App) {
 	a.jump(a.index("Reports"))
 	rs := a.cur().(*reportsScreen)
 	rs.busy, rs.loaded = false, true
-	rs.reports = []deploy.Report{
+	rs.all = []deploy.Report{
 		{ID: 9, At: time.Now().Add(-2 * time.Hour), Room: "!kQx:example.org", RoomName: "Lounge", Reporter: "@bob:example.org", Sender: "@spammer:example.org",
 			Reason: "spam links", Body: "Free crypto for everyone who clicks https://example.com/claim before midnight!", Type: "m.text"},
 		{ID: 8, At: time.Now().Add(-50 * time.Hour), Room: "!z:matrix.org", RoomName: "Matrix HQ", Reporter: "@alice:example.org", Sender: "@troll:matrix.org", Type: "m.image"},
 	}
+	rs.refilter()
 }
 
 func openOutside(a *App) {

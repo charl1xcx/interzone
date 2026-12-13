@@ -46,6 +46,7 @@ type mediaScreen struct {
 	server  string
 	use     *deploy.MediaUse
 	servers bool // tab: the list is servers, not uploaders
+	find    searchBox
 	cursor  int
 	form    *form
 	confirm string // "purge", "old" or "delete" with a form; "quarantine" with y
@@ -58,13 +59,15 @@ type mediaScreen struct {
 	spin spinner.Model
 }
 
-func newMediaScreen() *mediaScreen { return &mediaScreen{spin: newSpinner()} }
+func newMediaScreen() *mediaScreen {
+	return &mediaScreen{spin: newSpinner(), find: newSearchBox("person or server…")}
+}
 
 func (s *mediaScreen) tool()                {}
 func (s *mediaScreen) name() string         { return "Media" }
 func (s *mediaScreen) title() string        { return "Media on " + s.cfg.Domain }
-func (s *mediaScreen) typing() bool         { return s.form != nil && s.form.typing() }
-func (s *mediaScreen) handlesEsc() bool     { return s.form != nil || s.confirm != "" }
+func (s *mediaScreen) typing() bool         { return s.find.on || s.form != nil && s.form.typing() }
+func (s *mediaScreen) handlesEsc() bool     { return s.form != nil || s.confirm != "" || s.find.active() }
 func (s *mediaScreen) leave(*config.Config) {}
 func (s *mediaScreen) setCompact(on bool)   { s.narrow = on }
 func (s *mediaScreen) activeForm() *form    { return s.form }
@@ -75,8 +78,13 @@ func (s *mediaScreen) keys() [][2]string {
 		return [][2]string{{"enter", "do it"}, {"esc", "cancel"}}
 	case s.confirm != "":
 		return [][2]string{{"y", "quarantine"}, {"esc", "cancel"}}
+	case s.find.on:
+		return s.find.keys()
 	}
-	keys := [][2]string{{"↑↓", "select"}, {"tab", map[bool]string{true: "uploaders", false: "servers"}[s.servers]}}
+	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}, {"tab", map[bool]string{true: "uploaders", false: "servers"}[s.servers]}}
+	if s.find.active() {
+		keys = append(keys, s.find.keys()...)
+	}
 	if _, ok := s.uploader(); ok {
 		keys = append(keys, [2]string{"q", "quarantine their files"}, [2]string{"x", "delete their files"})
 	}
@@ -88,6 +96,7 @@ func (s *mediaScreen) enter(c *config.Config) tea.Cmd {
 	s.form, s.confirm, s.info = nil, "", ""
 	if srv := config.Active(); srv != s.server {
 		s.server, s.use, s.cursor = srv, nil, 0
+		s.find.in.SetValue("")
 	}
 	if c.Homeserver != "synapse" {
 		return nil
@@ -134,10 +143,11 @@ func (s *mediaScreen) rows() []deploy.MediaOwner {
 	if s.use == nil {
 		return nil
 	}
+	rows := s.use.Users
 	if s.servers {
-		return s.use.Servers
+		rows = s.use.Servers
 	}
-	return s.use.Users
+	return filter(&s.find, rows, func(r deploy.MediaOwner) []string { return []string{r.Name} })
 }
 
 // uploader is the uploader under the cursor, when the list is of them.
@@ -232,7 +242,14 @@ func (s *mediaScreen) update(msg tea.Msg) tea.Cmd {
 	}
 	k, ok := msg.(tea.KeyPressMsg)
 	if !ok {
-		return nil
+		cmd, _ := s.find.update(msg)
+		return cmd
+	}
+	if s.form == nil && s.confirm == "" && s.use != nil {
+		if cmd, used := s.find.update(msg); used {
+			s.cursor = min(s.cursor, max(0, len(s.rows())-1))
+			return cmd
+		}
 	}
 	if s.form != nil {
 		if k.String() == "esc" {
@@ -339,9 +356,14 @@ func (s *mediaScreen) view(w, h int) string {
 	acts := mark("key:p", keyChip("p")+sMuted.Render(" clear cached")) + "  " + mark("key:o", keyChip("o")+sMuted.Render(" delete old uploads"))
 	wide := w >= 80
 	if wide {
-		top = append(top, "", tabRow+"   "+acts, "")
+		line, chip := tabRow+"   "+acts, s.find.chip(w)
+		if lipgloss.Width(line+chip)+3 <= w {
+			top = append(top, "", line+"   "+chip, "")
+		} else {
+			top = append(top, "", line, chip, "")
+		}
 	} else {
-		top = append(top, "", acts, "", tabRow, "")
+		top = append(top, "", acts, "", tabRow, s.find.chip(w), "")
 	}
 	listH := max(3, h-len(top)-lipgloss.Height(foot)-2)
 	rows := s.rows()
@@ -363,6 +385,9 @@ func (s *mediaScreen) view(w, h int) string {
 		return []string{r.Name, sTitle.Render(humanBytes(r.Bytes)), sMuted.Render(fmt.Sprint(r.Count)), barOf(float64(r.Bytes)/float64(most), 10)}
 	}
 	list := sMuted.Render("Nothing here.")
+	if s.find.in.Value() != "" {
+		list = sMuted.Render("Nothing matches " + strings.TrimSpace(s.find.in.Value()) + ".")
+	}
 	if u, ok := s.uploader(); ok && !u.Last.IsZero() {
 		listH--
 		foot = sFaint.Render(truncate(u.Name+" last uploaded "+u.Last.Format("2006-01-02")+" · q quarantines their files, x deletes them", w)) + "\n" + foot

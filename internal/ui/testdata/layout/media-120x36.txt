@@ -7,15 +7,15 @@
 │   @ Users              ││   Cached copies  31.0 GB in 90210 files · 22.0 GB unopened 90 days                         │
 │   # Rooms              ││                                                                                            │
 │   ⇄ Federations        ││   ▸ Uploaders (3)     Cached from (2)    p  clear cached   o  delete old uploads           │
-│   ◉ Live map           ││                                                                                            │
-│ ▌ ▧ Media              ││   uploader                                                   size    files  share          │
-│   ⚐ Reports            ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ▦ Dashboard          ││   @alice:example.org                                       6.0 GB     1203  ▰▰▰▰▰▰▰▰▰▰     │
-│   ∿ Trends             ││   @telegram_88:example.org                                 4.0 GB     2890  ▰▰▰▰▰▰▰▱▱▱     │
-│   ☷ Audit log         ││   @bob:example.org                                         2.0 GB      419  ▰▰▰▱▱▱▱▱▱▱     │
-│   ◎ Seen from outside  ││                                                                                            │
-│   ↻ What's new         ││   @alice:example.org last uploaded 0000-00-00 · q quarantines their files, x deletes th…   │
-│   ◷ Backups            ││                                                                                            │
+│   ◉ Live map           ││    /  search                                                                               │
+│ ▌ ▧ Media              ││                                                                                            │
+│   ⚐ Reports            ││   uploader                                                   size    files  share          │
+│   ▦ Dashboard          ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ∿ Trends             ││   @alice:example.org                                       6.0 GB     1203  ▰▰▰▰▰▰▰▰▰▰     │
+│   ☷ Audit log         ││   @telegram_88:example.org                                 4.0 GB     2890  ▰▰▰▰▰▰▰▱▱▱     │
+│   ◎ Seen from outside  ││   @bob:example.org                                         2.0 GB      419  ▰▰▰▱▱▱▱▱▱▱     │
+│   ↻ What's new         ││                                                                                            │
+│   ◷ Backups            ││   @alice:example.org last uploaded 0000-00-00 · q quarantines their files, x deletes th…   │
 │   ⚑ Alerts             ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
@@ -33,4 +33,4 @@
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- tab servers · q quarantine their files · x delete their files · p clear cached copies · ? all keys                     
+ / search · tab servers · q quarantine their files · x delete their files · p clear cached copies · ? all keys          
