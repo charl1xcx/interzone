@@ -86,7 +86,7 @@ func (s *reportsScreen) keys() [][2]string {
 		}
 		keys = append(keys, [2]string{"b", "block room"})
 	}
-	return append(keys, [2]string{"r", "reload"})
+	return append(append(keys, [2]string{"r", "reload"}), viaKeys(s.cfg, s.name())...)
 }
 
 func (s *reportsScreen) enter(c *config.Config) tea.Cmd {
@@ -102,7 +102,7 @@ func (s *reportsScreen) enter(c *config.Config) tea.Cmd {
 }
 
 func (s *reportsScreen) login() deploy.AdminLogin {
-	return deploy.AdminLogin{User: s.cfg.AdminUser, Password: s.cfg.AdminPassword, Token: s.cfg.AdminToken}
+	return deploy.AdminLogin{User: s.cfg.AdminUser, Password: s.cfg.AdminPassword, Token: s.cfg.AdminToken, Via: s.cfg.AdminVia["Reports"]}
 }
 
 func (s *reportsScreen) saveToken(t string) {
@@ -193,6 +193,12 @@ func (s *reportsScreen) update(msg tea.Msg) tea.Cmd {
 		return nil
 	}
 	switch k.String() {
+	case "ctrl+t":
+		note, ok := switchVia(s.cfg, s.name())
+		if ok {
+			return tea.Batch(note, s.reload())
+		}
+		return note
 	case "r":
 		return s.reload()
 	case "x":

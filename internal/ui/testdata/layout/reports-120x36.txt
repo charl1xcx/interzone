@@ -33,4 +33,4 @@
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- x dismiss · m delete their messages here · d deactivate sender · b block room · r reload · esc back · ? all keys       
+ x dismiss · m delete their messages here · d deactivate sender · b block room · r reload · ? all keys                  

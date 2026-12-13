@@ -342,6 +342,11 @@ The short list is in the [README](../README.md).
     hasn't (the bridges' registrations, room sizes and activity, who
     shares rooms with each server, Media's figures). When the API doesn't
     answer, SSH does it all, as before.
+    `ctrl+t` in Users, Rooms, Federations and Reports pins that tab to one
+    way: the **admin API** only (no SSH at all; figures only the database
+    has are left out, and what only SSH can do says so) or the
+    **playbook** only (everything over SSH, as without the API). The keys
+    line shows which it uses now; each tab remembers its own.
     **Tuwunel** serves most of the same admin API, so Users, Rooms and
     Federations work on it too, through the API alone once `k` has set it
     up (without Synapse's database figures; Media and Live map need

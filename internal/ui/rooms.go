@@ -112,7 +112,7 @@ func (s *roomsScreen) keys() [][2]string {
 	if len(s.abandoned()) > 0 {
 		keys = append(keys, [2]string{"X", "delete rooms none of yours are in"})
 	}
-	keys = append(keys, [2]string{"o", "sort"}, [2]string{"r", "reload"})
+	keys = append(append(keys, [2]string{"o", "sort"}, [2]string{"r", "reload"}), viaKeys(s.cfg, s.name())...)
 	if s.search.Value() != "" {
 		keys = append(keys, [2]string{"esc", "clear search"})
 	}
@@ -144,7 +144,7 @@ func (s *roomsScreen) enter(c *config.Config) tea.Cmd {
 }
 
 func (s *roomsScreen) login() deploy.AdminLogin {
-	return deploy.AdminLogin{User: s.cfg.AdminUser, Password: s.cfg.AdminPassword, Token: s.cfg.AdminToken}
+	return deploy.AdminLogin{User: s.cfg.AdminUser, Password: s.cfg.AdminPassword, Token: s.cfg.AdminToken, Via: s.cfg.AdminVia["Rooms"]}
 }
 
 // saveToken keeps the session the admin script opened, as Users does.
@@ -359,6 +359,12 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		return nil
 	}
 	switch k.String() {
+	case "ctrl+t":
+		note, ok := switchVia(s.cfg, s.name())
+		if ok {
+			return tea.Batch(note, s.reload())
+		}
+		return note
 	case "r":
 		return s.reload()
 	case "b":

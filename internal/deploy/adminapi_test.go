@@ -169,3 +169,45 @@ func TestFederationKnown(t *testing.T) {
 		t.Errorf("new server: %+v (%v): %s", n, ok, out)
 	}
 }
+
+// A tab set to the admin API never falls back to SSH, nor asks SSH for
+// the database's figures; one set to the playbook never asks the API.
+func TestAdminVia(t *testing.T) {
+	if _, err := exec.LookPath("python3"); err != nil {
+		t.Skip("python3 isn't installed")
+	}
+	t.Setenv("no_proxy", "127.0.0.1")
+	hits := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits++
+		_, _ = io.WriteString(w, `{"rooms": [], "total_rooms": 0}`)
+	}))
+	defer srv.Close()
+	old := adminAPIBase
+	adminAPIBase = func(*config.Config) string { return srv.URL }
+	defer func() { adminAPIBase = old }()
+	c := &config.Config{Homeserver: "synapse", APIToken: "tok", Overrides: map[string]string{SynapseAdminAPIVar: "true"}, PlaybookDir: t.TempDir()}
+	ctx := context.Background()
+
+	if v := AdminVia(c, "Rooms"); v != "api" || !AdminViaChoice(c) {
+		t.Fatalf("set up API: %q", v)
+	}
+	if _, err := adminCall(ctx, c, &AdminLogin{Via: "api"}, map[string]any{"op": "rooms"}); err != nil || hits != 1 {
+		t.Fatalf("rooms over the API: %v, %d requests", err, hits)
+	}
+	if _, err := adminCall(ctx, c, &AdminLogin{Via: "api"}, map[string]any{"op": "media"}); err == nil || !strings.Contains(err.Error(), "ctrl+t") {
+		t.Errorf("an op only SSH does: %v", err)
+	}
+	gone, cancel := context.WithCancel(ctx)
+	cancel() // SSH can't start: only whether the API was asked matters
+	if _, err := adminCall(gone, c, &AdminLogin{Via: "ssh"}, map[string]any{"op": "rooms"}); err == nil || hits != 1 {
+		t.Errorf("playbook tab asked the API: %v, %d requests", err, hits)
+	}
+	c.APIToken = ""
+	if _, err := adminCall(ctx, c, &AdminLogin{Via: "api"}, map[string]any{"op": "rooms"}); err == nil || !strings.Contains(err.Error(), "press k on Users") {
+		t.Errorf("API tab without a token: %v", err)
+	}
+	if v := AdminVia(c, "Rooms"); v != "ssh" {
+		t.Errorf("no token: %q", v)
+	}
+}

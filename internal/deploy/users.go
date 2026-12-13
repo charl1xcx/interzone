@@ -60,6 +60,26 @@ type AdminLogin struct {
 	// Token is the session's access token, reused between calls so
 	// Synapse's login rate limit isn't hit. Set by every call.
 	Token string
+	// Via forces the route: "api" (the public admin API only) or "ssh"
+	// (a play on the server only); "" tries the API, then SSH.
+	Via string
+}
+
+// AdminVia is the route tab's admin calls take: "api" or "ssh".
+func AdminVia(c *config.Config, tab string) string {
+	if v := c.AdminVia[tab]; v != "" {
+		return v
+	}
+	if c.APIOnly || c.APIToken != "" && AdminAPIOpen(c) {
+		return "api"
+	}
+	return "ssh"
+}
+
+// AdminViaChoice is whether a tab can switch between the two: Synapse
+// deployed by interzone, so both its admin API and SSH are there.
+func AdminViaChoice(c *config.Config) bool {
+	return c.Homeserver == "synapse" && !c.APIOnly
 }
 
 // ErrAdminLogin means the admin username or password was refused.
@@ -485,7 +505,10 @@ func adminCall(ctx context.Context, c *config.Config, login *AdminLogin, req map
 	if c.Homeserver != "synapse" && (c.APIToken == "" || !AdminAPIOpen(c)) {
 		return nil, fmt.Errorf("%s's admin API is reached over HTTPS: press k on Users to serve it and paste an admin's token", hsName(c.Homeserver))
 	}
-	mas := UsesMAS(c) && !c.APIOnly
+	if login.Via == "api" && (c.APIToken == "" || !AdminAPIOpen(c)) {
+		return nil, fmt.Errorf("this tab uses the admin API: press k on Users to serve it and paste an admin's token, or ctrl+t to use the playbook")
+	}
+	mas := UsesMAS(c) && !c.APIOnly && login.Via != "api"
 	if mas && login.Token == "" {
 		if err := masSession(ctx, c, login); err != nil {
 			return nil, err
@@ -515,11 +538,16 @@ func adminCall(ctx context.Context, c *config.Config, login *AdminLogin, req map
 type adminError struct{ Error, Errcode, Path, Token string }
 
 func adminRun(ctx context.Context, c *config.Config, login *AdminLogin, req map[string]any, mas bool) (json.RawMessage, adminError, error) {
-	if out, e, err, ok := adminOverAPI(ctx, c, login, req); ok {
-		return out, e, err
+	if login.Via != "ssh" {
+		if out, e, err, ok := adminOverAPI(ctx, c, login, req); ok {
+			return out, e, err
+		}
 	}
 	if c.APIOnly {
 		return nil, adminError{}, fmt.Errorf("that needs SSH to the server, and interzone only reaches this one through its admin API")
+	}
+	if login.Via == "api" {
+		return nil, adminError{}, fmt.Errorf("that needs SSH to the server: ctrl+t switches this tab to the playbook")
 	}
 	return adminOverSSH(ctx, c, login, req, mas)
 }
@@ -577,14 +605,15 @@ func adminOverAPI(ctx context.Context, c *config.Config, login *AdminLogin, req 
 		return nil, e, nil, false
 	}
 	base := adminAPIBase(c)
+	forced := login.Via == "api"
 	apiDownMu.Lock()
-	down := time.Since(apiDown[base]) < 5*time.Minute
+	down := time.Since(apiDown[base]) < 5*time.Minute && !forced
 	apiDownMu.Unlock()
 	if down {
 		return nil, e, nil, false
 	}
 	local := maps.Clone(req)
-	if c.Homeserver != "synapse" || c.APIOnly {
+	if c.Homeserver != "synapse" || c.APIOnly || forced {
 		local["db"] = map[string]any{} // no Postgres of Synapse's to read: without those figures
 	} else if len(parts) > 0 {
 		out, _, err := adminOverSSH(ctx, c, login, map[string]any{"op": "db", "parts": parts}, false)
@@ -601,6 +630,9 @@ func adminOverAPI(ctx context.Context, c *config.Config, login *AdminLogin, req 
 	cmd := exec.CommandContext(ctx, "python3", "-c", adminScript)
 	cmd.Stdin = bytes.NewReader(body)
 	out, err := cmd.Output()
+	if err != nil && forced {
+		return nil, e, fmt.Errorf("the admin API needs python3 on this computer: %w", err), true
+	}
 	if err != nil {
 		return nil, e, nil, false // no python3 here, or it broke: SSH
 	}
@@ -609,7 +641,7 @@ func adminOverAPI(ctx context.Context, c *config.Config, login *AdminLogin, req 
 		return nil, e, fmt.Errorf("unexpected answer from the admin API: %.200s", out), true
 	}
 	switch {
-	case e.Errcode == "IZ_UNREACHABLE" && c.APIOnly:
+	case e.Errcode == "IZ_UNREACHABLE" && (c.APIOnly || forced):
 		return nil, e, fmt.Errorf("%s", e.Error), true
 	case e.Errcode == "IZ_UNREACHABLE" && c.Homeserver != "synapse":
 		return nil, e, fmt.Errorf("%s (served from the next Update after turning it on with k on Users)", e.Error), true

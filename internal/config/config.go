@@ -91,8 +91,12 @@ type Config struct {
 	// APIOnly marks a server interzone doesn't deploy: it's managed only
 	// through its admin API (or admin room) at APIBase, with APIToken, and
 	// never over SSH.
-	APIOnly bool   `json:",omitempty"`
-	APIBase string `json:",omitempty"`
+	APIOnly bool `json:",omitempty"`
+	// AdminVia is how each Manage tab (Users, Rooms, Federations, Reports)
+	// reaches Synapse: "api" (its public admin API with APIToken) or "ssh"
+	// (the playbook's inventory); unset picks the API when it's set up.
+	AdminVia map[string]string `json:",omitempty"`
+	APIBase  string            `json:",omitempty"`
 	// CloseRegistration turns off the open registration Conduit, Continuwuity
 	// and Tuwunel need for creating the first account.
 	CloseRegistration bool

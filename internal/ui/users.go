@@ -175,7 +175,7 @@ func (s *usersScreen) keys() [][2]string {
 	if deploy.HasAdminAPI(s.cfg) || deploy.RoomAdmin(s.cfg) {
 		keys = append(keys, [2]string{"k", "admin API"})
 	}
-	return append(keys, [2]string{"r", "reload"})
+	return append(append(keys, [2]string{"r", "reload"}), viaKeys(s.cfg, s.name())...)
 }
 
 // apiForm sets up reaching Synapse's admin API over HTTPS, so Users,
@@ -246,7 +246,7 @@ func (s *usersScreen) saveAPI() {
 
 func (s *usersScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
-	s.login = deploy.AdminLogin{User: c.AdminUser, Password: c.AdminPassword, Token: c.AdminToken}
+	s.login = deploy.AdminLogin{User: c.AdminUser, Password: c.AdminPassword, Token: c.AdminToken, Via: c.AdminVia["Users"]}
 	s.mode, s.info, s.password, s.err = usersList, "", "", nil
 	if srv := config.Active(); srv != s.server {
 		s.server, s.list, s.cursor, s.busy, s.syncing = srv, nil, 0, false, false
@@ -579,6 +579,13 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 	case "/":
 		s.searching = true
 		return s.search.Focus()
+	case "ctrl+t":
+		note, ok := switchVia(s.cfg, s.name())
+		if ok {
+			s.login.Via = s.cfg.AdminVia["Users"]
+			return tea.Batch(note, s.reload())
+		}
+		return note
 	case "k":
 		if deploy.HasAdminAPI(s.cfg) || deploy.RoomAdmin(s.cfg) {
 			s.apiForm()

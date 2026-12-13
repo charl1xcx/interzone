@@ -105,7 +105,7 @@ func (s *fedScreen) keys() [][2]string {
 	if s.retryable() {
 		keys = append(keys, [2]string{"t", "try again now"})
 	}
-	return append(append(append(keys, [2]string{"r", "reload"}), s.live.replayKeys()...), fxKeys("Federations")...)
+	return append(append(append(append(keys, [2]string{"r", "reload"}), s.live.replayKeys()...), fxKeys("Federations")...), viaKeys(s.cfg, s.name())...)
 }
 
 func (s *fedScreen) enter(c *config.Config) tea.Cmd {
@@ -136,7 +136,7 @@ const fedRecheck = 24 * time.Hour
 var listFederation = deploy.ListFederation
 
 func (s *fedScreen) login() deploy.AdminLogin {
-	return deploy.AdminLogin{User: s.cfg.AdminUser, Password: s.cfg.AdminPassword, Token: s.cfg.AdminToken}
+	return deploy.AdminLogin{User: s.cfg.AdminUser, Password: s.cfg.AdminPassword, Token: s.cfg.AdminToken, Via: s.cfg.AdminVia["Federations"]}
 }
 
 // saveToken keeps the session the admin script opened, as Users does.
@@ -354,6 +354,12 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		fxKey(k.String())
 	case "w":
 		worldKey("Federations")
+	case "ctrl+t":
+		note, ok := switchVia(s.cfg, s.name())
+		if ok {
+			return tea.Batch(note, s.reload())
+		}
+		return note
 	case "r":
 		if !s.busy {
 			return s.reload()
