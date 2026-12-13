@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"math/rand/v2"
 	"strings"
 	"sync"
 	"time"
@@ -677,19 +678,19 @@ const adminPlay = `- name: interzone admin
         - name: interzone request
           ansible.builtin.copy:
             content: "{{ interzone_request | to_json }}"
-            dest: /matrix/.interzone-admin-request.json
+            dest: "{{ interzone_request_file }}"
             mode: "0600"
           no_log: true
 
         - name: interzone admin
-          ansible.builtin.shell: docker exec -i matrix-synapse python3 -c "$IZ_SCRIPT" < /matrix/.interzone-admin-request.json
+          ansible.builtin.shell: docker exec -i matrix-synapse python3 -c "$IZ_SCRIPT" < "{{ interzone_request_file }}"
           environment:
             IZ_SCRIPT: "{{ interzone_script }}"
           changed_when: false
       always:
         - name: interzone cleanup
           ansible.builtin.file:
-            path: /matrix/.interzone-admin-request.json
+            path: "{{ interzone_request_file }}"
             state: absent
 `
 
@@ -878,7 +879,9 @@ func adminOverAPI(ctx context.Context, c *config.Config, login *AdminLogin, req 
 func adminOverSSH(ctx context.Context, c *config.Config, login *AdminLogin, req map[string]any, mas bool) (json.RawMessage, adminError, error) {
 	var e adminError
 	req["admin"], req["password"], req["token"], req["mas"] = login.User, login.Password, login.Token, mas
-	res, err := runPlayJSON(ctx, c, "admin", adminPlay, map[string]any{"interzone_request": req, "interzone_script": adminScript})
+	// A file of its own: the card's details and picture are asked at once.
+	file := fmt.Sprintf("/matrix/.interzone-admin-request-%d.json", rand.Uint64())
+	res, err := runPlayJSON(ctx, c, "admin", adminPlay, map[string]any{"interzone_request": req, "interzone_script": adminScript, "interzone_request_file": file})
 	if err != nil {
 		switch {
 		case strings.Contains(err.Error(), "No such container"):

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
 	"interzone/internal/config"
@@ -376,8 +377,17 @@ func TestPicture(t *testing.T) {
 	var png bytes.Buffer
 	_ = imgpng.Encode(&png, image.NewRGBA(image.Rect(0, 0, 4, 4)))
 	cmd := a.onPicture(picMsg{config.Active(), id, png.Bytes()})
-	if cmd == nil || !strings.Contains(fmt.Sprint(cmd()), "\x1b_Ga=T,U=1,f=100") {
-		t.Fatal("the image wasn't sent")
+	if cmd == nil || strings.Count(fmt.Sprint(cmd()), "\x1b_Ga=T,U=1,f=100") != 2 {
+		t.Fatal("the image wasn't sent at both sizes")
+	}
+	if w := lipgloss.Width(pictureRows(id, 60)[0]); w != 16 {
+		t.Errorf("a wide card's picture is %d wide", w)
+	}
+	if w := lipgloss.Width(pictureRows(id, 40)[0]); w != 8 {
+		t.Errorf("a narrower card's picture is %d wide", w)
+	}
+	if pictureRows(id, 30) != nil {
+		t.Error("a picture squeezed into a narrow card")
 	}
 	if !strings.Contains(a.frame(), "\U0010EEEE") {
 		t.Error("the card doesn't draw it")

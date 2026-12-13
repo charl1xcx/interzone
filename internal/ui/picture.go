@@ -10,6 +10,7 @@ import (
 	_ "image/jpeg"
 	"image/png"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -29,7 +30,10 @@ import (
 // cells of a placeholder character the renderer moves like any text.
 // Fetched once the cursor rests on a row, and kept for the run.
 
-const picCols, picRows = 16, 8
+// picSizes are the sizes a picture is drawn at, in cells, the biggest the
+// card has room for (inner width). kitty sizes a placement when the image
+// is sent, so each is sent once for each size, numbered num and num+1.
+var picSizes = []struct{ cols, rows, inner int }{{16, 8, 52}, {8, 4, 34}}
 
 // picturesOK is whether the terminal draws them; not through tmux, which
 // passes them on only when told to.
@@ -137,13 +141,17 @@ func (a *App) onPicture(msg tea.Msg) tea.Cmd {
 		}
 		// Numbers 16–255: a 256-colour foreground survives any colour
 		// downsampling. Reusing one forgets the picture that had it.
-		p.num = 16 + pics.next%240
+		p.num = 16 + pics.next%120*len(picSizes)
 		pics.next++
 		if old := pics.byNum[p.num]; old != "" && old != m.id {
 			delete(pics.of, old)
 		}
 		pics.byNum[p.num], p.ready = m.id, true
-		return tea.Raw(kittyImage(p.num, data))
+		var send strings.Builder
+		for i, sz := range picSizes {
+			send.WriteString(kittyImage(p.num+i, sz.cols, sz.rows, data))
+		}
+		return tea.Raw(send.String())
 	}
 	return nil
 }
@@ -166,8 +174,8 @@ func toPNG(b []byte) []byte {
 }
 
 // kittyImage sends the PNG as image num, with a virtual placement of
-// picCols×picRows cells its placeholders draw.
-func kittyImage(num int, data []byte) string {
+// cols×rows cells its placeholders draw.
+func kittyImage(num, cols, rows int, data []byte) string {
 	enc := base64.StdEncoding.EncodeToString(data)
 	var b strings.Builder
 	for i := 0; i < len(enc); i += 4096 {
@@ -176,7 +184,7 @@ func kittyImage(num int, data []byte) string {
 			more = 0
 		}
 		if i == 0 {
-			fmt.Fprintf(&b, "\x1b_Ga=T,U=1,f=100,q=2,i=%d,c=%d,r=%d,m=%d;%s\x1b\\", num, picCols, picRows, more, chunk)
+			fmt.Fprintf(&b, "\x1b_Ga=T,U=1,f=100,q=2,i=%d,c=%d,r=%d,m=%d;%s\x1b\\", num, cols, rows, more, chunk)
 		} else {
 			fmt.Fprintf(&b, "\x1b_Gm=%d;%s\x1b\\", more, chunk)
 		}
@@ -188,18 +196,23 @@ func kittyImage(num int, data []byte) string {
 var picMarks = []rune{0x305, 0x30D, 0x30E, 0x310, 0x312, 0x33D, 0x33E, 0x33F,
 	0x346, 0x34A, 0x34B, 0x34C, 0x350, 0x351, 0x352, 0x357}
 
-// pictureRows are the placeholder lines drawing id's picture, nil when
-// it isn't there (yet).
-func pictureRows(id string) []string {
+// pictureRows are the placeholder lines drawing id's picture, as big as
+// inner leaves room for; nil when it isn't there (yet) or doesn't fit.
+func pictureRows(id string, inner int) []string {
 	p := pics.of[id]
 	if !picturesOK || p == nil || !p.ready || pics.server != config.Active() {
 		return nil
 	}
-	rows := make([]string, picRows)
+	i := slices.IndexFunc(picSizes, func(sz struct{ cols, rows, inner int }) bool { return inner >= sz.inner })
+	if i < 0 {
+		return nil
+	}
+	sz := picSizes[i]
+	rows := make([]string, sz.rows)
 	for r := range rows {
 		var b strings.Builder
-		fmt.Fprintf(&b, "\x1b[38;5;%dm", p.num)
-		for c := range picCols {
+		fmt.Fprintf(&b, "\x1b[38;5;%dm", p.num+i)
+		for c := range sz.cols {
 			b.WriteRune(0x10EEEE)
 			b.WriteRune(picMarks[r])
 			b.WriteRune(picMarks[c])
@@ -213,14 +226,14 @@ func pictureRows(id string) []string {
 // withPicture puts id's picture at the right of a card's first lines,
 // the details running down beside it.
 func withPicture(lines []string, id string, inner int) []string {
-	rows := pictureRows(id)
-	if rows == nil || inner < 52 {
+	rows := pictureRows(id, inner)
+	if rows == nil {
 		return lines
 	}
-	for len(lines) < picRows {
+	for len(lines) < len(rows) {
 		lines = append(lines, "")
 	}
-	room := inner - picCols - 1
+	room := inner - lipgloss.Width(rows[0]) - 1
 	for i, r := range rows {
 		l := truncateANSI(lines[i], room)
 		lines[i] = l + strings.Repeat(" ", room-lipgloss.Width(l)+1) + r
