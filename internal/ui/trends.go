@@ -52,11 +52,13 @@ type trendsScreen struct {
 
 func newTrendsScreen() *trendsScreen { return &trendsScreen{spin: newSpinner()} }
 
-func (s *trendsScreen) tool()                {}
-func (s *trendsScreen) name() string         { return "Trends" }
-func (s *trendsScreen) title() string        { return "Trends on " + s.cfg.Domain }
-func (s *trendsScreen) typing() bool         { return false }
-func (s *trendsScreen) leave(*config.Config) {}
+func (s *trendsScreen) tool()         {}
+func (s *trendsScreen) name() string  { return "Trends" }
+func (s *trendsScreen) title() string { return "Trends on " + s.cfg.Domain }
+func (s *trendsScreen) typing() bool  { return false }
+func (s *trendsScreen) leave(*config.Config) {
+	saveViewPrefs(map[string]int{"trends.grow": s.grow})
+}
 func (s *trendsScreen) keys() [][2]string {
 	return [][2]string{{"↑↓", "scroll"}, {"+ -", "grow to more or fewer people"}, {"r", "reload"}}
 }
@@ -64,7 +66,8 @@ func (s *trendsScreen) keys() [][2]string {
 func (s *trendsScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
 	if srv := config.Active(); srv != s.server {
-		s.server, s.act, s.st, s.top, s.grow = srv, nil, nil, 0, 0
+		s.server, s.act, s.st, s.top = srv, nil, nil, 0
+		s.grow = viewPrefs()["trends.grow"] // 0: twice the people, once they're counted
 	}
 	return s.reload()
 }

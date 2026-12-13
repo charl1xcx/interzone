@@ -112,9 +112,11 @@ func roomNames(rs []deploy.Room) string {
 	}
 	return out
 }
-func (s *roomsScreen) leave(*config.Config) {}
-func (s *roomsScreen) setCompact(on bool)   { s.narrow = on }
-func (s *roomsScreen) activeForm() *form    { return s.form }
+func (s *roomsScreen) leave(*config.Config) {
+	saveViewPrefs(map[string]int{"rooms.sort": s.sortBy, "rooms.view": s.shape, "rooms.care": map[bool]int{true: 1}[s.care]})
+}
+func (s *roomsScreen) setCompact(on bool) { s.narrow = on }
+func (s *roomsScreen) activeForm() *form  { return s.form }
 
 func (s *roomsScreen) keys() [][2]string {
 	switch {
@@ -171,6 +173,8 @@ func (s *roomsScreen) enter(c *config.Config) tea.Cmd {
 	s.form, s.confirm, s.info = nil, "", ""
 	if srv := config.Active(); srv != s.server {
 		s.server, s.all, s.list, s.loaded, s.cursor, s.picked = srv, nil, nil, false, 0, nil
+		p := viewPrefs()
+		s.sortBy, s.shape, s.care = pref(p, "rooms.sort", len(roomSorts)), pref(p, "rooms.view", len(roomViews)), p["rooms.care"] == 1
 	}
 	if !deploy.HasAdminAPI(c) && !deploy.RoomAdmin(c) {
 		return nil

@@ -91,9 +91,12 @@ func (s *fedScreen) typing() bool  { return s.searching }
 func (s *fedScreen) handlesEsc() bool {
 	return s.searching || s.search.Value() != "" || s.live.replay != nil
 }
-func (s *fedScreen) leave(*config.Config) { s.live.close() }
-func (s *fedScreen) animating() bool      { return s.fed != nil && !s.searching }
-func (s *fedScreen) setCompact(on bool)   { s.narrow = on }
+func (s *fedScreen) leave(*config.Config) {
+	s.live.close()
+	saveViewPrefs(map[string]int{"fed.sort": s.sortBy, "fed.status": s.status, "fed.graph": map[bool]int{true: 1}[s.graph]})
+}
+func (s *fedScreen) animating() bool    { return s.fed != nil && !s.searching }
+func (s *fedScreen) setCompact(on bool) { s.narrow = on }
 
 func (s *fedScreen) keys() [][2]string {
 	if s.searching {
@@ -115,6 +118,8 @@ func (s *fedScreen) enter(c *config.Config) tea.Cmd {
 	s.info = ""
 	if srv := config.Active(); srv != s.server {
 		s.server, s.fed, s.cursor, s.country, s.software = srv, nil, 0, "", ""
+		p := viewPrefs()
+		s.sortBy, s.status, s.graph = pref(p, "fed.sort", len(fedSorts)), pref(p, "fed.status", len(fedStatuses)), p["fed.graph"] == 1
 	}
 	if !deploy.HasAdminAPI(c) {
 		return nil

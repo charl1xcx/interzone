@@ -131,8 +131,10 @@ func (s *usersScreen) typing() bool {
 func (s *usersScreen) handlesEsc() bool {
 	return s.mode != usersList || s.searching || s.search.Value() != "" || len(s.picked) > 0
 }
-func (s *usersScreen) leave(*config.Config) {}
-func (s *usersScreen) setCompact(on bool)   { s.narrow = on }
+func (s *usersScreen) leave(*config.Config) {
+	saveViewPrefs(map[string]int{"users.sort": s.sortBy, "users.filter": s.filter})
+}
+func (s *usersScreen) setCompact(on bool) { s.narrow = on }
 func (s *usersScreen) keys() [][2]string {
 	switch {
 	case s.mode == usersLogin:
@@ -259,6 +261,8 @@ func (s *usersScreen) enter(c *config.Config) tea.Cmd {
 	if srv := config.Active(); srv != s.server {
 		s.server, s.list, s.cursor, s.busy, s.syncing = srv, nil, 0, false, false
 		s.open, s.picked = map[string]bool{}, nil
+		p := viewPrefs()
+		s.sortBy, s.filter = pref(p, "users.sort", len(userSorts)), pref(p, "users.filter", len(userFilters))
 		if list, _, ok := loadCache[deploy.UserList]("userlist"); ok {
 			s.list = &list // shown while the fresh list loads
 		}

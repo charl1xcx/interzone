@@ -205,3 +205,22 @@ func TestHeldChange(t *testing.T) {
 		t.Fatalf("didn't go ahead: held %v, busy %v", held, rs.busy)
 	}
 }
+
+// Sort orders, filters and pictures come back after a restart.
+func TestViewPrefsKept(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	openUsers(a)
+	us := a.cur().(*usersScreen)
+	us.sortBy, us.filter = 2, 1
+	openRooms(a) // leaving Users keeps its settings
+	rs := a.cur().(*roomsScreen)
+	rs.sortBy, rs.shape, rs.care = 3, 4, true
+	a.jump(a.index("Manage"))
+
+	us2, rs2 := newUsersScreen(), newRoomsScreen() // as after a restart
+	us2.enter(a.cfg)
+	rs2.enter(a.cfg)
+	if us2.sortBy != 2 || us2.filter != 1 || rs2.sortBy != 3 || rs2.shape != 4 || !rs2.care {
+		t.Fatalf("users %d/%d, rooms %d/%d/%v", us2.sortBy, us2.filter, rs2.sortBy, rs2.shape, rs2.care)
+	}
+}

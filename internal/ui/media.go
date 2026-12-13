@@ -63,14 +63,16 @@ func newMediaScreen() *mediaScreen {
 	return &mediaScreen{spin: newSpinner(), find: newSearchBox("person or server…")}
 }
 
-func (s *mediaScreen) tool()                {}
-func (s *mediaScreen) name() string         { return "Media" }
-func (s *mediaScreen) title() string        { return "Media on " + s.cfg.Domain }
-func (s *mediaScreen) typing() bool         { return s.find.on || s.form != nil && s.form.typing() }
-func (s *mediaScreen) handlesEsc() bool     { return s.form != nil || s.confirm != "" || s.find.active() }
-func (s *mediaScreen) leave(*config.Config) {}
-func (s *mediaScreen) setCompact(on bool)   { s.narrow = on }
-func (s *mediaScreen) activeForm() *form    { return s.form }
+func (s *mediaScreen) tool()            {}
+func (s *mediaScreen) name() string     { return "Media" }
+func (s *mediaScreen) title() string    { return "Media on " + s.cfg.Domain }
+func (s *mediaScreen) typing() bool     { return s.find.on || s.form != nil && s.form.typing() }
+func (s *mediaScreen) handlesEsc() bool { return s.form != nil || s.confirm != "" || s.find.active() }
+func (s *mediaScreen) leave(*config.Config) {
+	saveViewPrefs(map[string]int{"media.servers": map[bool]int{true: 1}[s.servers]})
+}
+func (s *mediaScreen) setCompact(on bool) { s.narrow = on }
+func (s *mediaScreen) activeForm() *form  { return s.form }
 
 func (s *mediaScreen) keys() [][2]string {
 	switch {
@@ -97,6 +99,7 @@ func (s *mediaScreen) enter(c *config.Config) tea.Cmd {
 	if srv := config.Active(); srv != s.server {
 		s.server, s.use, s.cursor = srv, nil, 0
 		s.find.in.SetValue("")
+		s.servers = viewPrefs()["media.servers"] == 1
 	}
 	if c.Homeserver != "synapse" {
 		return nil

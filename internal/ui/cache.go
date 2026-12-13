@@ -70,3 +70,30 @@ func ago(t time.Time) string {
 	}
 	return fmt.Sprintf("%dy ago", int(d/(365*24*time.Hour)))
 }
+
+// viewPrefs are how the screens were last set to show this server (sort
+// orders, filters, which picture), kept between runs.
+func viewPrefs() map[string]int {
+	m, _, _ := loadCache[map[string]int]("view")
+	if m == nil {
+		m = map[string]int{}
+	}
+	return m
+}
+
+// saveViewPrefs keeps a screen's settings among the others'.
+func saveViewPrefs(set map[string]int) {
+	m := viewPrefs()
+	for k, v := range set {
+		m[k] = v
+	}
+	saveCache("view", m)
+}
+
+// pref is a saved setting n can hold, 0 if there's none or it's out of range.
+func pref(m map[string]int, key string, n int) int {
+	if v := m[key]; v >= 0 && v < n {
+		return v
+	}
+	return 0
+}

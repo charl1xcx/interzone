@@ -88,6 +88,11 @@ and a dark variant that follows the terminal's background.
 | `?` | every key of the screen you're on, and the ones that work anywhere (not while typing) |
 | `esc` | back |
 
+How each server's screens were last set to show it (Users' sort and
+filter, Rooms' sort, picture and "needing care", Federations' sort, status
+and graph, Media's tab, Trends' growth target) comes back the next time,
+kept with that server's cached lists in interzone's config folder.
+
 Everything also works with the mouse: click a menu entry, a field, an option,
 a checkbox or a key in the bar at the bottom. A click or tap anywhere on a
 list row opens it; Manage actions that change the server right away (update,
