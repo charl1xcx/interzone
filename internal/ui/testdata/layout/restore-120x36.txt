@@ -1,17 +1,17 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│   # Rooms              ││   Restore a database backup                                                                │
-│   ⚐ Reports            ││                                                                                            │
-│  ▾ Network             ││   ~/.local/share/interzone/backups                                                         │
-│   ⇄ Federations        ││                                                                                            │
-│   ◉ Live map           ││   made                                                size  file                           │
-│   ◎ Seen from outside  ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ⇋ Reachability       ││   0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz              │
-│  ▾ Insights            ││   0000-00-00 00:00                                398.0 MB  0000-00-00.sql.gz              │
-│   ▦ Dashboard          ││                                                                                            │
+│   ⚐ Reports            ││   Restore a database backup                                                                │
+│  ▾ Network             ││                                                                                            │
+│   ⇄ Federations        ││   ~/.local/share/interzone/backups                                                         │
+│   ◉ Live map           ││                                                                                            │
+│   ◎ Seen from outside  ││   made                                                size  file                           │
+│   ⇋ Reachability       ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│  ▾ Insights            ││   0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz              │
+│   ▦ Dashboard          ││   0000-00-00 00:00                                398.0 MB  0000-00-00.sql.gz              │
 │   ∿ Trends             ││                                                                                            │
 │   ☷ Audit log         ││                                                                                            │
+│   ≣ Logs               ││                                                                                            │
 │  ▾ Safety              ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │
 │ ▌ ↺ Restore            ││                                                                                            │

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -59,6 +60,8 @@ func sshReuse() []string {
 
 // targetCmd runs a shell script on a target as the login user.
 func targetCmd(ctx context.Context, t config.Target, script string) *exec.Cmd {
+	// The script itself isn't logged: some carry passwords or tokens.
+	slog.Debug("remote command", "on", targetName(t), "bytes", len(script))
 	if t.Mode == "ssh" {
 		args := append([]string{"-o", "Compression=yes"}, sshArgs(t)...)
 		return exec.CommandContext(ctx, "ssh", append(args, "sh -c "+shellQuote(script))...)

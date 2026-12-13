@@ -4,6 +4,7 @@ package ui
 
 import (
 	"context"
+	"log/slog"
 	"slices"
 	"strings"
 	"sync/atomic"
@@ -147,6 +148,7 @@ func New(cfg *config.Config, loaded bool) *App {
 		newDashboardScreen(),
 		newTrendsScreen(),
 		newAuditScreen(),
+		newLogsScreen(),
 		newServersScreen(),
 		newMigrateScreen(),
 		newMirrorsScreen(), // its own sidebar section
@@ -212,6 +214,7 @@ func (a *App) jump(n int) tea.Cmd {
 		a.trail = append(a.trail[max(0, len(a.trail)-49):], a.step)
 	}
 	was := a.section()
+	slog.Debug("screen", "from", a.cur().name(), "to", a.screens[n].name())
 	a.step = n
 	a.noteTab()
 	visited(a.cur().name())
@@ -309,9 +312,11 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		a.screens[a.index("Maintenance")].(*maintenanceScreen).open(string(m))
 		return a, a.jump(a.index("Maintenance"))
 	case noteMsg:
+		slog.Info(strings.TrimPrefix(string(m), "✓ "), "from", a.cur().name())
 		a.status = sGood.Render(string(m))
 		return a, nil
 	case failNoteMsg:
+		slog.Warn(strings.TrimPrefix(string(m), "✗ "), "from", a.cur().name())
 		a.status = sBad.Render(string(m))
 		return a, nil
 	case autoBackMsg:

@@ -1,17 +1,17 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│   # Rooms              ││   Media on example.org                                                                     │
-│   ⚐ Reports            ││                                                                                            │
-│  ▾ Network             ││   Uploaded here  12.0 GB in 4512 files · 5.0 GB unopened 90 days                           │
-│   ⇄ Federations        ││   Cached copies  31.0 GB in 90210 files · 22.0 GB unopened 90 days                         │
-│   ◉ Live map           ││                                                                                            │
-│   ◎ Seen from outside  ││   ▸ Uploaders (3)     Cached from (2)    p  clear cached   o  delete old uploads           │
-│   ⇋ Reachability       ││    /  search                                                                               │
-│  ▾ Insights            ││                                                                                            │
-│   ▦ Dashboard          ││   uploader                                                   size    files  share          │
-│   ∿ Trends             ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ☷ Audit log         ││   @alice:example.org                                       6.0 GB     1203  ▰▰▰▰▰▰▰▰▰▰     │
+│   ⚐ Reports            ││   Media on example.org                                                                     │
+│  ▾ Network             ││                                                                                            │
+│   ⇄ Federations        ││   Uploaded here  12.0 GB in 4512 files · 5.0 GB unopened 90 days                           │
+│   ◉ Live map           ││   Cached copies  31.0 GB in 90210 files · 22.0 GB unopened 90 days                         │
+│   ◎ Seen from outside  ││                                                                                            │
+│   ⇋ Reachability       ││   ▸ Uploaders (3)     Cached from (2)    p  clear cached   o  delete old uploads           │
+│  ▾ Insights            ││    /  search                                                                               │
+│   ▦ Dashboard          ││                                                                                            │
+│   ∿ Trends             ││   uploader                                                   size    files  share          │
+│   ☷ Audit log         ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ≣ Logs               ││   @alice:example.org                                       6.0 GB     1203  ▰▰▰▰▰▰▰▰▰▰     │
 │  ▾ Safety              ││   @telegram_88:example.org                                 4.0 GB     2890  ▰▰▰▰▰▰▰▱▱▱     │
 │   ◷ Backups            ││   @bob:example.org                                         2.0 GB      419  ▰▰▰▱▱▱▱▱▱▱     │
 │   ↺ Restore            ││                                                                                            │

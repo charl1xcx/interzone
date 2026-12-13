@@ -17,17 +17,17 @@
 │   ▦ Dashboard          ││                                ⠣⣇                        ⠐                                 │
 │   ∿ Trends             ││   ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users             │
 │   ☷ Audit log         ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
-│  ▾ Safety              ││                                                                                            │
-│   ◷ Backups            ││   7 servers of 7    /  search                                                              │
-│   ↺ Restore            ││    s  status any   c  country any                                                          │
-│   ↶ Roll back          ││    v  software any   o  by users   g  map                                                  │
-│   ⚑ Alerts             ││    1  sweep   2  sonar   3  blips   4  grid   w  Iran map                                  │
-│  ▾ Server              ││                                                                                            │
-│   ↻ What's new         ││   name                     users   rooms  req/min  software            where  15 min       │
-│   ▧ Media              ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ✎ Fine-tune          ││   ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁     │
-│   ⚒ Maintenance        ││                                                                                            │
-│   ⇢ Move server        ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
+│   ≣ Logs               ││                                                                                            │
+│  ▾ Safety              ││   7 servers of 7    /  search                                                              │
+│   ◷ Backups            ││    s  status any   c  country any                                                          │
+│   ↺ Restore            ││    v  software any   o  by users   g  map                                                  │
+│   ↶ Roll back          ││    1  sweep   2  sonar   3  blips   4  grid   w  Iran map                                  │
+│   ⚑ Alerts             ││                                                                                            │
+│  ▾ Server              ││   name                     users   rooms  req/min  software            where  15 min       │
+│   ↻ What's new         ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ▧ Media              ││   ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁     │
+│   ✎ Fine-tune          ││                                                                                            │
+│   ⚒ Maintenance        ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
 │   ▼ more               ││   │ ●  matrix.example.de                                                               │   │
 │ ◫ auto (wide)  ctrl+l  ││   │ Sending   works                                                                    │   │
 │ ◐ interzone  ctrl+y    ││   │ Shares    12 rooms, 340 users of theirs                                            │   │

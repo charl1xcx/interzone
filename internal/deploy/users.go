@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"maps"
 	"os/exec"
 	"strings"
@@ -593,6 +594,9 @@ const adminPlay = `- name: interzone admin
 `
 
 func adminCall(ctx context.Context, c *config.Config, login *AdminLogin, req map[string]any) (out json.RawMessage, err error) {
+	defer func(start time.Time) {
+		slog.Debug("admin call", "op", req["op"], "took", time.Since(start).Round(time.Millisecond).String(), "err", err)
+	}(time.Now())
 	if what := auditWhat(req); what != "" {
 		defer func() { audit(c, login.User, login.used, what, err) }()
 	}

@@ -17,17 +17,17 @@
 │   ▦ Dashboard          ││     U        Update interzone                  v        Move to another server             │
 │   ∿ Trends             ││     a        Add a user                        o        Other servers                      │
 │   ☷ Audit log         ││     I        Invite card                       X        Uninstall everything               │
-│  ▾ Safety              ││     m        Manage users                                                                  │
-│   ◷ Backups            ││     R        Manage rooms                    Anywhere                                      │
-│   ↺ Restore            ││     F        Federations                       ctrl+k   go to a screen, action, perso…     │
-│   ↶ Roll back          ││     L        Live map                          ctrl+b   the menu                           │
-│   ⚑ Alerts             ││     !        Reports                           esc      back                               │
-│  ▾ Server              ││     M        Media                             ?        these keys                         │
-│   ↻ What's new         ││     b        Back up the database              ctrl+s   save answers                       │
-│   ▧ Media              ││     s        Backups                           ctrl+g   simple or advanced mode            │
-│   ✎ Fine-tune          ││     e        Restore a backup                  alt+s    switch server                      │
-│   ⚒ Maintenance        ││     z        Roll back                         alt+←    the screen before                  │
-│   ⇢ Move server        ││     D        Disk space                        alt+1…9  go to a tab; ctrl+w closes it      │
+│   ≣ Logs               ││     m        Manage users                                                                  │
+│  ▾ Safety              ││     R        Manage rooms                    Anywhere                                      │
+│   ◷ Backups            ││     F        Federations                       ctrl+k   go to a screen, action, perso…     │
+│   ↺ Restore            ││     L        Live map                          ctrl+b   the menu                           │
+│   ↶ Roll back          ││     !        Reports                           esc      back                               │
+│   ⚑ Alerts             ││     M        Media                             ?        these keys                         │
+│  ▾ Server              ││     b        Back up the database              ctrl+s   save answers                       │
+│   ↻ What's new         ││     s        Backups                           ctrl+g   simple or advanced mode            │
+│   ▧ Media              ││     e        Restore a backup                  alt+s    switch server                      │
+│   ✎ Fine-tune          ││     z        Roll back                         alt+←    the screen before                  │
+│   ⚒ Maintenance        ││     D        Disk space                        alt+1…9  go to a tab; ctrl+w closes it      │
 │   ▼ more               ││     V        Vacuum the database               ctrl+l   layout: auto (wide)                │
 │ ◫ auto (wide)  ctrl+l  ││     P        Upgrade Postgres                  ctrl+y   theme: interzone                   │
 │ ◐ interzone  ctrl+y    ││     C        Compress Synapse's state          q        quit, when not typing (ctrl+c…     │

@@ -26,6 +26,7 @@ var tips = map[string]tip{
 	"Live":        {"g", "g shows charts of who's using it"},
 	"Trends":      {"+", "+ and - plan for more people"},
 	"Audit":       {"/", "/ searches the changes · e saves them as CSV"},
+	"Logs":        {"v", "v shows more or fewer levels · L records more or fewer"},
 	"Reports":     {"/", "/ searches the reports"},
 }
 

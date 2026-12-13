@@ -17,17 +17,17 @@
 │   ▦ Dashboard          ││   !  Old bridge po…       40         ?    │ History    2.2 GB in the database          │   │
 │   ∿ Trends             ││                                           │ Created    0000-00-00                      │   │
 │   ☷ Audit log         ││                                           │ Active     0000-00-00                      │   │
-│  ▾ Safety              ││                                           │ Media      6.0 MB in 31 files              │   │
-│   ◷ Backups            ││                                           │            public                          │   │
-│   ↺ Restore            ││                                           │ ID         !Hw2:matrix.org                 │   │
-│   ↶ Roll back          ││                                           │                                            │   │
-│   ⚑ Alerts             ││                                           │ ! a big history in the database            │   │
-│  ▾ Server              ││                                           │   h deletes old history                    │   │
-│   ↻ What's new         ││                                           │                                            │   │
-│   ▧ Media              ││                                           │  b  block    h  old history    x  delete   │   │
-│   ✎ Fine-tune          ││                                           ╰────────────────────────────────────────────╯   │
+│   ≣ Logs               ││                                           │ Media      6.0 MB in 31 files              │   │
+│  ▾ Safety              ││                                           │            public                          │   │
+│   ◷ Backups            ││                                           │ ID         !Hw2:matrix.org                 │   │
+│   ↺ Restore            ││                                           │                                            │   │
+│   ↶ Roll back          ││                                           │ ! a big history in the database            │   │
+│   ⚑ Alerts             ││                                           │   h deletes old history                    │   │
+│  ▾ Server              ││                                           │                                            │   │
+│   ↻ What's new         ││                                           │  b  block    h  old history    x  delete   │   │
+│   ▧ Media              ││                                           ╰────────────────────────────────────────────╯   │
+│   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
-│   ⇢ Move server        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

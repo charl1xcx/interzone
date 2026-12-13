@@ -596,6 +596,17 @@ The short list is in the [README](../README.md).
     room, MAS) and whether it worked. Reading isn't noted, and passwords
     never are. It's kept on this computer, a JSON line a change in
     `~/.local/share/interzone/audit.jsonl`; `e` saves this server's as CSV.
+  - **Logs**: everything interzone itself did, on every server, newest
+    first, at four levels. **error**: failed runs, tasks and changes;
+    **warn**: what went wrong on a screen; **info**: interzone starting,
+    runs and their steps, every change and every ✓ note; **debug**: also
+    each admin call (and how long it took), each remote command, each
+    line of a run's output and each screen opened. `v` picks the lowest
+    level shown, `L` the lowest recorded (info at first; kept, and
+    `INTERZONE_LOG=debug` overrides it for a run). `/` searches. Scripts
+    sent to the server aren't logged, as some carry passwords. It's in
+    `~/.local/share/interzone/interzone.log`, JSON lines, moved to
+    `interzone.log.1` past 5 MB.
     The Dashboard, Users and the logs' service list open with what they
     showed last time and refresh in the background.
   - **Health in the header:** once a server is installed, a dot says

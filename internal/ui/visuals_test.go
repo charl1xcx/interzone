@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"image/png"
+	"interzone/internal/logx"
+	"log/slog"
 	"net/netip"
 	"os"
 	"os/exec"
@@ -812,5 +814,30 @@ func TestFleet(t *testing.T) {
 	}
 	if !strings.Contains(lab, "● up") || !strings.Contains(lab, "93%") || !regexp.MustCompile(` 2 .* 1 .*2h ago`).MatchString(lab) || !strings.Contains(f, "timed out") {
 		t.Errorf("fleet:\n%s", f)
+	}
+}
+
+// Logs shows what interzone logged; v hides the lower levels and L
+// changes what's recorded.
+func TestLogs(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	logx.Setup()
+	defer slog.SetDefault(slog.New(slog.DiscardHandler))
+	slog.Info("changed", "what", "deactivated @bob")
+	slog.Error("run failed", "err", "ssh: no route")
+	a.Update(gotoMsg("Logs"))
+	f := ansi.Strip(a.frame())
+	if !strings.Contains(f, "deactivated @bob") || !strings.Contains(f, "ssh: no route") {
+		t.Fatalf("not shown:\n%s", f)
+	}
+	a.Update(runes("v"))
+	a.Update(runes("v"))
+	if f := ansi.Strip(a.frame()); strings.Contains(f, "deactivated @bob") || !strings.Contains(f, "ssh: no route") {
+		t.Errorf("warn and up still shows info:\n%s", f)
+	}
+	a.Update(runes("L"))
+	if logx.Level() != slog.LevelWarn {
+		t.Errorf("recording %v", logx.Level())
 	}
 }

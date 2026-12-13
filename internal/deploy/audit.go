@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -45,6 +46,9 @@ func audit(c *config.Config, account, via, what string, err error) {
 	e := AuditEntry{At: time.Now().UTC(), Server: config.Active(), Domain: c.Domain, Account: account, Via: via, What: what}
 	if err != nil {
 		e.Err = err.Error()
+		slog.Error("change failed", "what", what, "via", via, "account", account, "err", err)
+	} else {
+		slog.Info("changed", "what", what, "via", via, "account", account)
 	}
 	b, _ := json.Marshal(e)
 	auditMu.Lock()

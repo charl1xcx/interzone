@@ -17,17 +17,17 @@
 │   ▦ Dashboard          ││   ○  eve                     never        │ Media      4.0 MB                          │   │
 │   ∿ Trends             ││   ⊘  dave                    gone         │                                            │   │
 │   ☷ Audit log         ││   ▾ ⇄  Telegram  3 accounts               │ Puppets stand in for people on the other n │   │
-│  ▾ Safety              ││      ●  Telegram bri…  bot   1h ago       │ the bridge creates and manages them.       │   │
-│   ◷ Backups            ││      ○  Nikolai (Telegram)   never        ╰────────────────────────────────────────────╯   │
-│   ↺ Restore            ││      ○  Pavel (Telegram)     never                                                         │
-│   ↶ Roll back          ││   ▸ ⇄  WhatsApp  1 account                                                                 │
+│   ≣ Logs               ││      ●  Telegram bri…  bot   1h ago       │ the bridge creates and manages them.       │   │
+│  ▾ Safety              ││      ○  Nikolai (Telegram)   never        ╰────────────────────────────────────────────╯   │
+│   ◷ Backups            ││      ○  Pavel (Telegram)     never                                                         │
+│   ↺ Restore            ││   ▸ ⇄  WhatsApp  1 account                                                                 │
+│   ↶ Roll back          ││                                                                                            │
 │   ⚑ Alerts             ││                                                                                            │
 │  ▾ Server              ││                                                                                            │
 │   ↻ What's new         ││                                                                                            │
 │   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
-│   ⇢ Move server        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

@@ -1,17 +1,17 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│   # Rooms              ││   Maintenance                                                                              │
-│   ⚐ Reports            ││                                                                                            │
-│  ▾ Network             ││   ▌  Task                                                                                  │
-│   ⇄ Federations        ││   ▌   ○ Services    ○ Disk space    ◉ Vacuum    ○ Upgrade    ○ Compress    ○ Tags          │
-│   ◉ Live map           ││   ▌   ○ Uninstall                                                                          │
-│   ◎ Seen from outside  ││   ▌  Give the disk space of deleted rows back (Postgres VACUUM). Do it after deleting      │
-│   ⇋ Reachability       ││   ▌  a lot, e.g. after compressing Synapse's state.                                        │
-│  ▾ Insights            ││                                                                                            │
-│   ▦ Dashboard          ││      Kind of vacuum                                                                        │
-│   ∿ Trends             ││       ◉ Complete (FULL, ANALYZE; services stop)    ○ Full (services stop)                  │
-│   ☷ Audit log         ││       ○ Plain (services keep running)    ○ Plain + ANALYZE (services keep running)         │
+│   ⚐ Reports            ││   Maintenance                                                                              │
+│  ▾ Network             ││                                                                                            │
+│   ⇄ Federations        ││   ▌  Task                                                                                  │
+│   ◉ Live map           ││   ▌   ○ Services    ○ Disk space    ◉ Vacuum    ○ Upgrade    ○ Compress    ○ Tags          │
+│   ◎ Seen from outside  ││   ▌   ○ Uninstall                                                                          │
+│   ⇋ Reachability       ││   ▌  Give the disk space of deleted rows back (Postgres VACUUM). Do it after deleting      │
+│  ▾ Insights            ││   ▌  a lot, e.g. after compressing Synapse's state.                                        │
+│   ▦ Dashboard          ││                                                                                            │
+│   ∿ Trends             ││      Kind of vacuum                                                                        │
+│   ☷ Audit log         ││       ◉ Complete (FULL, ANALYZE; services stop)    ○ Full (services stop)                  │
+│   ≣ Logs               ││       ○ Plain (services keep running)    ○ Plain + ANALYZE (services keep running)         │
 │  ▾ Safety              ││       ○ ANALYZE only (fastest)                                                             │
 │   ◷ Backups            ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │

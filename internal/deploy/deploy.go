@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -309,6 +310,7 @@ func Start(ctx context.Context, cfg *config.Config, opts Options) <-chan Event {
 		err := r.run(ctx)
 		audit(cfg, "", "playbook", actionWhat(cfg, opts), err)
 		if err != nil {
+			slog.Error("run failed", "action", actionWhat(cfg, opts), "err", err)
 			r.events <- Event{Err: err}
 			return
 		}
@@ -318,7 +320,25 @@ func Start(ctx context.Context, cfg *config.Config, opts Options) <-chan Event {
 	return r.events
 }
 
-func (r *Runner) emit(e Event) { r.events <- e }
+func (r *Runner) emit(e Event) {
+	switch {
+	case len(e.Plan) > 0:
+		slog.Info("run started", "action", actionWhat(r.cfg, r.opts), "steps", len(e.Plan))
+	case e.Started:
+		slog.Info("step started", "step", e.Step.String())
+	case e.Skipped:
+		slog.Info("step skipped", "step", e.Step.String(), "why", e.Line)
+	case e.Failed:
+		slog.Error("task failed", "step", e.Step.String(), "line", e.Line)
+	case e.Note:
+		slog.Info(e.Line, "step", e.Step.String())
+	case e.Task != "":
+		slog.Debug("task", "step", e.Step.String(), "task", e.Task)
+	case e.Line != "":
+		slog.Debug("output", "step", e.Step.String(), "line", e.Line)
+	}
+	r.events <- e
+}
 
 func (r *Runner) begin(s Step) { r.emit(Event{Step: s, Started: true}) }
 func (r *Runner) skip(s Step, why string) {

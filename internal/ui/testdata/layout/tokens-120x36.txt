@@ -18,6 +18,7 @@
 │   ▦ Dashboard          ││                                           ╰────────────────────────────────────────────╯   │
 │   ∿ Trends             ││                                                                                            │
 │   ☷ Audit log         ││                                                                                            │
+│   ≣ Logs               ││                                                                                            │
 │  ▾ Safety              ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
@@ -27,7 +28,6 @@
 │   ↻ What's new         ││                                                                                            │
 │   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
-│   ⚒ Maintenance        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

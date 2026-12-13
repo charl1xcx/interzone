@@ -17,17 +17,17 @@
 │   ▦ Dashboard          ││                        ⢣                ⠣⢺    ⢠⠔⡇⠈⠛⠛⠷⠷⠖⡿⠒⠒⠒⠒⠒⠑⢄   ⠑⡄                       │
 │   ∿ Trends             ││   ◆ this server  ● people, where they last connected from  ⠒ requests to it  •●◉ more r…   │
 │   ☷ Audit log         ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
-│  ▾ Safety              ││                                                                                            │
-│   ◷ Backups            ││   3 active of 6 this week · 154 requests a minute                                          │
-│   ↺ Restore            ││   who's who guessed from nginx's log and the addresses Synapse saw them at                 │
-│   ↶ Roll back          ││    n  hide names   e  access log                                                           │
-│   ⚑ Alerts             ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
-│  ▾ Server              ││                                                                                            │
-│   ↻ What's new         ││     name                                                 req/min  where         15 min     │
-│   ▧ Media              ││   ● @sara                                                    120  Tehran        ▁▁▁▁▁▁▁▁   │
-│   ✎ Fine-tune          ││   ● @reza                                                     30  Tehran        ▁▁▁▁▁▁▁▁   │
-│   ⚒ Maintenance        ││   ● @tom                                                       4  DE            ▁▁▁▁▁▁▁▁   │
-│   ⇢ Move server        ││   ○ @ana                                                    idle  US            ▁▁▁▁▁▁▁▁   │
+│   ≣ Logs               ││                                                                                            │
+│  ▾ Safety              ││   3 active of 6 this week · 154 requests a minute                                          │
+│   ◷ Backups            ││   who's who guessed from nginx's log and the addresses Synapse saw them at                 │
+│   ↺ Restore            ││    n  hide names   e  access log                                                           │
+│   ↶ Roll back          ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
+│   ⚑ Alerts             ││                                                                                            │
+│  ▾ Server              ││     name                                                 req/min  where         15 min     │
+│   ↻ What's new         ││   ● @sara                                                    120  Tehran        ▁▁▁▁▁▁▁▁   │
+│   ▧ Media              ││   ● @reza                                                     30  Tehran        ▁▁▁▁▁▁▁▁   │
+│   ✎ Fine-tune          ││   ● @tom                                                       4  DE            ▁▁▁▁▁▁▁▁   │
+│   ⚒ Maintenance        ││   ○ @ana                                                    idle  US            ▁▁▁▁▁▁▁▁   │
 │   ▼ more               ││   ○ @nika                                                   idle  Tehran        ▁▁▁▁▁▁▁▁   │
 │ ◫ auto (wide)  ctrl+l  ││   ○ @telegram_42                                            idle  local netwo…  ▁▁▁▁▁▁▁▁   │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

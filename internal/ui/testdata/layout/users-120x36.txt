@@ -17,17 +17,17 @@
 │   ▦ Dashboard          ││   ○  eve                     never        │ Joined     0000-00-00  1y ago              │   │
 │   ∿ Trends             ││   ⊘  dave                    gone         │ Sessions   3 devices                       │   │
 │   ☷ Audit log         ││   ▸ ⇄  Telegram  3 accounts               │ Rooms      27                              │   │
-│  ▾ Safety              ││   ▸ ⇄  WhatsApp  1 account                │ Media      380 MB  142 files               │   │
-│   ◷ Backups            ││                                           │ Email      alice@example.org               │   │
-│   ↺ Restore            ││                                           │ Picture    set                             │   │
-│   ↶ Roll back          ││                                           │                                            │   │
-│   ⚑ Alerts             ││                                           │  p  new password    a  remove admin        │   │
-│  ▾ Server              ││                                           │  s  sign out everywhere    d  deactivate   │   │
-│   ↻ What's new         ││                                           ╰────────────────────────────────────────────╯   │
+│   ≣ Logs               ││   ▸ ⇄  WhatsApp  1 account                │ Media      380 MB  142 files               │   │
+│  ▾ Safety              ││                                           │ Email      alice@example.org               │   │
+│   ◷ Backups            ││                                           │ Picture    set                             │   │
+│   ↺ Restore            ││                                           │                                            │   │
+│   ↶ Roll back          ││                                           │  p  new password    a  remove admin        │   │
+│   ⚑ Alerts             ││                                           │  s  sign out everywhere    d  deactivate   │   │
+│  ▾ Server              ││                                           ╰────────────────────────────────────────────╯   │
+│   ↻ What's new         ││                                                                                            │
 │   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
-│   ⇢ Move server        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

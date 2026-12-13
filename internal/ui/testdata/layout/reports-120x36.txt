@@ -17,7 +17,8 @@
 │   ▦ Dashboard          ││   Reason    spam links                                                                     │
 │   ∿ Trends             ││   Message                                                                                  │
 │   ☷ Audit log         ││     Free crypto for everyone who clicks https://example.com/claim before                   │
-│  ▾ Safety              ││     midnight!                                                                              │
+│   ≣ Logs               ││     midnight!                                                                              │
+│  ▾ Safety              ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
@@ -27,7 +28,6 @@
 │   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
-│   ⇢ Move server        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

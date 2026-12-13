@@ -1,17 +1,17 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│   # Rooms              ││   Fine-tune the playbook's roles                                                           │
-│   ⚐ Reports            ││                                                                                            │
-│  ▾ Network             ││   3 roles, 5 settings  ·  1 changed                                                        │
-│   ⇄ Federations        ││   / to search every role's settings                                                        │
-│   ◉ Live map           ││                                                                                            │
-│   ◎ Seen from outside  ││   role                          what it is            settings                             │
-│   ⇋ Reachability       ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│  ▾ Insights            ││   ● matrix-synapse              Synapse               3 settings    1 changed  in use      │
-│   ▦ Dashboard          ││     matrix-element-web          Element               1 setting     in use                 │
-│   ∿ Trends             ││     ntfy                        ntfy                  1 setting                            │
-│   ☷ Audit log         ││                                                                                            │
+│   ⚐ Reports            ││   Fine-tune the playbook's roles                                                           │
+│  ▾ Network             ││                                                                                            │
+│   ⇄ Federations        ││   3 roles, 5 settings  ·  1 changed                                                        │
+│   ◉ Live map           ││   / to search every role's settings                                                        │
+│   ◎ Seen from outside  ││                                                                                            │
+│   ⇋ Reachability       ││   role                          what it is            settings                             │
+│  ▾ Insights            ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ▦ Dashboard          ││   ● matrix-synapse              Synapse               3 settings    1 changed  in use      │
+│   ∿ Trends             ││     matrix-element-web          Element               1 setting     in use                 │
+│   ☷ Audit log         ││     ntfy                        ntfy                  1 setting                            │
+│   ≣ Logs               ││                                                                                            │
 │  ▾ Safety              ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │

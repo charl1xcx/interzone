@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io/fs"
+	"log/slog"
 	"os"
 	"slices"
 	"strings"
@@ -16,6 +17,7 @@ import (
 	"interzone/internal/cli"
 	"interzone/internal/config"
 	"interzone/internal/deploy"
+	"interzone/internal/logx"
 	"interzone/internal/ui"
 )
 
@@ -23,6 +25,8 @@ var version = "dev"
 
 func main() {
 	deploy.Version = version
+	logx.Setup()
+	slog.Info("interzone started", "version", version, "args", len(os.Args)-1)
 	if len(os.Args) > 1 {
 		if cmd, ok := cli.Commands[os.Args[1]]; ok {
 			if err := cmd(os.Args[2:]); err != nil {

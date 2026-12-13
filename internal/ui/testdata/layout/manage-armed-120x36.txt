@@ -17,17 +17,17 @@
 │   ▦ Dashboard          ││     ⇪  Update interzone                                                             U      │
 │   ∿ Trends             ││                                                                                            │
 │   ☷ Audit log         ││   People ───────────────────────────────────────────────────────────────────────────────   │
-│  ▾ Safety              ││     +  Add a user                                                                   a      │
-│   ◷ Backups            ││     ✉  Invite card                                                                  I      │
-│   ↺ Restore            ││     @  Manage users                                                                 m      │
-│   ↶ Roll back          ││     #  Manage rooms                                                                 R      │
-│   ⚑ Alerts             ││     ⇄  Federations                                                                  F      │
-│  ▾ Server              ││     ◉  Live map                                                                     L      │
-│   ↻ What's new         ││     ⚐  Reports                                                                      !      │
-│   ▧ Media              ││                                                                                            │
-│   ✎ Fine-tune          ││   Data ─────────────────────────────────────────────────────────────────────────────────   │
-│   ⚒ Maintenance        ││     ▧  Media                                                                        M      │
-│   ⇢ Move server        ││     ⇩  Back up the database                                                         b      │
+│   ≣ Logs               ││     +  Add a user                                                                   a      │
+│  ▾ Safety              ││     ✉  Invite card                                                                  I      │
+│   ◷ Backups            ││     @  Manage users                                                                 m      │
+│   ↺ Restore            ││     #  Manage rooms                                                                 R      │
+│   ↶ Roll back          ││     ⇄  Federations                                                                  F      │
+│   ⚑ Alerts             ││     ◉  Live map                                                                     L      │
+│  ▾ Server              ││     ⚐  Reports                                                                      !      │
+│   ↻ What's new         ││                                                                                            │
+│   ▧ Media              ││   Data ─────────────────────────────────────────────────────────────────────────────────   │
+│   ✎ Fine-tune          ││     ▧  Media                                                                        M      │
+│   ⚒ Maintenance        ││     ⇩  Back up the database                                                         b      │
 │   ▼ more               ││     ◷  Backups                                                                      s      │
 │ ◫ auto (wide)  ctrl+l  ││     ↺  Restore a backup                                                             e      │
 │ ◐ interzone  ctrl+y    ││     ▼ more below                                                                           │
