@@ -22,13 +22,13 @@
 │   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
+│   ≠ Drift check        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││                                                                                            │
 │                        ││                                                                                            │
 │ ▸ Tools                ││                                                                                            │
 │                        ││                                                                                            │
-│ ▾ Servers              ││                                                                                            │
-│   ● example.org        ││                                                                                            │
+│   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │

@@ -149,6 +149,7 @@ func New(cfg *config.Config, loaded bool) *App {
 		newTrendsScreen(),
 		newAuditScreen(),
 		newLogsScreen(),
+		newDriftScreen(),
 		newServersScreen(),
 		newMigrateScreen(),
 		newMirrorsScreen(), // its own sidebar section

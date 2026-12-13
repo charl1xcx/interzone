@@ -1,27 +1,27 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│   ⚐ Reports            ││   Fine-tune Synapse (matrix-synapse)                                                       │
-│  ▾ Network             ││                                                                                            │
-│   ⇄ Federations        ││   3 settings in the matrix-synapse role  ·  1 changed                                      │
-│   ◉ Live map           ││   / to filter                                                                              │
-│   ◎ Seen from outside  ││                                                                                            │
-│   ⇋ Reachability       ││   setting                                      value                                       │
-│  ▾ Insights            ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ▦ Dashboard          ││   ● matrix_synapse_max_upload_size_mb          200                                         │
-│   ∿ Trends             ││     matrix_synapse_url_preview_enabled         true                                        │
-│   ☷ Audit log         ││     matrix_synapse_federation_domain_whiteli…  "{{ matrix_synapse_federation_domain_w…     │
-│   ≣ Logs               ││                                                                                            │
-│  ▾ Safety              ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
-│   ◷ Backups            ││   │  matrix_synapse_max_upload_size_mb                                                 │   │
-│   ↺ Restore            ││   │                                                                                    │   │
-│   ↶ Roll back          ││   │  Default  50                                                                       │   │
-│   ⚑ Alerts             ││   │  Yours    200                                                                      │   │
-│  ▾ Server              ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
-│   ↻ What's new         ││                                                                                            │
+│  ▾ Network             ││   Fine-tune Synapse (matrix-synapse)                                                       │
+│   ⇄ Federations        ││                                                                                            │
+│   ◉ Live map           ││   3 settings in the matrix-synapse role  ·  1 changed                                      │
+│   ◎ Seen from outside  ││   / to filter                                                                              │
+│   ⇋ Reachability       ││                                                                                            │
+│  ▾ Insights            ││   setting                                      value                                       │
+│   ▦ Dashboard          ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ∿ Trends             ││   ● matrix_synapse_max_upload_size_mb          200                                         │
+│   ☷ Audit log         ││     matrix_synapse_url_preview_enabled         true                                        │
+│   ≣ Logs               ││     matrix_synapse_federation_domain_whiteli…  "{{ matrix_synapse_federation_domain_w…     │
+│  ▾ Safety              ││                                                                                            │
+│   ◷ Backups            ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
+│   ↺ Restore            ││   │  matrix_synapse_max_upload_size_mb                                                 │   │
+│   ↶ Roll back          ││   │                                                                                    │   │
+│   ⚑ Alerts             ││   │  Default  50                                                                       │   │
+│  ▾ Server              ││   │  Yours    200                                                                      │   │
+│   ↻ What's new         ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
 │   ▧ Media              ││                                                                                            │
 │ ▌ ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
+│   ≠ Drift check        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││                                                                                            │
 │                        ││                                                                                            │

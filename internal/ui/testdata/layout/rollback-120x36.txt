@@ -1,13 +1,12 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│   ⚐ Reports            ││   Roll back to an earlier deploy                                                           │
-│  ▾ Network             ││                                                                                            │
-│   ⇄ Federations        ││   when              commit      playbook change                homeserver   components     │
-│   ◉ Live map           ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ◎ Seen from outside  ││   0000-00-00 00:00  4f1c2a9e0b  latest  Upgrade Synapse (v1.…  synapse               9     │
-│   ⇋ Reachability       ││   0000-00-00 00:00  a03d77e1c2  Merge pull request #4120 fro…  synapse               8     │
-│  ▾ Insights            ││                                                                                            │
+│  ▾ Network             ││   Roll back to an earlier deploy                                                           │
+│   ⇄ Federations        ││                                                                                            │
+│   ◉ Live map           ││   when              commit      playbook change                homeserver   components     │
+│   ◎ Seen from outside  ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ⇋ Reachability       ││   0000-00-00 00:00  4f1c2a9e0b  latest  Upgrade Synapse (v1.…  synapse               9     │
+│  ▾ Insights            ││   0000-00-00 00:00  a03d77e1c2  Merge pull request #4120 fro…  synapse               8     │
 │   ▦ Dashboard          ││                                                                                            │
 │   ∿ Trends             ││                                                                                            │
 │   ☷ Audit log         ││                                                                                            │
@@ -22,6 +21,7 @@
 │   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
+│   ≠ Drift check        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││                                                                                            │
 │                        ││                                                                                            │

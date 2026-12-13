@@ -1,19 +1,18 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│   ⚐ Reports            ││   Maintenance                                                                              │
-│  ▾ Network             ││                                                                                            │
-│   ⇄ Federations        ││   ▌  Task                                                                                  │
-│   ◉ Live map           ││   ▌   ○ Services    ○ Disk space    ◉ Vacuum    ○ Upgrade    ○ Compress    ○ Tags          │
-│   ◎ Seen from outside  ││   ▌   ○ Uninstall                                                                          │
-│   ⇋ Reachability       ││   ▌  Give the disk space of deleted rows back (Postgres VACUUM). Do it after deleting      │
-│  ▾ Insights            ││   ▌  a lot, e.g. after compressing Synapse's state.                                        │
-│   ▦ Dashboard          ││                                                                                            │
-│   ∿ Trends             ││      Kind of vacuum                                                                        │
-│   ☷ Audit log         ││       ◉ Complete (FULL, ANALYZE; services stop)    ○ Full (services stop)                  │
-│   ≣ Logs               ││       ○ Plain (services keep running)    ○ Plain + ANALYZE (services keep running)         │
-│  ▾ Safety              ││       ○ ANALYZE only (fastest)                                                             │
-│   ◷ Backups            ││                                                                                            │
+│  ▾ Network             ││   Maintenance                                                                              │
+│   ⇄ Federations        ││                                                                                            │
+│   ◉ Live map           ││   ▌  Task                                                                                  │
+│   ◎ Seen from outside  ││   ▌   ○ Services    ○ Disk space    ◉ Vacuum    ○ Upgrade    ○ Compress    ○ Tags          │
+│   ⇋ Reachability       ││   ▌   ○ Uninstall                                                                          │
+│  ▾ Insights            ││   ▌  Give the disk space of deleted rows back (Postgres VACUUM). Do it after deleting      │
+│   ▦ Dashboard          ││   ▌  a lot, e.g. after compressing Synapse's state.                                        │
+│   ∿ Trends             ││                                                                                            │
+│   ☷ Audit log         ││      Kind of vacuum                                                                        │
+│   ≣ Logs               ││       ◉ Complete (FULL, ANALYZE; services stop)    ○ Full (services stop)                  │
+│  ▾ Safety              ││       ○ Plain (services keep running)    ○ Plain + ANALYZE (services keep running)         │
+│   ◷ Backups            ││       ○ ANALYZE only (fastest)                                                             │
 │   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
 │   ⚑ Alerts             ││                                                                                            │
@@ -22,6 +21,7 @@
 │   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │ ▌ ⚒ Maintenance        ││                                                                                            │
+│   ≠ Drift check        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││                                                                                            │
 │                        ││                                                                                            │

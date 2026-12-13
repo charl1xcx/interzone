@@ -501,17 +501,12 @@ func (r *Runner) writeInventory(step Step) error {
 	}
 	inv := filepath.Join(c.PlaybookDir, "inventory")
 	hostDir := filepath.Join(inv, "host_vars", c.HostName())
-	var cert, key string
-	switch c.SSL.Mode {
-	case "selfsigned":
-		var err error
-		cert, key, err = config.SelfSignedCert(filepath.Join(config.Dir(), "ssl", c.Domain), c.Domain)
-		if err != nil {
-			return fmt.Errorf("self-signed certificate: %w", err)
-		}
+	cert, key, err := certFiles(c)
+	if err != nil {
+		return err
+	}
+	if c.SSL.Mode == "selfsigned" {
 		r.note(step, "self-signed certificate: "+cert)
-	case "custom":
-		cert, key = c.SSL.CertPath, c.SSL.KeyPath
 	}
 
 	// The playbook was just updated and may have renamed settings since the
@@ -532,6 +527,20 @@ func (r *Runner) writeInventory(step Step) error {
 		r.note(step, "wrote "+path)
 	}
 	return nil
+}
+
+// certFiles are the certificate and key vars.yml names, if any.
+func certFiles(c *config.Config) (cert, key string, err error) {
+	switch c.SSL.Mode {
+	case "selfsigned":
+		cert, key, err = config.SelfSignedCert(filepath.Join(config.Dir(), "ssl", c.Domain), c.Domain)
+		if err != nil {
+			return "", "", fmt.Errorf("self-signed certificate: %w", err)
+		}
+	case "custom":
+		cert, key = c.SSL.CertPath, c.SSL.KeyPath
+	}
+	return cert, key, nil
 }
 
 func (r *Runner) roles(ctx context.Context) error {

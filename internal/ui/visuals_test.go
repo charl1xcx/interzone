@@ -894,3 +894,28 @@ func TestHelpBundle(t *testing.T) {
 		}
 	}
 }
+
+// Drift says what isn't applied, what was edited by hand and what
+// changed on the server.
+func TestDriftView(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	a.Update(gotoMsg("Drift"))
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "install first") || !strings.Contains(f, "Drift check") {
+		t.Errorf("opened before any install:\n%s", f)
+	}
+	s := a.cur().(*driftScreen)
+	s.err = nil
+	s.d = deploy.Drift{Since: time.Date(2026, 12, 1, 10, 0, 0, 0, time.Local), Pending: []string{"matrix_synapse_federation_enabled"},
+		HandEdits: []string{"matrix_synapse_max_upload_size_mb"}, Server: []string{"file /matrix/synapse/config/homeserver.yaml"}}
+	f := ansi.Strip(s.view(120, 40))
+	for _, want := range []string{"Not applied yet", "matrix_synapse_federation_enabled", "Edited by hand", "matrix_synapse_max_upload_size_mb",
+		"Changed on the server", "homeserver.yaml", "Tue 1 Dec 10:00"} {
+		if !strings.Contains(f, want) {
+			t.Errorf("no %q:\n%s", want, f)
+		}
+	}
+	s.d = deploy.Drift{}
+	if f := ansi.Strip(s.view(120, 40)); !strings.Contains(f, "vars.yml is as interzone wrote it") || !strings.Contains(f, "once interzone has recorded one") {
+		t.Errorf("clean:\n%s", f)
+	}
+}

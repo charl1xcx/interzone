@@ -158,6 +158,7 @@ var manageMenu = []struct{ screen, label, icon, group string }{
 	{"Media", "Media", "▧", "server"},
 	{"Tuning", "Fine-tune", "✎", "server"},
 	{"Maintenance", "Maintenance", "⚒", "server"},
+	{"Drift", "Drift check", "≠", "server"},
 	{"Move", "Move server", "⇢", "server"},
 	{"Servers", "Servers", "▤", "server"},
 }

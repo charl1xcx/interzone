@@ -28,14 +28,14 @@
 │   ▧ Media              ││   │ Certificates                                                                                                                                   │   │
 │   ✎ Fine-tune          ││   │ ✓ Synapse      matrix.example.org   60 days  until 0000-00-00 · R11                                                                            │   │
 │   ⚒ Maintenance        ││   │ ! Element Web  element.example.org  12 days  until 0000-00-00 · R11                                                                            │   │
-│   ⇢ Move server        ││   │ ✗ Cinny        chat.other.net       connection refused                                                                                         │   │
-│   ▤ Servers            ││   ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯   │
-│                        ││   ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮   │
-│ ▸ Tools                ││   │ Containers  3 of 4 running  1 stopped · 1 unhealthy · 1 restarted                                                                              │   │
-│                        ││   │   name                              cpu      memory                network in / out      status                                                │   │
-│ ▾ Servers              ││   │ ● mautrix-telegram                                                                       Exited (1) 2 hours ago                                │   │
-│   ● example.org        ││   │ ● synapse                           4.10%    610MiB / 7.8GiB       1.2GB / 900MB         Up 3 days · 2 restarts                                │   │
-│                        ││   │ ● postgres                          0.80%    220MiB / 7.8GiB       40MB / 60MB           Up 3 days                                             │   │
+│   ≠ Drift check        ││   │ ✗ Cinny        chat.other.net       connection refused                                                                                         │   │
+│   ⇢ Move server        ││   ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯   │
+│   ▤ Servers            ││   ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮   │
+│                        ││   │ Containers  3 of 4 running  1 stopped · 1 unhealthy · 1 restarted                                                                              │   │
+│ ▸ Tools                ││   │   name                              cpu      memory                network in / out      status                                                │   │
+│                        ││   │ ● mautrix-telegram                                                                       Exited (1) 2 hours ago                                │   │
+│ ▾ Servers              ││   │ ● synapse                           4.10%    610MiB / 7.8GiB       1.2GB / 900MB         Up 3 days · 2 restarts                                │   │
+│   ● example.org        ││   │ ● postgres                          0.80%    220MiB / 7.8GiB       40MB / 60MB           Up 3 days                                             │   │
 │                        ││   │ ● traefik                           0.20%    60MiB / 7.8GiB        2.1GB / 2.0GB         Up 3 days                                             │   │
 │                        ││   ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯   │
 │                        ││                                                                                                                                                        │

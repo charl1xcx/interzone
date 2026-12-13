@@ -646,6 +646,16 @@ The short list is in the [README](../README.md).
     vars, and *Uninstall* runs the playbook's `remove-all` after you type
     the domain. Manage's *Database shell* opens `psql` on the server right
     in the terminal.
+  - **Drift check** (Server): where the server and interzone part ways.
+    **Not applied yet**: settings changed in interzone since the last
+    install, which the next Update applies. **Edited by hand**: lines of
+    vars.yml on this computer that differ from what interzone wrote,
+    which the next Update overwrites (Setup › Settings' extra vars.yml
+    lines keep them). **Changed on the server**: matrix-* units and config
+    files under /matrix changed since the last install, and matrix-*
+    containers no unit runs, read as root over SSH. Some services rewrite
+    their own config when they start (bridges do), so look before
+    worrying. `r` checks again.
   - **Invite card** (key `I`): saves `~/interzone-invite-<domain>.html`,
     a page to print and cut into four cards, in Persian and English: a
     QR code to the mirror's Android apps (Element X, Element, FluffyChat

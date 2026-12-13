@@ -28,6 +28,7 @@
 │   ▧ Media              ││                                                                                                                                                        │
 │   ✎ Fine-tune          ││                                                                                                                                                        │
 │   ⚒ Maintenance        ││                                                                                                                                                        │
+│   ≠ Drift check        ││                                                                                                                                                        │
 │   ⇢ Move server        ││                                                                                                                                                        │
 │   ▤ Servers            ││                                                                                                                                                        │
 │                        ││                                                                                                                                                        │
@@ -35,7 +36,6 @@
 │                        ││                                                                                                                                                        │
 │ ▾ Servers              ││                                                                                                                                                        │
 │   ● example.org        ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
 │                        ││                                                                                                                                                        │
 │                        ││                                                                                                                                                        │
 │                        ││                                                                                                                                                        │

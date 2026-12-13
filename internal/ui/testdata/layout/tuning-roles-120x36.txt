@@ -1,17 +1,16 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │   ▲ more               ││                                                                                            │
-│   ⚐ Reports            ││   Fine-tune the playbook's roles                                                           │
-│  ▾ Network             ││                                                                                            │
-│   ⇄ Federations        ││   3 roles, 5 settings  ·  1 changed                                                        │
-│   ◉ Live map           ││   / to search every role's settings                                                        │
-│   ◎ Seen from outside  ││                                                                                            │
-│   ⇋ Reachability       ││   role                          what it is            settings                             │
-│  ▾ Insights            ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ▦ Dashboard          ││   ● matrix-synapse              Synapse               3 settings    1 changed  in use      │
-│   ∿ Trends             ││     matrix-element-web          Element               1 setting     in use                 │
-│   ☷ Audit log         ││     ntfy                        ntfy                  1 setting                            │
-│   ≣ Logs               ││                                                                                            │
+│  ▾ Network             ││   Fine-tune the playbook's roles                                                           │
+│   ⇄ Federations        ││                                                                                            │
+│   ◉ Live map           ││   3 roles, 5 settings  ·  1 changed                                                        │
+│   ◎ Seen from outside  ││   / to search every role's settings                                                        │
+│   ⇋ Reachability       ││                                                                                            │
+│  ▾ Insights            ││   role                          what it is            settings                             │
+│   ▦ Dashboard          ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ∿ Trends             ││   ● matrix-synapse              Synapse               3 settings    1 changed  in use      │
+│   ☷ Audit log         ││     matrix-element-web          Element               1 setting     in use                 │
+│   ≣ Logs               ││     ntfy                        ntfy                  1 setting                            │
 │  ▾ Safety              ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
@@ -22,6 +21,7 @@
 │   ▧ Media              ││                                                                                            │
 │ ▌ ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
+│   ≠ Drift check        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││                                                                                            │
 │                        ││                                                                                            │
