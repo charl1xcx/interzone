@@ -437,3 +437,36 @@ func TestColumnPicker(t *testing.T) {
 		}
 	}
 }
+
+// A click on any column's title sorts by it, the new ones too, on all
+// five lists; Live and Media start busiest and biggest first.
+func TestEveryColumnSorts(t *testing.T) {
+	a := demoApp(t, 150, 48)
+	openLive(a)
+	ls := a.cur().(*liveScreen)
+	if liveSorts[ls.sortBy] != "req/min" {
+		t.Fatal("Live doesn't start busiest first")
+	}
+	ls.click("col:name")
+	if liveSorts[ls.sortBy] != "name" || ls.users()[0].id != "@ana:example.org" {
+		t.Errorf("Live by name: %s first", ls.users()[0].id)
+	}
+	openMedia(a)
+	ms := a.cur().(*mediaScreen)
+	if mediaSorts[ms.sortBy] != "size" {
+		t.Fatal("Media doesn't start biggest first")
+	}
+	ms.click("col:files")
+	if r := ms.rows(); mediaSorts[ms.sortBy] != "files" || r[0].Name != "@telegram_88:example.org" {
+		t.Errorf("Media by files: %s first", r[0].Name)
+	}
+	for _, c := range a.screens {
+		if cs, ok := c.(colScreen); ok {
+			for _, col := range cs.allCols()[1:] {
+				if !slices.Contains(append(append(append(append(slices.Clone(userSorts), roomSorts...), fedSorts...), liveSorts...), "size", "files", "share", "last upload", "last opened", "average", "members", "media", "created", "active"), col.title) {
+					t.Errorf("%s's %s column doesn't sort", c.name(), col.title)
+				}
+			}
+		}
+	}
+}

@@ -202,3 +202,12 @@ func box(lines []string, w, h int) []string {
 	}
 	return lines
 }
+
+// sum adds vals up.
+func sum(vals []float64) float64 {
+	t := 0.0
+	for _, v := range vals {
+		t += v
+	}
+	return t
+}

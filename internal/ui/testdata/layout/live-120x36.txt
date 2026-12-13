@@ -33,4 +33,4 @@
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- n hide names · g charts · e Synapse's access log · p replay the day · w world map · m layout: side by side · ? all keys
+ n hide names · g charts · o sort: name · e Synapse's access log · p replay the day · w world map · ? all keys          

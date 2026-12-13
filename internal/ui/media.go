@@ -1,8 +1,10 @@
 package ui
 
 import (
+	"cmp"
 	"context"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -46,6 +48,7 @@ type mediaScreen struct {
 	server  string
 	use     *deploy.MediaUse
 	servers bool // tab: the list is servers, not uploaders
+	sortBy  int  // s: mediaSorts
 	find    searchBox
 	cursor  int
 	form    *form
@@ -69,7 +72,7 @@ func (s *mediaScreen) title() string    { return "Media on " + s.cfg.Domain }
 func (s *mediaScreen) typing() bool     { return s.find.on || s.form != nil && s.form.typing() }
 func (s *mediaScreen) handlesEsc() bool { return s.form != nil || s.confirm != "" || s.find.active() }
 func (s *mediaScreen) leave(*config.Config) {
-	saveViewPrefs(map[string]int{"media.servers": map[bool]int{true: 1}[s.servers]})
+	saveViewPrefs(map[string]int{"media.servers": map[bool]int{true: 1}[s.servers], "media.sort": s.sortBy})
 }
 func (s *mediaScreen) setCompact(on bool) { s.narrow = on }
 func (s *mediaScreen) activeForm() *form  { return s.form }
@@ -90,6 +93,7 @@ func (s *mediaScreen) keys() [][2]string {
 	if _, ok := s.uploader(); ok {
 		keys = append(keys, [2]string{"q", "quarantine their files"}, [2]string{"x", "delete their files"})
 	}
+	keys = append(keys, [2]string{"s", "sort: " + s.sortCol(mediaSorts[(s.sortBy+1)%len(mediaSorts)])})
 	return append(keys, [2]string{"p", "clear cached copies"}, [2]string{"o", "delete old uploads"}, [2]string{"r", "reload"})
 }
 
@@ -99,7 +103,8 @@ func (s *mediaScreen) enter(c *config.Config) tea.Cmd {
 	if srv := config.Active(); srv != s.server {
 		s.server, s.use, s.cursor = srv, nil, 0
 		s.find.in.SetValue("")
-		s.servers = viewPrefs()["media.servers"] == 1
+		p := viewPrefs()
+		s.servers, s.sortBy = p["media.servers"] == 1, pref(p, "media.sort", len(mediaSorts))
 	}
 	if c.Homeserver != "synapse" {
 		return nil
@@ -151,6 +156,20 @@ func (s *mediaScreen) rows() []deploy.MediaOwner {
 	if s.servers {
 		rows = s.use.Servers
 	}
+	rows = slices.Clone(rows)
+	slices.SortStableFunc(rows, func(a, b deploy.MediaOwner) int {
+		switch mediaSorts[s.sortBy] {
+		case "name":
+			return textOrder(a.Name, b.Name)
+		case "files":
+			return cmp.Compare(b.Count, a.Count)
+		case "last":
+			return timeOrder(a.Last, b.Last)
+		case "average":
+			return cmp.Compare(b.Bytes/int64(max(1, b.Count)), a.Bytes/int64(max(1, a.Count)))
+		}
+		return cmp.Compare(b.Bytes, a.Bytes)
+	})
 	return filter(&s.find, rows, func(r deploy.MediaOwner) []string { return []string{r.Name} })
 }
 
@@ -288,6 +307,8 @@ func (s *mediaScreen) update(msg tea.Msg) tea.Cmd {
 	switch k.String() {
 	case "r":
 		return s.reload()
+	case "s":
+		s.sortBy = (s.sortBy + 1) % len(mediaSorts)
 	case "p":
 		s.err, s.info, s.confirm = nil, "", "purge"
 		s.form = newForm(daysField("30", "Copies of other servers' files nobody here opened since are deleted; they're fetched again if someone does."))
@@ -310,6 +331,12 @@ func (s *mediaScreen) update(msg tea.Msg) tea.Cmd {
 func (s *mediaScreen) click(id string) (tea.Cmd, bool) {
 	if s.form != nil || s.confirm != "" || s.busy {
 		return nil, false
+	}
+	if id == "col:share" {
+		id = "col:size" // the bar is the size
+	}
+	if sortClick(id, mediaSorts, s.sortCol, &s.sortBy) {
+		return s.update(tea.KeyPressMsg{Code: 's', Text: "s"}), true
 	}
 	return listClick(id, &s.cursor, len(s.rows()), s.update)
 }
@@ -381,7 +408,8 @@ func (s *mediaScreen) view(w, h int) string {
 	}
 	all := s.allCols()
 	all[3].off = !wide // the bar needs the room, unless C asked for it
-	cols := shownCols(s.name(), w-colGap, "", all...)
+	sorted := s.sortCol(mediaSorts[s.sortBy])
+	cols := shownCols(s.name(), w-colGap, sorted, all...)
 	row := func(i int) []string {
 		r := rows[i]
 		last := sFaint.Render("–")
@@ -400,7 +428,7 @@ func (s *mediaScreen) view(w, h int) string {
 		foot = sFaint.Render(truncate(u.Name+" last uploaded "+u.Last.Format("2006-01-02")+" · q quarantines their files, x deletes them", w)) + "\n" + foot
 	}
 	if len(rows) > 0 {
-		list = tableView(cols, "", len(rows), row, s.cursor, listH, w, func(i int) string { return "row:" + fmt.Sprint(i) })
+		list = tableView(cols, sorted, len(rows), row, s.cursor, listH, w, func(i int) string { return "row:" + fmt.Sprint(i) })
 	}
 	out := strings.Join(top, "\n") + "\n" + list
 	if foot != "" {
@@ -435,6 +463,15 @@ func (s *mediaScreen) footer(w int) string {
 		return sGood.Render(s.info)
 	}
 	return ""
+}
+
+// mediaSorts are what s orders the list by, the biggest first at first.
+var mediaSorts = []string{"size", "files", "last", "average", "name"}
+
+// sortCol is the column a sort lights, named for the tab.
+func (s *mediaScreen) sortCol(sort string) string {
+	all := s.allCols()
+	return map[string]string{"name": all[0].title, "last": all[4].title}[sort] + map[bool]string{true: sort}[sort != "name" && sort != "last"]
 }
 
 // allCols are the list's columns, the first whose files they are.

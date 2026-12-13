@@ -79,7 +79,7 @@ func (sessionsMsg) owner() string { return "Users" }
 // userFilters and userSorts are what f and o step through.
 var (
 	userFilters = []string{"everyone", "admins", "active", "inactive", "gone 6 months", "gone a year", "deactivated"}
-	userSorts   = []string{"last seen", "name", "joined", "media", "rooms", "devices"}
+	userSorts   = []string{"last seen", "name", "joined", "media", "rooms", "devices", "id", "email", "files", "kind", "state"} // new ones last: the saved sort is an index
 )
 
 // activeFor is how recently someone must have been seen to count as active.
@@ -444,6 +444,16 @@ func (s *usersScreen) sortUsers(us []*deploy.MatrixUser) {
 			return a.Rooms > b.Rooms
 		case "devices":
 			return a.Devices > b.Devices
+		case "id":
+			return textOrder(a.ID, b.ID) < 0
+		case "email":
+			return textOrder(firstOf(a.Emails), firstOf(b.Emails)) < 0
+		case "files":
+			return a.MediaCount > b.MediaCount
+		case "kind":
+			return textOrder(userKind(a), userKind(b)) < 0
+		case "state":
+			return textOrder(userState(a), userState(b)) < 0
 		}
 		if a.Deactivated != b.Deactivated { // last seen: the deactivated go last
 			return b.Deactivated
@@ -969,6 +979,40 @@ func (s *usersScreen) rowLine(r userRow, w int, on bool) string {
 	return cells(cols, s.rowCells(r, cols, on)...)
 }
 
+// userKind is whose an account is: a person's, a bridge's, its bot.
+func userKind(u *deploy.MatrixUser) string {
+	switch {
+	case u.Bot:
+		return "bridge bot"
+	case !u.Person():
+		return bridgeName(u.Bridge)
+	case u.Type != "":
+		return u.Type
+	}
+	return "person"
+}
+
+// userState is whether an account can be used.
+func userState(u *deploy.MatrixUser) string {
+	switch {
+	case u.Deactivated:
+		return "deactivated"
+	case u.Locked:
+		return "locked"
+	case u.ShadowBanned:
+		return "shadow-banned"
+	}
+	return "active"
+}
+
+// firstOf is the first of vs, "" if none.
+func firstOf(vs []string) string {
+	if len(vs) == 0 {
+		return ""
+	}
+	return vs[0]
+}
+
 func (s *usersScreen) groupLabel(r userRow) string {
 	arrow := "▸"
 	if s.open[r.bridge] || s.search.Value() != "" {
@@ -1017,29 +1061,20 @@ func (s *usersScreen) rowCells(r userRow, cols []col, on bool) []string {
 		tick, nameStyle = sAccent.Render("✓")+" ", sAccent
 	}
 	email, files := sFaint.Render("–"), sFaint.Render("–")
-	if len(u.Emails) > 0 {
-		email = sMuted.Render(u.Emails[0])
+	if e := firstOf(u.Emails); e != "" {
+		email = sMuted.Render(e)
 	}
 	if u.MediaCount > 0 {
 		files = sMuted.Render(fmt.Sprint(u.MediaCount))
 	}
-	kind := "person"
-	switch {
-	case u.Bot:
-		kind = "bridge bot"
-	case !u.Person():
-		kind = bridgeName(u.Bridge)
-	case u.Type != "":
-		kind = u.Type
-	}
-	state := sGood.Render("active")
-	switch {
-	case u.Deactivated:
-		state = sFaint.Render("deactivated")
-	case u.Locked:
-		state = sWarn.Render("locked")
-	case u.ShadowBanned:
-		state = sWarn.Render("shadow-banned")
+	kind, state := userKind(u), userState(u)
+	switch state {
+	case "active":
+		state = sGood.Render(state)
+	case "deactivated":
+		state = sFaint.Render(state)
+	default:
+		state = sWarn.Render(state)
 	}
 	return []string{indent + activity(*u) + tick + nameStyle.Render(truncate(userName(u), max(4, room))) + tags,
 		seen, joined, media, sMuted.Render(fmt.Sprint(u.Rooms)), sMuted.Render(fmt.Sprint(u.Devices)),

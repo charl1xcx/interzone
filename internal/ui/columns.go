@@ -4,6 +4,7 @@ import (
 	"charm.land/bubbles/v2/table"
 	"slices"
 	"strings"
+	"time"
 
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -200,4 +201,20 @@ func tableView(cols []col, sorted string, n int, row func(int) []string, cursor,
 		lines[i] = markRow(id(start+i-2), lines[i], w)
 	}
 	return strings.Join(lines, "\n")
+}
+
+// textOrder orders text A to Z, case aside, the blank last.
+func textOrder(a, b string) int {
+	if (a == "") != (b == "") {
+		return map[bool]int{true: 1, false: -1}[a == ""]
+	}
+	return strings.Compare(strings.ToLower(a), strings.ToLower(b))
+}
+
+// timeOrder orders times newest first, unknown (zero) last.
+func timeOrder(a, b time.Time) int {
+	if a.IsZero() != b.IsZero() {
+		return map[bool]int{true: 1, false: -1}[a.IsZero()]
+	}
+	return b.Compare(a)
 }

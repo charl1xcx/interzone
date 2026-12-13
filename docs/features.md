@@ -355,7 +355,10 @@ The short list is in the [README](../README.md).
     when sending began failing and is next tried; Live map's address,
     network and requests in the last hour; and Media's last upload (or
     last opened) and average size. When they don't all fit, the ones
-    `C` turned on are the last left out. Reset passwords, grant or
+    `C` turned on are the last left out. Every column sorts, the extra
+    ones too: a click on its title, or `o` stepping through them (`s` on
+    Media, whose `o` deletes old uploads); text goes A to Z, figures and
+    dates biggest and newest first, the blank last. Reset passwords, grant or
     remove admin rights, sign someone out everywhere, deactivate and
     reactivate, through the admin API from inside the Synapse container.
     Nothing needs to be exposed publicly.

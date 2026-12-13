@@ -27,7 +27,8 @@ import (
 
 // roomSorts are what o steps through. Size is all a room takes on disk;
 // without it, rooms stay in Synapse's order (by state events).
-var roomSorts = []string{"size", "members", "newest", "media", "quietest", "name"}
+var roomSorts = []string{"size", "members", "newest", "media", "quietest", "name", // new ones last: the saved sort is an index
+	"local", "servers", "events", "files", "kind", "creator", "alias", "id"}
 
 type roomsMsg struct {
 	server string
@@ -505,6 +506,22 @@ func (s *roomsScreen) sortRooms(keep string) {
 			return a.MediaBytes > b.MediaBytes
 		case "name":
 			return strings.ToLower(a.Title()) < strings.ToLower(b.Title())
+		case "local":
+			return a.Local > b.Local
+		case "servers":
+			return len(a.Servers) > len(b.Servers)
+		case "events":
+			return a.Events > b.Events
+		case "files":
+			return a.MediaCount > b.MediaCount
+		case "kind":
+			return textOrder(roomKind(a), roomKind(b)) < 0
+		case "creator":
+			return textOrder(a.Creator, b.Creator) < 0
+		case "alias":
+			return textOrder(a.Alias, b.Alias) < 0
+		case "id":
+			return textOrder(a.ID, b.ID) < 0
 		}
 		return a.Bytes() > b.Bytes()
 	})
@@ -707,6 +724,21 @@ func roomDot(r deploy.Room) string {
 	return sGood.Render("#")
 }
 
+// roomKind is who can find and read a room, and whether it's blocked.
+func roomKind(r deploy.Room) string {
+	kind := []string{map[bool]string{true: "public", false: "private"}[r.Public]}
+	if r.Encrypted {
+		kind = append(kind, "encrypted")
+	}
+	if !r.Federated {
+		kind = append(kind, "local only")
+	}
+	if r.Blocked {
+		kind = append(kind, "blocked")
+	}
+	return strings.Join(kind, ", ")
+}
+
 // roomSortCol is the column each sort lights.
 func roomSortCol(sort string) string {
 	return map[string]string{"newest": "created", "quietest": "active"}[sort] + map[bool]string{true: sort}[sort != "newest" && sort != "quietest"]
@@ -759,15 +791,6 @@ func (s *roomsScreen) rowCells(r deploy.Room, cols []col, on bool) []string {
 	if r.MediaCount >= 0 {
 		files = sMuted.Render(fmt.Sprint(r.MediaCount))
 	}
-	var kind []string
-	for _, k := range []struct {
-		on   bool
-		name string
-	}{{r.Public, "public"}, {!r.Public, "private"}, {r.Encrypted, "encrypted"}, {!r.Federated, "local only"}, {r.Blocked, "blocked"}} {
-		if k.on {
-			kind = append(kind, k.name)
-		}
-	}
 	orDash := func(v string) string {
 		if v == "" {
 			return sFaint.Render("–")
@@ -777,7 +800,7 @@ func (s *roomsScreen) rowCells(r deploy.Room, cols []col, on bool) []string {
 	return []string{roomDot(r) + tick + name.Render(truncate(r.Title(), max(1, cols[0].w-3))),
 		sMuted.Render(fmt.Sprint(r.Members)), size, sMuted.Render(roomMedia(r, true)), date(r.Created), date(r.Active),
 		sMuted.Render(fmt.Sprint(r.Local)), servers, sMuted.Render(fmt.Sprint(r.Events)), files,
-		sMuted.Render(strings.Join(kind, ", ")), orDash(r.Creator), orDash(r.Alias), sMuted.Render(r.ID)}
+		sMuted.Render(roomKind(r)), orDash(r.Creator), orDash(r.Alias), sMuted.Render(r.ID)}
 }
 
 // roomFix is what helps with a room's problem.

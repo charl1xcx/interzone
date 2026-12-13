@@ -31,7 +31,7 @@ import (
 
 var (
 	fedStatuses = []string{"", "working", "backing off", "failing"}
-	fedSorts    = []string{"users", "rooms", "name", "software", "where", "req/min"} // new ones last: the saved sort is an index
+	fedSorts    = []string{"users", "rooms", "name", "software", "where", "req/min", "15 min", "status", "address", "failing since", "next try"} // new ones last: the saved sort is an index
 )
 
 type fedMsg struct {
@@ -216,6 +216,29 @@ func (s *fedScreen) rows() []deploy.FedServer {
 		switch fedSorts[s.sortBy] {
 		case "req/min":
 			if c := cmp.Compare(rpm[b.Name], rpm[a.Name]); c != 0 {
+				return c
+			}
+		case "15 min":
+			if c := cmp.Compare(sum(s.live.series(b.Name, 15, now)), sum(s.live.series(a.Name, 15, now))); c != 0 {
+				return c
+			}
+		case "status":
+			if c := textOrder(a.Status(now), b.Status(now)); c != 0 {
+				return c
+			}
+		case "address":
+			if a.Addr.IsValid() != b.Addr.IsValid() {
+				return map[bool]int{true: -1, false: 1}[a.Addr.IsValid()]
+			}
+			if c := a.Addr.Compare(b.Addr); c != 0 {
+				return c
+			}
+		case "failing since":
+			if c := timeOrder(a.Failing, b.Failing); c != 0 {
+				return c
+			}
+		case "next try":
+			if c := timeOrder(a.NextTry, b.NextTry); c != 0 {
 				return c
 			}
 		case "rooms":

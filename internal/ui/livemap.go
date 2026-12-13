@@ -31,6 +31,7 @@ type liveScreen struct {
 	confirm bool // e pressed: y switches the access log
 	info    string
 	charts  bool // g: charts in place of the map
+	sortBy  int  // o: liveSorts
 }
 
 func newLiveScreen() *liveScreen { return &liveScreen{live: live{to: "Live"}} }
@@ -42,7 +43,7 @@ func (s *liveScreen) typing() bool     { return false }
 func (s *liveScreen) handlesEsc() bool { return s.confirm || s.live.replay != nil }
 func (s *liveScreen) leave(*config.Config) {
 	s.live.close()
-	saveViewPrefs(map[string]int{"live.charts": map[bool]int{true: 1}[s.charts]})
+	saveViewPrefs(map[string]int{"live.charts": map[bool]int{true: 1}[s.charts], "live.sort": s.sortBy})
 }
 func (s *liveScreen) animating() bool { return s.cfg.Homeserver == "synapse" }
 
@@ -57,14 +58,16 @@ func (s *liveScreen) keys() [][2]string {
 	if s.hide {
 		names = "show names"
 	}
-	return append(append([][2]string{{"n", names}, {"g", map[bool]string{true: "map", false: "charts"}[s.charts]}, {"e", "Synapse's access log"}},
+	return append(append([][2]string{{"n", names}, {"g", map[bool]string{true: "map", false: "charts"}[s.charts]},
+		{"o", "sort: " + liveSorts[(s.sortBy+1)%len(liveSorts)]}, {"e", "Synapse's access log"}},
 		s.live.replayKeys()...), fxKeys("Live")...)
 }
 
 func (s *liveScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
 	if srv := config.Active(); srv != s.server {
-		s.server, s.charts = srv, viewPrefs()["live.charts"] == 1
+		p := viewPrefs()
+		s.server, s.charts, s.sortBy = srv, p["live.charts"] == 1, pref(p, "live.sort", len(liveSorts))
 	}
 	return s.live.open(c, s.server)
 }
@@ -110,8 +113,39 @@ func (s *liveScreen) users() []liveUser {
 	for id, ip := range at {
 		out = append(out, liveUser{id, ip, rpm[id]})
 	}
-	slices.SortFunc(out, func(a, b liveUser) int { return cmp.Or(cmp.Compare(b.rpm, a.rpm), cmp.Compare(a.id, b.id)) })
+	now := time.Now()
+	key := func(u liveUser) (float64, string) { // the figure or text it's sorted by
+		where, isp := peerWhere(u.ip)
+		switch liveSorts[s.sortBy] {
+		case "name":
+			return 0, s.shown(u.id)
+		case "where":
+			return 0, where
+		case "network":
+			return 0, isp
+		case "address":
+			return 0, u.ip.String()
+		case "15 min":
+			return sum(s.live.series(u.id, 15, now)), ""
+		case "last hour":
+			return sum(s.live.series(u.id, historyMins, now)), ""
+		}
+		return u.rpm, ""
+	}
+	slices.SortStableFunc(out, func(a, b liveUser) int {
+		na, ta := key(a)
+		nb, tb := key(b)
+		return cmp.Or(cmp.Compare(nb, na), textOrder(ta, tb), cmp.Compare(b.rpm, a.rpm), cmp.Compare(a.id, b.id))
+	})
 	return out
+}
+
+// click sorts by a column whose title was clicked.
+func (s *liveScreen) click(id string) (tea.Cmd, bool) {
+	if s.confirm || s.live.replay != nil || !sortClick(id, liveSorts, nil, &s.sortBy) {
+		return nil, false
+	}
+	return s.update(oKey), true
 }
 
 // shown is how a user is named: the local part alone for this server's.
@@ -159,6 +193,8 @@ func (s *liveScreen) update(msg tea.Msg) tea.Cmd {
 		s.confirm, s.info = true, ""
 	case "g":
 		s.charts = !s.charts
+	case "o":
+		s.sortBy = (s.sortBy + 1) % len(liveSorts)
 	default:
 		mapKey("Live", k.String())
 	}
@@ -205,6 +241,9 @@ func (s *liveScreen) body(w, h int) string {
 	}
 	return join(s.picture(sc, users, w, mh)) + "\n\n" + join(s.side(users, w, h-mh-1))
 }
+
+// liveSorts are what o orders the list by, the busiest first at first.
+var liveSorts = []string{"req/min", "name", "where", "15 min", "address", "network", "last hour"}
 
 // allCols are the list's columns, its first the name; the sparkline is
 // left out first when it's too narrow for all of them.
@@ -294,9 +333,10 @@ func (s *liveScreen) side(users []liveUser, w, h int) []string {
 	if len(tail) > 0 {
 		tail = append([]string{""}, tail...)
 	}
-	cols := shownCols(s.name(), w, "", s.allCols()...)
+	sorted := liveSorts[s.sortBy]
+	cols := shownCols(s.name(), w-2, sorted, s.allCols()...)
 	if len(users) > 0 {
-		out = append(out, sFaint.Render(cells(cols, append([]string{"  name"}, titles(s.allCols()[1:])...)...)))
+		out = append(out, colHeader(cols, sorted)) // its two-column margin is the rows' dot
 	}
 	room := max(0, h-len(out)-len(tail))
 	for i, u := range users {
@@ -323,7 +363,7 @@ func (s *liveScreen) side(users []liveUser, w, h int) []string {
 		for _, n := range s.live.series(u.id, historyMins, time.Now()) {
 			hour += n
 		}
-		out = append(out, cells(cols, dot+" "+name, rate, sMuted.Render(where), trend(s.live.series(u.id, 15, time.Now()), 8),
+		out = append(out, dot+" "+cells(cols, name, rate, sMuted.Render(where), trend(s.live.series(u.id, 15, time.Now()), 8),
 			addr, sMuted.Render(isp), sMuted.Render(fmt.Sprintf("%.0f", hour))))
 	}
 	return append(out, tail...)
