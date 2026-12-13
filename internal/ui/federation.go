@@ -65,6 +65,7 @@ type fedScreen struct {
 	country   string // "" for all
 	software  string // "" for all
 	sortBy    int
+	rev       bool // O: sortBy the other way round
 
 	busy   bool
 	fedAt  time.Time // when s.fed was loaded
@@ -93,7 +94,7 @@ func (s *fedScreen) handlesEsc() bool {
 }
 func (s *fedScreen) leave(*config.Config) {
 	s.live.close()
-	saveViewPrefs(map[string]int{"fed.sort": s.sortBy, "fed.status": s.status, "fed.graph": s.pic})
+	saveViewPrefs(map[string]int{"fed.sort": s.sortBy, "fed.rev": map[bool]int{true: 1}[s.rev], "fed.status": s.status, "fed.graph": s.pic})
 }
 func (s *fedScreen) animating() bool    { return s.fed != nil && !s.searching }
 func (s *fedScreen) setCompact(on bool) { s.narrow = on }
@@ -120,6 +121,7 @@ func (s *fedScreen) enter(c *config.Config) tea.Cmd {
 		s.server, s.fed, s.cursor, s.country, s.software = srv, nil, 0, "", ""
 		p := viewPrefs()
 		s.sortBy, s.status, s.pic = pref(p, "fed.sort", len(fedSorts)), pref(p, "fed.status", len(fedStatuses)), pref(p, "fed.graph", len(fedPics))
+		s.rev = p["fed.rev"] == 1
 	}
 	if !deploy.HasAdminAPI(c) {
 		return nil
@@ -260,6 +262,9 @@ func (s *fedScreen) rows() []deploy.FedServer {
 		}
 		return cmp.Compare(a.Name, b.Name)
 	})
+	if s.rev {
+		slices.Reverse(out)
+	}
 	return out
 }
 
@@ -387,9 +392,13 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		s.country, s.cursor = s.next(s.country, fedCountry), 0
 	case "v":
 		s.software, s.cursor = s.next(s.software, func(r deploy.FedServer) string { return r.Software }), 0
-	case "o":
+	case "o", "O":
 		r, _ := s.current()
-		s.sortBy = (s.sortBy + 1) % len(fedSorts)
+		if k.String() == "o" {
+			s.sortBy, s.rev = (s.sortBy+1)%len(fedSorts), false
+		} else {
+			s.rev = !s.rev
+		}
 		if i := slices.IndexFunc(s.rows(), func(x deploy.FedServer) bool { return x.Name == r.Name }); i >= 0 {
 			s.cursor = i
 		}
@@ -419,8 +428,8 @@ func (s *fedScreen) click(id string) (tea.Cmd, bool) {
 	if s.searching || s.busy {
 		return nil, false
 	}
-	if sortClick(id, fedSorts, nil, &s.sortBy) {
-		return s.update(oKey), true
+	if again, ok := sortClick(id, fedSorts, nil, &s.sortBy); ok {
+		return s.update(sortKey(again)), true
 	}
 	return listClick(id, &s.cursor, len(s.rows()), s.update)
 }
@@ -552,7 +561,7 @@ func (s *fedScreen) side(rows []deploy.FedServer, w, h int, foot string) []strin
 	} else {
 		cols := s.cols(w - colGap)
 		cells := func(i int) []string { return s.rowCells(rows[i], cols, i == s.cursor) }
-		list = strings.Split(tableView(cols, fedSorts[s.sortBy], len(rows), cells, s.cursor, listH, w, func(i int) string { return "row:" + fmt.Sprint(i) }), "\n")
+		list = strings.Split(tableView(cols, sortedTitle(fedSorts[s.sortBy], s.rev), len(rows), cells, s.cursor, listH, w, func(i int) string { return "row:" + fmt.Sprint(i) }), "\n")
 	}
 	out := append(append(append(head, list...), card...), tail...)
 	return out[:min(len(out), max(h, 0))]

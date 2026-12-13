@@ -26,16 +26,17 @@ func listClick(id string, cursor *int, n int, update func(tea.Msg) tea.Cmd) (tea
 	return update(enterKey), true
 }
 
-var oKey = tea.KeyPressMsg{Code: 'o', Text: "o"}
+var oKey, revKey = tea.KeyPressMsg{Code: 'o', Text: "o"}, tea.KeyPressMsg{Code: 'O', Text: "O"}
 
 // sortClick handles a click on a column's title, "col:<title>": it sets
 // by to the sort before the one lighting that column (col maps a sort to
 // its column; nil when they're named alike), for the screen's o to step
-// onto it and re-sort as o does.
-func sortClick(id string, sorts []string, col func(string) string, by *int) bool {
+// onto it and re-sort as o does; again, when it's the column already
+// sorted by, for the screen's O to reverse it.
+func sortClick(id string, sorts []string, col func(string) string, by *int) (again, ok bool) {
 	title, ok := strings.CutPrefix(id, "col:")
 	if !ok {
-		return false
+		return false, false
 	}
 	i := slices.IndexFunc(sorts, func(s string) bool {
 		if col != nil {
@@ -44,10 +45,19 @@ func sortClick(id string, sorts []string, col func(string) string, by *int) bool
 		return s == title
 	})
 	if i < 0 {
-		return false
+		return false, false
+	}
+	if i == *by {
+		return true, true
 	}
 	*by = (i - 1 + len(sorts)) % len(sorts)
-	return true
+	return false, true
+}
+
+// sortKey is the key a click on a column's title presses: o to sort by
+// it, O to reverse it when it's sorted by already.
+func sortKey(again bool) tea.KeyPressMsg {
+	return map[bool]tea.KeyPressMsg{false: oKey, true: revKey}[again]
 }
 
 // confirmClick is listClick for a list whose enter asks to confirm: a click
@@ -175,8 +185,8 @@ func (s *usersScreen) click(id string) (tea.Cmd, bool) {
 	if s.mode != usersList || s.busy {
 		return nil, false
 	}
-	if sortClick(id, userSorts, nil, &s.sortBy) {
-		return s.update(oKey), true
+	if again, ok := sortClick(id, userSorts, nil, &s.sortBy); ok {
+		return s.update(sortKey(again)), true
 	}
 	return listClick(id, &s.cursor, len(s.rows()), s.update)
 }

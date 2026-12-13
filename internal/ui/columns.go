@@ -125,8 +125,8 @@ func colHeader(cols []col, sorted string) string {
 	titles := make([]string, n)
 	for _, c := range cols {
 		titles[c.cell] = sFaint.Render(c.title)
-		if c.title == sorted {
-			titles[c.cell] = sAccent.Render(c.title)
+		if c.title == strings.TrimPrefix(sorted, revMark) {
+			titles[c.cell] = sAccent.Render(sorted)
 		}
 		titles[c.cell] = mark("col:"+c.title, titles[c.cell])
 	}
@@ -160,11 +160,14 @@ func titles(cols []col) []string {
 func tableView(cols []col, sorted string, n int, row func(int) []string, cursor, h, w int, id func(int) string) string {
 	tc := make([]table.Column, len(cols))
 	for i, c := range cols {
-		t := c.title
-		if c.right {
-			t = strings.Repeat(" ", max(0, c.w-len(t))) + t
+		t, lit := c.title, c.title == strings.TrimPrefix(sorted, revMark)
+		if lit {
+			t = sorted
 		}
-		if c.title == sorted {
+		if c.right {
+			t = strings.Repeat(" ", max(0, c.w-lipgloss.Width(t))) + t
+		}
+		if lit {
 			t = sAccent.Render(t)
 		}
 		tc[i] = table.Column{Title: mark("col:"+c.title, t), Width: c.w}
@@ -201,6 +204,17 @@ func tableView(cols []col, sorted string, n int, row func(int) []string, cursor,
 		lines[i] = markRow(id(start+i-2), lines[i], w)
 	}
 	return strings.Join(lines, "\n")
+}
+
+// revMark marks the title of a column sorted the other way round.
+const revMark = "↑"
+
+// sortedTitle is the title the header lights: marked when reversed.
+func sortedTitle(title string, rev bool) string {
+	if rev {
+		return revMark + title
+	}
+	return title
 }
 
 // textOrder orders text A to Z, case aside, the blank last.

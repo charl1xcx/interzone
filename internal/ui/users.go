@@ -3,6 +3,7 @@ package ui
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -99,6 +100,7 @@ type usersScreen struct {
 	searching bool
 	filter    int
 	sortBy    int
+	rev       bool            // O: sortBy the other way round
 	open      map[string]bool // bridges whose accounts are shown
 	picked    map[string]bool // space: people marked for X
 	narrow    bool
@@ -132,7 +134,7 @@ func (s *usersScreen) handlesEsc() bool {
 	return s.mode != usersList || s.searching || s.search.Value() != "" || len(s.picked) > 0
 }
 func (s *usersScreen) leave(*config.Config) {
-	saveViewPrefs(map[string]int{"users.sort": s.sortBy, "users.filter": s.filter})
+	saveViewPrefs(map[string]int{"users.sort": s.sortBy, "users.filter": s.filter, "users.rev": map[bool]int{true: 1}[s.rev]})
 }
 func (s *usersScreen) setCompact(on bool) { s.narrow = on }
 func (s *usersScreen) keys() [][2]string {
@@ -262,7 +264,7 @@ func (s *usersScreen) enter(c *config.Config) tea.Cmd {
 		s.server, s.list, s.cursor, s.busy, s.syncing = srv, nil, 0, false, false
 		s.open, s.picked = map[string]bool{}, nil
 		p := viewPrefs()
-		s.sortBy, s.filter = pref(p, "users.sort", len(userSorts)), pref(p, "users.filter", len(userFilters))
+		s.sortBy, s.filter, s.rev = pref(p, "users.sort", len(userSorts)), pref(p, "users.filter", len(userFilters)), p["users.rev"] == 1
 		if list, _, ok := loadCache[deploy.UserList]("userlist"); ok {
 			s.list = &list // shown while the fresh list loads
 		}
@@ -460,6 +462,9 @@ func (s *usersScreen) sortUsers(us []*deploy.MatrixUser) {
 		}
 		return a.LastSeen.After(b.LastSeen)
 	})
+	if s.rev {
+		slices.Reverse(us)
+	}
 }
 
 func (s *usersScreen) current() (userRow, bool) {
@@ -629,8 +634,12 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 		s.filter = (s.filter + 1) % len(userFilters)
 		s.cursor = 0
 		return nil
-	case "o":
-		s.sortBy = (s.sortBy + 1) % len(userSorts)
+	case "o", "O":
+		if k.String() == "o" {
+			s.sortBy, s.rev = (s.sortBy+1)%len(userSorts), false
+		} else {
+			s.rev = !s.rev
+		}
 		s.cursor = 0
 		return nil
 	case "enter", "space":
@@ -956,7 +965,7 @@ func (s *usersScreen) listView(rows []userRow, w, h int, inline bool) string {
 		}
 		lines = append(lines, markRow(id, "  "+s.rowLine(r, w-2, false), w))
 	}
-	return colHeader(s.cols(w-2), userSorts[s.sortBy]) + "\n" + windowAround(strings.Join(lines, "\n"), cur, h-1)
+	return colHeader(s.cols(w-2), sortedTitle(userSorts[s.sortBy], s.rev)) + "\n" + windowAround(strings.Join(lines, "\n"), cur, h-1)
 }
 
 // rowLine is one row of the list, w wide.

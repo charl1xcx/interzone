@@ -358,7 +358,9 @@ The short list is in the [README](../README.md).
     `C` turned on are the last left out. Every column sorts, the extra
     ones too: a click on its title, or `o` stepping through them (`s` on
     Media, whose `o` deletes old uploads); text goes A to Z, figures and
-    dates biggest and newest first, the blank last. Reset passwords, grant or
+    dates biggest and newest first, the blank last. `O` (`S` on Media),
+    or a second click on the column, turns the order round, `↑` marking
+    its title; the next sort starts the usual way again. Reset passwords, grant or
     remove admin rights, sign someone out everywhere, deactivate and
     reactivate, through the admin API from inside the Synapse container.
     Nothing needs to be exposed publicly.

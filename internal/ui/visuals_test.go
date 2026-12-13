@@ -470,3 +470,33 @@ func TestEveryColumnSorts(t *testing.T) {
 		}
 	}
 }
+
+// O reverses the sort, as does a second click on the sorted column, the
+// header marking it; o goes on to the next sort the usual way round.
+func TestSortReverses(t *testing.T) {
+	a := demoApp(t, 150, 48)
+	openFederations(a)
+	fs := a.cur().(*fedScreen)
+	first := func() string { return fs.rows()[0].Name }
+	big := first()
+	a.Update(runes("O"))
+	if first() == big || !strings.Contains(ansi.Strip(a.frame()), "↑users") {
+		t.Fatalf("O didn't reverse: %s first", first())
+	}
+	fs.click("col:users")
+	if first() != big {
+		t.Errorf("a click on the sorted column didn't reverse it back: %s first", first())
+	}
+	a.Update(runes("O"))
+	a.Update(runes("o"))
+	if fs.rev {
+		t.Error("o kept the reversal on the next sort")
+	}
+
+	openMedia(a)
+	ms := a.cur().(*mediaScreen)
+	ms.click("col:size")
+	if !ms.rev || ms.rows()[0].Name != "@bob:example.org" {
+		t.Errorf("Media: a click on size didn't reverse it: %s first", ms.rows()[0].Name)
+	}
+}

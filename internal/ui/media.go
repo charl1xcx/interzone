@@ -49,6 +49,7 @@ type mediaScreen struct {
 	use     *deploy.MediaUse
 	servers bool // tab: the list is servers, not uploaders
 	sortBy  int  // s: mediaSorts
+	rev     bool // S: sortBy the other way round
 	find    searchBox
 	cursor  int
 	form    *form
@@ -72,7 +73,7 @@ func (s *mediaScreen) title() string    { return "Media on " + s.cfg.Domain }
 func (s *mediaScreen) typing() bool     { return s.find.on || s.form != nil && s.form.typing() }
 func (s *mediaScreen) handlesEsc() bool { return s.form != nil || s.confirm != "" || s.find.active() }
 func (s *mediaScreen) leave(*config.Config) {
-	saveViewPrefs(map[string]int{"media.servers": map[bool]int{true: 1}[s.servers], "media.sort": s.sortBy})
+	saveViewPrefs(map[string]int{"media.servers": map[bool]int{true: 1}[s.servers], "media.sort": s.sortBy, "media.rev": map[bool]int{true: 1}[s.rev]})
 }
 func (s *mediaScreen) setCompact(on bool) { s.narrow = on }
 func (s *mediaScreen) activeForm() *form  { return s.form }
@@ -105,6 +106,7 @@ func (s *mediaScreen) enter(c *config.Config) tea.Cmd {
 		s.find.in.SetValue("")
 		p := viewPrefs()
 		s.servers, s.sortBy = p["media.servers"] == 1, pref(p, "media.sort", len(mediaSorts))
+		s.rev = p["media.rev"] == 1
 	}
 	if c.Homeserver != "synapse" {
 		return nil
@@ -170,6 +172,9 @@ func (s *mediaScreen) rows() []deploy.MediaOwner {
 		}
 		return cmp.Compare(b.Bytes, a.Bytes)
 	})
+	if s.rev {
+		slices.Reverse(rows)
+	}
 	return filter(&s.find, rows, func(r deploy.MediaOwner) []string { return []string{r.Name} })
 }
 
@@ -308,7 +313,9 @@ func (s *mediaScreen) update(msg tea.Msg) tea.Cmd {
 	case "r":
 		return s.reload()
 	case "s":
-		s.sortBy = (s.sortBy + 1) % len(mediaSorts)
+		s.sortBy, s.rev = (s.sortBy+1)%len(mediaSorts), false
+	case "S":
+		s.rev = !s.rev
 	case "p":
 		s.err, s.info, s.confirm = nil, "", "purge"
 		s.form = newForm(daysField("30", "Copies of other servers' files nobody here opened since are deleted; they're fetched again if someone does."))
@@ -335,8 +342,9 @@ func (s *mediaScreen) click(id string) (tea.Cmd, bool) {
 	if id == "col:share" {
 		id = "col:size" // the bar is the size
 	}
-	if sortClick(id, mediaSorts, s.sortCol, &s.sortBy) {
-		return s.update(tea.KeyPressMsg{Code: 's', Text: "s"}), true
+	if again, ok := sortClick(id, mediaSorts, s.sortCol, &s.sortBy); ok {
+		k := map[bool]string{false: "s", true: "S"}[again]
+		return s.update(tea.KeyPressMsg{Code: rune(k[0]), Text: k}), true
 	}
 	return listClick(id, &s.cursor, len(s.rows()), s.update)
 }
@@ -428,7 +436,7 @@ func (s *mediaScreen) view(w, h int) string {
 		foot = sFaint.Render(truncate(u.Name+" last uploaded "+u.Last.Format("2006-01-02")+" · q quarantines their files, x deletes them", w)) + "\n" + foot
 	}
 	if len(rows) > 0 {
-		list = tableView(cols, sorted, len(rows), row, s.cursor, listH, w, func(i int) string { return "row:" + fmt.Sprint(i) })
+		list = tableView(cols, sortedTitle(sorted, s.rev), len(rows), row, s.cursor, listH, w, func(i int) string { return "row:" + fmt.Sprint(i) })
 	}
 	out := strings.Join(top, "\n") + "\n" + list
 	if foot != "" {

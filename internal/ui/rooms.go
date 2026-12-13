@@ -60,6 +60,7 @@ type roomsScreen struct {
 	confirm string // "delete" or "block", for the room under the cursor; "abandoned" for X
 	narrow  bool
 	sortBy  int
+	rev     bool            // O: sortBy the other way round
 	shape   int             // g/G: which of roomViews shows the rooms
 	picked  map[string]bool // space: rooms marked for b and x
 	db      *deploy.DBSize
@@ -114,7 +115,7 @@ func roomNames(rs []deploy.Room) string {
 	return out
 }
 func (s *roomsScreen) leave(*config.Config) {
-	saveViewPrefs(map[string]int{"rooms.sort": s.sortBy, "rooms.view": s.shape, "rooms.care": map[bool]int{true: 1}[s.care]})
+	saveViewPrefs(map[string]int{"rooms.sort": s.sortBy, "rooms.rev": map[bool]int{true: 1}[s.rev], "rooms.view": s.shape, "rooms.care": map[bool]int{true: 1}[s.care]})
 }
 func (s *roomsScreen) setCompact(on bool) { s.narrow = on }
 func (s *roomsScreen) activeForm() *form  { return s.form }
@@ -176,6 +177,7 @@ func (s *roomsScreen) enter(c *config.Config) tea.Cmd {
 		s.server, s.all, s.list, s.loaded, s.cursor, s.picked = srv, nil, nil, false, 0, nil
 		p := viewPrefs()
 		s.sortBy, s.shape, s.care = pref(p, "rooms.sort", len(roomSorts)), pref(p, "rooms.view", len(roomViews)), p["rooms.care"] == 1
+		s.rev = p["rooms.rev"] == 1
 	}
 	if !deploy.HasAdminAPI(c) && !deploy.RoomAdmin(c) {
 		return nil
@@ -425,9 +427,13 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		return nil
 	}
 	_, ok = s.current()
-	if k.String() == "o" { // sorting needs no server
+	if k.String() == "o" || k.String() == "O" { // sorting needs no server
 		r, _ := s.current()
-		s.sortBy = (s.sortBy + 1) % len(roomSorts)
+		if k.String() == "o" {
+			s.sortBy, s.rev = (s.sortBy+1)%len(roomSorts), false
+		} else {
+			s.rev = !s.rev
+		}
 		s.sortRooms(r.ID)
 		return nil
 	}
@@ -525,6 +531,9 @@ func (s *roomsScreen) sortRooms(keep string) {
 		}
 		return a.Bytes() > b.Bytes()
 	})
+	if s.rev {
+		slices.Reverse(s.all)
+	}
 	now, q := time.Now(), strings.ToLower(strings.TrimSpace(s.search.Value()))
 	s.list = slices.DeleteFunc(slices.Clone(s.all), func(r deploy.Room) bool {
 		return s.care && len(r.Problems(now)) == 0 ||
@@ -542,8 +551,8 @@ func (s *roomsScreen) click(id string) (tea.Cmd, bool) {
 	if s.form != nil || s.confirm != "" || s.busy {
 		return nil, false
 	}
-	if sortClick(id, roomSorts, roomSortCol, &s.sortBy) {
-		return s.update(oKey), true
+	if again, ok := sortClick(id, roomSorts, roomSortCol, &s.sortBy); ok {
+		return s.update(sortKey(again)), true
 	}
 	if s.shape > 0 && strings.HasPrefix(id, "row:") { // a room in a picture: back to the list, on it
 		s.shape = 0
@@ -694,7 +703,7 @@ func (s *roomsScreen) listView(w, h int, inline bool) string {
 	if !inline || tight {
 		cols := s.cols(w - colGap)
 		row := func(i int) []string { return s.rowCells(s.list[i], cols, i == s.cursor) }
-		return tableView(cols, roomSortCol(roomSorts[s.sortBy]), len(s.list), row, s.cursor, h, w, func(i int) string { return "row:" + fmt.Sprint(i) })
+		return tableView(cols, sortedTitle(roomSortCol(roomSorts[s.sortBy]), s.rev), len(s.list), row, s.cursor, h, w, func(i int) string { return "row:" + fmt.Sprint(i) })
 	}
 	var lines []string
 	cur := 0
@@ -711,7 +720,7 @@ func (s *roomsScreen) listView(w, h int, inline bool) string {
 		}
 		lines = append(lines, markRow(id, "  "+s.rowLine(r, w-2, false), w))
 	}
-	return colHeader(s.cols(w-2), roomSortCol(roomSorts[s.sortBy])) + "\n" + windowAround(strings.Join(lines, "\n"), cur, h-1)
+	return colHeader(s.cols(w-2), sortedTitle(roomSortCol(roomSorts[s.sortBy]), s.rev)) + "\n" + windowAround(strings.Join(lines, "\n"), cur, h-1)
 }
 
 func roomDot(r deploy.Room) string {

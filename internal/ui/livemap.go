@@ -32,6 +32,7 @@ type liveScreen struct {
 	info    string
 	charts  bool // g: charts in place of the map
 	sortBy  int  // o: liveSorts
+	rev     bool // O: sortBy the other way round
 }
 
 func newLiveScreen() *liveScreen { return &liveScreen{live: live{to: "Live"}} }
@@ -43,7 +44,7 @@ func (s *liveScreen) typing() bool     { return false }
 func (s *liveScreen) handlesEsc() bool { return s.confirm || s.live.replay != nil }
 func (s *liveScreen) leave(*config.Config) {
 	s.live.close()
-	saveViewPrefs(map[string]int{"live.charts": map[bool]int{true: 1}[s.charts], "live.sort": s.sortBy})
+	saveViewPrefs(map[string]int{"live.charts": map[bool]int{true: 1}[s.charts], "live.sort": s.sortBy, "live.rev": map[bool]int{true: 1}[s.rev]})
 }
 func (s *liveScreen) animating() bool { return s.cfg.Homeserver == "synapse" }
 
@@ -68,6 +69,7 @@ func (s *liveScreen) enter(c *config.Config) tea.Cmd {
 	if srv := config.Active(); srv != s.server {
 		p := viewPrefs()
 		s.server, s.charts, s.sortBy = srv, p["live.charts"] == 1, pref(p, "live.sort", len(liveSorts))
+		s.rev = p["live.rev"] == 1
 	}
 	return s.live.open(c, s.server)
 }
@@ -137,15 +139,22 @@ func (s *liveScreen) users() []liveUser {
 		nb, tb := key(b)
 		return cmp.Or(cmp.Compare(nb, na), textOrder(ta, tb), cmp.Compare(b.rpm, a.rpm), cmp.Compare(a.id, b.id))
 	})
+	if s.rev {
+		slices.Reverse(out)
+	}
 	return out
 }
 
 // click sorts by a column whose title was clicked.
 func (s *liveScreen) click(id string) (tea.Cmd, bool) {
-	if s.confirm || s.live.replay != nil || !sortClick(id, liveSorts, nil, &s.sortBy) {
+	if s.confirm || s.live.replay != nil {
 		return nil, false
 	}
-	return s.update(oKey), true
+	again, ok := sortClick(id, liveSorts, nil, &s.sortBy)
+	if !ok {
+		return nil, false
+	}
+	return s.update(sortKey(again)), true
 }
 
 // shown is how a user is named: the local part alone for this server's.
@@ -194,7 +203,9 @@ func (s *liveScreen) update(msg tea.Msg) tea.Cmd {
 	case "g":
 		s.charts = !s.charts
 	case "o":
-		s.sortBy = (s.sortBy + 1) % len(liveSorts)
+		s.sortBy, s.rev = (s.sortBy+1)%len(liveSorts), false
+	case "O":
+		s.rev = !s.rev
 	default:
 		mapKey("Live", k.String())
 	}
@@ -336,7 +347,7 @@ func (s *liveScreen) side(users []liveUser, w, h int) []string {
 	sorted := liveSorts[s.sortBy]
 	cols := shownCols(s.name(), w-2, sorted, s.allCols()...)
 	if len(users) > 0 {
-		out = append(out, colHeader(cols, sorted)) // its two-column margin is the rows' dot
+		out = append(out, colHeader(cols, sortedTitle(sorted, s.rev))) // its two-column margin is the rows' dot
 	}
 	room := max(0, h-len(out)-len(tail))
 	for i, u := range users {

@@ -343,7 +343,8 @@ func (a *App) sheetLines(inner int) ([]string, int) {
 	lines = append(lines, sSection.Render("On this screen"))
 	keys := a.cur().keys()
 	if _, ok := a.cur().(colScreen); ok {
-		keys = append(slices.Clone(keys), [2]string{"C", "show or hide columns"})
+		rev := map[bool]string{true: "S", false: "O"}[a.cur().name() == "Media"] // Media's o deletes, so it sorts with s
+		keys = append(slices.Clone(keys), [2]string{rev, "reverse the sort (or click its column again)"}, [2]string{"C", "show or hide columns"})
 	}
 	if mk, ok := a.cur().(interface{ moreKeys() [][2]string }); ok && !a.compact() { // a phone taps them
 		keys = append(slices.Clone(keys), mk.moreKeys()...)
