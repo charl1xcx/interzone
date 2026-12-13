@@ -25,14 +25,7 @@ func roomBubbles(rooms []deploy.Room, cursor, w, h int) []string {
 	}
 	slices.SortStableFunc(order, func(a, b int) int { return int(min(1, max(-1, rooms[b].Bytes()-rooms[a].Bytes()))) })
 	order = order[:min(len(order), 200)] // shortcut: the 200 biggest, enough for a screen
-	var sum float64
-	for _, i := range order {
-		sum += float64(rooms[i].Bytes())
-	}
-	k := 0.0
-	if sum > 0 {
-		k = math.Sqrt(0.45 * W * H / (math.Pi * sum))
-	}
+	radii := bubbleRadii(rooms, order, W, H)
 	type circle struct{ x, y, r float64 }
 	var placed []circle
 	fits := func(c circle) bool {
@@ -47,9 +40,9 @@ func roomBubbles(rooms []deploy.Room, cursor, w, h int) []string {
 		return true
 	}
 	now := time.Now()
-	for _, i := range order {
+	for k, i := range order {
 		r := rooms[i]
-		rad := min(math.Min(W, H)/2-1, max(1.2, k*math.Sqrt(float64(r.Bytes()))))
+		rad := radii[k]
 		var at *circle
 		for d := 0.0; d < math.Max(W, H) && at == nil; d += 1 {
 			n := max(1, int(2*math.Pi*d/1.5))
@@ -83,6 +76,37 @@ func roomBubbles(rooms []deploy.Room, cursor, w, h int) []string {
 	dot := func(c color.Color, s string) string {
 		return lipgloss.NewStyle().Foreground(c).Render("●") + sMuted.Render(" "+s)
 	}
-	legend := sMuted.Render("size: disk use   ") + dot(shade(1), "active today  ") + dot(shade(0.15), "a year ago or more") + sMuted.Render(fmt.Sprintf("   %d of %d shown · click one to pick it", len(placed), len(rooms)))
+	legend := sMuted.Render("size: disk use, log scale   ") + dot(shade(1), "active today  ") + dot(shade(0.15), "a year ago or more") + sMuted.Render(fmt.Sprintf("   %d of %d shown · click one to pick it", len(placed), len(rooms)))
 	return append(strings.Split(p.String(), "\n"), truncateANSI(legend, w))
+}
+
+// bubbleRadii is each ordered room's radius in dots, on a log scale of its
+// disk use, so a heavier room is always visibly bigger: 1.5 dots for an
+// empty room, up to as big as lets them all fit for the heaviest.
+func bubbleRadii(rooms []deploy.Room, order []int, W, H float64) []float64 {
+	const rmin = 1.5
+	lo, hi := math.Inf(1), math.Inf(-1)
+	for _, i := range order {
+		if b := float64(rooms[i].Bytes()); b > 0 {
+			lo, hi = math.Min(lo, math.Log(b)), math.Max(hi, math.Log(b))
+		}
+	}
+	radii := make([]float64, len(order))
+	for rmax := math.Min(W, H)/2 - 1; ; rmax *= 0.92 {
+		area := 0.0
+		for k, i := range order {
+			radii[k] = rmin
+			if b := float64(rooms[i].Bytes()); b > 0 {
+				t := 1.0 // one size of room: all as big as they can be
+				if hi > lo {
+					t = 0.2 + 0.8*(math.Log(b)-lo)/(hi-lo) // the lightest still bigger than an empty room
+				}
+				radii[k] = rmin + t*(max(rmin, rmax)-rmin)
+			}
+			area += math.Pi * (radii[k] + 1) * (radii[k] + 1)
+		}
+		if area < 0.4*W*H || rmax < rmin+3 { // packing circles fills well under half
+			return radii
+		}
+	}
 }

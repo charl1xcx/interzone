@@ -96,3 +96,15 @@ func TestGraphAndBubbles(t *testing.T) {
 		t.Fatalf("clicked room 1: cursor %d, still bubbles %v", rs.cursor, rs.bubbles)
 	}
 }
+
+// A heavier room's bubble is bigger, however small the rooms are next to
+// the heaviest.
+func TestBubbleSizes(t *testing.T) {
+	rooms := []deploy.Room{{DataBytes: 5 << 30}, {DataBytes: 40 << 20}, {DataBytes: 20 << 20}, {DataBytes: 2 << 20}, {DataBytes: 100 << 10}, {}}
+	r := bubbleRadii(rooms, []int{0, 1, 2, 3, 4, 5}, 220, 120)
+	for k := 1; k < len(r); k++ {
+		if r[k-1]-r[k] < 1 { // a dot apart at least, to be seen
+			t.Fatalf("radii %v", r)
+		}
+	}
+}
