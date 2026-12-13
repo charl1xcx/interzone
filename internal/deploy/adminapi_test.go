@@ -244,3 +244,21 @@ func TestFedCheck(t *testing.T) {
 		t.Errorf("steps: %s\n%s", got, out)
 	}
 }
+
+// A room's state gives its members per server, who has power, and each
+// member's latest change, the newest first.
+func TestRoomInside(t *testing.T) {
+	in, err := parseRoomInside([]byte(`{"result": {"state": [
+		{"type": "m.room.power_levels", "state_key": "", "content": {"users": {"@a:x.org": 100, "@b:y.org": 50, "@c:x.org": 0}}},
+		{"type": "m.room.member", "state_key": "@a:x.org", "origin_server_ts": 1000, "content": {"membership": "join"}},
+		{"type": "m.room.member", "state_key": "@b:y.org", "origin_server_ts": 3000, "content": {"membership": "join"}},
+		{"type": "m.room.member", "state_key": "@c:x.org", "origin_server_ts": 2000, "content": {"membership": "join"}},
+		{"type": "m.room.member", "state_key": "@d:y.org", "origin_server_ts": 4000, "content": {"membership": "leave"}}]}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprint(in.Servers) != "[{x.org 2} {y.org 1}]" || fmt.Sprint(in.Power) != "[{@a:x.org 100} {@b:y.org 50}]" ||
+		in.Changes[0].User != "@d:y.org" || in.Changes[0].Membership != "leave" || len(in.Changes) != 4 {
+		t.Errorf("%+v", in)
+	}
+}

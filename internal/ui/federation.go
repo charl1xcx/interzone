@@ -353,7 +353,7 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		s.info = "✓ " + m.info
 		return s.reload()
 	case spinner.TickMsg:
-		return spinning(s.busy, &s.spin, m)
+		return spinning(s.busy || s.diag.running, &s.spin, m)
 	}
 	k, ok := msg.(tea.KeyPressMsg)
 	if !ok {

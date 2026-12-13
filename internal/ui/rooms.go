@@ -64,6 +64,7 @@ type roomsScreen struct {
 	shape   int             // g/G: which of roomViews shows the rooms
 	picked  map[string]bool // space: rooms marked for b and x
 	db      *deploy.DBSize
+	inside  roomInside // i: the last room looked inside
 
 	search    textinput.Model // /: rooms whose name, alias or ID has this
 	searching bool
@@ -140,7 +141,7 @@ func (s *roomsScreen) keys() [][2]string {
 		keys = append(keys, [2]string{"b", "block the " + plural(n, "marked")}, [2]string{"x", "delete the " + plural(n, "marked")})
 	} else if r, ok := s.current(); ok {
 		keys = append(keys, [2]string{"b", map[bool]string{true: "unblock", false: "block"}[r.Blocked]},
-			[2]string{"h", "delete old history"}, [2]string{"x", "delete room"})
+			[2]string{"h", "delete old history"}, [2]string{"x", "delete room"}, [2]string{"i", "inside"})
 	}
 	if r, ok := s.current(); ok {
 		keys = append(keys, [2]string{"space", map[bool]string{true: "unmark", false: "mark"}[s.picked[r.ID]]})
@@ -309,6 +310,12 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 			s.sortRooms("")
 		}
 		return nil
+	case roomInsideMsg:
+		s.saveToken(m.token)
+		if m.id == s.inside.id {
+			s.inside.running, s.inside.in, s.inside.err = false, m.in, m.err
+		}
+		return nil
 	case roomOpMsg:
 		s.busy = false
 		s.saveToken(m.token)
@@ -319,7 +326,7 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		s.info = "✓ " + m.info
 		return s.reload()
 	case spinner.TickMsg:
-		return spinning(s.busy, &s.spin, m)
+		return spinning(s.busy || s.inside.running, &s.spin, m)
 	case formDoneMsg:
 		if s.form != nil && (s.confirm == "delete" || s.confirm == "abandoned" || s.confirm == "pickdelete") {
 			return s.deleteRoom()
@@ -481,6 +488,10 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 			sure := textField("sure", "Type delete to confirm", "", "", "")
 			sure.required = true
 			s.form, s.confirm = newForm(sure), "abandoned"
+		}
+	case "i":
+		if r, ok := s.current(); ok && !s.inside.running {
+			return s.readInside(r.ID)
 		}
 	case "h":
 		if ok {
@@ -911,6 +922,9 @@ func (s *roomsScreen) card(r deploy.Room, w int) string {
 		kv("Made by", sTitle.Render(truncate(r.Creator, inner-11)))
 	}
 	kv("ID", sFaint.Render(truncate(r.ID, inner-11)))
+	if s.inside.id == r.ID {
+		lines = append(lines, s.inside.view(inner, s.spin.View())...)
+	}
 	for i, p := range r.Problems(time.Now()) {
 		if i == 0 {
 			lines = append(lines, "")

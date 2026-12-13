@@ -416,8 +416,11 @@ The short list is in the [README](../README.md).
     it), `h` deletes its messages older than so many days from this
     server's database, keeping those sent from here, and `x` deletes the
     room: everyone here is made to leave, it's purged and blocked. That
-    can't be undone, so it asks for the word `delete` to be typed. It
-    signs in with the same admin account as Users.
+    can't be undone, so it asks for the word `delete` to be typed. `i`
+    looks **inside** a room, from its state: its members grouped by
+    server, who has more power than the rest, and the latest joins,
+    leaves, bans and invites. It signs in with the same admin account as
+    Users.
   - **Room health** (on Rooms): a `!` marks a room worth a look, and its
     card says why and what helps: none of your people are in it (`x`
     deletes it), quiet for over a year or a big history (`h` deletes old

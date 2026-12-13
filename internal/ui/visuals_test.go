@@ -655,3 +655,27 @@ func TestFedDiagnose(t *testing.T) {
 		t.Errorf("all fine but failing: %s", v)
 	}
 }
+
+// i on Rooms reads the room's state; its card shows the members' servers,
+// who has power and the latest joins and leaves.
+func TestRoomInsideCard(t *testing.T) {
+	a := demoApp(t, 160, 48)
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	r, _ := rs.current()
+	a.Update(runes("i")) // its command would SSH: not run
+	if !rs.inside.running {
+		t.Fatal("not reading")
+	}
+	at := time.Date(2026, 12, 13, 14, 2, 0, 0, time.Local)
+	a.Update(roomInsideMsg{id: r.ID, in: &deploy.RoomInside{
+		Servers: []deploy.ServerCount{{Name: "example.org", Members: 12}, {Name: "matrix.org", Members: 3}},
+		Power:   []deploy.PowerLevel{{User: "@sara:example.org", Level: 100}},
+		Changes: []deploy.MemberChange{{User: "@tom:matrix.org", Membership: "leave", At: at}}}})
+	f := ansi.Strip(a.frame())
+	for _, want := range []string{"Servers    example.org 12 · matrix.org 3", "Power      @sara:example.org 100", "Lately     12-13 14:02 @tom:matrix.org left"} {
+		if !strings.Contains(f, want) {
+			t.Errorf("no %q:\n%s", want, f)
+		}
+	}
+}
