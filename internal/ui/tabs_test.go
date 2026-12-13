@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"interzone/internal/config"
 	"strings"
 	"testing"
 
@@ -36,5 +37,19 @@ func TestTabs(t *testing.T) {
 	key(tea.KeyPressMsg{Code: 'w', Mod: tea.ModCtrl})
 	if a.cur().name() != "Manage" || len(a.tabs) != 0 {
 		t.Errorf("last ctrl+w: at %s, tabs %v", a.cur().name(), a.tabs)
+	}
+}
+
+// The tabs are one server's screens: switching servers starts with none.
+func TestTabsClearOnSwitch(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	a.jump(a.index("Users"))
+	a.jump(a.index("Rooms"))
+	c := config.Default()
+	c.Domain = "other.org"
+	a.switchServer(switchServerMsg{name: "other", cfg: c})
+	if len(a.tabs) != 0 || strings.Contains(ansi.Strip(a.frame()), "2 Rooms") {
+		t.Fatalf("tabs %v after switching", a.tabs)
 	}
 }

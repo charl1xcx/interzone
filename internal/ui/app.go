@@ -690,6 +690,7 @@ func (a *App) switchServer(m switchServerMsg) tea.Cmd {
 		return nil
 	}
 	*a.cfg = *m.cfg // every screen holds this pointer
+	a.tabs = nil    // they were the other server's screens
 	deploy.Backfill(a.cfg)
 	if err := a.cfg.Save(); err != nil {
 		a.status = sBad.Render("couldn't save config: " + err.Error())
