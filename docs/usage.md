@@ -80,6 +80,7 @@ and a dark variant that follows the terminal's background.
 | `ctrl+l` | next layout: auto, compact, wide |
 | `ctrl+y` | next theme |
 | `ctrl+k` | go to: type part of a screen's or Manage action's name, or of a person's or room's (as Users and Rooms last loaded them), `enter` goes there |
+| `alt+s` | switch server: each with a dot for whether it answers; `enter` or `1`…`9` switches, and each server comes back on the screen and tabs it was left on |
 | `ctrl+g` | switch between Simple and Advanced |
 | `alt+1`…`alt+9` / `ctrl+w` | go to a tab / close the tab you're on |
 | `ctrl+e` | open the running action's full log, from its drawer, or go back to the screen whose change (deactivating, deleting rooms, purging media …) is still running |

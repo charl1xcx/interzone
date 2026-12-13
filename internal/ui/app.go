@@ -67,13 +67,17 @@ type App struct {
 	gotoIn        textinput.Model
 	gotoSel       int
 	gotoFind      []gotoEntry // people and rooms, as Users and Rooms last loaded them
-	menuTop       int         // how far the compact menu is scrolled
-	sideFocus     bool        // the wide layout's keys are on the sidebar (menukeys.go)
-	menuSel       string      // the menu entry selected from the keyboard
-	menuKeys      bool        // the selection is shown: the menu was reached by key
-	menuCols      int         // tiles across in the compact menu, as last drawn
-	menuFollow    bool        // scroll the compact menu to the selection
-	menuFocusLine int         // the selection's line in the compact menu, or -1
+	gotoServers   bool        // ctrl+o: the box lists servers only (switcher.go)
+	serverHealth  map[string]*deploy.Health
+	lastScreen    map[string]string   // each server's screen when it was left
+	serverTabs    map[string][]string // and its tabs
+	menuTop       int                 // how far the compact menu is scrolled
+	sideFocus     bool                // the wide layout's keys are on the sidebar (menukeys.go)
+	menuSel       string              // the menu entry selected from the keyboard
+	menuKeys      bool                // the selection is shown: the menu was reached by key
+	menuCols      int                 // tiles across in the compact menu, as last drawn
+	menuFollow    bool                // scroll the compact menu to the selection
+	menuFocusLine int                 // the selection's line in the compact menu, or -1
 
 	health    *deploy.Health // the header's dot (health.go)
 	healthGen int
@@ -271,6 +275,12 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return a, a.go_(1)
 	case switchServerMsg:
 		return a, tea.Batch(a.switchServer(m), a.restartHealth())
+	case serverHealthMsg:
+		if a.serverHealth == nil {
+			a.serverHealth = map[string]*deploy.Health{}
+		}
+		a.serverHealth[m.name] = &m.h
+		return a, nil
 	case healthMsg, healthTickMsg:
 		return a, a.onHealth(m)
 	case gotoMsg:
@@ -316,6 +326,9 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.String() == "ctrl+k" {
 			a.openGoto()
 			return a, nil
+		}
+		if m.String() == "alt+s" {
+			return a, a.openSwitcher()
 		}
 		if cmd, ok := a.tabKey(m.String()); ok && !a.sheetOpen {
 			return a, cmd
@@ -501,7 +514,7 @@ func (a *App) frame() (out string) {
 	}
 	var content string
 	if a.gotoOpen {
-		title, content = sTitle.Render("Go to")+sMuted.Render("  enter goes · esc closes"), a.gotoView(inner, contentH)
+		title, content = sTitle.Render(a.gotoTitle())+sMuted.Render("  enter goes · esc closes"), a.gotoView(inner, contentH)
 	} else if a.sheetOpen {
 		title, content = sTitle.Render("Keys")+sMuted.Render("  any key closes this"), a.sheetView(inner, contentH)
 	} else {
@@ -694,12 +707,13 @@ func (a *App) switchServer(m switchServerMsg) tea.Cmd {
 		a.status = sBad.Render("couldn't save config: " + err.Error())
 		return nil
 	}
+	from := config.Active()
 	if err := config.SetActive(m.name); err != nil {
 		a.status = sBad.Render("couldn't switch: " + err.Error())
 		return nil
 	}
-	*a.cfg = *m.cfg // every screen holds this pointer
-	a.tabs = nil    // they were the other server's screens
+	*a.cfg = *m.cfg                                // every screen holds this pointer
+	back := a.noteServerPlace(from, m.name, a.cfg) // and the tabs become this server's
 	deploy.Backfill(a.cfg)
 	if err := a.cfg.Save(); err != nil {
 		a.status = sBad.Render("couldn't save config: " + err.Error())
@@ -712,6 +726,8 @@ func (a *App) switchServer(m switchServerMsg) tea.Cmd {
 	switch {
 	case m.fresh:
 		target = a.index("Server")
+	case back != "":
+		target = a.index(back)
 	case a.cfg.Installed() || a.cfg.APIOnly:
 		target = a.index("Manage")
 	}

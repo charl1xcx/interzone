@@ -122,7 +122,7 @@ func (a *App) compactView() string {
 	case a.menuOpen:
 		content = a.menuScrolled(a.menuTiles(inner)+"\n"+a.menuLink("app:layout", "◫", a.layoutName(), "")+"     "+a.menuLink("app:theme", "◐", themeName, ""), bodyH)
 	case a.gotoOpen:
-		content = sTitle.Render("Go to") + "\n\n" + a.gotoView(inner, bodyH-2)
+		content = sTitle.Render(a.gotoTitle()) + "\n\n" + a.gotoView(inner, bodyH-2)
 	case a.sheetOpen:
 		content = a.sheetView(inner, bodyH)
 	default:
@@ -197,7 +197,7 @@ func (a *App) compactHeader(w int) string {
 	case a.menuOpen:
 		where = sAccent.Render("Menu")
 	case a.gotoOpen:
-		where = sAccent.Render("Go to")
+		where = sAccent.Render(a.gotoTitle())
 	case a.sheetOpen:
 		where = sAccent.Render("Keys")
 	case a.step == 0, a.cur().name() == "Home":

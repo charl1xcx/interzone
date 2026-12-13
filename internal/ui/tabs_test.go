@@ -117,3 +117,42 @@ func TestChangeElsewhere(t *testing.T) {
 		t.Fatalf("no ending:\n%s", f)
 	}
 }
+
+// alt+s lists the servers with a number each; picking one switches, and
+// switching back returns to the screen and tabs left there.
+func TestServerSwitcher(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	t.Setenv("INTERZONE_HEALTH", "off")
+	installed := func(c *config.Config) {
+		c.PlaybookDir = t.TempDir()
+		vars := filepath.Join(c.PlaybookDir, "inventory", "host_vars", c.HostName(), "vars.yml")
+		_ = os.MkdirAll(filepath.Dir(vars), 0o700)
+		_ = os.WriteFile(vars, nil, 0o600)
+	}
+	installed(a.cfg)
+	_ = a.cfg.Save()
+	other := config.Default()
+	other.Domain = "other.org"
+	installed(other)
+	_ = config.SetActive("other")
+	_ = other.Save()
+	_ = config.SetActive(config.DefaultProfile)
+
+	a.jump(a.index("Users"))
+	a.jump(a.index("Rooms"))
+	a.Update(tea.KeyPressMsg{Code: 's', Mod: tea.ModAlt})
+	f := ansi.Strip(a.frame())
+	if !strings.Contains(f, "Switch server") || !strings.Contains(f, "2 ○ other  other.org") {
+		t.Fatalf("switcher:\n%s", f)
+	}
+	a.Update(runes("2"))
+	if config.Active() != "other" || a.cur().name() != "Manage" || len(a.tabs) != 0 {
+		t.Fatalf("on %s at %s, tabs %v", config.Active(), a.cur().name(), a.tabs)
+	}
+	a.Update(tea.KeyPressMsg{Code: 's', Mod: tea.ModAlt})
+	a.Update(runes("1"))
+	if config.Active() != config.DefaultProfile || a.cur().name() != "Rooms" || strings.Join(a.tabs, ",") != "Users,Rooms" {
+		t.Fatalf("back on %s at %s, tabs %v", config.Active(), a.cur().name(), a.tabs)
+	}
+}

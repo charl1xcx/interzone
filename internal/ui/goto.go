@@ -22,6 +22,7 @@ type gotoEntry struct {
 	label string
 	id    string // a menu id
 	act   string // or a Manage action
+	dot   string // drawn before the label: a server's number and health
 	user  string // or a person, shown in Users
 	room  string // or a room, shown in Rooms
 }
@@ -32,11 +33,21 @@ func (a *App) openGoto() {
 	in.Placeholder = "a screen, an action, a person or a room, e.g. backup"
 	inputStyles(&in, lipgloss.NewStyle(), lipgloss.NewStyle().Foreground(cText), lipgloss.NewStyle().Foreground(cFaint))
 	in.Focus()
-	a.gotoIn, a.gotoSel, a.gotoOpen, a.gotoFind = in, 0, true, a.findables()
+	a.gotoIn, a.gotoSel, a.gotoOpen, a.gotoFind, a.gotoServers = in, 0, true, a.findables(), false
 	a.menuOpen, a.sheetOpen, a.sideFocus = false, false, false
 }
 
+func (a *App) gotoTitle() string {
+	if a.gotoServers {
+		return "Switch server"
+	}
+	return "Go to"
+}
+
 func (a *App) gotoEntries() []gotoEntry {
+	if a.gotoServers {
+		return a.serverEntries()
+	}
 	var es []gotoEntry
 	for i, s := range a.wizard() {
 		if s.name() != "Deploy" {
@@ -127,8 +138,15 @@ next:
 
 func (a *App) gotoKey(m tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	ms := a.gotoMatches()
+	if n := m.String(); a.gotoServers && len(n) == 1 && n >= "1" && n <= "9" && a.gotoIn.Value() == "" {
+		if i := int(n[0] - '1'); i < len(ms) {
+			a.gotoSel = i
+			return a.gotoKey(tea.KeyPressMsg{Code: tea.KeyEnter})
+		}
+		return a, nil
+	}
 	switch m.String() {
-	case "esc", "ctrl+k", "ctrl+c":
+	case "esc", "ctrl+k", "alt+s", "ctrl+c":
 		a.gotoOpen = false
 		return a, nil
 	case "up", "ctrl+p", "shift+tab":
@@ -159,6 +177,8 @@ func (a *App) gotoKey(m tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 				rs.sortRooms("")
 			}
 			return a, cmd
+		case e.id == "side:server:"+config.Active():
+			return a, nil // already on it
 		case e.act == "":
 			return a, a.sideClick(e.id)
 		}
@@ -196,9 +216,14 @@ func (a *App) gotoView(w, h int) string {
 	room := max(1, h-len(lines))
 	top := max(0, min(a.gotoSel-room+1, len(ms)-room))
 	for i := top; i < min(len(ms), top+room); i++ {
-		row := "  " + sTitle.Render(truncate(ms[i].label, w-2))
+		dot, lw := "", w-2
+		if ms[i].dot != "" {
+			dot = ms[i].dot + " "
+			lw -= lipgloss.Width(dot)
+		}
+		row := "  " + dot + sTitle.Render(truncate(ms[i].label, lw))
 		if i == a.gotoSel {
-			row = sAccent.Render("▌ ") + sFocus.Render(truncate(ms[i].label, w-2))
+			row = sAccent.Render("▌ ") + dot + sFocus.Render(truncate(ms[i].label, lw))
 		}
 		lines = append(lines, markRow("goto:"+strconv.Itoa(i), row, w))
 	}
