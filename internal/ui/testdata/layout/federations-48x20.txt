@@ -1,12 +1,12 @@
  ◢◤ ◆ Manage › Federations                      
  Servers example.org federates with             
- ⠁⠁⣳⢉⠁⠁⠁⠁⠁⠁▴NL⠁⠁⠹⣿⢷Tabriz⠁⣅⠁⠁⠁⠉⠡⢁⣁⠱⡝⠁⣉⠁⠁⡁⠁⠁⠁⠁⠁⡁ 
-   ⠈⠧⢄⡠⢄⣀⠠⢴⡤[▴]⢗⣚FI▴●]⣬TehranMashhad⠚⢸⠴⠶⠦⡄      
- ⠠◂US⠤⠤⠤⠤⠤⢬⡤DE⠬⠤⠤⢤⣿⣿⣿⣿◆you⢾⢦⣦⣼⣽⣧⣤⣤⠦⠤⢤⡼⠤⢤⠥⠭⠦⠤⠤⠤⠥ 
-    ⠐     ⢸⠔⣊⠅⡀ ⠈ ⠛⢵⠞⢧⣖⣸⢶⣇⡌⡻⠇⠫    ⠍⣉⡏⠉⠉⠙⡶⠒⠒JP▸⠄ 
-    ⠠    ⢀ ⠥⠂ ⠈⠑⢆⢐⠐⢼⡵⢿⣟⡍⢶⡌⠳⣌⣑⢮Zahedan  ⢴⠁    ⢀  
-     ⠠   ⠰⡌⠈    ⠄⠉⠉⠙⢆⠘⠯⣄⡆⡿⣶ ⡿▾AU    ⡠⠄⠎         
-      ⢀   ⠈⢄Persian Gulf⠙⢫⡿⠽⣧⣄⣞⢉⣁⡠⡀ ⠱⡄⠈      ⠁  
+   ⣳⠉      ▴NL  ⠸⣷⢷Tabriz ⣀   ⠈⠠⢀⣀⠰⡜⠁⣉          
+   ⠈⠧⢄⡠⢄⣀⠠⢤⡤[▴]⢗⣚FI▴●]⣤TehranMashhad⠚⢸⠴⠶⠦⡄      
+  ◂US⠤⠤⠤⠤⠤⢬⡤DE⠬⠤⠤⢤⣿⣿⣿⣿◆you⢾⢦⣄⣼⣙⣃⣀⣀  ⢀⡜ ⢠⠤⠩⠂     
+          ⠸⠔⣊⠅⡀   ⠛⢵⠞⢧⣖⣸⢶⣇⡌⡻⠇⠫    ⠉⣉⡏⠉⠉⠙⡶⠒⠒JP▸  
+         ⢀ ⠥⠂ ⠈⠑⢆  ⢼⡵⢿⣟⡍⢶⡌⠱⢌⣑⢮Zahedan  ⠴⠁       
+         ⠰⡌      ⠉⠉⠑⢆⠈⠧⣄⡄⡿⣶ ⡟▾AU    ⡠⠄⠎         
+          ⠈⢄Persian Gulf⠙⢫⡿⠽⣧⣄⣞⢉⣀⡠⡀ ⠱⡄          
  ◆ this server  ● servers it federates with  ⠒… 
  IP locations by DB-IP.com · borders by Natura… 
                                                 

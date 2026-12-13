@@ -16,13 +16,14 @@ import (
 // Four, each switched on and off with its number on every map (Host,
 // Federations, the user map), remembered in map-fx:
 //
-//	1 sweep   a beam turning steadily around this server, its afterglow
-//	          fading; what it passes over lights up and fades
-//	2 sonar   rings gliding out from this server
+//	1 sweep   a thin beam turning steadily around this server, a short
+//	          afterglow; what it passes over lights up and fades
+//	2 sonar   a ring gliding out from this server
 //	3 blips   brackets closing onto new and busy contacts, and a ping
 //	          ripple where they appear
-//	4 grid    range rings and bearings around this server, and a
-//	          scanline drifting down the map
+//	4 grid    faint range rings around this server
+//
+// Only blips is on until they're switched: the others draw over the map.
 //
 // Every one moves on a critically damped Harmonica spring (anim.go), in
 // real seconds: it starts from rest and comes to rest without
@@ -47,10 +48,10 @@ var fxState struct {
 
 func fxFile() string { return filepath.Join(config.Dir(), "map-fx") }
 
-// mapEffects is which effects are on: all, until some are switched off.
+// mapEffects is which effects are on: blips, until they're switched.
 func mapEffects() mapFX {
 	if !fxState.loaded {
-		fxState.loaded, fxState.on = true, fxAll
+		fxState.loaded, fxState.on = true, fxBlips
 		if b, err := os.ReadFile(fxFile()); err == nil {
 			if n, err := strconv.Atoi(strings.TrimSpace(string(b))); err == nil {
 				fxState.on = mapFX(n) & fxAll
@@ -139,7 +140,6 @@ func fxKeys(screen string) [][2]string {
 
 const (
 	sweepSecs = 10.0 // one turn of the beam
-	scanSecs  = 10.0 // the scanline down the map
 	sonarSecs = 6.0  // a ping every 6 seconds
 	glowStep  = 0.02
 	fine      = 100 // the steps a turn or pass the beam's and scanline's targets move in, 6 spring frames each
@@ -162,29 +162,14 @@ func beamAngle(phase float64) float64 {
 	return followSpring.steps(phase, sweepSecs/fine) * 2 * math.Pi / fine
 }
 
-// radarGrid draws range rings and bearings around x, y, and the scanline.
-func (c *mapCanvas) radarGrid(x, y, phase float64) {
-	ring := c.style(mix(cPurple, cFaint, 0.75), false)
-	step := math.Max(12, float64(min(2*c.w, 4*c.h))/5)
+// radarGrid draws faint range rings around x, y, under the land.
+func (c *mapCanvas) radarGrid(x, y, _ float64) {
+	ring := c.style(mix(cPurple, cFaint, 0.85), false)
+	step := math.Max(16, float64(min(2*c.w, 4*c.h))/3)
 	reach := math.Hypot(float64(2*c.w), float64(4*c.h))
 	for r := step; r < reach; r += step {
-		for a := 0.0; a < 2*math.Pi; a += 5 / r {
+		for a := 0.0; a < 2*math.Pi; a += 6 / r {
 			c.dotf(x+math.Cos(a)*r, y+math.Sin(a)*r, layerGrid, ring)
-		}
-	}
-	for i := range 8 {
-		a := float64(i) * math.Pi / 4
-		for r := step / 2; r < reach; r += 4 {
-			c.dotf(x+math.Cos(a)*r, y+math.Sin(a)*r, layerGrid, ring)
-		}
-	}
-	// The scanline, a bright row and a fainter one above it.
-	rows := float64(4 * c.h)
-	sy := math.Mod(followSpring.steps(phase, scanSecs/fine)*rows/fine, rows)
-	for i, col := range []ac{mix(cMint, cFaint, 0.55), mix(cMint, cFaint, 0.8)} {
-		st := c.style(col, false)
-		for sx := 0; sx < 2*c.w; sx += 2 {
-			c.dot(sx, int(sy)-i*2, layerSonar, st)
 		}
 	}
 }
@@ -193,11 +178,11 @@ func (c *mapCanvas) radarGrid(x, y, phase float64) {
 // the last second, and lights the nodes it has crossed.
 func (c *mapCanvas) radarSweep(x, y, phase float64, nodes []*mapNode) {
 	reach := math.Hypot(float64(2*c.w), float64(4*c.h))
-	const trail, every = 20, 0.05
+	const trail, every = 4, 0.05
 	for k := trail - 1; k >= 0; k-- { // the faint end first, so the beam is on top
 		a := beamAngle(phase - float64(k)*every)
-		st := c.style(mix(cMint, cFaint, float64(k)/trail), k == 0)
-		gap := 1.0 + float64(k)*0.3 // the afterglow thins out
+		st := c.style(mix(cMint, cFaint, 0.3+0.6*float64(k)/trail), false)
+		gap := 2.0 + float64(k) // the afterglow thins out
 		for r := 2.0; r < reach; r += gap {
 			c.dotf(x+math.Cos(a)*r, y+math.Sin(a)*r, layerSonar, st)
 		}
@@ -223,13 +208,13 @@ func (c *mapCanvas) radarSweep(x, y, phase float64, nodes []*mapNode) {
 // reach, and flashes the nodes the ring has reached.
 func (c *mapCanvas) sonar(x, y, phase, reach float64, nodes []*mapNode) {
 	age := phase - math.Floor(phase/sonarSecs)*sonarSecs
-	for i, lag := range []float64{0, 0.15, 0.4} { // the ping, and fainter echoes behind it
+	for i, lag := range []float64{0} { // the ping alone; echoes cluttered the map
 		r := reach * sonarSpring.at(age-lag)
 		if r <= 1 {
 			continue
 		}
 		col := c.style(mix(cPurple, cFaint, min(1, age/sonarSecs*0.9+float64(i)*0.15)), i == 0 && age < 1.2)
-		for a := 0.0; a < 2*math.Pi; a += 0.8 / r {
+		for a := 0.0; a < 2*math.Pi; a += 2 / r {
 			c.dotf(x+math.Cos(a)*r, y+math.Sin(a)*r, layerSonar, col)
 		}
 	}

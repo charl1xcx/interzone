@@ -114,11 +114,11 @@ The short list is in the [README](../README.md).
   regional providers to their province, and `l` sets the node's town by
   hand (enter with nothing typed goes back to the address's).
   The big maps here, on Federations and on Live have four radar effects,
-  each switched with its number and remembered: `1` a beam turning
-  steadily, once every 10 seconds, lighting what it passes, `2` sonar
-  rings gliding out every 6 seconds, `3` brackets closing onto new and
-  busy contacts with a ripple where they appear, `4` range rings, bearings
-  and a drifting scanline. Everything that moves in interzone, these
+  each switched with its number and remembered: `1` a thin beam turning
+  steadily, once every 10 seconds, lighting what it passes, `2` a sonar
+  ring gliding out every 6 seconds, `3` brackets closing onto new and
+  busy contacts with a ripple where they appear, `4` faint range rings.
+  Only `3` is on until they're switched, to keep the map calm. Everything that moves in interzone, these
   included, moves on Harmonica springs: it starts and comes to rest
   smoothly, without wobbling. `w` switches each of them, and
   remembers it, between Iran's map and the whole world's (from 75°N to
