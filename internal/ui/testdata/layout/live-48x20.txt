@@ -16,5 +16,5 @@
   n  hide names   e  access log                 
   1  sweep   2  sonar   3  blips   4  grid   w… 
                                                 
-   … 6 more                                     
+   name                   req/min  where        
        ‹ back               ≡ menu          ⋯  

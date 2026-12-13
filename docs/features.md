@@ -428,7 +428,7 @@ The short list is in the [README](../README.md).
     asks the 400 working servers sharing the most users for, following
     `.well-known` delegation. `/` searches the names, `s`, `c` and `v`
     filter by status, country and software, `o` sorts by users, rooms,
-    name, software or country, and `t` has Synapse try a failing server again at once.
+    name, software, country or requests a minute to this server, and `t` has Synapse try a failing server again at once.
     `g` swaps the map for a **graph**: this server in the middle, the
     others nearer and joined by a denser line the more rooms they share,
     amber while Synapse backs off and red when sending fails; a click on

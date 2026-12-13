@@ -15,6 +15,6 @@
   v  software any   o  by users   g  map        
   1  sweep   2  sonar   3  blips   4  grid   w… 
                                                 
- name                           users   rooms   
+ name                  users   rooms  req/min   
  ────────────────────────────────────────────── 
        ‹ back               ≡ menu          ⋯  

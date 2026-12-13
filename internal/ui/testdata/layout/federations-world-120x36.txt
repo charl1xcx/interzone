@@ -23,9 +23,9 @@
 │   ⚑ Alerts             ││    v  software any   o  by users   g  map                                                  │
 │  ▾ Server              ││    1  sweep   2  sonar   3  blips   4  grid   w  Iran map                                  │
 │   ↻ What's new         ││                                                                                            │
-│   ▧ Media              ││   name                              users   rooms  software            where  15 min       │
+│   ▧ Media              ││   name                     users   rooms  req/min  software            where  15 min       │
 │   ✎ Fine-tune          ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ⚒ Maintenance        ││   ● matrix.example.de                 340      12  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁     │
+│   ⚒ Maintenance        ││   ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁     │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
 │   ▼ more               ││   │ ●  matrix.example.de                                                               │   │

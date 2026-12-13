@@ -18,9 +18,9 @@
 │   ☷ Audit log         ││    v  software any   o  by users   g  map                                                  │
 │  ▾ Safety              ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
 │   ◷ Backups            ││                                                                                            │
-│   ↺ Restore            ││   name                              users   rooms  software            where  15 min       │
+│   ↺ Restore            ││   name                     users   rooms  req/min  software            where  15 min       │
 │   ↶ Roll back          ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ⚑ Alerts             ││   ● matrix.example.de                 340      12  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁     │
+│   ⚑ Alerts             ││   ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁     │
 │  ▾ Server              ││                                                                                            │
 │   ↻ What's new         ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
 │   ▧ Media              ││   │ ●  matrix.example.de                                                               │   │

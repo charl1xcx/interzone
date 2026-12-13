@@ -18,15 +18,15 @@
   v  software any   o  by users   g  map      
   1  sweep   2  sonar   3  blips   4  grid  … 
                                               
- name                         users   rooms   
+ name                users   rooms  req/min   
  ──────────────────────────────────────────── 
- ● matrix.example.de            340      12   
- ● chat.example.nl               61       4   
- ● talk.example.ir               25       6   
- ● tuwunel.example.com           18       3   
- ● home.example.fi                3       2   
- ● gone.example.jp                1       1   
- ● old.example.au                 0       0   
+ ● matrix.example…     340      12       40   
+ ● chat.example.nl      61       4        –   
+ ● talk.example.ir      25       6        5   
+ ● tuwunel.exampl…      18       3        –   
+ ● home.example.fi       3       2        –   
+ ● gone.example.jp       1       1        –   
+ ● old.example.au        0       0        –   
                                               
  ╭──────────────────────────────────────────╮ 
  │ ●  matrix.example.de                     │ 

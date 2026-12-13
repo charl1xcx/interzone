@@ -23,13 +23,13 @@
 │   ⚑ Alerts             ││    n  hide names   e  access log                                                           │
 │  ▾ Server              ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
 │   ↻ What's new         ││                                                                                            │
-│   ▧ Media              ││   ● @sara                                                      ▁▁▁▁▁▁▁▁  120/min  Tehran   │
-│   ✎ Fine-tune          ││   ● @reza                                                       ▁▁▁▁▁▁▁▁  30/min  Tehran   │
-│   ⚒ Maintenance        ││   ● @tom                                                             ▁▁▁▁▁▁▁▁  4/min  DE   │
-│   ⇢ Move server        ││   ○ @ana                                                              ▁▁▁▁▁▁▁▁  idle  US   │
-│   ▤ Servers            ││   ○ @nika                                                         ▁▁▁▁▁▁▁▁  idle  Tehran   │
-│   ▼ more               ││   ○ @telegram_42                                           ▁▁▁▁▁▁▁▁  idle  local network   │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
+│   ▧ Media              ││     name                                                 req/min  where         15 min     │
+│   ✎ Fine-tune          ││   ● @sara                                                    120  Tehran        ▁▁▁▁▁▁▁▁   │
+│   ⚒ Maintenance        ││   ● @reza                                                     30  Tehran        ▁▁▁▁▁▁▁▁   │
+│   ⇢ Move server        ││   ● @tom                                                       4  DE            ▁▁▁▁▁▁▁▁   │
+│   ▤ Servers            ││   ○ @ana                                                    idle  US            ▁▁▁▁▁▁▁▁   │
+│   ▼ more               ││   ○ @nika                                                   idle  Tehran        ▁▁▁▁▁▁▁▁   │
+│ ◫ auto (wide)  ctrl+l  ││   ○ @telegram_42                                            idle  local netwo…  ▁▁▁▁▁▁▁▁   │
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯

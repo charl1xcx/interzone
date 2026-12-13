@@ -31,7 +31,7 @@ import (
 
 var (
 	fedStatuses = []string{"", "working", "backing off", "failing"}
-	fedSorts    = []string{"users", "rooms", "name", "software", "where"}
+	fedSorts    = []string{"users", "rooms", "name", "software", "where", "req/min"} // new ones last: the saved sort is an index
 )
 
 type fedMsg struct {
@@ -211,8 +211,13 @@ func (s *fedScreen) rows() []deploy.FedServer {
 		}
 		out = append(out, r)
 	}
+	rpm := s.live.rpm(s.fedKey)
 	slices.SortStableFunc(out, func(a, b deploy.FedServer) int {
 		switch fedSorts[s.sortBy] {
+		case "req/min":
+			if c := cmp.Compare(rpm[b.Name], rpm[a.Name]); c != 0 {
+				return c
+			}
 		case "rooms":
 			if c := cmp.Compare(b.Rooms, a.Rooms); c != 0 {
 				return c
@@ -542,7 +547,7 @@ func fedDot(r deploy.FedServer) string {
 
 func (s *fedScreen) cols(w int) []col {
 	return fitCols(w, fedSorts[s.sortBy], col{title: "name"}, col{title: "users", w: 6, right: true}, col{title: "rooms", w: 6, right: true},
-		col{title: "software", w: 18}, col{title: "where", w: 5}, col{title: "15 min", w: 8})
+		col{title: "req/min", w: 7, right: true}, col{title: "software", w: 18}, col{title: "where", w: 5}, col{title: "15 min", w: 8})
 }
 
 func (s *fedScreen) rowCells(r deploy.FedServer, cols []col, on bool) []string {
@@ -554,8 +559,12 @@ func (s *fedScreen) rowCells(r deploy.FedServer, cols []col, on bool) []string {
 	if r.Software != "" {
 		soft = sMuted.Render(r.Software + " " + r.Version)
 	}
+	rate := sFaint.Render("–")
+	if n := s.live.rpm(s.fedKey)[r.Name]; n > 0 {
+		rate = sGood.Render(fmt.Sprintf("%.0f", math.Ceil(n)))
+	}
 	return []string{fedDot(r) + " " + name.Render(truncate(r.Name, max(1, cols[0].w-2))),
-		sMuted.Render(fmt.Sprint(r.Users)), sMuted.Render(fmt.Sprint(r.Rooms)), soft, sMuted.Render(fedCountry(r)), trend(s.live.series(r.Name, 15, time.Now()), 8)}
+		sMuted.Render(fmt.Sprint(r.Users)), sMuted.Render(fmt.Sprint(r.Rooms)), rate, soft, sMuted.Render(fedCountry(r)), trend(s.live.series(r.Name, 15, time.Now()), 8)}
 }
 
 func (s *fedScreen) card(r deploy.FedServer, w int) string {

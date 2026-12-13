@@ -10,7 +10,6 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
@@ -288,6 +287,11 @@ func (s *liveScreen) side(users []liveUser, w, h int) []string {
 	if len(tail) > 0 {
 		tail = append([]string{""}, tail...)
 	}
+	// The sparkline goes first when it's too narrow for all of them.
+	cols := fitCols(w, "", col{title: "name"}, col{title: "req/min", w: 7, right: true}, col{title: "where", w: 12}, col{title: "15 min", w: 8})
+	if len(users) > 0 {
+		out = append(out, sFaint.Render(cells(cols, "  name", "req/min", "where", "15 min")))
+	}
 	room := max(0, h-len(out)-len(tail))
 	for i, u := range users {
 		if i == room {
@@ -304,14 +308,9 @@ func (s *liveScreen) side(users []liveUser, w, h int) []string {
 		where, _ := peerWhere(u.ip)
 		dot, rate := sFaint.Render("○"), sFaint.Render("idle")
 		if u.rpm > 0 {
-			dot, rate = sGood.Render("●"), sTitle.Render(fmt.Sprintf("%.0f/min", math.Ceil(u.rpm)))
+			dot, rate = sGood.Render("●"), sTitle.Render(fmt.Sprintf("%.0f", math.Ceil(u.rpm)))
 		}
-		left := dot + " " + truncate(name, max(8, w/2-2))
-		right := rate + "  " + sMuted.Render(truncate(where, 14))
-		if w >= 44 {
-			right = trend(s.live.series(u.id, 15, time.Now()), 8) + "  " + right
-		}
-		out = append(out, left+strings.Repeat(" ", max(1, w-lipgloss.Width(left)-lipgloss.Width(right)))+right)
+		out = append(out, cells(cols, dot+" "+name, rate, sMuted.Render(where), trend(s.live.series(u.id, 15, time.Now()), 8)))
 	}
 	return append(out, tail...)
 }

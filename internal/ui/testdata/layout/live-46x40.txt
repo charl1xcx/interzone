@@ -26,13 +26,13 @@
   n  hide names   e  access log               
   1  sweep   2  sonar   3  blips   4  grid  … 
                                               
- ● @sara            ▁▁▁▁▁▁▁▁  120/min  Tehran 
- ● @reza             ▁▁▁▁▁▁▁▁  30/min  Tehran 
- ● @tom                   ▁▁▁▁▁▁▁▁  4/min  DE 
- ○ @ana                    ▁▁▁▁▁▁▁▁  idle  US 
- ○ @nika               ▁▁▁▁▁▁▁▁  idle  Tehran 
- ○ @telegram_42 ▁▁▁▁▁▁▁▁  idle  local network 
-                                              
+   name                 req/min  where        
+ ● @sara                    120  Tehran       
+ ● @reza                     30  Tehran       
+ ● @tom                       4  DE           
+ ○ @ana                    idle  US           
+ ○ @nika                   idle  Tehran       
+ ○ @telegram_42            idle  local netwo… 
                                               
                                               
                                               
