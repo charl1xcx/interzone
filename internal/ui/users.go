@@ -100,6 +100,7 @@ type usersScreen struct {
 	filter    int
 	sortBy    int
 	open      map[string]bool // bridges whose accounts are shown
+	picked    map[string]bool // space: people marked for X
 	narrow    bool
 
 	busy     bool // a change is running, or the first list is loading
@@ -128,7 +129,7 @@ func (s *usersScreen) typing() bool {
 	return s.searching || s.form != nil && s.mode != usersList && s.mode != usersConfirm && s.form.typing() // every form, the token one too
 }
 func (s *usersScreen) handlesEsc() bool {
-	return s.mode != usersList || s.searching || s.search.Value() != ""
+	return s.mode != usersList || s.searching || s.search.Value() != "" || len(s.picked) > 0
 }
 func (s *usersScreen) leave(*config.Config) {}
 func (s *usersScreen) setCompact(on bool)   { s.narrow = on }
@@ -157,6 +158,9 @@ func (s *usersScreen) keys() [][2]string {
 	}
 	keys = append(keys, [2]string{"/", "search"}, [2]string{"f", "filter"}, [2]string{"o", "sort"}, [2]string{"n", "new"})
 	if r, ok := s.current(); ok && r.u != nil && r.u.Person() {
+		keys = append(keys, [2]string{"space", map[bool]string{true: "unmark", false: "mark"}[s.picked[r.u.ID]]})
+	}
+	if r, ok := s.current(); ok && r.u != nil && r.u.Person() {
 		keys = append(keys, [2]string{"p", "password"}, [2]string{"a", "admin"},
 			[2]string{"d", map[bool]string{true: "reactivate", false: "deactivate"}[r.u.Deactivated]}, [2]string{"s", "sign out"})
 		if deploy.HasAdminAPI(s.cfg) {
@@ -166,11 +170,15 @@ func (s *usersScreen) keys() [][2]string {
 	if s.cfg.Homeserver == "synapse" {
 		keys = append(keys, [2]string{"m", "server notice"})
 	}
-	if len(s.stale()) > 0 {
+	if n := len(s.pickedIDs()); n > 0 {
+		keys = append(keys, [2]string{"X", "deactivate the " + plural(n, "marked")})
+	} else if len(s.stale()) > 0 {
 		keys = append(keys, [2]string{"X", "deactivate them all"})
 	}
 	if s.search.Value() != "" {
 		keys = append(keys, [2]string{"esc", "clear search"})
+	} else if len(s.picked) > 0 {
+		keys = append(keys, [2]string{"esc", "unmark all"})
 	}
 	if deploy.HasAdminAPI(s.cfg) || deploy.RoomAdmin(s.cfg) {
 		keys = append(keys, [2]string{"k", "admin API"})
@@ -250,7 +258,7 @@ func (s *usersScreen) enter(c *config.Config) tea.Cmd {
 	s.mode, s.info, s.password, s.err = usersList, "", "", nil
 	if srv := config.Active(); srv != s.server {
 		s.server, s.list, s.cursor, s.busy, s.syncing = srv, nil, 0, false, false
-		s.open = map[string]bool{}
+		s.open, s.picked = map[string]bool{}, nil
 		if list, _, ok := loadCache[deploy.UserList]("userlist"); ok {
 			s.list = &list // shown while the fresh list loads
 		}
@@ -483,6 +491,9 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 			return nil
 		}
 		s.info, s.password = "✓ "+m.info, m.password
+		if m.op != nil && m.op.bulk != nil {
+			s.picked = nil
+		}
 		s.patch(m.op)
 		return s.reload()
 	case sessionsMsg:
@@ -517,7 +528,7 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 				s.err = fmt.Errorf("type the word deactivate, or press esc")
 				return nil
 			}
-			ids := s.stale()
+			ids := s.bulkIDs()
 			s.mode = usersList
 			return s.run(&userOp{desc: plural(len(ids), "account") + " deactivated", bulk: ids})
 		}
@@ -577,6 +588,10 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 	}
 	switch k.String() {
 	case "esc":
+		if s.search.Value() == "" {
+			s.picked = nil
+			return nil
+		}
 		s.search.SetValue("")
 		s.cursor = 0
 		return nil
@@ -607,6 +622,15 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 		if r.u == nil && r.bridge != "" {
 			s.open[r.bridge] = !s.open[r.bridge]
 		}
+		if k.String() == "space" && r.u != nil && r.u.Person() {
+			if s.picked == nil {
+				s.picked = map[string]bool{}
+			}
+			if s.picked[r.u.ID] = !s.picked[r.u.ID]; !s.picked[r.u.ID] {
+				delete(s.picked, r.u.ID)
+			}
+			s.cursor = min(s.cursor+1, len(rows)-1) // on to the next, as file managers do
+		}
 		return nil
 	}
 	if s.busy {
@@ -633,7 +657,7 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 			return s.loadSessions(u.ID)
 		}
 	case "X":
-		if n := len(s.stale()); n > 0 {
+		if n := len(s.bulkIDs()); n > 0 {
 			sure := textField("sure", "Type deactivate to confirm", "", "", "")
 			sure.required = true
 			s.err, s.form, s.mode = nil, newForm(sure), usersBulk
@@ -715,13 +739,17 @@ func (s *usersScreen) view(w, h int) string {
 		}
 		return head + "\n\n" + s.form.View(w, h-4)
 	case usersBulk:
-		ids := s.stale()
+		ids := s.bulkIDs()
 		names := strings.Join(ids[:min(5, len(ids))], ", ")
 		if len(ids) > 5 {
 			names += fmt.Sprintf(" and %d more", len(ids)-5)
 		}
-		head := confirmView(w, sWarn.Render(fmt.Sprintf("Deactivate the %s %s?", plural(len(ids), "person"), "not seen for "+map[bool]string{true: "a year", false: "6 months"}[userFilters[s.filter] == "gone a year"])),
+		head := confirmView(w, sWarn.Render(fmt.Sprintf("Deactivate the %s %s?", fmt.Sprintf("%d %s", len(ids), noun(len(ids), "person", "people")), "not seen for "+map[bool]string{true: "a year", false: "6 months"}[userFilters[s.filter] == "gone a year"])),
 			sSub.Render(names), sSub.Render("Admins are left out. They're signed out and can't sign in until reactivated, one by one."))
+		if len(s.pickedIDs()) > 0 {
+			head = confirmView(w, sWarn.Render(fmt.Sprintf("Deactivate the %s you marked?", fmt.Sprintf("%d %s", len(ids), noun(len(ids), "person", "people")))),
+				sSub.Render(names), sSub.Render("They're signed out and can't sign in until reactivated, one by one."))
+		}
 		if s.err != nil {
 			head += "\n" + sBad.Render("✗ "+s.err.Error())
 		}
@@ -883,7 +911,11 @@ func (s *usersScreen) toolbar(w int) string {
 	}
 	filter := mark("key:f", keyChip("f")+sMuted.Render(" ")+sAccent.Render(userFilters[s.filter]))
 	order := mark("key:o", keyChip("o")+sMuted.Render(" by ")+sAccent.Render(userSorts[s.sortBy]))
-	return truncateANSI(search+"   "+filter+"   "+order, w)
+	line := search + "   " + filter + "   " + order
+	if n := len(s.pickedIDs()); n > 0 {
+		line += "   " + mark("key:X", sAccent.Render(fmt.Sprintf("✓ %d marked", n))+sMuted.Render(" · ")+keyChip("X")+sMuted.Render(" deactivate"))
+	}
+	return truncateANSI(line, w)
 }
 
 // listView draws rows w wide in h lines. inline puts the card of the row
@@ -969,7 +1001,11 @@ func (s *usersScreen) rowCells(r userRow, cols []col, on bool) []string {
 	if u.MediaCount > 0 {
 		media = sMuted.Render(humanBytes(u.MediaBytes))
 	}
-	return []string{indent + activity(*u) + "  " + nameStyle.Render(truncate(userName(u), max(4, room))) + tags,
+	tick := "  "
+	if s.picked[u.ID] {
+		tick, nameStyle = sAccent.Render("✓")+" ", sAccent
+	}
+	return []string{indent + activity(*u) + tick + nameStyle.Render(truncate(userName(u), max(4, room))) + tags,
 		seen, joined, media, sMuted.Render(fmt.Sprint(u.Rooms)), sMuted.Render(fmt.Sprint(u.Devices))}
 }
 
@@ -1140,6 +1176,28 @@ func gone(u *deploy.MatrixUser, months int) bool {
 		last = u.Created
 	}
 	return !u.Deactivated && !last.IsZero() && last.Before(time.Now().AddDate(0, -months, 0))
+}
+
+// pickedIDs are the marked people still active, in the list's order.
+func (s *usersScreen) pickedIDs() []string {
+	if len(s.picked) == 0 || s.list == nil {
+		return nil
+	}
+	var out []string
+	for _, u := range s.list.Users {
+		if s.picked[u.ID] && !u.Deactivated {
+			out = append(out, u.ID)
+		}
+	}
+	return out
+}
+
+// bulkIDs are who X deactivates: those marked, or with none, the stale.
+func (s *usersScreen) bulkIDs() []string {
+	if ids := s.pickedIDs(); len(ids) > 0 {
+		return ids
+	}
+	return s.stale()
 }
 
 // stale are the people X deactivates: those a "gone" filter shows, admins

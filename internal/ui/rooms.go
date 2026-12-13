@@ -59,7 +59,8 @@ type roomsScreen struct {
 	confirm string // "delete" or "block", for the room under the cursor; "abandoned" for X
 	narrow  bool
 	sortBy  int
-	shape   int // g/G: which of roomViews shows the rooms
+	shape   int             // g/G: which of roomViews shows the rooms
+	picked  map[string]bool // space: rooms marked for b and x
 	db      *deploy.DBSize
 
 	search    textinput.Model // /: rooms whose name, alias or ID has this
@@ -85,7 +86,31 @@ func (s *roomsScreen) name() string  { return "Rooms" }
 func (s *roomsScreen) title() string { return "Rooms on " + s.cfg.Domain }
 func (s *roomsScreen) typing() bool  { return s.searching || s.form != nil && s.form.typing() }
 func (s *roomsScreen) handlesEsc() bool {
-	return s.form != nil || s.confirm != "" || s.searching || s.search.Value() != ""
+	return s.form != nil || s.confirm != "" || s.searching || s.search.Value() != "" || len(s.picked) > 0
+}
+
+// pickedRooms are the marked rooms, in the list's order.
+func (s *roomsScreen) pickedRooms() []deploy.Room {
+	var out []deploy.Room
+	for _, r := range s.all {
+		if s.picked[r.ID] {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// roomNames is a few rooms' names, and how many more.
+func roomNames(rs []deploy.Room) string {
+	var names []string
+	for _, r := range rs[:min(5, len(rs))] {
+		names = append(names, r.Title())
+	}
+	out := strings.Join(names, ", ")
+	if len(rs) > 5 {
+		out += fmt.Sprintf(" and %d more", len(rs)-5)
+	}
+	return out
 }
 func (s *roomsScreen) leave(*config.Config) {}
 func (s *roomsScreen) setCompact(on bool)   { s.narrow = on }
@@ -95,6 +120,8 @@ func (s *roomsScreen) keys() [][2]string {
 	switch {
 	case s.form != nil && s.confirm == "delete":
 		return [][2]string{{"enter", "delete the room"}, {"esc", "cancel"}}
+	case s.form != nil && s.confirm == "pickdelete":
+		return [][2]string{{"enter", "delete them"}, {"esc", "cancel"}}
 	case s.form != nil && s.confirm == "abandoned":
 		return [][2]string{{"enter", "delete them"}, {"esc", "cancel"}}
 	case s.form != nil:
@@ -105,9 +132,14 @@ func (s *roomsScreen) keys() [][2]string {
 		return [][2]string{{"enter", "done"}, {"esc", "clear"}}
 	}
 	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}}
-	if r, ok := s.current(); ok {
+	if n := len(s.pickedRooms()); n > 0 {
+		keys = append(keys, [2]string{"b", "block the " + plural(n, "marked")}, [2]string{"x", "delete the " + plural(n, "marked")})
+	} else if r, ok := s.current(); ok {
 		keys = append(keys, [2]string{"b", map[bool]string{true: "unblock", false: "block"}[r.Blocked]},
 			[2]string{"h", "delete old history"}, [2]string{"x", "delete room"})
+	}
+	if r, ok := s.current(); ok {
+		keys = append(keys, [2]string{"space", map[bool]string{true: "unmark", false: "mark"}[s.picked[r.ID]]})
 	}
 	keys = append(keys, [2]string{"f", map[bool]string{true: "all rooms", false: "needing care"}[s.care]})
 	if len(s.abandoned()) > 0 {
@@ -116,6 +148,8 @@ func (s *roomsScreen) keys() [][2]string {
 	keys = append(append(keys, [2]string{"o", "sort"}, [2]string{"g", roomViews[(s.shape+1)%len(roomViews)]}, [2]string{"r", "reload"}), viaKeys(s.cfg, s.name())...)
 	if s.search.Value() != "" {
 		keys = append(keys, [2]string{"esc", "clear search"})
+	} else if len(s.picked) > 0 {
+		keys = append(keys, [2]string{"esc", "unmark all"})
 	}
 	return keys
 }
@@ -136,7 +170,7 @@ func (s *roomsScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
 	s.form, s.confirm, s.info = nil, "", ""
 	if srv := config.Active(); srv != s.server {
-		s.server, s.all, s.list, s.loaded, s.cursor = srv, nil, nil, false, 0
+		s.server, s.all, s.list, s.loaded, s.cursor, s.picked = srv, nil, nil, false, 0, nil
 	}
 	if !deploy.HasAdminAPI(c) && !deploy.RoomAdmin(c) {
 		return nil
@@ -222,13 +256,17 @@ func (s *roomsScreen) deleteRoom() tea.Cmd {
 		s.err = fmt.Errorf("type the word delete, or press esc to keep the room")
 		return nil
 	}
-	if s.confirm == "abandoned" {
+	if s.confirm == "abandoned" || s.confirm == "pickdelete" {
+		rooms, info := s.abandoned(), " none of your people are in are being deleted"
+		if s.confirm == "pickdelete" {
+			rooms, info, s.picked = s.pickedRooms(), " are being deleted", nil
+		}
 		s.form, s.confirm = nil, ""
 		var ids []string
-		for _, r := range s.abandoned() {
+		for _, r := range rooms {
 			ids = append(ids, r.ID)
 		}
-		return s.do(plural(len(ids), "room")+" none of your people are in are being deleted", func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) error {
+		return s.do(plural(len(ids), "room")+info, func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) error {
 			return deploy.DeleteRooms(ctx, c, login, ids)
 		})
 	}
@@ -268,7 +306,7 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 	case spinner.TickMsg:
 		return spinning(s.busy, &s.spin, m)
 	case formDoneMsg:
-		if s.form != nil && (s.confirm == "delete" || s.confirm == "abandoned") {
+		if s.form != nil && (s.confirm == "delete" || s.confirm == "abandoned" || s.confirm == "pickdelete") {
 			return s.deleteRoom()
 		}
 		if s.form != nil {
@@ -314,6 +352,17 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		r, ok := s.current()
 		switch k.String() {
 		case "enter", "y":
+			if s.confirm == "pickblock" {
+				s.confirm = ""
+				var ids []string
+				for _, r := range s.pickedRooms() {
+					ids = append(ids, r.ID)
+				}
+				s.picked = nil
+				return s.do(plural(len(ids), "room")+" blocked", func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) error {
+					return deploy.BlockRooms(ctx, c, login, ids)
+				})
+			}
 			s.confirm = ""
 			if !ok {
 				return nil
@@ -333,7 +382,22 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 	}
 	s.cursor = cursorKey(k.String(), s.cursor, len(s.list))
 	switch k.String() {
+	case "space":
+		if r, ok := s.current(); ok {
+			if s.picked == nil {
+				s.picked = map[string]bool{}
+			}
+			if s.picked[r.ID] = !s.picked[r.ID]; !s.picked[r.ID] {
+				delete(s.picked, r.ID)
+			}
+			s.cursor = min(s.cursor+1, len(s.list)-1)
+		}
+		return nil
 	case "esc":
+		if s.search.Value() == "" {
+			s.picked = nil
+			return nil
+		}
 		r, _ := s.current()
 		s.search.SetValue("")
 		s.sortRooms(r.ID)
@@ -375,11 +439,18 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 	case "r":
 		return s.reload()
 	case "b":
-		if ok {
+		if len(s.pickedRooms()) > 0 {
+			s.confirm = "pickblock"
+		} else if ok {
 			s.confirm = "block"
 		}
 	case "x": // can't be undone: the word is typed, not a key pressed twice
-		if ok {
+		if len(s.pickedRooms()) > 0 {
+			s.err, s.info = nil, ""
+			sure := textField("sure", "Type delete to confirm", "", "", "")
+			sure.required = true
+			s.form, s.confirm = newForm(sure), "pickdelete"
+		} else if ok {
 			s.err, s.info = nil, ""
 			sure := textField("sure", "Type delete to confirm", "", "", "")
 			sure.required = true
@@ -462,6 +533,11 @@ func (s *roomsScreen) view(w, h int) string {
 			n := len(s.abandoned())
 			head = confirmView(w, sWarn.Render(fmt.Sprintf("Delete the %s none of your people are in?", plural(n, "room"))),
 				sSub.Render("Their messages are removed from this server, and they're blocked so they can't be joined again. Other servers keep their copies. This can't be undone.")) + "\n"
+		}
+		if s.confirm == "pickdelete" {
+			ps := s.pickedRooms()
+			head = confirmView(w, sWarn.Render(fmt.Sprintf("Delete the %s you marked?", plural(len(ps), "room"))), sSub.Render(roomNames(ps)),
+				sSub.Render("Your people in them are made to leave, their messages are removed from this server, and they're blocked so they can't be joined again. This can't be undone.")) + "\n"
 		}
 		if s.confirm == "delete" {
 			head = confirmView(w, sWarn.Render("Delete "+r.Title()+"?"),
@@ -569,6 +645,11 @@ func (s *roomsScreen) footer(w int) string {
 	case s.info != "":
 		status = sGood.Render(s.info)
 	}
+	if s.confirm == "pickblock" {
+		ps := s.pickedRooms()
+		return confirmView(w, sWarn.Render(fmt.Sprintf("Block the %s you marked?", plural(len(ps), "room"))), sSub.Render(roomNames(ps)),
+			sSub.Render("Nobody on this server can join them any more; who's in them stays."), "", confirmKeys("enter", "block them"))
+	}
 	r, ok := s.current()
 	if s.confirm == "" || !ok {
 		return status
@@ -647,7 +728,11 @@ func (s *roomsScreen) rowCells(r deploy.Room, cols []col, on bool) []string {
 	if r.DataBytes >= 0 {
 		size = sMuted.Render(humanBytes(r.Bytes()))
 	}
-	return []string{roomDot(r) + "  " + name.Render(truncate(r.Title(), max(1, cols[0].w-3))),
+	tick := "  "
+	if s.picked[r.ID] {
+		tick, name = sAccent.Render("✓")+" ", sAccent
+	}
+	return []string{roomDot(r) + tick + name.Render(truncate(r.Title(), max(1, cols[0].w-3))),
 		sMuted.Render(fmt.Sprint(r.Members)), size, sMuted.Render(roomMedia(r, true)), date(r.Created), date(r.Active)}
 }
 

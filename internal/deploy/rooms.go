@@ -159,6 +159,25 @@ func DeleteRooms(ctx context.Context, c *config.Config, login *AdminLogin, ids [
 	return err
 }
 
+// BlockRooms blocks rooms as BlockRoom does, in one go where the admin API
+// takes it; an admin room gets them one by one.
+func BlockRooms(ctx context.Context, c *config.Config, login *AdminLogin, ids []string) error {
+	if RoomAdmin(c) {
+		for _, id := range ids {
+			if err := BlockRoom(ctx, c, login, id, true); err != nil {
+				return fmt.Errorf("%s: %w", id, err)
+			}
+		}
+		return nil
+	}
+	var calls []map[string]any
+	for _, id := range ids {
+		calls = append(calls, map[string]any{"method": "PUT", "path": "/_synapse/admin/v1/rooms/" + url.PathEscape(id) + "/block", "body": map[string]any{"block": true}})
+	}
+	_, err := adminCall(ctx, c, login, map[string]any{"op": "calls", "calls": calls})
+	return err
+}
+
 // BlockRoom stops (or lets) people on this server join the room.
 func BlockRoom(ctx context.Context, c *config.Config, login *AdminLogin, id string, block bool) error {
 	return roomCall(ctx, c, login, "PUT", "/_synapse/admin/v1/rooms/"+url.PathEscape(id)+"/block", map[string]any{"block": block})

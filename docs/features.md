@@ -388,6 +388,10 @@ The short list is in the [README](../README.md).
     media. `f` shows only those rooms, `o` can sort by the quietest, and
     `X` deletes every room none of your people are in, once `delete` is
     typed.
+  - **Several at once** (Users, Rooms): `space` marks the row and moves on,
+    and with any marked, Users' `X` deactivates the marked people (once
+    `deactivate` is typed), and Rooms' `b` blocks and `x` deletes the
+    marked rooms. `esc` unmarks them all.
   - **Room pictures** (on Rooms): `g` steps from the list through seven
     pictures of the rooms, and `G` back (or click the `g view` chip at the top);
     the brighter a room, the more lately it was active, and a click on a

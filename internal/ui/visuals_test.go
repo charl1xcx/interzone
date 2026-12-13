@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -283,5 +284,48 @@ func TestListSearch(t *testing.T) {
 	typeIn(au, "/room")
 	if len(au.entries) != 1 || au.entries[0].What != "deleted the room" {
 		t.Fatalf("audit %v", au.entries)
+	}
+}
+
+// space marks people and rooms; X, b and x then act on all the marked,
+// and esc unmarks them.
+func TestMarkSeveral(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	openUsers(a)
+	us := a.cur().(*usersScreen)
+	us.cursor = 0
+	rows := us.rows()
+	first, second := rows[0].u.ID, rows[1].u.ID
+	us.update(tea.KeyPressMsg{Code: tea.KeySpace})
+	us.update(tea.KeyPressMsg{Code: tea.KeySpace})
+	if got := us.bulkIDs(); len(got) != 2 || !slices.Contains(got, first) || !slices.Contains(got, second) {
+		t.Fatalf("marked %v", got)
+	}
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "✓ 2 marked") {
+		t.Fatalf("no marked chip:\n%s", f)
+	}
+	us.update(runes("X"))
+	if f := ansi.Strip(a.frame()); us.mode != usersBulk || !strings.Contains(f, "Deactivate the 2 people you marked?") {
+		t.Fatalf("X:\n%s", f)
+	}
+	us.update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	us.update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	if len(us.picked) != 0 {
+		t.Fatalf("esc left %v", us.picked)
+	}
+
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	rs.cursor = 0
+	rs.update(tea.KeyPressMsg{Code: tea.KeySpace})
+	rs.update(tea.KeyPressMsg{Code: tea.KeySpace})
+	rs.update(runes("b"))
+	if f := ansi.Strip(a.frame()); rs.confirm != "pickblock" || !strings.Contains(f, "Block the 2 rooms you marked?") {
+		t.Fatalf("b:\n%s", f)
+	}
+	rs.update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	rs.update(runes("x"))
+	if f := ansi.Strip(a.frame()); rs.confirm != "pickdelete" || !strings.Contains(f, "Delete the 2 rooms you marked?") {
+		t.Fatalf("x:\n%s", f)
 	}
 }
