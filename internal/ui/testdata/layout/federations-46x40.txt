@@ -1,16 +1,16 @@
  ◢◤ ◆ Manage › Federations                    
  Servers example.org federates with           
                                               
- ⠁⠁⡱▴NL⠁⠉⢃⠁⠁⢡⠷⣅⣡⣵⡵⠡Caspian Sea⠁⠁⠁⠁⠁⠁⠁⠱⡉⠁      
- ⠁⣩⢁⠁[▴]⣵⣯⣧⣁⡩⣷⡡⠫▴FIRasht⡥⢳⠷⠧⡥⡁⠁⠁⠁⠁⠁⠁⠁⠁⡇⣀⣀⠞⡄ ⣀ 
- ⠋⠈⢱⢅DE⠁⡡⠋⠙⠛⠻⠿⣿⣽⣯→●]⣶Tehran⠹⠣⠡Mashhad⠁⠉⠁⠁⠁⠑⠉⠁ 
-   ⠘⡅⠁⠉⠉⠁⠁⠁⢁⣁⣁⣽⣧⣿⠿⡿⢿◆you⡥⣵⢯⣳⣡⣡⣡⣇⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁ 
-  ◂US⠷⠓⡏⠉⠉⠉⠉⠁⠁⢽⡽⢩⠽⢻⡧⣡⠩⢣⣥⠵⠣⠹⢣⡵⡩⢹⠃⠉⠉⠉⠉⠉⠑⠓⠓⠓JP▸⠁ 
-     ⢤⠒⠁⠁⠁⠁⠁⠁⠁⠁⠉⢻⢡Ahvaz⠹⠳⣥⠣⠥⢡⡡⠩⢥⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁ 
-    ⡠⠜⠁⠁⠁⠁⠁⠁⠁⠁⠁⡁⡹⠿⠷⢿⡿⢡⠡⢹⡧⠡⠱⢥⡡⡩⢹Zahedan⠁⠁⠁⠁⠁⢁⠕ 
-  ⠼⡉⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠉⠊⠙⡄ ⠈Bushehr⠡⢹⠧⡡⠻⢧⡁⠁⠁⠁⠁⠁⠁⢁⢅⡱⠉  
-   ⠑⡅⠁⠁⠁Persian Gulf⠈⠙⠳⣷⣽⣿⢷⠥⣵⠡⠩▾AU⠁⠁⠁⠁⠁⠱⣁     
-    ⠘⡅⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠉⢆⡇   ⡠⢺ ⠛⠿⠷⠷⢵⠓⠓⠓⠓⠓⢅⠁⠁⠉⢆    
+   ⡰▴NL ⠉⢂  ⢠⠶⣄⣠⣔⡴⠡Caspian Sea       ⠰⡉⠁      
+  ⣨⢀ [▴]⣵⣮⣦⣀⡨⣖⡡⠋▴FIRasht⡤⢲⠖⠦⡤⡀        ⡇⣀⣀⠞⡄ ⣀ 
+ ⠊⠈⢱⢅DE ⡠⠋⠙⠛⠻⠿⣾⣽⣯→●]⣶Tehran⠙⠃⠡Mashhad ⠈   ⠑⠉  
+   ⠘⡄⠁⠉⠈   ⢀⣀⣀⣜⣦⣿⠿⡿⢿◆you⡥⣴⢏⣒⣁⣀⣡⣇              
+  ◂US⠶⠒⡏⠉⠉⠉⠉  ⢽⡝⢩⠽⢻⡇⣁⠉⢢⣅⠔⠃⠘⢣⡔⡉⢸⠂⠉⠉⠉⠉⠉⠑⠒⠒⠒JP▸  
+     ⢤⠒⠁       ⠈⢻⢀Ahvaz⠘⠓⣄⠃⠠⢁⡀⠩⢤              
+    ⡠⠜         ⡀⡸⠿⠶⢿⡟⢁ ⢹⡇⠁⠑⢥⡀⡉⢹Zahedan     ⢀⠔ 
+  ⠼⡉          ⠈⠊⠘⡄ ⠈Bushehr ⢹⠧⡁⠻⢦⡀      ⢀⢄⡰⠉  
+   ⠑⡄   Persian Gulf⠈⠙⠳⣷⣼⣿⢷⠥⣴⠁⠈▾AU     ⠰⣁     
+    ⠘⡄            ⠈⢆⡇   ⡠⢺ ⠛⠿⠶⠷⢴⠓⠒⠒⠒⠒⢄  ⠈⢆    
  ◆ this server  ● servers it federates with … 
  IP locations by DB-IP.com · borders by Natu… 
                                               

@@ -3,16 +3,16 @@
 │ ▸ Setup                ││                                                                                            │
 │                        ││   Servers example.org federates with   ✦ g shows the servers as a graph, then as charts    │
 │ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││             ⢆⡀⢠⠤⠢⠤⠤⠤⠤⠤⠬⠽⣒⠶⣈⠜⣕⡲⠓⢲⡤⡀⠈⢱⠁⡡⠥⠕⠛⣀⡀    ⣀⢤⢴⠢⡤⢀⢄⡠⠣⠤⠒⠔⠒⠁⠁⠁⠁⠁⠑⠑⠊⠒⠒⠒⠒⠒⠤⠤⠤⠤⢤             │
+│   ⌂ Overview           ││             ⢆⡀⢠⠤⠢⠤⠤⠤⠤⠤⠬⠽⣒⠶⣈⠜⣕⡲⠓⢲⡤⡀⠈⢱⠁⡡⠥⠕⠛⣀⡀    ⣀⢤⢔⠢⡤⢀⢄⡠⠣⠤⠒⠔⠒⠁⠁⠁⠁⠁⠑⠑⠊⠒⠒⠒⠒⠒⠤⠤⠤⠤⢤             │
 │  ▾ Community           ││                ⠓⠥⠓⠉⠓⠣⡁⠁⠁⠁⠁⠁⠫⣀⣀⢀⠖⠣⢄⡀⠈⢉⣀⣀⡠⠤⠤⣀⣀⣤⠔⢻⠧⣇•FI⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⢁⠕⠓⠓⢫⡵⠋⠉⠉             │
-│   @ Users              ││                      ⠈⡱⠡⠡⠡⠡⠡⠡⠉⠊⣁⡯⠟⠓⠉⠁      NL◉◉]⣿⣷⣷⣕⣕⣧⢧⠁⠁⠁⠁⣁⡡⠥⠥⠥⠥⠥⠥⣁⡁⣁⠏⡄ ⠈                 │
-│   # Rooms              ││                       ⠑⢥⡡⠡⠡⠡⢡●US           ⢘⠝DE⡌⠊⠋⡟[●]⣮⢷⡥⠓⠉⠁⠁⠁⠁⠁⠁⠁⢫⠉⠏⠱•JP                  │
+│   @ Users              ││                      ⠈⡱⠁⠁⠁⠁⠁⠁⠉⠊⣁⡯⠟⠓⠉⠁      NL◉◉]⣿⣷⣷⣕⣕⣧⢧⠁⠁⠁⠁⣁⡡⠥⠥⠥⠥⠥⠥⣁⡁⣁⠏⡄ ⠈                 │
+│   # Rooms              ││                       ⠑⢅⡁⠁⠁⠁⢁●US           ⢘⠝DE⡌⠊⠋⡟[●]⣮⢷⡥⠓⠉⠁⠁⠁⠁⠁⠁⠁⢫⠉⠏⠱•JP                  │
 │   ⚐ Reports            ││                         ⠊⢇⢱⠉⠁⠈⢂           ⡔⠁⠁⠁⠁⠉⠉⠉⠙⢷⡥⠝◆you⡣⠥⢥⣥⣁⠁⢁⡡⠕⠅                       │
 │  ▾ Network             ││                           ⠉⠓⠺⠄ ⣈⡁         ⢇⠁⠁⠁⠁⠁⢁⢅⠁⠙⢌⢗⡋⠁  ⠸⡕⠁ ⠉⠿⣷⢅⡀⠂                       │
 │ ▌ ⇄ Federations        ││                               ⢩⠃⠉⠉⠒⢆      ⠈⠓⠓⠉⢓⠅⠁⠁⠁⠁⢁⠝     ⠈   ⢵ ⡠⡟⠪⡀                      │
 │   ◉ Live map           ││                               ⢪⠁⠁⠁⠁⠁⠉⠑⡆        ⢣⠁⠁⠁⠱⡁          ⠈⠃⠩⠁⠁⠘⢇⠽⠖⠐ ⠄                │
-│   ◎ Seen from outside  ││                                ⠑⡅⠁⠁⠁⢁⡝         ⢪⠁⠁⠁⡕⠃⣶            ⣀⠴⠲⠩⢣⠣⡀                  │
-│  ▾ Insights            ││                                 ⡇⠁⢁⡱⠁          ⠈⢇⣁⠕⠁ ⠁            ⣧⣡⠥⢥⡡•AU                 │
+│   ◎ Seen from outside  ││                                ⠑⡅⠁⠁⠁⢁⡝         ⢪⠁⠁⠁⡕⠃⣶            ⣀⠔⠒⠉⢣⠣⡀                  │
+│  ▾ Insights            ││                                 ⡇⠁⢁⡱⠁          ⠈⢇⣁⠕⠁ ⠁            ⣇⣁⠥⢅⡁•AU                 │
 │   ▦ Dashboard          ││                                ⢸⢁⠕⠃                                   ⠈⠓⠁   ⡀⠆             │
 │   ∿ Trends             ││                                ⠣⣇                        ⠐                                 │
 │   ☷ Audit log         ││   ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users             │

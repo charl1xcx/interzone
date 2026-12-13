@@ -130,7 +130,9 @@ The short list is in the [README](../README.md).
   sit in their country's middle, Iran's still in their town, and links
   bow like flight paths, the comets following them; being wide, the world
   goes above the list rather than beside it. Land is an even, soft fill
-  with a brighter coast, and only Iran's border is drawn. A quiet link is
+  with a brighter coast, and only Iran's border is drawn; on Iran's map
+  the fill is sparser and only Iran has one, its neighbours just their
+  coast. A quiet link is
   a faint thread; a busy one is brighter and up to three dots thick, with
   an arrowhead showing which way its traffic mostly goes (mint toward
   this server, pink away from it, both when it's even). Markers grow

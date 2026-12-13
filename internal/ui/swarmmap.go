@@ -475,9 +475,10 @@ func drawLand(w, h int, big, world bool) *mapCanvas {
 			case !onLand[y*dw+x]:
 			case !at(onLand, x-1, y) || !at(onLand, x+1, y) || !at(onLand, x, y-1) || !at(onLand, x, y+1):
 				c.dot(x, y, layerNeighbour, coast)
-			case inIR[y*dw+x] && (x%2 == 0 && y%4 == 0 || x%2 == 1 && y%4 == 2): // the same dots in every cell: an even texture
+			case x%2 != 0 || y%4 != 0: // one dot a cell at most: an even, quiet texture
+			case inIR[y*dw+x] && (world || (x/2+y/4)%2 == 0): // close up, every other cell
 				c.dot(x, y, layerFill, home)
-			case !inIR[y*dw+x] && x%2 == 0 && y%4 == 0:
+			case !inIR[y*dw+x] && world: // close up, the neighbours are only their coast
 				c.dot(x, y, layerFill, fill)
 			}
 		}
@@ -493,7 +494,7 @@ func drawLand(w, h int, big, world bool) *mapCanvas {
 	if big && !world {
 		prov := c.style(mix(cFaint, cMuted, 0.25), false)
 		for _, p := range geo.Provinces {
-			ring(p.Ring, 2, layerProvince, func(float64) int { return prov })
+			ring(p.Ring, 4, layerProvince, func(float64) int { return prov })
 		}
 	}
 	for _, s := range iran {
@@ -864,7 +865,7 @@ func (c *mapCanvas) shade(nodes []*mapNode) {
 		t := 0.3 + 0.4*math.Log1p(float64(k))/math.Log1p(float64(most))
 		st := c.style(mix(cFaint, cMint, t), false)
 		for i, on := range m {
-			if x, y := i%dw, i/dw; on && y%2 == 0 && (x+y/2)%2 == 0 { // denser than the land's fill
+			if x, y := i%dw, i/dw; on && x%2 == 0 && y%4 == 0 { // the fill's own dots, recoloured: no more of them
 				c.dot(x, y, layerFill, st)
 			}
 		}
