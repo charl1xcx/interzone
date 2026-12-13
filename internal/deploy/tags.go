@@ -83,13 +83,13 @@ func (r *Runner) disk(ctx context.Context) error {
 }
 
 // play runs one of interzone's own plays against the server.
-func (r *Runner) play(ctx context.Context, step Step, name, play string) error {
+func (r *Runner) play(ctx context.Context, step Step, name, play string, args ...string) error {
 	r.begin(step)
 	path := filepath.Join(r.cfg.PlaybookDir, "inventory", "interzone-"+name+".yml")
 	if err := os.WriteFile(path, []byte(play), 0o644); err != nil {
 		return err
 	}
-	return r.exec(ctx, step, r.cfg.PlaybookDir, "ansible-playbook", "-i", "inventory/hosts", path)
+	return r.exec(ctx, step, r.cfg.PlaybookDir, "ansible-playbook", append([]string{"-i", "inventory/hosts", path}, args...)...)
 }
 
 // ServiceGroups are the service groups the playbook can start, stop or

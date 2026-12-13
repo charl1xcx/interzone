@@ -287,6 +287,17 @@ The short list is in the [README](../README.md).
   - **Scheduled backups** (off until you turn them on): a systemd timer on
     the server dumps the database by itself (`/matrix/interzone-backups`,
     keeping the newest N); download them for Restore.
+  - **Backup buddies**, on the Backups screen: two servers keep each
+    other's backups, so a seized or dead server isn't the end. Name the
+    friends you keep backups for and send each the invite shown; their
+    copies go to restic's `rest-server`, run at
+    `https://<homeserver>/interzone-buddy/` in append-only mode, one private
+    repository each, within the space you allow. Paste a friend's invite
+    and each scheduled backup also goes there, encrypted with restic under
+    a key only your interzone holds: write it down. On a new computer,
+    paste the invite and the key again, then Restore › `b` brings the
+    newest copy back. Needs a real certificate (Let's Encrypt or your own);
+    the images come through the registry mirror.
   - **Alerts** (off until you turn them on): a systemd timer on the
     server checks it every few minutes, even when your computer is off,
     for failed `matrix-*` services, the homeserver not answering, a

@@ -118,6 +118,15 @@ type Config struct {
 	// deletes messages older than that.
 	KeepLess        bool   `json:",omitempty"`
 	MessageLifetime string `json:",omitempty"`
+	// BuddyRepo, when set, is a friend's server that each scheduled
+	// backup also goes to, encrypted with BuddyKey, which only this config
+	// holds: the invite the friend sent, rest:https://name:password@host/….
+	BuddyRepo string `json:",omitempty"`
+	BuddyKey  string `json:",omitempty"`
+	// BuddyGuests are the friends whose backups this server keeps (name to
+	// password), in BuddySpace GB at most, all together.
+	BuddyGuests map[string]string `json:",omitempty"`
+	BuddySpace  int               `json:",omitempty"`
 	// PinnedCommit holds the playbook at this commit after a rollback, until
 	// the next update.
 	PinnedCommit string

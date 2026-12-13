@@ -1,10 +1,14 @@
 package ui
 
 import (
+	"cmp"
 	"context"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -378,10 +382,14 @@ func (s *restoreScreen) keys() [][2]string {
 	if s.confirm {
 		return [][2]string{{"enter", "restore"}, {"esc", "cancel"}}
 	}
-	if len(s.list) == 0 {
-		return [][2]string{{"d", "download the server's backups"}}
+	k := [][2]string{{"d", "download the server's backups"}}
+	if s.cfg.BuddyRepo != "" {
+		k = append(k, [2]string{"b", "get the newest from your friend"})
 	}
-	return [][2]string{{"↑↓", "select"}, {"enter", "restore this"}, {"d", "download the server's backups"}}
+	if len(s.list) == 0 {
+		return k
+	}
+	return append([][2]string{{"↑↓", "select"}, {"enter", "restore this"}}, k...)
 }
 
 func (s *restoreScreen) update(msg tea.Msg) tea.Cmd {
@@ -398,6 +406,10 @@ func (s *restoreScreen) update(msg tea.Msg) tea.Cmd {
 	switch k.String() {
 	case "d":
 		return run(deploy.Options{Action: deploy.ActionFetchBackups})
+	case "b":
+		if s.cfg.BuddyRepo != "" {
+			return run(deploy.Options{Action: deploy.ActionBuddyFetch})
+		}
 	case "enter":
 		if len(s.list) > 0 {
 			s.confirm = true
@@ -415,7 +427,7 @@ func (s *restoreScreen) view(w, h int) string {
 	if len(s.list) == 0 {
 		return sMuted.Render("No backups of "+s.cfg.Domain+" in "+tildePath(deploy.BackupDir())+".") + "\n\n" +
 			sMuted.Render("Make one with Manage › Back up the database, or press ") + keyLink("d") +
-			sMuted.Render(" to download the server's scheduled backups.")
+			sMuted.Render(" to download the server's scheduled backups.") + buddyHint(s.cfg)
 	}
 	row := func(i int) []string {
 		b := s.list[i]
@@ -433,6 +445,13 @@ func (s *restoreScreen) view(w, h int) string {
 	return out
 }
 
+func buddyHint(c *config.Config) string {
+	if c.BuddyRepo == "" {
+		return ""
+	}
+	return "\n" + sMuted.Render("Press ") + keyLink("b") + sMuted.Render(" to get the newest backup from your friend's server.")
+}
+
 // ── Scheduled backups ──────────────────────────────────────────────
 
 type backupsScreen struct {
@@ -440,6 +459,9 @@ type backupsScreen struct {
 	form *form
 	err  string
 }
+
+// buddyName is a friend's name: their folder and login on rest-server.
+var buddyName = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)
 
 func newBackupsScreen() *backupsScreen { return &backupsScreen{} }
 
@@ -467,9 +489,18 @@ func (s *backupsScreen) enter(c *config.Config) tea.Cmd {
 		textField("when", "When", b.When, "daily",
 			"A systemd calendar time: daily, weekly, hourly, Mon *-*-* 04:00, *-*-* 03:30 …"),
 		textField("keep", "Backups to keep", strconv.Itoa(b.Keep), "7", "Older dumps are deleted after each new one."),
+		textField("buddy", "Also send each backup to a friend's server", c.BuddyRepo, "rest:https://…",
+			"The invite your friend's interzone shows. If this server is seized or dies, the copies there survive: the friend can't delete them, and can't read them."),
+		secretField("key", "Your backup key", cmp.Or(c.BuddyKey, config.RandomPassword(32)),
+			"Encrypts the copies at your friend's. Write it down (ctrl+r shows it): without it nobody, you included, can read them. To restore on a new computer, paste the invite and this key here, then Restore › b."),
+		textField("guests", "Keep backups for friends", strings.Join(slices.Sorted(maps.Keys(c.BuddyGuests)), ", "), "sara, omid",
+			"Their names, by commas. Each gets an invite (below) for their interzone; their backups come encrypted and can't be deleted from their side. Remove a name to delete their backups."),
+		textField("space", "Space for friends' backups, in GB", strconv.Itoa(cmp.Or(c.BuddySpace, 50)), "50", "All friends together."),
 	)
 	off := func() bool { return !s.form.get("on").on }
-	s.form.get("when").hidden, s.form.get("keep").hidden = off, off
+	s.form.get("when").hidden, s.form.get("keep").hidden, s.form.get("buddy").hidden = off, off, off
+	s.form.get("key").hidden = func() bool { return off() || s.form.value("buddy") == "" }
+	s.form.get("space").hidden = func() bool { return s.form.value("guests") == "" }
 	return nil
 }
 
@@ -491,7 +522,29 @@ func (s *backupsScreen) apply() tea.Cmd {
 		s.err = "Backups to keep must be a number of at least 1."
 		return nil
 	}
+	repo := strings.TrimSpace(s.form.value("buddy"))
+	if msg := deploy.ValidBuddyRepo(repo); msg != "" {
+		s.err = msg
+		return nil
+	}
+	space, err := strconv.Atoi(s.form.value("space"))
+	guests := map[string]string{}
+	for _, name := range strings.FieldsFunc(strings.ToLower(s.form.value("guests")), func(r rune) bool { return r == ',' || r == ' ' }) {
+		if !buddyName.MatchString(name) {
+			s.err = "A friend's name is letters, digits and dashes: " + name
+			return nil
+		}
+		guests[name] = cmp.Or(s.cfg.BuddyGuests[name], config.RandomPassword(24))
+	}
+	if len(guests) > 0 && (err != nil || space < 1) {
+		s.err = "The space for friends' backups must be a number of GB, at least 1."
+		return nil
+	}
 	s.cfg.Backups = config.BackupSchedule{Enabled: s.form.get("on").on, When: s.form.value("when"), Keep: max(keep, 1)}
+	s.cfg.BuddyRepo, s.cfg.BuddyGuests, s.cfg.BuddySpace = repo, guests, space
+	if repo != "" {
+		s.cfg.BuddyKey = s.form.value("key")
+	}
 	_ = s.cfg.Save()
 	return run(deploy.Options{Action: deploy.ActionSchedule})
 }
@@ -504,6 +557,9 @@ func (s *backupsScreen) view(w, h int) string {
 	}
 	if n := len(deploy.ListBackups(s.cfg.Domain)); n > 0 {
 		info = append(info, sMuted.Render(fmt.Sprintf("%d backup(s) of %s on this computer.", n, s.cfg.Domain)))
+	}
+	for _, name := range slices.Sorted(maps.Keys(s.cfg.BuddyGuests)) {
+		info = append(info, "", sSub.Render("Send "+name+" this invite:"), sTitle.Render(s.cfg.BuddyInvite(name)))
 	}
 	panel := sPanel.Padding(0, 2).Width(min(w, maxFormWidth)).Render(strings.Join(info, "\n"))
 	out := s.form.View(w, h-lipgloss.Height(panel)-3) + "\n\n" + panel

@@ -30,7 +30,7 @@ func TestPlaysParse(t *testing.T) {
 		"status": statusPlay, "alerts": alertsPlay, "backup": backupPlay, "restore-prep": restorePrepPlay,
 		"restore-finish": restoreFinishPlay, "schedule": schedulePlay, "fetch-backups": fetchBackupsPlay,
 		"uninstall": uninstallPlay, "disk": diskPlay, "tokens": tokensPlay, "mas": masPlay, "signup": signupPlay,
-		"admin": adminPlay, "mirrors": string(mirrorsPlay),
+		"admin": adminPlay, "mirrors": string(mirrorsPlay), "buddy-host": buddyHostPlay, "buddy-fetch": buddyFetchPlay,
 	}
 	for name, play := range plays {
 		path := filepath.Join(dir, name+".yml")

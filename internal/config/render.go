@@ -20,6 +20,21 @@ import (
 // HostName is the inventory name MDAD uses for the server.
 func (c *Config) HostName() string { return "matrix." + c.Domain }
 
+// Image is ref ("restic/restic:0.20.0", from Docker Hub) as the server
+// pulls it: through the registry mirror when there is one, as the
+// playbook's own images are.
+func (c *Config) Image(ref string) string {
+	if c.Sources.UseRegistry && c.Sources.RegistryPrefix != "" {
+		return normalizePrefix(c.Sources.RegistryPrefix) + ref
+	}
+	return "docker.io/" + ref
+}
+
+// BuddyInvite is what a friend pastes to back up here, as name.
+func (c *Config) BuddyInvite(name string) string {
+	return "rest:https://" + name + ":" + c.BuddyGuests[name] + "@" + c.ClientHost() + "/interzone-buddy/" + name + "/"
+}
+
 // KeepLessVars are the playbook variables Keep less sets: name, YAML
 // value, and what it stops keeping.
 func (c *Config) KeepLessVars() [][3]string {

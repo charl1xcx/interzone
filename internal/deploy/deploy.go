@@ -54,6 +54,8 @@ const (
 	StepBulkUsers
 	StepIPFS
 	StepHost
+	StepBuddyHost
+	StepBuddyFetch
 )
 
 var stepNames = map[Step]string{
@@ -87,6 +89,8 @@ var stepNames = map[Step]string{
 	StepBulkUsers:    "Create the users",
 	StepIPFS:         "Join the IPFS swarm",
 	StepHost:         "Host for the IPFS swarm",
+	StepBuddyHost:    "Keep friends' backups",
+	StepBuddyFetch:   "Get the newest backup from your friend",
 }
 
 func (s Step) String() string { return stepNames[s] }
@@ -110,13 +114,14 @@ const (
 	ActionSchedule
 	ActionFetchBackups
 	ActionMigrate
-	ActionTags      // run Options.Tags (docs/playbook-tags.md)
-	ActionUninstall // the playbook's remove-all (docs/uninstalling.md)
-	ActionDisk      // what takes the server's disk space
-	ActionAlerts    // the server's own checks and alerts (Config.Alerts)
-	ActionDryRun    // an update in check mode, in a copy of the playbook
-	ActionBulkUsers // create Options.Users
-	ActionHost      // host the swarm's files on the target, no homeserver (Options.HostParts)
+	ActionTags       // run Options.Tags (docs/playbook-tags.md)
+	ActionUninstall  // the playbook's remove-all (docs/uninstalling.md)
+	ActionDisk       // what takes the server's disk space
+	ActionAlerts     // the server's own checks and alerts (Config.Alerts)
+	ActionDryRun     // an update in check mode, in a copy of the playbook
+	ActionBulkUsers  // create Options.Users
+	ActionHost       // host the swarm's files on the target, no homeserver (Options.HostParts)
+	ActionBuddyFetch // bring the newest backup from the friend's server (Config.BuddyRepo)
 )
 
 // Plan lists the steps an action runs, in order.
@@ -145,7 +150,7 @@ func Plan(a Action) []Step {
 	case ActionRestore:
 		return []Step{StepAnsible, StepInventory, StepBackup, StepRestore}
 	case ActionSchedule:
-		return []Step{StepAnsible, StepInventory, StepSchedule}
+		return []Step{StepAnsible, StepInventory, StepSchedule, StepBuddyHost}
 	case ActionFetchBackups:
 		return []Step{StepAnsible, StepInventory, StepFetchBackups}
 	case ActionTags:
@@ -162,6 +167,8 @@ func Plan(a Action) []Step {
 		return []Step{StepAnsible, StepInventory, StepBulkUsers}
 	case ActionHost:
 		return []Step{StepHost}
+	case ActionBuddyFetch:
+		return []Step{StepAnsible, StepInventory, StepBuddyFetch, StepFetchBackups}
 	case ActionMigrate:
 		return []Step{StepAnsible, StepPlaybook, StepInventory, StepRoles, StepStopOld, StepCopyData, StepMirrors, StepInstall, StepSelfCheck}
 	}
@@ -339,6 +346,8 @@ func (r *Runner) run(ctx context.Context) error {
 		StepRestore:      r.restore,
 		StepSchedule:     r.schedule,
 		StepFetchBackups: r.fetchBackups,
+		StepBuddyHost:    r.buddyHost,
+		StepBuddyFetch:   r.buddyFetch,
 		StepStopOld:      r.stopOld,
 		StepCopyData:     r.copyData,
 		StepTags:         r.tags,

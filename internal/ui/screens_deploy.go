@@ -706,6 +706,7 @@ var actionTitles = map[deploy.Action][3]string{ // running, done, failed
 	deploy.ActionRestore:      {"Restoring the database…", "Database restored", "Restore stopped"},
 	deploy.ActionSchedule:     {"Setting up scheduled backups…", "Scheduled backups set", "Couldn't set up scheduled backups"},
 	deploy.ActionFetchBackups: {"Downloading backups…", "Backups downloaded", "Couldn't download the backups"},
+	deploy.ActionBuddyFetch:   {"Getting the newest backup from your friend…", "Backup from your friend downloaded", "Couldn't get the backup from your friend"},
 	deploy.ActionMigrate:      {"Moving the server…", "Moved to the new server ✨", "The move stopped"},
 	deploy.ActionUninstall:    {"Removing everything…", "Everything was removed", "The removal stopped"},
 	deploy.ActionDisk:         {"Measuring the disk…", "Disk usage", "Couldn't measure the disk"},
@@ -1140,7 +1141,7 @@ func (s *deployScreen) resultView(w int) string {
 		}
 		return panel(cMint, sGood.Render("✓ The server checks itself ")+sTitle.Render(c.Alerts.Every)+sGood.Render(" and a test message was sent."),
 			sMuted.Render("If it didn't arrive, check the address on Manage › Alerts."))
-	case deploy.ActionFetchBackups:
+	case deploy.ActionFetchBackups, deploy.ActionBuddyFetch:
 		n := len(deploy.ListBackups(c.Domain))
 		return panel(cMint, sGood.Render("✓ The server's backups are in ")+sTitle.Render(res.File),
 			sMuted.Render(fmt.Sprintf("%d backup(s) of %s on this computer now.", n, c.Domain)))

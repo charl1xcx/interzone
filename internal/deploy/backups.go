@@ -164,7 +164,7 @@ const schedulePlay = `- name: Schedule Matrix database backups
           chmod 600 "$f.part"
           mv "$f.part" "$f"
           ls -1t "$dir"/*.sql.gz | tail -n +{{ interzone_keep | int + 1 }} | xargs -r rm -f --
-      when: interzone_enabled | bool
+` + buddySend + `      when: interzone_enabled | bool
 
     - name: Install the backup service
       ansible.builtin.copy:
@@ -206,6 +206,13 @@ const schedulePlay = `- name: Schedule Matrix database backups
         daemon_reload: true
       when: interzone_enabled | bool
 
+` + buddyEnvTask + `
+    - name: Send a first backup to the friend's server
+      ansible.builtin.systemd:
+        name: interzone-backup.service
+        state: started
+      when: interzone_enabled | bool and interzone_buddy_repo != ''
+
     - name: Show the next run
       ansible.builtin.command: systemctl list-timers interzone-backup.timer --no-pager
       changed_when: false
@@ -243,8 +250,13 @@ func (r *Runner) schedule(ctx context.Context) error {
 			return fmt.Errorf("keep at least one backup")
 		}
 	}
+	repo := r.cfg.BuddyRepo
+	if !b.Enabled {
+		repo = "" // the friend's copies ride on the schedule
+	}
 	vars, _ := json.Marshal(map[string]any{"interzone_enabled": b.Enabled, "interzone_when": b.When,
-		"interzone_keep": b.Keep, "interzone_dir": ServerBackupDir})
+		"interzone_keep": b.Keep, "interzone_dir": ServerBackupDir,
+		"interzone_buddy_repo": repo, "interzone_buddy_password": r.cfg.BuddyKey, "interzone_restic": r.cfg.Image(resticImage)})
 	play := filepath.Join(r.cfg.PlaybookDir, "inventory", "interzone-backup-schedule.yml")
 	if err := os.WriteFile(play, []byte(schedulePlay), 0o644); err != nil {
 		return err
