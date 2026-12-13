@@ -36,22 +36,22 @@ func (s *manageScreen) addressForm() {
 			"Accounts and rooms stay as they are; apps signed in at the old address must sign in again. "+
 			"If you serve "+s.cfg.Domain+"'s /.well-known yourself rather than through the playbook, update it to the new name too.")
 	host.required = true
-	s.addrForm, s.addrErr, s.addrChecking = newForm(host), "", false
+	s.subForm, s.subErr, s.subBusy = newForm(host), "", false
 	s.mode = modeAddress
 }
 
 // checkAddress makes sure host is a hostname that resolves to the server.
 func (s *manageScreen) checkAddress() tea.Cmd {
-	host := strings.ToLower(strings.TrimSpace(s.addrForm.value("host")))
+	host := strings.ToLower(strings.TrimSpace(s.subForm.value("host")))
 	if !config.ValidHost(host) {
-		s.addrErr = host + " isn't a hostname like chat.example.net"
+		s.subErr = host + " isn't a hostname like chat.example.net"
 		return nil
 	}
 	if host == s.cfg.ClientHost() {
-		s.addrErr = "That's already the address."
+		s.subErr = "That's already the address."
 		return nil
 	}
-	s.addrErr, s.addrChecking = "", true
+	s.subErr, s.subBusy = "", true
 	old := []string{s.cfg.ClientHost()}
 	if s.cfg.Target.Mode != "local" {
 		old = append(old, s.cfg.Target.Host)
@@ -90,9 +90,9 @@ func pointsAtServer(ctx context.Context, host string, old []string) error {
 
 // moveAddress saves the checked hostname and deploys it.
 func (s *manageScreen) moveAddress(m addressMsg) tea.Cmd {
-	s.addrChecking = false
+	s.subBusy = false
 	if m.err != nil {
-		s.addrErr = m.err.Error()
+		s.subErr = m.err.Error()
 		return nil
 	}
 	if m.host == s.cfg.HostName() {
@@ -101,7 +101,7 @@ func (s *manageScreen) moveAddress(m addressMsg) tea.Cmd {
 		s.cfg.Overrides["matrix_server_fqn_matrix"] = strconv.Quote(m.host)
 	}
 	if err := s.cfg.Save(); err != nil {
-		s.addrErr = err.Error()
+		s.subErr = err.Error()
 		return nil
 	}
 	s.mode = modeList
@@ -110,10 +110,10 @@ func (s *manageScreen) moveAddress(m addressMsg) tea.Cmd {
 
 func (s *manageScreen) addressView(w, h int) string {
 	switch {
-	case s.addrChecking:
-		return sMuted.Render("Looking up "+s.addrForm.value("host")+"…") + "\n\n" + s.addrForm.View(w, h-2)
-	case s.addrErr != "":
-		return sBad.Width(min(w, maxFormWidth)).Render("✗ "+s.addrErr) + "\n\n" + s.addrForm.View(w, h-3)
+	case s.subBusy:
+		return sMuted.Render("Looking up "+s.subForm.value("host")+"…") + "\n\n" + s.subForm.View(w, h-2)
+	case s.subErr != "":
+		return sBad.Width(min(w, maxFormWidth)).Render("✗ "+s.subErr) + "\n\n" + s.subForm.View(w, h-3)
 	}
-	return s.addrForm.View(w, h)
+	return s.subForm.View(w, h)
 }

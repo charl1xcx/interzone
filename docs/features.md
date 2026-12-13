@@ -477,6 +477,15 @@ The short list is in the [README](../README.md).
     vars, and *Uninstall* runs the playbook's `remove-all` after you type
     the domain. Manage's *Database shell* opens `psql` on the server right
     in the terminal.
+  - **Keep less** (key `K`): for a server that may be seized, keeps as
+    little as it can about who used it: no access logs at the proxy or
+    Synapse, the addresses each account used forgotten after a day (not
+    28), no presence, deleted messages purged within the hour (not a
+    week), forgotten rooms after a day and other servers' media after a
+    week unseen. On Synapse it can also delete every message after 30
+    days, 90 days or a year. The screen lists each change before it's
+    deployed; the live map and the traffic alerts stop, having no logs
+    to read. The host's own journal is left as it is.
   - **Change the address** (key `H`): when the homeserver's hostname
     is blocked, moves what apps and other servers connect to (the
     playbook's `matrix_server_fqn_matrix`, `matrix.<domain>` until now)

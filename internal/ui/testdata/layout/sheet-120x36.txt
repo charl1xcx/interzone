@@ -3,14 +3,14 @@
 │ ▸ Setup                ││                                                                                            │
 │                        ││   Keys  any key closes this                                                                │
 │ ▾ Manage example.org   ││                                                                                            │
-│ ▌ ⌂ Overview           ││   On this screen                               C        Compress Synapse's state           │
-│   @ Users              ││     ↑↓       select                            O        Seen from outside                  │
-│   # Rooms              ││     enter    run                               d        Server dashboard                   │
-│   ⇄ Federations        ││     a–z      shortcuts                         l        View logs                          │
-│   ◉ Live map           ││     u        Update the server                 f        Fine-tune the roles                │
-│   ▧ Media              ││     c        Check services                    $        Database shell                     │
-│   ⚐ Reports            ││     r        Restart all services              x        Run playbook tags                  │
-│   ▦ Dashboard          ││     n        What's new                        w        Change the setup                   │
+│ ▌ ⌂ Overview           ││   On this screen                               O        Seen from outside                  │
+│   @ Users              ││     ↑↓       select                            d        Server dashboard                   │
+│   # Rooms              ││     enter    run                               l        View logs                          │
+│   ⇄ Federations        ││     a–z      shortcuts                         f        Fine-tune the roles                │
+│   ◉ Live map           ││     u        Update the server                 $        Database shell                     │
+│   ▧ Media              ││     c        Check services                    x        Run playbook tags                  │
+│   ⚐ Reports            ││     r        Restart all services              w        Change the setup                   │
+│   ▦ Dashboard          ││     n        What's new                        K        Keep less                          │
 │   ◎ Seen from outside  ││     i        Check container images            H        Change the address                 │
 │   ↻ What's new         ││     A        Alerts                            v        Move to another server             │
 │   ◷ Backups            ││     p        Start, stop or reinstall serv…    o        Other servers                      │
@@ -29,7 +29,7 @@
 │ ▸ Host                 ││     D        Disk space                        ctrl+y   theme: interzone                   │
 │                        ││     V        Vacuum the database               q        quit, when not typing              │
 │   ▼ more               ││     P        Upgrade Postgres                  ctrl+c   quit                               │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
+│ ◫ auto (wide)  ctrl+l  ││     C        Compress Synapse's state                                                      │
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯

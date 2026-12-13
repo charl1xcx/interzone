@@ -20,6 +20,31 @@ import (
 // HostName is the inventory name MDAD uses for the server.
 func (c *Config) HostName() string { return "matrix." + c.Domain }
 
+// KeepLessVars are the playbook variables Keep less sets: name, YAML
+// value, and what it stops keeping.
+func (c *Config) KeepLessVars() [][3]string {
+	var out [][3]string
+	if c.KeepLess {
+		out = append(out,
+			[3]string{"traefik_config_accessLog_enabled", "false", "No access log of who reached which address, from where."})
+		if c.Homeserver == "synapse" {
+			out = append(out,
+				[3]string{"matrix_synapse_reverse_proxy_companion_access_log_enabled", "false", "Nor of each request to Synapse."},
+				[3]string{"matrix_synapse_user_ips_max_age", "1d", "The addresses each account used are forgotten after a day, not 28."},
+				[3]string{"matrix_synapse_presence_enabled", "false", "No record of who is online, or when they were last."},
+				[3]string{"matrix_synapse_redaction_retention_period", "1h", "Deleted messages are gone from the database within the hour, not a week."},
+				[3]string{"matrix_synapse_forgotten_room_retention_period", "1d", "Rooms everyone left and forgot are purged after a day, not 28."},
+				[3]string{"matrix_synapse_media_retention_remote_media_lifetime", "7d", "Pictures and files from other servers are dropped after a week unseen."})
+		}
+	}
+	if c.MessageLifetime != "" && c.Homeserver == "synapse" {
+		out = append(out,
+			[3]string{"matrix_synapse_retention_enabled", "true", "Messages are deleted from the server " + c.MessageLifetime + " after they were sent, in every room."},
+			[3]string{"matrix_synapse_retention_period", Quote(c.MessageLifetime), "(apps and other servers keep their own copies)"})
+	}
+	return out
+}
+
 // ClientHost is the hostname apps reach the homeserver at: HostName unless
 // Change address moved it (matrix_server_fqn_matrix).
 func (c *Config) ClientHost() string {
@@ -358,6 +383,14 @@ tls:
 			if hv := comp.HostVar(); c.Values[hv] != "" {
 				w.str(hv, c.Values[hv])
 			}
+		}
+	}
+
+	if c.KeepLess || c.MessageLifetime != "" {
+		w.section("Keep less")
+		for _, v := range c.KeepLessVars() {
+			w.comment(v[2])
+			w.raw(v[0], v[1])
 		}
 	}
 

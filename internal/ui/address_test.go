@@ -77,7 +77,7 @@ func TestChangeAddress(t *testing.T) {
 	ms.addressForm() // start again with an empty field
 	opts := keysCatchingRuns(a, append(typeIn("chat.example.net"), enter)...)
 	if opts == nil || opts.Action != deploy.ActionInstall {
-		t.Fatalf("a name pointing at the server should deploy, got %+v; %s %v\n%s", opts, ms.addrErr, ms.mode, ansi.Strip(a.frame()))
+		t.Fatalf("a name pointing at the server should deploy, got %+v; %s %v\n%s", opts, ms.subErr, ms.mode, ansi.Strip(a.frame()))
 	}
 	saved, err := config.LoadFile(config.Path())
 	if err != nil || saved.ClientHost() != "chat.example.net" {

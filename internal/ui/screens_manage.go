@@ -42,6 +42,7 @@ const (
 	modeServices
 	modeLogs
 	modeAddress
+	modeKeepLess
 )
 
 type manageAction struct {
@@ -58,7 +59,7 @@ var actionGroup = map[string]int{
 	"user": 1, "registration": 1, "users": 1, "rooms": 1, "federations": 1, "live": 1, "tokens": 1, "reports": 1,
 	"backup": 2, "schedule": 2, "restore": 2, "rollback": 2, "disk": 2, "vacuum": 2, "pgupgrade": 2, "compress": 2, "media": 2,
 	"dashboard": 3, "outside": 3, "logs": 3, "tuning": 3, "psql": 3, "tags": 3,
-	"setup": 4, "address": 4, "migrate": 4, "servers": 4, "uninstall": 4,
+	"setup": 4, "keepless": 4, "address": 4, "migrate": 4, "servers": 4, "uninstall": 4,
 }
 
 var actionIcons = map[string]string{
@@ -66,7 +67,7 @@ var actionIcons = map[string]string{
 	"user": "+", "registration": "⊕", "users": "@", "rooms": "#", "federations": "⇄", "live": "◉", "media": "▧", "reports": "⚐", "outside": "◎", "tokens": "⚿",
 	"backup": "⇩", "schedule": "◷", "restore": "↺", "rollback": "↶",
 	"dashboard": "▦", "logs": "≡", "tuning": "✎",
-	"setup": "◇", "address": "⌖", "migrate": "⇢", "servers": "▤",
+	"setup": "◇", "keepless": "◌", "address": "⌖", "migrate": "⇢", "servers": "▤",
 	"services": "⏻", "disk": "◔", "vacuum": "⌫", "pgupgrade": "⇡", "compress": "⇲", "psql": "$", "tags": "#", "uninstall": "✗",
 }
 
@@ -82,7 +83,7 @@ var hotkeys = map[string]string{"update": "u", "check": "c", "restart": "r", "us
 	"restore": "e", "rollback": "z", "logs": "l", "tuning": "f", "setup": "w", "migrate": "v", "servers": "o",
 	"services": "p", "tags": "x",
 	// No lowercase letter left that means them: the capital of their name.
-	"alerts": "A", "rooms": "R", "federations": "F", "live": "L", "media": "M", "reports": "!", "outside": "O", "selfupdate": "U", "address": "H", "disk": "D", "vacuum": "V", "pgupgrade": "P", "compress": "C",
+	"alerts": "A", "rooms": "R", "federations": "F", "live": "L", "media": "M", "reports": "!", "outside": "O", "selfupdate": "U", "address": "H", "keepless": "K", "disk": "D", "vacuum": "V", "pgupgrade": "P", "compress": "C",
 	"psql": "$", "uninstall": "X"}
 
 type manageScreen struct {
@@ -95,9 +96,9 @@ type manageScreen struct {
 	userForm *form
 	userErr  string // what's wrong with the CSV file
 
-	addrForm     *form
-	addrErr      string
-	addrChecking bool
+	subForm *form
+	subErr  string
+	subBusy bool
 
 	loading  bool
 	units    []string
@@ -123,11 +124,13 @@ func (s *manageScreen) title() string {
 		return "Logs"
 	case modeAddress:
 		return "Change the address"
+	case modeKeepLess:
+		return "Keep less"
 	}
 	return "Manage " + s.cfg.Domain
 }
 func (s *manageScreen) typing() bool {
-	return s.mode == modeUser && s.userForm.typing() || s.mode == modeAddress && s.addrForm.typing()
+	return s.mode == modeUser && s.userForm.typing() || (s.mode == modeAddress || s.mode == modeKeepLess) && s.subForm.typing()
 }
 func (s *manageScreen) keys() [][2]string {
 	switch s.mode {
@@ -137,6 +140,8 @@ func (s *manageScreen) keys() [][2]string {
 		return [][2]string{{"↑↓", "select"}, {"enter", "show logs"}}
 	case modeAddress:
 		return [][2]string{{"enter", "check the DNS and deploy"}}
+	case modeKeepLess:
+		return [][2]string{{"space", "toggle"}, {"←→", "choose"}, {"enter", "save and deploy"}}
 	case modeLogs:
 		return [][2]string{{"↑↓", "scroll"}, {"end", "follow"}}
 	}
@@ -238,6 +243,8 @@ func (s *manageScreen) actions() []manageAction {
 			desc: "Browse and change the default variables of every playbook role: " + homeserverName(c.Homeserver) + ", bridges, Traefik, Postgres and the rest. Applied on the next update."},
 		manageAction{id: "setup", title: "Change the setup",
 			desc: "Go through the wizard again: components, mirrors, certificates. Saved answers are kept."},
+		manageAction{id: "keepless", title: "Keep less",
+			desc: "If the server may be seized: keep as little as it can about who used it, from where and when, and choose whether old messages are deleted. Shows what changes first."},
 		manageAction{id: "address", title: "Change the address",
 			desc: "Blocked? Give apps and other servers a new hostname to connect to, instead of " + c.ClientHost() + ". Accounts and rooms stay; the name after the @ never changes. Re-runs the install."},
 		manageAction{id: "migrate", title: "Move to another server",
@@ -276,6 +283,8 @@ func (s *manageScreen) actions() []manageAction {
 		case (acts[i].id == "users" || acts[i].id == "rooms") && !deploy.HasAdminAPI(c) && !deploy.RoomAdmin(c),
 			acts[i].id == "federations" && !deploy.HasAdminAPI(c):
 			acts[i].disabled = "Needs Synapse's admin API; " + homeserverName(c.Homeserver) + " doesn't have one."
+		case acts[i].id == "live" && c.KeepLess:
+			acts[i].disabled = "Keep less is on: there are no access logs to draw it from."
 		case (acts[i].id == "live" || acts[i].id == "media" || acts[i].id == "reports") && c.Homeserver != "synapse":
 			acts[i].disabled = "Reads Synapse's logs and database; this server runs " + homeserverName(c.Homeserver) + "."
 		case acts[i].id == "tokens" && c.Components["external-postgres"]:
@@ -320,8 +329,11 @@ func (s *manageScreen) update(msg tea.Msg) tea.Cmd {
 	case spinner.TickMsg:
 		return spinning(s.loading, &s.spin, m)
 	case formDoneMsg:
-		if s.mode == modeAddress {
+		switch s.mode {
+		case modeAddress:
 			return s.checkAddress()
+		case modeKeepLess:
+			return s.keepLess()
 		}
 		return s.register()
 	case addressMsg:
@@ -348,11 +360,11 @@ func (s *manageScreen) update(msg tea.Msg) tea.Cmd {
 		// Enter on the last field sends formDoneMsg, which the app routes
 		// back here (see App.Update).
 		return s.userForm.Update(msg)
-	case modeAddress:
-		if s.addrChecking {
+	case modeAddress, modeKeepLess:
+		if s.subBusy {
 			return nil
 		}
-		return s.addrForm.Update(msg)
+		return s.subForm.Update(msg)
 	case modeServices:
 		switch k.String() {
 		case "up", "k":
@@ -427,6 +439,9 @@ func (s *manageScreen) choose(id string) tea.Cmd {
 		return func() tea.Msg { return gotoMsg("Server") }
 	case "address":
 		s.addressForm()
+		return nil
+	case "keepless":
+		s.keepLessForm()
 		return nil
 	case "images":
 		return run(deploy.Options{Action: deploy.ActionImages})
@@ -510,7 +525,7 @@ func (s *manageScreen) view(w, h int) string {
 		return s.servicesView(w, h)
 	case modeLogs:
 		return s.logs.view(w, h)
-	case modeAddress:
+	case modeAddress, modeKeepLess:
 		return s.addressView(w, h)
 	}
 	acts := s.actions()

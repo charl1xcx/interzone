@@ -113,6 +113,11 @@ type Config struct {
 
 	Backups BackupSchedule
 	Alerts  Alerts
+	// KeepLess has the server keep as little as it can about who used it
+	// and when (KeepLessVars); MessageLifetime, such as "30d", also
+	// deletes messages older than that.
+	KeepLess        bool   `json:",omitempty"`
+	MessageLifetime string `json:",omitempty"`
 	// PinnedCommit holds the playbook at this commit after a rollback, until
 	// the next update.
 	PinnedCommit string
