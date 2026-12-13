@@ -39,6 +39,7 @@ func hold(screen, what string, run func() tea.Cmd) tea.Cmd {
 		now = held.run()
 	}
 	heldID++
+	changes++ // started, if only to wait: . repeats it
 	held = &heldChange{heldID, screen, what, time.Now().Add(holdFor), run}
 	return tea.Batch(now, heldTick(heldID))
 }

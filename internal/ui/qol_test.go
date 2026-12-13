@@ -198,3 +198,30 @@ func TestResume(t *testing.T) {
 		t.Errorf("sort %s, row %d, tabs %v", logSorts[ls.sortBy], ls.cursor, b.tabs)
 	}
 }
+
+// . presses again the keys that made the last change, on the row now
+// selected; one confirmed by typing is repeated to its dialog only.
+func TestRepeat(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	a.cfg.Homeserver = "synapse"
+	openReports(a)
+	rs := a.cur().(*reportsScreen)
+	n := changes
+	a.Update(runes("b"))
+	a.Update(runes("y"))
+	if changes != n+1 || len(a.last.keys) != 2 {
+		t.Fatalf("no change noted: %d, %v", changes-n, a.last.keys)
+	}
+	rs.busy = false
+	a.Update(runes("j"))
+	a.Update(runes("."))
+	if changes != n+2 || rs.cursor != 1 {
+		t.Errorf(". didn't block the second room: %d changes, row %d", changes-n, rs.cursor)
+	}
+	rs.busy = false
+	a.last.typed = true
+	a.Update(runes("."))
+	if changes != n+2 || rs.confirm != "block" {
+		t.Errorf("a typed confirmation was repeated: %d changes, confirm %q", changes-n, rs.confirm)
+	}
+}

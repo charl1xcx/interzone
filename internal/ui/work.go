@@ -19,7 +19,7 @@ import (
 var changing = map[string]time.Time{} // screen name → when its change began
 
 // changeStarted notes that screen began a change; called as it starts it.
-func changeStarted(screen string) { changing[screen] = time.Now() }
+func changeStarted(screen string) { changing[screen] = time.Now(); changes++ }
 
 // opResult is a change's answer.
 type opResult interface {

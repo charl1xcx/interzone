@@ -70,13 +70,14 @@ type App struct {
 	colsOpen      bool                 // C's column picker is up (colpick.go)
 	views         viewsPick            // V's saved views (views.go)
 	colsCur       int
-	tabs          []string // Manage screens opened, by name (tabs.go)
-	trail         []int    // screens gone through, for alt+← (tabs.go)
-	retracing     bool     // alt+← is going back: not a step to note
-	ahead         []int    // screens alt+← went back from, for alt+→ (qol.go)
-	forwarding    bool     // alt+→ is going forward: ahead stays
-	away          bool     // the terminal isn't looked at (qol.go)
-	wasRunning    bool     // a run was going at the last message
+	tabs          []string   // Manage screens opened, by name (tabs.go)
+	trail         []int      // screens gone through, for alt+← (tabs.go)
+	retracing     bool       // alt+← is going back: not a step to note
+	ahead         []int      // screens alt+← went back from, for alt+→ (qol.go)
+	forwarding    bool       // alt+→ is going forward: ahead stays
+	away          bool       // the terminal isn't looked at (qol.go)
+	wasRunning    bool       // a run was going at the last message
+	rec, last     lastAction // the keys since the list last had them; those that made the last change (repeat.go)
 	gotoIn        textinput.Model
 	gotoSel       int
 	gotoFind      []gotoEntry // people and rooms, as Users and Rooms last loaded them
@@ -254,7 +255,15 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return a, tea.Batch(cmd, a.animate())
 	}
+	k, isKey := msg.(tea.KeyPressMsg)
+	if isKey && k.String() == "." && a.idle() {
+		return a, a.repeat()
+	}
+	idle, typing, n, on := a.idle(), a.cur().typing(), changes, a.cur().name()
 	m, cmd := a.update(msg)
+	if isKey && a.cur().name() == on {
+		a.noteKey(k, idle, typing, changes != n)
+	}
 	a.logShown()
 	return m, tea.Batch(cmd, a.animate(), a.runEnded())
 }
