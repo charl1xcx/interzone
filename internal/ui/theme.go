@@ -103,6 +103,13 @@ var themes = []theme{
 		ac{Light: "#9A6B00", Dark: "#FEDE5D"}, ac{Light: "#C62828", Dark: "#FE4450"}, ac{Light: "#241B2F", Dark: "#F4EEE4"},
 		ac{Light: "#6B6390", Dark: "#848BBD"}, ac{Light: "#D9D2EA", Dark: "#495495"}, ac{Light: "#F5F0FF", Dark: "#262335"},
 		ac{Light: "#F5F0FF", Dark: "#262335"}},
+	// Okabe–Ito: good is blue and bad vermillion, apart for every kind of
+	// colour blindness; the ✓ ✗ ! marks still say it without colour.
+	{"colourblind",
+		ac{Light: "#0072B2", Dark: "#56B4E9"}, ac{Light: "#0072B2", Dark: "#56B4E9"}, ac{Light: "#AA4499", Dark: "#CC79A7"},
+		ac{Light: "#9A6B00", Dark: "#F0E442"}, ac{Light: "#C04A00", Dark: "#E69F00"}, ac{Light: "#1A1A1A", Dark: "#E8E8E8"},
+		ac{Light: "#666666", Dark: "#9A9A9A"}, ac{Light: "#CCCCCC", Dark: "#3A3A3A"}, ac{Light: "#F4F4F4", Dark: "#1A1A1A"},
+		ac{Light: "#FFFFFF", Dark: "#000000"}},
 	{"mono",
 		ac{Light: "#000000", Dark: "#FFFFFF"}, ac{Light: "#303030", Dark: "#D0D0D0"}, ac{Light: "#202020", Dark: "#E0E0E0"},
 		ac{Light: "#505050", Dark: "#B0B0B0"}, ac{Light: "#000000", Dark: "#FFFFFF"}, ac{Light: "#1A1A1A", Dark: "#E0E0E0"},

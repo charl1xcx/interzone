@@ -66,8 +66,10 @@ at the bottom of the menu, cycles auto, compact and wide and remembers the
 choice; `-layout` picks one for a single run.
 
 `ctrl+y`, or `◐` under it, switches the colours between interzone,
-Catppuccin, Nord, Gruvbox, Dracula, Solarized and mono; each has a light
-and a dark variant that follows the terminal's background.
+Catppuccin, Nord, Gruvbox, Dracula, Solarized, Tokyo Night, Rosé Pine,
+Everforest, Kanagawa, One Dark, Synthwave, colourblind (blue for good,
+orange for bad, apart for every kind of colour blindness) and mono; each
+has a light and a dark variant that follows the terminal's background.
 
 | Key | Action |
 |---|---|
