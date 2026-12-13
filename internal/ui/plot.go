@@ -76,9 +76,17 @@ func (p *plot) label(cx, cy int, s string, c color.Color) {
 func (p *plot) String() string {
 	lines := make([]string, p.h)
 	for y := range p.h {
-		var b, run strings.Builder
+		var b, run, seg strings.Builder
 		runID := ""
+		var segColor color.Color
+		paint := func() { // one colour run in one style, so a name stays one piece for visualRTL
+			if seg.Len() > 0 {
+				run.WriteString(lipgloss.NewStyle().Foreground(segColor).Render(seg.String()))
+				seg.Reset()
+			}
+		}
 		flush := func() {
+			paint()
 			if runID != "" {
 				b.WriteString(mark(runID, run.String()))
 			} else {
@@ -97,10 +105,15 @@ func (p *plot) String() string {
 				ch = p.text[i]
 			}
 			if ch == 0x2800 {
+				paint()
 				run.WriteRune(' ')
 				continue
 			}
-			run.WriteString(lipgloss.NewStyle().Foreground(p.color[i]).Render(string(ch)))
+			if segColor != p.color[i] {
+				paint()
+				segColor = p.color[i]
+			}
+			seg.WriteRune(ch)
 		}
 		flush()
 		lines[y] = b.String()

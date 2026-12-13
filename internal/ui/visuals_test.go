@@ -108,3 +108,20 @@ func TestBubbleSizes(t *testing.T) {
 		}
 	}
 }
+
+// A Persian room's name on its bubble reads in order, letters joined, as
+// it does in the list: the canvas keeps it one piece for visualRTL.
+func TestBubbleRTL(t *testing.T) {
+	defer func(was bool) { terminalBidi = was }(terminalBidi)
+	terminalBidi = false
+	const name = "گفتگو"
+	a := demoApp(t, 140, 40)
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	rs.all = []deploy.Room{{ID: "!fa:example.org", Name: name, DataBytes: 1 << 30}}
+	rs.sortRooms("")
+	rs.update(runes("g"))
+	if want := rtlLine(name); !strings.Contains(ansi.Strip(a.frame()), want) {
+		t.Fatalf("no %q (%U) on the bubble:\n%s", want, []rune(want), ansi.Strip(a.frame()))
+	}
+}
