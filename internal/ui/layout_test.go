@@ -409,7 +409,7 @@ func TestRoomSort(t *testing.T) {
 	}
 	for _, want := range []string{"Matrix HQ,Lounge,Old bridge portal,Book club,free crypto", "Book club,Lounge,Old bridge portal,Matrix HQ,free crypto",
 		"Lounge,Matrix HQ,Book club,Old bridge portal,free crypto", "Old bridge portal,Lounge,Matrix HQ,Book club,free crypto",
-		"Matrix HQ,Lounge,Book club,Old bridge portal,free crypto"} {
+		"Book club,free crypto,Lounge,Matrix HQ,Old bridge portal", "Matrix HQ,Lounge,Book club,free crypto,Old bridge portal"} {
 		rs.update(runes("o"))
 		if got := strings.Join(order(), ","); got != want || rs.list[rs.cursor].Name != "Matrix HQ" {
 			t.Errorf("by %s: %s, cursor on %s", roomSorts[rs.sortBy], got, rs.list[rs.cursor].Name)

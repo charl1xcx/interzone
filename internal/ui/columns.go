@@ -86,8 +86,29 @@ func colHeader(cols []col, sorted string) string {
 		if c.title == sorted {
 			titles[c.cell] = sAccent.Render(c.title)
 		}
+		titles[c.cell] = mark("col:"+c.title, titles[c.cell])
 	}
 	return "  " + cells(cols, titles...)
+}
+
+// tops are each table's first row in view (keyed by its rows' id and
+// columns), kept between frames so the view moves only when the cursor
+// leaves it: a click selects a row where it is, without scrolling.
+var tops = map[string]int{}
+
+func stickyTop(key string, cursor, n, fit int) int {
+	top := max(min(tops[key], cursor), cursor-fit+1)
+	top = max(0, min(top, n-fit))
+	tops[key] = top
+	return top
+}
+
+func titles(cols []col) []string {
+	out := make([]string, len(cols))
+	for i, c := range cols {
+		out[i] = c.title
+	}
+	return out
 }
 
 // tableView draws n rows with bubbles' table, h lines with its header,
@@ -104,10 +125,10 @@ func tableView(cols []col, sorted string, n int, row func(int) []string, cursor,
 		if c.title == sorted {
 			t = sAccent.Render(t)
 		}
-		tc[i] = table.Column{Title: t, Width: c.w}
+		tc[i] = table.Column{Title: mark("col:"+c.title, t), Width: c.w}
 	}
 	fit := max(1, h-2) // the header and its rule
-	start := max(0, min(cursor-fit/3, n-fit))
+	start := stickyTop(id(0)+strings.Join(titles(cols), "|"), cursor, n, fit)
 	view := make([]table.Row, 0, fit)
 	for i := start; i < min(n, start+fit); i++ {
 		cells := row(i)

@@ -327,7 +327,8 @@ The short list is in the [README](../README.md).
     joined, their sessions, rooms, uploaded media, email and picture.
     Bridges' puppets and bots are folded into a group per bridge. `/`
     searches, `f` filters (admins, active, inactive, deactivated) and `o`
-    sorts (last seen, name, joined, media). Reset passwords, grant or
+    sorts (last seen, name, joined, media, rooms, devices), as does a click
+    on a column's title in Users, Rooms and Federations. Reset passwords, grant or
     remove admin rights, sign someone out everywhere, deactivate and
     reactivate, through the admin API from inside the Synapse container.
     Nothing needs to be exposed publicly.
@@ -392,8 +393,8 @@ The short list is in the [README](../README.md).
     from the database), and its software and version, which the server
     asks the 400 working servers sharing the most users for, following
     `.well-known` delegation. `/` searches the names, `s`, `c` and `v`
-    filter by status, country and software, `o` sorts by users, rooms or
-    name, and `t` has Synapse try a failing server again at once. The
+    filter by status, country and software, `o` sorts by users, rooms,
+    name, software or country, and `t` has Synapse try a failing server again at once. The
     map is live: comets run from each server as it sends requests, read
     every five seconds from the server's logs, and its card says how many
     a minute. Finding every server's software takes minutes, so the list

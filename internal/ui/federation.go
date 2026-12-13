@@ -31,7 +31,7 @@ import (
 
 var (
 	fedStatuses = []string{"", "working", "backing off", "failing"}
-	fedSorts    = []string{"users", "rooms", "name"}
+	fedSorts    = []string{"users", "rooms", "name", "software", "where"}
 )
 
 type fedMsg struct {
@@ -214,6 +214,14 @@ func (s *fedScreen) rows() []deploy.FedServer {
 			if c := cmp.Compare(b.Users, a.Users); c != 0 {
 				return c
 			}
+		case "software":
+			if c := cmp.Compare(a.Software+" "+a.Version, b.Software+" "+b.Version); c != 0 {
+				return c
+			}
+		case "where":
+			if c := cmp.Compare(fedCountry(a), fedCountry(b)); c != 0 {
+				return c
+			}
 		}
 		return cmp.Compare(a.Name, b.Name)
 	})
@@ -375,6 +383,9 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 func (s *fedScreen) click(id string) (tea.Cmd, bool) {
 	if s.searching || s.busy {
 		return nil, false
+	}
+	if sortClick(id, fedSorts, nil, &s.sortBy) {
+		return s.update(oKey), true
 	}
 	return listClick(id, &s.cursor, len(s.rows()), s.update)
 }

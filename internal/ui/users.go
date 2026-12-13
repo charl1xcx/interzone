@@ -79,7 +79,7 @@ func (sessionsMsg) owner() string { return "Users" }
 // userFilters and userSorts are what f and o step through.
 var (
 	userFilters = []string{"everyone", "admins", "active", "inactive", "gone 6 months", "gone a year", "deactivated"}
-	userSorts   = []string{"last seen", "name", "joined", "media"}
+	userSorts   = []string{"last seen", "name", "joined", "media", "rooms", "devices"}
 )
 
 // activeFor is how recently someone must have been seen to count as active.
@@ -427,6 +427,10 @@ func (s *usersScreen) sortUsers(us []*deploy.MatrixUser) {
 			return a.Created.After(b.Created)
 		case "media":
 			return a.MediaBytes > b.MediaBytes
+		case "rooms":
+			return a.Rooms > b.Rooms
+		case "devices":
+			return a.Devices > b.Devices
 		}
 		if a.Deactivated != b.Deactivated { // last seen: the deactivated go last
 			return b.Deactivated

@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -23,6 +24,30 @@ func listClick(id string, cursor *int, n int, update func(tea.Msg) tea.Cmd) (tea
 		return nil, false
 	}
 	return update(enterKey), true
+}
+
+var oKey = tea.KeyPressMsg{Code: 'o', Text: "o"}
+
+// sortClick handles a click on a column's title, "col:<title>": it sets
+// by to the sort before the one lighting that column (col maps a sort to
+// its column; nil when they're named alike), for the screen's o to step
+// onto it and re-sort as o does.
+func sortClick(id string, sorts []string, col func(string) string, by *int) bool {
+	title, ok := strings.CutPrefix(id, "col:")
+	if !ok {
+		return false
+	}
+	i := slices.IndexFunc(sorts, func(s string) bool {
+		if col != nil {
+			s = col(s)
+		}
+		return s == title
+	})
+	if i < 0 {
+		return false
+	}
+	*by = (i - 1 + len(sorts)) % len(sorts)
+	return true
 }
 
 // confirmClick is listClick for a list whose enter asks to confirm: a click
@@ -149,6 +174,9 @@ func (s *restoreScreen) click(id string) (tea.Cmd, bool) {
 func (s *usersScreen) click(id string) (tea.Cmd, bool) {
 	if s.mode != usersList || s.busy {
 		return nil, false
+	}
+	if sortClick(id, userSorts, nil, &s.sortBy) {
+		return s.update(oKey), true
 	}
 	return listClick(id, &s.cursor, len(s.rows()), s.update)
 }

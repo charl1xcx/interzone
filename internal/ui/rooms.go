@@ -27,7 +27,7 @@ import (
 
 // roomSorts are what o steps through. Size is all a room takes on disk;
 // without it, rooms stay in Synapse's order (by state events).
-var roomSorts = []string{"size", "members", "newest", "media", "quietest"}
+var roomSorts = []string{"size", "members", "newest", "media", "quietest", "name"}
 
 type roomsMsg struct {
 	server string
@@ -413,6 +413,8 @@ func (s *roomsScreen) sortRooms(keep string) {
 			return a.Created.After(b.Created)
 		case "media":
 			return a.MediaBytes > b.MediaBytes
+		case "name":
+			return strings.ToLower(a.Title()) < strings.ToLower(b.Title())
 		}
 		return a.Bytes() > b.Bytes()
 	})
@@ -432,6 +434,9 @@ func (s *roomsScreen) sortRooms(keep string) {
 func (s *roomsScreen) click(id string) (tea.Cmd, bool) {
 	if s.form != nil || s.confirm != "" || s.busy {
 		return nil, false
+	}
+	if sortClick(id, roomSorts, roomSortCol, &s.sortBy) {
+		return s.update(oKey), true
 	}
 	return listClick(id, &s.cursor, len(s.list), s.update)
 }
