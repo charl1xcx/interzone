@@ -29,7 +29,7 @@ import (
 // cells of a placeholder character the renderer moves like any text.
 // Fetched once the cursor rests on a row, and kept for the run.
 
-const picCols, picRows = 8, 4
+const picCols, picRows = 16, 8
 
 // picturesOK is whether the terminal draws them; not through tmux, which
 // passes them on only when told to.
@@ -164,7 +164,8 @@ func kittyImage(num int, data []byte) string {
 }
 
 // The first of kitty's row and column diacritics.
-var picMarks = []rune{0x305, 0x30D, 0x30E, 0x310, 0x312, 0x33D, 0x33E, 0x33F}
+var picMarks = []rune{0x305, 0x30D, 0x30E, 0x310, 0x312, 0x33D, 0x33E, 0x33F,
+	0x346, 0x34A, 0x34B, 0x34C, 0x350, 0x351, 0x352, 0x357}
 
 // pictureRows are the placeholder lines drawing id's picture, nil when
 // it isn't there (yet).
@@ -188,10 +189,11 @@ func pictureRows(id string) []string {
 	return rows
 }
 
-// withPicture puts id's picture at the right of a card's first lines.
+// withPicture puts id's picture at the right of a card's first lines,
+// the details running down beside it.
 func withPicture(lines []string, id string, inner int) []string {
 	rows := pictureRows(id)
-	if rows == nil || inner < 36 {
+	if rows == nil || inner < 52 {
 		return lines
 	}
 	for len(lines) < picRows {

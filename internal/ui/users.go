@@ -1148,7 +1148,7 @@ func (s *usersScreen) card(r userRow, w int) string {
 			lines = append(lines, "   "+t)
 		}
 	}
-	lines = withPicture(append(lines, "   "+sMuted.Render(truncate(u.ID, inner-3)), ""), u.ID, inner)
+	lines = append(lines, "   "+sMuted.Render(truncate(u.ID, inner-3)), "")
 	kv := func(k, v string) {
 		lines = append(lines, sMuted.Render(fmt.Sprintf("%-11s", k))+v)
 	}
@@ -1219,7 +1219,7 @@ func (s *usersScreen) card(r userRow, w int) string {
 	} else {
 		lines = append(lines, "", sFaint.Render("Managed by the "+bridgeName(u.Bridge)+" bridge."))
 	}
-	return picked(lines, w)
+	return picked(withPicture(lines, u.ID, inner), w)
 }
 
 // bridgeCard sums up a bridge's accounts.

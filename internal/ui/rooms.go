@@ -898,7 +898,7 @@ func (s *roomsScreen) card(r deploy.Room, w int) string {
 	if r.Alias != "" && r.Name != "" {
 		lines = append(lines, "   "+sMuted.Render(truncate(r.Alias, inner-3)))
 	}
-	lines = withPicture(append(lines, ""), r.ID, inner)
+	lines = append(lines, "")
 	kv := func(k, v string) { lines = append(lines, sMuted.Render(fmt.Sprintf("%-11s", k))+v) }
 	here := sMuted.Render(fmt.Sprintf("  %d from here", r.Local))
 	if r.Local < 0 {
@@ -953,5 +953,5 @@ func (s *roomsScreen) card(r deploy.Room, w int) string {
 	block := map[bool]string{true: "unblock", false: "block"}[r.Blocked]
 	lines = append(lines, mark("key:b", keyChip("b")+" "+sMuted.Render(block))+"   "+
 		mark("key:h", keyChip("h")+" "+sMuted.Render("old history"))+"   "+mark("key:x", keyChip("x")+" "+sMuted.Render("delete")))
-	return picked(lines, w)
+	return picked(withPicture(lines, r.ID, inner), w)
 }

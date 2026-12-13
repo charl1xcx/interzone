@@ -547,7 +547,7 @@ def run(tok):
         if not re.fullmatch(r"mxc://[A-Za-z0-9.:\[\]-]+/[A-Za-z0-9_-]+", mxc or ""):
             return {"image": ""}
         for p in ("/_matrix/client/v1/media/thumbnail/", "/_matrix/media/v3/thumbnail/"):
-            r = urllib.request.Request(base + p + mxc[6:] + "?width=96&height=96&method=crop", headers={"Authorization": "Bearer " + tok, "User-Agent": "interzone"})
+            r = urllib.request.Request(base + p + mxc[6:] + "?width=256&height=256&method=crop", headers={"Authorization": "Bearer " + tok, "User-Agent": "interzone"})
             try:
                 with urllib.request.urlopen(r, timeout=30, context=tls) as resp:
                     return {"image": base64.b64encode(resp.read(1 << 20)).decode()}
