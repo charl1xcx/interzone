@@ -19,6 +19,7 @@
                                               
  People ───────────────────────────────────── 
    +  Add a user                         a    
+   ✉  Invite card                        I    
    @  Manage users                       m    
    #  Manage rooms                       R    
    ⇄  Federations                        F    
@@ -35,6 +36,5 @@
    ⌫  Vacuum the database                V    
    ⇡  Upgrade Postgres                   P    
    ⇲  Compress Synapse's state           C    
-                                              
    ▼ more below                               
     ‹ back       ≡ menu       run ›       ⋯  

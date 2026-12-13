@@ -56,7 +56,7 @@ var manageGroups = []string{"Keep it running", "People", "Data", "Look closer", 
 
 var actionGroup = map[string]int{
 	"update": 0, "check": 0, "alerts": 0, "restart": 0, "services": 0, "changes": 0, "images": 0, "selfupdate": 0,
-	"user": 1, "registration": 1, "users": 1, "rooms": 1, "federations": 1, "live": 1, "tokens": 1, "reports": 1,
+	"user": 1, "registration": 1, "invite": 1, "users": 1, "rooms": 1, "federations": 1, "live": 1, "tokens": 1, "reports": 1,
 	"backup": 2, "schedule": 2, "restore": 2, "rollback": 2, "disk": 2, "vacuum": 2, "pgupgrade": 2, "compress": 2, "media": 2,
 	"dashboard": 3, "outside": 3, "logs": 3, "tuning": 3, "psql": 3, "tags": 3,
 	"setup": 4, "keepless": 4, "address": 4, "migrate": 4, "servers": 4, "uninstall": 4,
@@ -64,7 +64,7 @@ var actionGroup = map[string]int{
 
 var actionIcons = map[string]string{
 	"update": "↻", "check": "✓", "alerts": "⚑", "restart": "↯", "changes": "±", "images": "▣", "selfupdate": "⇪",
-	"user": "+", "registration": "⊕", "users": "@", "rooms": "#", "federations": "⇄", "live": "◉", "media": "▧", "reports": "⚐", "outside": "◎", "tokens": "⚿",
+	"user": "+", "registration": "⊕", "invite": "✉", "users": "@", "rooms": "#", "federations": "⇄", "live": "◉", "media": "▧", "reports": "⚐", "outside": "◎", "tokens": "⚿",
 	"backup": "⇩", "schedule": "◷", "restore": "↺", "rollback": "↶",
 	"dashboard": "▦", "logs": "≡", "tuning": "✎",
 	"setup": "◇", "keepless": "◌", "address": "⌖", "migrate": "⇢", "servers": "▤",
@@ -83,7 +83,7 @@ var hotkeys = map[string]string{"update": "u", "check": "c", "restart": "r", "us
 	"restore": "e", "rollback": "z", "logs": "l", "tuning": "f", "setup": "w", "migrate": "v", "servers": "o",
 	"services": "p", "tags": "x",
 	// No lowercase letter left that means them: the capital of their name.
-	"alerts": "A", "rooms": "R", "federations": "F", "live": "L", "media": "M", "reports": "!", "outside": "O", "selfupdate": "U", "address": "H", "keepless": "K", "disk": "D", "vacuum": "V", "pgupgrade": "P", "compress": "C",
+	"alerts": "A", "rooms": "R", "federations": "F", "live": "L", "media": "M", "reports": "!", "outside": "O", "selfupdate": "U", "address": "H", "keepless": "K", "invite": "I", "disk": "D", "vacuum": "V", "pgupgrade": "P", "compress": "C",
 	"psql": "$", "uninstall": "X"}
 
 type manageScreen struct {
@@ -209,6 +209,8 @@ func (s *manageScreen) actions() []manageAction {
 		}
 	}
 	acts = append(acts,
+		manageAction{id: "invite", title: "Invite card",
+			desc: "Save a page to print and cut into cards, in Persian and English: a QR code to Android apps on the mirror (for when app stores are blocked), the server to enter, and the sign-up token if sign-up is open."},
 		manageAction{id: "users", title: "Manage users",
 			desc: "List every account; reset passwords, grant or remove admin rights, deactivate or reactivate."},
 		manageAction{id: "rooms", title: "Manage rooms",
@@ -443,6 +445,8 @@ func (s *manageScreen) choose(id string) tea.Cmd {
 	case "keepless":
 		s.keepLessForm()
 		return nil
+	case "invite":
+		return saveInviteCard(s.cfg)
 	case "images":
 		return run(deploy.Options{Action: deploy.ActionImages})
 	case "selfupdate":

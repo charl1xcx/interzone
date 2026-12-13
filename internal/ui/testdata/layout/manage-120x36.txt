@@ -19,17 +19,17 @@
 │   ↶ Roll back          ││                                                                                            │
 │   ✎ Fine-tune          ││   People ───────────────────────────────────────────────────────────────────────────────   │
 │   ⚒ Maintenance        ││     +  Add a user                                                                   a      │
-│   ⇢ Move server        ││     @  Manage users                                                                 m      │
-│   ▤ Servers            ││     #  Manage rooms                                                                 R      │
-│                        ││     ⇄  Federations                                                                  F      │
-│ ▸ Mirrors              ││     ◉  Live map                                                                     L      │
-│                        ││     ⚐  Reports                                                                      !      │
-│ ▸ Test                 ││                                                                                            │
-│                        ││   Data ─────────────────────────────────────────────────────────────────────────────────   │
-│ ▸ Host                 ││     ▧  Media                                                                        M      │
-│                        ││     ⇩  Back up the database                                                         b      │
-│   ▼ more               ││     ◷  Backups                                                                      s      │
-│ ◫ auto (wide)  ctrl+l  ││     ↺  Restore a backup                                                             e      │
+│   ⇢ Move server        ││     ✉  Invite card                                                                  I      │
+│   ▤ Servers            ││     @  Manage users                                                                 m      │
+│                        ││     #  Manage rooms                                                                 R      │
+│ ▸ Mirrors              ││     ⇄  Federations                                                                  F      │
+│                        ││     ◉  Live map                                                                     L      │
+│ ▸ Test                 ││     ⚐  Reports                                                                      !      │
+│                        ││                                                                                            │
+│ ▸ Host                 ││   Data ─────────────────────────────────────────────────────────────────────────────────   │
+│                        ││     ▧  Media                                                                        M      │
+│   ▼ more               ││     ⇩  Back up the database                                                         b      │
+│ ◫ auto (wide)  ctrl+l  ││     ◷  Backups                                                                      s      │
 │ ◐ interzone  ctrl+y    ││     ▼ more below                                                                           │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯

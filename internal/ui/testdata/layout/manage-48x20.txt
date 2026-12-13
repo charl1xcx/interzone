@@ -14,7 +14,7 @@
    ⇪  Update interzone                     U    
  People ─────────────────────────────────────── 
    +  Add a user                           a    
+   ✉  Invite card                          I    
    @  Manage users                         m    
-   #  Manage rooms                         R    
    ▼ more below                                 
     ‹ back       ≡ menu        run ›        ⋯  

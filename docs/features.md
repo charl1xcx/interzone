@@ -477,6 +477,14 @@ The short list is in the [README](../README.md).
     vars, and *Uninstall* runs the playbook's `remove-all` after you type
     the domain. Manage's *Database shell* opens `psql` on the server right
     in the terminal.
+  - **Invite card** (key `I`): saves `~/interzone-invite-<domain>.html`,
+    a page to print and cut into four cards, in Persian and English: a
+    QR code to the mirror's Android apps (Element X, Element, FluffyChat
+    and Sable, at `https://infamous.g0th.ir/apps/`, for when app stores
+    are blocked), the server to enter in the app, and the sign-up token
+    when sign-up through MAS is open. Conduit's family uses the admin
+    password as its registration token, so their cards say to ask the
+    admin instead.
   - **Keep less** (key `K`): for a server that may be seized, keeps as
     little as it can about who used it: no access logs at the proxy or
     Synapse, the addresses each account used forgotten after a day (not
