@@ -79,8 +79,8 @@ func (sessionsMsg) owner() string { return "Users" }
 
 // userFilters and userSorts are what f and o step through.
 var (
-	userFilters = []string{"everyone", "admins", "active", "inactive", "gone 6 months", "gone a year", "deactivated"}
-	userSorts   = []string{"last seen", "name", "joined", "media", "rooms", "devices", "id", "email", "files", "kind", "state"} // new ones last: the saved sort is an index
+	userFilters = []string{"everyone", "admins", "active", "inactive", "gone 6 months", "gone a year", "deactivated", "new in a day"} // new ones last: the saved filter is an index
+	userSorts   = []string{"last seen", "name", "joined", "media", "rooms", "devices", "id", "email", "files", "kind", "state"}       // new ones last: the saved sort is an index
 )
 
 // activeFor is how recently someone must have been seen to count as active.
@@ -448,6 +448,8 @@ func (s *usersScreen) keep(u *deploy.MatrixUser) bool {
 		return gone(u, 12)
 	case "deactivated":
 		return u.Deactivated
+	case "new in a day": // a raid's accounts, for X
+		return !u.Deactivated && time.Since(u.Created) < 24*time.Hour
 	}
 	return true
 }
@@ -788,7 +790,8 @@ func (s *usersScreen) view(w, h int) string {
 		if len(ids) > 5 {
 			names += fmt.Sprintf(" and %d more", len(ids)-5)
 		}
-		head := confirmView(w, sWarn.Render(fmt.Sprintf("Deactivate the %s %s?", fmt.Sprintf("%d %s", len(ids), noun(len(ids), "person", "people")), "not seen for "+map[bool]string{true: "a year", false: "6 months"}[userFilters[s.filter] == "gone a year"])),
+		which := map[string]string{"gone a year": "not seen for a year", "gone 6 months": "not seen for 6 months", "new in a day": "who signed up in the last day"}[userFilters[s.filter]]
+		head := confirmView(w, sWarn.Render(fmt.Sprintf("Deactivate the %s %s?", fmt.Sprintf("%d %s", len(ids), noun(len(ids), "person", "people")), which)),
 			sSub.Render(names), sSub.Render("Admins are left out. They're signed out and can't sign in until reactivated, one by one."))
 		if len(s.pickedIDs()) > 0 {
 			head = confirmView(w, sWarn.Render(fmt.Sprintf("Deactivate the %s you marked?", fmt.Sprintf("%d %s", len(ids), noun(len(ids), "person", "people")))),
@@ -1304,7 +1307,7 @@ func (s *usersScreen) bulkIDs() []string {
 // stale are the people X deactivates: those a "gone" filter shows, admins
 // left out.
 func (s *usersScreen) stale() []string {
-	if f := userFilters[s.filter]; f != "gone 6 months" && f != "gone a year" {
+	if f := userFilters[s.filter]; f != "gone 6 months" && f != "gone a year" && f != "new in a day" {
 		return nil
 	}
 	var out []string

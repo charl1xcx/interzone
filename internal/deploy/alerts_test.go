@@ -74,9 +74,9 @@ printf '%s\n' "${@: -2:1}" >> "$IZ_DIR/sent"`)
 	}
 
 	// Abuse: what the database finds is told, asked with this server's domain.
-	stub("docker", `[[ " $* " == *" dom=example.org "* ]] && grep -q "invited 20 or more" && echo "@spam:example.org invited 20 or more people in the last hour"; true`)
+	stub("docker", `[[ " $* " == *" dom=example.org "* ]] && grep -q "joined 15 or more rooms" && echo "@spam:example.org invited 20 or more people in the last hour"; true`)
 	_ = os.WriteFile(env, []byte("IZ_DOMAIN=example.org\nIZ_HOST=matrix.example.org\nIZ_SCHEME=http\nIZ_PORT=80\nIZ_URL=https://ntfy.example/t\nIZ_JSON=false\nIZ_ABUSE=true\n"), 0o600)
-	if got := run(); !strings.Contains(got, "@spam:example.org invited 20 or more people") {
+	if got := run(); !strings.Contains(got, "@spam:example.org invited 20 or more people") || !strings.Contains(got, `f to \"new in a day\"`) && !strings.Contains(got, `f to "new in a day"`) {
 		t.Errorf("abuse sent as %q", got)
 	}
 	_ = os.WriteFile(env, []byte("IZ_DOMAIN=example.org\nIZ_HOST=matrix.example.org\nIZ_SCHEME=http\nIZ_PORT=80\nIZ_URL=https://ntfy.example/t\nIZ_JSON=false\n"), 0o600)

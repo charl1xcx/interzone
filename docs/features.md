@@ -347,8 +347,10 @@ The short list is in the [README](../README.md).
     requests from other servers for 15 minutes after steady traffic, as
     filtering or a cut-off looks. **Abuse alerts** read the database for
     the last hour: far more sign-ups than the month's usual (10 at least),
-    someone here inviting 20 or more people, or a room getting 50 or more
-    joins; each is told once while it lasts. A **report** goes out weekly (or daily,
+    someone here inviting 20 or more people, someone here joining 15 or
+    more rooms, or a room getting 50 or more joins; each is told once
+    while it lasts, with the fix: the "new in a day" filter on Users, then
+    `X`, and `x` on Sign-up tokens. A **report** goes out weekly (or daily,
     or never): accounts, active and new people, rooms, federation servers
     and failing ones, requests, database and media size, disk use beside
     the last report's, and the age of the newest backup.
@@ -533,9 +535,9 @@ The short list is in the [README](../README.md).
     hour once Trends has read the week. The first `m` turns Synapse's
     server notices on, from the next Update.
   - **Inactive accounts** (Users): the filter also has "gone 6 months" and
-    "gone a year" (not seen since, or never and made before then); `X`
-    deactivates everyone such a filter shows but the admins, once
-    `deactivate` is typed. `i` lists a person's sessions with the address,
+    "gone a year" (not seen since, or never and made before then), and
+    "new in a day" for a raid's accounts; `X` deactivates everyone such a
+    filter shows but the admins, once `deactivate` is typed. `i` lists a person's sessions with the address,
     app and time each was last used.
   - **Database** (Rooms, Synapse): the database's size and its biggest
     tables, over SSH; when room state is most of it, a pointer to

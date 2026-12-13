@@ -216,6 +216,15 @@ func TestNoticesBulkAndReports(t *testing.T) {
 	if active, all := us.noticeTo("active"), us.noticeTo("everyone"); slices.Contains(active, "@gone:example.org") || !slices.Contains(all, "@gone:example.org") || len(active) == 0 {
 		t.Errorf("seen in 30 days: %v of %v", active, all)
 	}
+	us.list.Users = append(us.list.Users, deploy.MatrixUser{ID: "@raid1:example.org", Created: time.Now().Add(-time.Hour), Rooms: -1, Devices: -1},
+		deploy.MatrixUser{ID: "@newadmin:example.org", Admin: true, Created: time.Now().Add(-time.Hour), Rooms: -1, Devices: -1})
+	for userFilters[us.filter] != "new in a day" {
+		us.update(runes("f"))
+	}
+	if got := us.stale(); !slices.Equal(got, []string{"@raid1:example.org"}) {
+		t.Errorf("new in a day, for X: %v", got)
+	}
+	us.list.Users = us.list.Users[:len(us.list.Users)-2]
 	for userFilters[us.filter] != "gone 6 months" {
 		us.update(runes("f"))
 	}

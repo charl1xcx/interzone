@@ -229,9 +229,10 @@ fi
 # Abuse, from Synapse's database over the last hour: a burst of new
 # accounts, someone here inviting crowds, a room flooded with joins. Each
 # is worded without its count, so it's told once while it lasts.
+abuse=
 if [ "${IZ_ABUSE:-false}" = true ]; then
   while IFS= read -r p; do
-    [ -n "$p" ] && problems+=("$p")
+    [ -n "$p" ] && problems+=("$p") && abuse=1
   done < <(docker exec -i --env-file=/matrix/postgres/env-postgres-psql matrix-postgres psql -h matrix-postgres -d synapse -At -v dom="$IZ_DOMAIN" 2>/dev/null <<'SQL'
 SELECT 'a burst of new accounts: far more signed up in the last hour than usual' FROM (
   SELECT (SELECT count(*) FROM users WHERE creation_ts > extract(epoch FROM now()) - 3600 AND appservice_id IS NULL) AS n,
@@ -241,6 +242,10 @@ UNION ALL
 SELECT rm.sender || ' invited 20 or more people in the last hour' FROM room_memberships rm JOIN events e USING (event_id)
   WHERE rm.membership = 'invite' AND e.origin_server_ts > (extract(epoch FROM now()) - 3600) * 1000 AND rm.sender LIKE '%:' || :'dom'
   GROUP BY rm.sender HAVING count(DISTINCT rm.user_id) >= 20
+UNION ALL
+SELECT rm.user_id || ' joined 15 or more rooms in the last hour' FROM room_memberships rm JOIN events e USING (event_id)
+  WHERE rm.membership = 'join' AND e.origin_server_ts > (extract(epoch FROM now()) - 3600) * 1000 AND rm.user_id LIKE '%:' || :'dom'
+  GROUP BY rm.user_id HAVING count(DISTINCT rm.room_id) >= 15
 UNION ALL
 SELECT 'a flood of joins into ' || left(regexp_replace(coalesce(max(s.name), rm.room_id), '[[:cntrl:]]', ' ', 'g'), 60) || ': 50 or more in the last hour'
   FROM room_memberships rm JOIN events e USING (event_id) LEFT JOIN room_stats_state s USING (room_id)
@@ -333,6 +338,9 @@ if [ -z "$now" ]; then
 else
   msg="✗ $IZ_DOMAIN:"
   for p in "${problems[@]}"; do msg+=$'\n'"• $p"; done
+  if [ -n "$abuse" ]; then
+    msg+=$'\n'"In interzone: Users, f to \"new in a day\", then X deactivates them; x on Sign-up tokens revokes a token."
+  fi
   send "$msg" || exit 1
 fi
 printf '%s' "$now" > "$state"
