@@ -83,6 +83,7 @@ and a dark variant that follows the terminal's background.
 | `alt+s` | switch server: each with a dot for whether it answers; `enter` or `1`…`9` switches, and each server comes back on the screen and tabs it was left on |
 | `ctrl+g` | switch between Simple and Advanced |
 | `alt+1`…`alt+9` / `ctrl+w` | go to a tab / close the tab you're on |
+| `alt+←` | back to the screen you were on before, as you left it, and on back through the ones before |
 | `ctrl+e` | open the running action's full log, from its drawer, or go back to the screen whose change (deactivating, deleting rooms, purging media …) is still running |
 | `?` | every key of the screen you're on, and the ones that work anywhere (not while typing) |
 | `esc` | back |

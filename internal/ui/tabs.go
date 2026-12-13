@@ -53,6 +53,23 @@ func (a *App) tabKey(k string) (tea.Cmd, bool) {
 	return a.jump(a.index(a.tabs[min(i, len(a.tabs)-1)])), true
 }
 
+// retrace goes back to the screen shown before this one, as it was left;
+// screens keep their selection, scroll and sort while others show.
+func (a *App) retrace() tea.Cmd {
+	for len(a.trail) > 0 {
+		n := a.trail[len(a.trail)-1]
+		a.trail = a.trail[:len(a.trail)-1]
+		if n == a.step || a.screens[n].name() == "Deploy" {
+			continue // a run's screen is ctrl+e's
+		}
+		a.retracing = true
+		defer func() { a.retracing = false }()
+		return a.jump(n)
+	}
+	a.status = sMuted.Render("nothing to go back to")
+	return nil
+}
+
 // tabStrip is the tabs' line, "" with fewer than two.
 func (a *App) tabStrip(w int) string {
 	if a.simple || len(a.tabs) < 2 || !a.isTool(a.step) {

@@ -64,10 +64,12 @@ type App struct {
 	sheetOpen     bool                 // the compact layout lists every key (⋯)
 	gotoOpen      bool                 // ctrl+k's go-to box is up (goto.go)
 	tabs          []string             // Manage screens opened, by name (tabs.go)
+	trail         []int                // screens gone through, for alt+← (tabs.go)
+	retracing     bool                 // alt+← is going back: not a step to note
 	gotoIn        textinput.Model
 	gotoSel       int
 	gotoFind      []gotoEntry // people and rooms, as Users and Rooms last loaded them
-	gotoServers   bool        // ctrl+o: the box lists servers only (switcher.go)
+	gotoServers   bool        // alt+s: the box lists servers only (switcher.go)
 	serverHealth  map[string]*deploy.Health
 	lastScreen    map[string]string   // each server's screen when it was left
 	serverTabs    map[string][]string // and its tabs
@@ -197,6 +199,9 @@ func (a *App) jump(n int) tea.Cmd {
 	a.cur().leave(a.cfg)
 	if err := a.cfg.Save(); err != nil {
 		a.status = "couldn't save config: " + err.Error()
+	}
+	if !a.retracing {
+		a.trail = append(a.trail[max(0, len(a.trail)-49):], a.step)
 	}
 	was := a.section()
 	a.step = n
@@ -332,6 +337,9 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if cmd, ok := a.tabKey(m.String()); ok && !a.sheetOpen {
 			return a, cmd
+		}
+		if m.String() == "alt+left" && !a.sheetOpen && !a.inMenu() && !a.deployer().running {
+			return a, a.retrace()
 		}
 		if a.sheetOpen {
 			a.sheetOpen = false
@@ -714,6 +722,7 @@ func (a *App) switchServer(m switchServerMsg) tea.Cmd {
 	}
 	*a.cfg = *m.cfg                                // every screen holds this pointer
 	back := a.noteServerPlace(from, m.name, a.cfg) // and the tabs become this server's
+	a.trail = nil
 	deploy.Backfill(a.cfg)
 	if err := a.cfg.Save(); err != nil {
 		a.status = sBad.Render("couldn't save config: " + err.Error())

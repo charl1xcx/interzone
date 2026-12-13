@@ -156,3 +156,21 @@ func TestServerSwitcher(t *testing.T) {
 		t.Fatalf("back on %s at %s, tabs %v", config.Active(), a.cur().name(), a.tabs)
 	}
 }
+
+// alt+← goes back through the screens shown, each as it was left.
+func TestRetrace(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	openUsers(a)
+	a.cur().(*usersScreen).cursor = 3
+	openRooms(a)
+	a.jump(a.index("Federations"))
+	back := tea.KeyPressMsg{Code: tea.KeyLeft, Mod: tea.ModAlt}
+	a.Update(back)
+	if a.cur().name() != "Rooms" {
+		t.Fatalf("first alt+← at %s", a.cur().name())
+	}
+	a.Update(back)
+	if us, ok := a.cur().(*usersScreen); !ok || us.cursor != 3 {
+		t.Fatalf("second alt+← at %s", a.cur().name())
+	}
+}
