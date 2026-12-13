@@ -19,18 +19,18 @@
 │   ⚑ Alerts             ││     I        Invite card                       X        Uninstall everything               │
 │   ↺ Restore            ││     m        Manage users                                                                  │
 │   ↶ Roll back          ││     R        Manage rooms                    Anywhere                                      │
-│   ✎ Fine-tune          ││     F        Federations                       ctrl+k   go to a screen or action           │
+│   ✎ Fine-tune          ││     F        Federations                       ctrl+k   go to a screen, action, perso…     │
 │   ⚒ Maintenance        ││     L        Live map                          ctrl+b   the menu                           │
 │   ⇢ Move server        ││     !        Reports                           esc      back                               │
 │   ▤ Servers            ││     M        Media                             ?        these keys                         │
 │                        ││     b        Back up the database              ctrl+s   save answers                       │
 │ ▸ Mirrors              ││     s        Backups                           ctrl+g   simple or advanced mode            │
-│                        ││     e        Restore a backup                  alt+1…9  go to a tab                        │
-│ ▸ Test                 ││     z        Roll back                         ctrl+w   close the tab                      │
-│                        ││     D        Disk space                        ctrl+l   layout: auto (wide)                │
-│   ▼ more               ││     V        Vacuum the database               ctrl+y   theme: interzone                   │
-│ ◫ auto (wide)  ctrl+l  ││     P        Upgrade Postgres                  q        quit, when not typing              │
-│ ◐ interzone  ctrl+y    ││     C        Compress Synapse's state          ctrl+c   quit                               │
+│                        ││     e        Restore a backup                  alt+s    switch server                      │
+│ ▸ Test                 ││     z        Roll back                         alt+←    the screen before                  │
+│                        ││     D        Disk space                        alt+1…9  go to a tab; ctrl+w closes it      │
+│   ▼ more               ││     V        Vacuum the database               ctrl+l   layout: auto (wide)                │
+│ ◫ auto (wide)  ctrl+l  ││     P        Upgrade Postgres                  ctrl+y   theme: interzone                   │
+│ ◐ interzone  ctrl+y    ││     C        Compress Synapse's state          q        quit, when not typing (ctrl+c…     │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
  ↑↓ select   ·   enter run   ·   a–z shortcuts   ·   esc back   ·   ? all keys   ·   ctrl+c quit                        

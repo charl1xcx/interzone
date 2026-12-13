@@ -6,7 +6,7 @@
                                               
                                               
  Anywhere                                     
-   ctrl+k   go to a screen or action          
+   ctrl+k   go to a screen, action, person or 
                                               
    ctrl+b   the menu                          
                                               
@@ -14,17 +14,17 @@
                                               
    ctrl+g   simple or advanced mode           
                                               
-   alt+1…9  go to a tab                       
+   alt+s    switch server                     
                                               
-   ctrl+w   close the tab                     
+   alt+←    the screen before                 
+                                              
+   alt+1…9  go to a tab; ctrl+w closes it     
                                               
    ctrl+l   layout: auto (compact)            
                                               
    ctrl+y   theme: interzone                  
                                               
-   q        quit, when not typing             
-                                              
-   ctrl+c   quit                              
+   q        quit, when not typing (ctrl+c too 
                                               
                                               
                                               
