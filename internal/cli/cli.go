@@ -186,7 +186,7 @@ func Apply(args []string) error {
 	if err := c.SaveFile(path); err != nil {
 		fmt.Println(warn.Render("! couldn't save that it's deployed: " + err.Error()))
 	}
-	fmt.Println(good.Render("✓ Deployed: ") + "https://matrix." + c.Domain)
+	fmt.Println(good.Render("✓ Deployed: ") + "https://" + c.ClientHost())
 	printSelfCheck(res)
 	if len(res.Problems) > 0 {
 		return ErrFailed

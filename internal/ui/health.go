@@ -33,7 +33,7 @@ func (a *App) checkHealth() tea.Cmd {
 	if !a.cfg.Installed() || os.Getenv("INTERZONE_HEALTH") == "off" {
 		return func() tea.Msg { return healthMsg{gen: gen} }
 	}
-	host := a.cfg.HostName()
+	host := a.cfg.ClientHost()
 	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 		defer cancel()

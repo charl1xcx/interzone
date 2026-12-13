@@ -52,7 +52,7 @@ func (s *alertsScreen) enter(c *config.Config) tea.Cmd {
 	}
 	hs := a.Homeserver
 	if hs == "" {
-		hs = map[bool]string{true: "http://", false: "https://"}[c.SSL.Mode == "none"] + c.HostName()
+		hs = map[bool]string{true: "http://", false: "https://"}[c.SSL.Mode == "none"] + c.ClientHost()
 	}
 	s.form = newForm(
 		toggleField("on", "Send alerts", a.Enabled,

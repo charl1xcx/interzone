@@ -11,24 +11,24 @@
 │   ▧ Media              ││     c        Check services                    $        Database shell                     │
 │   ⚐ Reports            ││     r        Restart all services              x        Run playbook tags                  │
 │   ▦ Dashboard          ││     n        What's new                        w        Change the setup                   │
-│   ◎ Seen from outside  ││     i        Check container images            v        Move to another server             │
-│   ↻ What's new         ││     A        Alerts                            o        Other servers                      │
-│   ◷ Backups            ││     p        Start, stop or reinstall serv…    X        Uninstall everything               │
-│   ⚑ Alerts             ││     U        Update interzone                                                              │
-│   ↺ Restore            ││     a        Add a user                      Anywhere                                      │
-│   ↶ Roll back          ││     m        Manage users                      ctrl+k   go to a screen or action           │
-│   ✎ Fine-tune          ││     R        Manage rooms                      ctrl+b   the menu                           │
-│   ⚒ Maintenance        ││     F        Federations                       esc      back                               │
-│   ⇢ Move server        ││     L        Live map                          ?        these keys                         │
-│   ▤ Servers            ││     !        Reports                           ctrl+s   save answers                       │
-│                        ││     M        Media                             ctrl+g   simple or advanced mode            │
-│ ▸ Mirrors              ││     b        Back up the database              alt+1…9  go to a tab                        │
-│                        ││     s        Backups                           ctrl+w   close the tab                      │
-│ ▸ Test                 ││     e        Restore a backup                  ctrl+l   layout: auto (wide)                │
-│                        ││     z        Roll back                         ctrl+y   theme: interzone                   │
-│ ▸ Host                 ││     D        Disk space                        q        quit, when not typing              │
-│                        ││     V        Vacuum the database               ctrl+c   quit                               │
-│   ▼ more               ││     P        Upgrade Postgres                                                              │
+│   ◎ Seen from outside  ││     i        Check container images            H        Change the address                 │
+│   ↻ What's new         ││     A        Alerts                            v        Move to another server             │
+│   ◷ Backups            ││     p        Start, stop or reinstall serv…    o        Other servers                      │
+│   ⚑ Alerts             ││     U        Update interzone                  X        Uninstall everything               │
+│   ↺ Restore            ││     a        Add a user                                                                    │
+│   ↶ Roll back          ││     m        Manage users                    Anywhere                                      │
+│   ✎ Fine-tune          ││     R        Manage rooms                      ctrl+k   go to a screen or action           │
+│   ⚒ Maintenance        ││     F        Federations                       ctrl+b   the menu                           │
+│   ⇢ Move server        ││     L        Live map                          esc      back                               │
+│   ▤ Servers            ││     !        Reports                           ?        these keys                         │
+│                        ││     M        Media                             ctrl+s   save answers                       │
+│ ▸ Mirrors              ││     b        Back up the database              ctrl+g   simple or advanced mode            │
+│                        ││     s        Backups                           alt+1…9  go to a tab                        │
+│ ▸ Test                 ││     e        Restore a backup                  ctrl+w   close the tab                      │
+│                        ││     z        Roll back                         ctrl+l   layout: auto (wide)                │
+│ ▸ Host                 ││     D        Disk space                        ctrl+y   theme: interzone                   │
+│                        ││     V        Vacuum the database               q        quit, when not typing              │
+│   ▼ more               ││     P        Upgrade Postgres                  ctrl+c   quit                               │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │

@@ -475,8 +475,8 @@ func findingsLines(c *config.Config, checks []deploy.Finding, verbose bool, w in
 			dnsW = max(dnsW, min(34, len(f.Name)+2))
 		}
 	}
-	collapsed := map[string]string{"Server": "%d server checks passed", "Ports": "%d ports get through", "Federation": "%d federation checks passed", "Clients": "%d app checks passed", "Certificates": "%d certificates good"}
-	for _, g := range []string{"Server", "DNS", "Ports", "Federation", "Clients", "Certificates"} {
+	collapsed := map[string]string{"Server": "%d server checks passed", "Ports": "%d ports get through", "Federation": "%d federation checks passed", "Clients": "%d app checks passed", "Certificates": "%d certificates good", "Censorship": "%d hostnames not seen blocked"}
+	for _, g := range []string{"Server", "DNS", "Ports", "Federation", "Clients", "Certificates", "Censorship"} {
 		passed := 0
 		var rows []string
 		for _, f := range checks {
@@ -1172,7 +1172,7 @@ func (s *deployScreen) resultView(w int) string {
 			sWarn.Render("Point these DNS records at the new server now: ")+sTitle.Render(hostList(c)),
 			sMuted.Render("The old server's Matrix services are stopped and disabled; its /matrix stays until you delete it."))
 	}
-	lines = append(lines, sMuted.Render("Homeserver  ")+sTitle.Render(scheme+"matrix."+c.Domain))
+	lines = append(lines, sMuted.Render("Homeserver  ")+sTitle.Render(scheme+c.ClientHost()))
 	if c.Components["element"] {
 		lines = append(lines, sMuted.Render("Element     ")+sTitle.Render(scheme+"element."+c.Domain))
 	}

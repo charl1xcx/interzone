@@ -529,14 +529,14 @@ func (r *Runner) alerts(ctx context.Context) error {
 		scheme, port = "http", "80"
 	}
 	// A self-signed certificate is only trusted on this server's own name.
-	insecure := r.cfg.SSL.Mode == "selfsigned" && strings.Contains(a.Homeserver, "//"+r.cfg.HostName())
+	insecure := r.cfg.SSL.Mode == "selfsigned" && strings.Contains(a.Homeserver, "//"+r.cfg.ClientHost())
 	// The URL may hold a secret topic or token, so it goes in a file, not
 	// on the command line.
 	vars, _ := json.Marshal(map[string]any{"interzone_enabled": a.Enabled, "interzone_every": a.Every,
 		"interzone_matrix": a.Matrix, "interzone_matrix_hs": a.Homeserver, "interzone_matrix_room": a.Room,
 		"interzone_matrix_token": a.Token, "interzone_matrix_insecure": insecure,
 		"interzone_url": a.URL, "interzone_json": a.JSON, "interzone_domain": r.cfg.Domain,
-		"interzone_host": r.cfg.HostName(), "interzone_cert_hosts": r.cfg.DNSRecords(), "interzone_scheme": scheme, "interzone_port": port,
+		"interzone_host": r.cfg.ClientHost(), "interzone_cert_hosts": r.cfg.DNSRecords(), "interzone_scheme": scheme, "interzone_port": port,
 		"interzone_script": alertsScript, "interzone_mirrors": alertMirrors(r.cfg),
 		"interzone_playbook": r.cfg.Sources.PlaybookGit, "interzone_homeserver": hsName(r.cfg.Homeserver),
 		"interzone_watch": watchWords(r.cfg), "interzone_seen": seenTitles(r.cfg),

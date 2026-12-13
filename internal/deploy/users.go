@@ -558,7 +558,7 @@ var adminAPIBase = func(c *config.Config) string {
 	if c.APIBase != "" {
 		return strings.TrimRight(c.APIBase, "/")
 	}
-	return map[bool]string{true: "http://", false: "https://"}[c.SSL.Mode == "none"] + c.HostName()
+	return map[bool]string{true: "http://", false: "https://"}[c.SSL.Mode == "none"] + c.ClientHost()
 }
 
 var (

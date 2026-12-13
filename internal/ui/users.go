@@ -181,9 +181,9 @@ func (s *usersScreen) keys() [][2]string {
 // apiForm sets up reaching Synapse's admin API over HTTPS, so Users,
 // Rooms, Federations and Media's changes don't need SSH.
 func (s *usersScreen) apiForm() {
-	help := "Serves /_synapse/admin on " + s.cfg.HostName() + " from the next Update. Anyone can reach it then, but nothing works there without an admin's token."
+	help := "Serves /_synapse/admin on " + s.cfg.ClientHost() + " from the next Update. Anyone can reach it then, but nothing works there without an admin's token."
 	if s.cfg.Components["ketesa"] || s.cfg.Components["element-admin"] {
-		help = "Already served on " + s.cfg.HostName() + " for the admin web app you run."
+		help = "Already served on " + s.cfg.ClientHost() + " for the admin web app you run."
 	}
 	on := toggleField("open", "Reach the admin API over HTTPS", deploy.AdminAPIOpen(s.cfg), help)
 	tok := secretField("token", "Admin access token", s.cfg.APIToken,

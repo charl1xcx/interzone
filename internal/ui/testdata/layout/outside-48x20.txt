@@ -1,6 +1,6 @@
  ◢◤ ◆ Manage › Outside                          
  example.org seen from outside                  
- ! 1 warning  checked just now from this comput 
+ ! 2 warnings  checked just now from this compu 
                                                 
    ✓  Synapse                                   
       matrix.example.org                        
@@ -11,10 +11,10 @@
    !  element.example.org                       
       11 days left, until 0000-00-00 (R11): it  
       should have been renewed by now           
-                                                
-                                                
-                                                
-                                                
-                                                
+   ✓  1 hostnames not seen blocked  (v for deta 
+   !  matrix.example.org                        
+      blocked in IR: 12 of 20 tests blocked,    
+      since 0000-00-00. Change the address in   
+      Manage to give apps a new one.            
                                                 
        ‹ back               ≡ menu          ⋯  

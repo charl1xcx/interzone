@@ -107,7 +107,21 @@ func ServerChecks(c *config.Config) []Finding {
 // OutsideChecks looks at the server only as the internet does, from this
 // computer: DNS, ports, federation, apps' view and certificates.
 func OutsideChecks(ctx context.Context, c *config.Config, step func(sofar []Finding, next string)) []Finding {
-	return outsideStages(ctx, c, nil, nil, step)
+	out := outsideStages(ctx, c, nil, nil, func(sofar []Finding, next string) {
+		if next == "" {
+			next = "censorship" // Review leaves it out: it asks OONI, slowly
+		}
+		if step != nil {
+			step(sofar, next)
+		}
+	})
+	if c.Domain != "" {
+		out = append(out, censorshipChecks(ctx, c)...)
+	}
+	if step != nil {
+		step(slices.Clone(out), "")
+	}
+	return out
 }
 
 // outsideStages are the checks after the server's own, each its own

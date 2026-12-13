@@ -428,7 +428,11 @@ The short list is in the [README](../README.md).
     and every hostname's certificate with the days it has left (a warning
     under 14, an error under 7). Review runs the same before a deploy, and
     Alerts now watch every hostname's certificate, not only the
-    homeserver's.
+    homeserver's. It also asks [OONI](https://ooni.org)'s public
+    measurements whether the base domain and the homeserver's hostname
+    were found blocked anywhere in the last 30 days, in which countries,
+    by how many tests and since when (a confirmed block page is an error).
+    Only the hostnames are sent to OONI.
   - **Dashboard:** tiles for CPU, memory, disk and containers; the OS,
     kernel, Docker version and uptime; load, swap, every disk and the
     backup timer; the containers using the most; certificate expiry for
@@ -473,6 +477,14 @@ The short list is in the [README](../README.md).
     vars, and *Uninstall* runs the playbook's `remove-all` after you type
     the domain. Manage's *Database shell* opens `psql` on the server right
     in the terminal.
+  - **Change the address** (key `H`): when the homeserver's hostname
+    is blocked, moves what apps and other servers connect to (the
+    playbook's `matrix_server_fqn_matrix`, `matrix.<domain>` until now)
+    to a new hostname on any domain, after checking its DNS points at the
+    server, and deploys. Accounts, rooms and every `@user:domain` stay as
+    they are; apps signed in at the old address sign in again. If you
+    serve the base domain's `/.well-known` yourself, point it at the new
+    name too.
   - **Move to another server:** stops and disables the old server,
     streams `/matrix` to the new one through this computer, then installs
     there (following the playbook's migration guide).

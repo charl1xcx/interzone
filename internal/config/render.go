@@ -20,6 +20,16 @@ import (
 // HostName is the inventory name MDAD uses for the server.
 func (c *Config) HostName() string { return "matrix." + c.Domain }
 
+// ClientHost is the hostname apps reach the homeserver at: HostName unless
+// Change address moved it (matrix_server_fqn_matrix).
+func (c *Config) ClientHost() string {
+	var h string
+	if yaml.Unmarshal([]byte(c.Overrides["matrix_server_fqn_matrix"]), &h) == nil && h != "" {
+		return h
+	}
+	return c.HostName()
+}
+
 type yamlWriter struct {
 	b    strings.Builder
 	seen map[string]bool

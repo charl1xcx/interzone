@@ -117,14 +117,14 @@ func (l *live) poll(c *config.Config) tea.Cmd {
 	t, to, server, cursor := c.Target, l.to, l.server, l.cursor
 	ips := time.Since(l.ipsAt) > liveIPs
 	findSelf := len(l.self) == 0
-	domain := c.Domain
+	host := c.ClientHost()
 	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		r, err := deploy.ReadTraffic(ctx, t, cursor, ips)
 		var self []netip.Addr
 		if findSelf && err == nil {
-			self = deploy.SelfAddrs(ctx, t, "matrix."+domain)
+			self = deploy.SelfAddrs(ctx, t, host)
 		}
 		return liveMsg{to, server, r, self, err}
 	}

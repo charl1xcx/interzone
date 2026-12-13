@@ -352,6 +352,8 @@ func openOutside(a *App) {
 		{Group: "Federation", Name: "Signing keys", Level: deploy.Pass, Detail: "served"},
 		{Group: "Certificates", Name: "matrix.example.org", Level: deploy.Pass, Detail: "61 days left"},
 		{Group: "Certificates", Name: "element.example.org", Level: deploy.Warn, Detail: "11 days left, until 2026-12-23 (R11): it should have been renewed by now"},
+		{Group: "Censorship", Name: "example.org", Level: deploy.Pass, Detail: "312 tests in 14 countries over 30 days, no sign of blocking"},
+		{Group: "Censorship", Name: "matrix.example.org", Level: deploy.Warn, Detail: "blocked in IR: 12 of 20 tests blocked, since 2026-11-21. Change the address in Manage to give apps a new one."},
 	}
 }
 

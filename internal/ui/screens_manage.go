@@ -41,6 +41,7 @@ const (
 	modeUser
 	modeServices
 	modeLogs
+	modeAddress
 )
 
 type manageAction struct {
@@ -57,7 +58,7 @@ var actionGroup = map[string]int{
 	"user": 1, "registration": 1, "users": 1, "rooms": 1, "federations": 1, "live": 1, "tokens": 1, "reports": 1,
 	"backup": 2, "schedule": 2, "restore": 2, "rollback": 2, "disk": 2, "vacuum": 2, "pgupgrade": 2, "compress": 2, "media": 2,
 	"dashboard": 3, "outside": 3, "logs": 3, "tuning": 3, "psql": 3, "tags": 3,
-	"setup": 4, "migrate": 4, "servers": 4, "uninstall": 4,
+	"setup": 4, "address": 4, "migrate": 4, "servers": 4, "uninstall": 4,
 }
 
 var actionIcons = map[string]string{
@@ -65,7 +66,7 @@ var actionIcons = map[string]string{
 	"user": "+", "registration": "⊕", "users": "@", "rooms": "#", "federations": "⇄", "live": "◉", "media": "▧", "reports": "⚐", "outside": "◎", "tokens": "⚿",
 	"backup": "⇩", "schedule": "◷", "restore": "↺", "rollback": "↶",
 	"dashboard": "▦", "logs": "≡", "tuning": "✎",
-	"setup": "◇", "migrate": "⇢", "servers": "▤",
+	"setup": "◇", "address": "⌖", "migrate": "⇢", "servers": "▤",
 	"services": "⏻", "disk": "◔", "vacuum": "⌫", "pgupgrade": "⇡", "compress": "⇲", "psql": "$", "tags": "#", "uninstall": "✗",
 }
 
@@ -81,7 +82,7 @@ var hotkeys = map[string]string{"update": "u", "check": "c", "restart": "r", "us
 	"restore": "e", "rollback": "z", "logs": "l", "tuning": "f", "setup": "w", "migrate": "v", "servers": "o",
 	"services": "p", "tags": "x",
 	// No lowercase letter left that means them: the capital of their name.
-	"alerts": "A", "rooms": "R", "federations": "F", "live": "L", "media": "M", "reports": "!", "outside": "O", "selfupdate": "U", "disk": "D", "vacuum": "V", "pgupgrade": "P", "compress": "C",
+	"alerts": "A", "rooms": "R", "federations": "F", "live": "L", "media": "M", "reports": "!", "outside": "O", "selfupdate": "U", "address": "H", "disk": "D", "vacuum": "V", "pgupgrade": "P", "compress": "C",
 	"psql": "$", "uninstall": "X"}
 
 type manageScreen struct {
@@ -93,6 +94,10 @@ type manageScreen struct {
 
 	userForm *form
 	userErr  string // what's wrong with the CSV file
+
+	addrForm     *form
+	addrErr      string
+	addrChecking bool
 
 	loading  bool
 	units    []string
@@ -116,16 +121,22 @@ func (s *manageScreen) title() string {
 		return "Which service's logs?"
 	case modeLogs:
 		return "Logs"
+	case modeAddress:
+		return "Change the address"
 	}
 	return "Manage " + s.cfg.Domain
 }
-func (s *manageScreen) typing() bool { return s.mode == modeUser && s.userForm.typing() }
+func (s *manageScreen) typing() bool {
+	return s.mode == modeUser && s.userForm.typing() || s.mode == modeAddress && s.addrForm.typing()
+}
 func (s *manageScreen) keys() [][2]string {
 	switch s.mode {
 	case modeUser:
 		return [][2]string{{"tab/↑↓", "move"}, {"space", "toggle"}, {"ctrl+r", "reveal"}, {"enter", "register"}}
 	case modeServices:
 		return [][2]string{{"↑↓", "select"}, {"enter", "show logs"}}
+	case modeAddress:
+		return [][2]string{{"enter", "check the DNS and deploy"}}
 	case modeLogs:
 		return [][2]string{{"↑↓", "scroll"}, {"end", "follow"}}
 	}
@@ -227,6 +238,8 @@ func (s *manageScreen) actions() []manageAction {
 			desc: "Browse and change the default variables of every playbook role: " + homeserverName(c.Homeserver) + ", bridges, Traefik, Postgres and the rest. Applied on the next update."},
 		manageAction{id: "setup", title: "Change the setup",
 			desc: "Go through the wizard again: components, mirrors, certificates. Saved answers are kept."},
+		manageAction{id: "address", title: "Change the address",
+			desc: "Blocked? Give apps and other servers a new hostname to connect to, instead of " + c.ClientHost() + ". Accounts and rooms stay; the name after the @ never changes. Re-runs the install."},
 		manageAction{id: "migrate", title: "Move to another server",
 			desc: "Copy everything in /matrix to a new machine and install there; the old one is stopped."},
 		manageAction{id: "servers", title: "Other servers",
@@ -307,7 +320,12 @@ func (s *manageScreen) update(msg tea.Msg) tea.Cmd {
 	case spinner.TickMsg:
 		return spinning(s.loading, &s.spin, m)
 	case formDoneMsg:
+		if s.mode == modeAddress {
+			return s.checkAddress()
+		}
 		return s.register()
+	case addressMsg:
+		return s.moveAddress(m)
 	}
 
 	k, ok := msg.(tea.KeyPressMsg)
@@ -330,6 +348,11 @@ func (s *manageScreen) update(msg tea.Msg) tea.Cmd {
 		// Enter on the last field sends formDoneMsg, which the app routes
 		// back here (see App.Update).
 		return s.userForm.Update(msg)
+	case modeAddress:
+		if s.addrChecking {
+			return nil
+		}
+		return s.addrForm.Update(msg)
 	case modeServices:
 		switch k.String() {
 		case "up", "k":
@@ -402,6 +425,9 @@ func (s *manageScreen) choose(id string) tea.Cmd {
 		return run(deploy.Options{Action: deploy.ActionInstall})
 	case "setup":
 		return func() tea.Msg { return gotoMsg("Server") }
+	case "address":
+		s.addressForm()
+		return nil
 	case "images":
 		return run(deploy.Options{Action: deploy.ActionImages})
 	case "selfupdate":
@@ -484,6 +510,8 @@ func (s *manageScreen) view(w, h int) string {
 		return s.servicesView(w, h)
 	case modeLogs:
 		return s.logs.view(w, h)
+	case modeAddress:
+		return s.addressView(w, h)
 	}
 	acts := s.actions()
 	s.cursor = min(s.cursor, len(acts)-1)

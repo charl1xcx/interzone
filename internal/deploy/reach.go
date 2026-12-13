@@ -22,7 +22,7 @@ import (
 // hostname. Refused means the port got through to a server with nothing
 // listening on it; no answer at all usually means a firewall drops it.
 func portChecks(ctx context.Context, c *config.Config) []Finding {
-	host := c.HostName()
+	host := c.ClientHost()
 	if _, err := net.DefaultResolver.LookupHost(ctx, host); err != nil {
 		return nil // the DNS checks already say so
 	}
@@ -283,11 +283,11 @@ func clientProbe(ctx context.Context, c *config.Config, own bool) ([]Finding, st
 	where := scheme + c.Domain + "/.well-known/matrix/client"
 	base := scheme + c.Domain // where apps look without a well-known
 	if own {
-		base = scheme + c.HostName()
+		base = scheme + c.ClientHost()
 	}
 	switch h, err := getJSON(ctx, where, insecure, &wk); {
 	case err != nil && own:
-		add("Well-known", Warn, "%s %s; apps then need %s typed in instead of %s", where, err, c.HostName(), c.Domain)
+		add("Well-known", Warn, "%s %s; apps then need %s typed in instead of %s", where, err, c.ClientHost(), c.Domain)
 	case err != nil:
 		add("Well-known", Warn, "%s %s; apps then try %s itself", where, err, base)
 	case wk.Homeserver.BaseURL == "":

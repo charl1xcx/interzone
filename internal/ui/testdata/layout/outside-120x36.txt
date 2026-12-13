@@ -3,7 +3,7 @@
 │ ▸ Setup                ││                                                                                            │
 │                        ││   example.org seen from outside                                                            │
 │ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││   ! 1 warning  checked just now from this computer                                         │
+│   ⌂ Overview           ││   ! 2 warnings  checked just now from this computer                                        │
 │   @ Users              ││                                                                                            │
 │   # Rooms              ││     ✓  Synapse      matrix.example.org  203.0.113.7                                        │
 │   ⇄ Federations        ││     ✓  1 ports get through  (v for details)                                                │
@@ -11,9 +11,9 @@
 │   ▧ Media              ││     ✓  1 certificates good  (v for details)                                                │
 │   ⚐ Reports            ││     !  element.example…  11 days left, until 0000-00-00 (R11): it should have been         │
 │   ▦ Dashboard          ││                          renewed by now                                                    │
-│ ▌ ◎ Seen from outside  ││                                                                                            │
-│   ↻ What's new         ││                                                                                            │
-│   ◷ Backups            ││                                                                                            │
+│ ▌ ◎ Seen from outside  ││     ✓  1 hostnames not seen blocked  (v for details)                                       │
+│   ↻ What's new         ││     !  matrix.example.…  blocked in IR: 12 of 20 tests blocked, since 0000-00-00. Change   │
+│   ◷ Backups            ││                          the address in Manage to give apps a new one.                     │
 │   ⚑ Alerts             ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
