@@ -109,3 +109,33 @@ func parseFederation(out []byte) (*Federation, error) {
 func RetryServer(ctx context.Context, c *config.Config, login *AdminLogin, name string) error {
 	return roomCall(ctx, c, login, "POST", "/_synapse/admin/v1/federation/destinations/"+url.PathEscape(name)+"/reset_connection", map[string]any{})
 }
+
+// FedStep is one step of reaching a server: what, whether it worked, and
+// what was found.
+type FedStep struct {
+	What, Detail string
+	OK           bool
+}
+
+// CheckFederation follows, from the server, the steps Synapse takes to
+// reach name: its own record of sending there, .well-known, DNS, the
+// port, the certificate, and the federation API. It stops at the first
+// step that fails.
+func CheckFederation(ctx context.Context, c *config.Config, login *AdminLogin, name string) ([]FedStep, error) {
+	out, err := adminCall(ctx, c, login, map[string]any{"op": "fedcheck", "name": name})
+	if err != nil {
+		return nil, err
+	}
+	var v struct{ Steps [][3]any }
+	if err := json.Unmarshal(out, &v); err != nil {
+		return nil, fmt.Errorf("couldn't read the check: %w", err)
+	}
+	var steps []FedStep
+	for _, s := range v.Steps {
+		what, _ := s[0].(string)
+		ok, _ := s[1].(bool)
+		detail, _ := s[2].(string)
+		steps = append(steps, FedStep{What: what, OK: ok, Detail: Printable(detail)})
+	}
+	return steps, nil
+}

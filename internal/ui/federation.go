@@ -75,6 +75,7 @@ type fedScreen struct {
 	spin   spinner.Model
 	live   live
 	byAddr map[netip.Addr][]string // the servers at each address, for nginx's lines
+	diag   fedDiag                 // d: the last check of one server
 }
 
 func newFedScreen() *fedScreen {
@@ -110,6 +111,9 @@ func (s *fedScreen) keys() [][2]string {
 		{"g", fedPics[(s.pic+1)%len(fedPics)]}}
 	if s.retryable() {
 		keys = append(keys, [2]string{"t", "try again now"})
+	}
+	if _, ok := s.current(); ok {
+		keys = append(keys, [2]string{"d", "diagnose"})
 	}
 	return append(append(append(append(keys, [2]string{"r", "reload"}), s.live.replayKeys()...), fxKeys("Federations")...), viaKeys(s.cfg, s.name())...)
 }
@@ -333,6 +337,12 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 			s.cursor = min(s.cursor, max(0, len(s.rows())-1))
 		}
 		return nil
+	case fedDiagMsg:
+		s.saveToken(m.token)
+		if m.name == s.diag.name {
+			s.diag.running, s.diag.steps, s.diag.err = false, m.steps, m.err
+		}
+		return nil
 	case fedOpMsg:
 		s.busy = false
 		s.saveToken(m.token)
@@ -419,6 +429,10 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 	case "t":
 		if r, _ := s.current(); s.retryable() && !s.busy {
 			return s.retry(r.Name)
+		}
+	case "d":
+		if r, ok := s.current(); ok && !s.diag.running {
+			return s.diagnose(r.Name)
 		}
 	}
 	return nil
@@ -669,8 +683,12 @@ func (s *fedScreen) card(r deploy.FedServer, w int) string {
 	} else {
 		kv("Address", sFaint.Render("its name has none"))
 	}
+	if s.diag.name == r.Name {
+		lines = append(lines, "")
+		lines = append(lines, s.diag.view(r, inner, s.spin.View())...)
+	}
 	if !r.Failing.IsZero() {
-		lines = append(lines, mark("key:t", keyChip("t")+" "+sMuted.Render("try again now")))
+		lines = append(lines, mark("key:t", keyChip("t")+" "+sMuted.Render("try again now"))+"   "+mark("key:d", keyChip("d")+" "+sMuted.Render("diagnose")))
 	}
 	return picked(lines, w)
 }

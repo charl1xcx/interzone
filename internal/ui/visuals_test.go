@@ -630,3 +630,28 @@ func TestTokenQR(t *testing.T) {
 		t.Error("esc didn't close it")
 	}
 }
+
+// d on Federations checks the chosen server from yours, and the card
+// lists the steps with what the failing one means.
+func TestFedDiagnose(t *testing.T) {
+	a := demoApp(t, 160, 48)
+	openFederations(a)
+	fs := a.cur().(*fedScreen)
+	r, _ := fs.current()
+	a.Update(runes("d")) // its command would SSH: not run
+	if !fs.diag.running || !strings.Contains(ansi.Strip(a.frame()), "following the steps to "+r.Name) {
+		t.Fatal("no check running")
+	}
+	a.Update(fedDiagMsg{name: r.Name, steps: []deploy.FedStep{{What: "synapse", Detail: "sending fails"},
+		{What: "dns", OK: true, Detail: "x is 192.0.2.9"}, {What: "port", OK: true, Detail: "x:8448 answers in 80 ms"},
+		{What: "certificate", Detail: "certificate has expired"}}})
+	f := ansi.Strip(a.frame())
+	for _, want := range []string{"✗ Certificate  certificate has expired", "Their certificate is refused"} {
+		if !strings.Contains(f, want) {
+			t.Errorf("no %q:\n%s", want, f)
+		}
+	}
+	if v := fedVerdict([]deploy.FedStep{{What: "synapse"}, {What: "dns", OK: true}, {What: "port", OK: true}}); !strings.HasPrefix(v, "Everything answers now: t") {
+		t.Errorf("all fine but failing: %s", v)
+	}
+}

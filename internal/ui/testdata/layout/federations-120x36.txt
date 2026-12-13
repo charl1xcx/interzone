@@ -33,4 +33,4 @@
 │ ◐ interzone  ctrl+y    ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- / search · s status · c country · v software · o sort · g graph · r reload · p replay the day · ? all keys             
+ / search · s status · c country · v software · o sort · g graph · d diagnose · r reload · p replay the day · ? all keys

@@ -2,6 +2,8 @@ package deploy
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -209,5 +211,36 @@ func TestAdminVia(t *testing.T) {
 	}
 	if v := AdminVia(c, "Rooms"); v != "ssh" {
 		t.Errorf("no token: %q", v)
+	}
+}
+
+// fedcheck follows the steps to a server and stops at the first that
+// fails: here a self-signed certificate, after DNS and the port worked.
+func TestFedCheck(t *testing.T) {
+	if _, err := exec.LookPath("python3"); err != nil {
+		t.Skip("python3 isn't installed")
+	}
+	t.Setenv("no_proxy", "127.0.0.1")
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, `{"destination": "x", "failure_ts": 1765000000000}`)
+	}))
+	defer api.Close()
+	them := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	defer them.Close()
+	name := strings.TrimPrefix(them.URL, "https://")
+	cmd := exec.Command("python3", "-c", adminScript)
+	cmd.Stdin = strings.NewReader(`{"op": "fedcheck", "base": "` + api.URL + `", "token": "t", "name": "` + name + `"}`)
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var v struct{ Steps [][3]any }
+	_ = json.Unmarshal(out, &v)
+	got := ""
+	for _, s := range v.Steps {
+		got += fmt.Sprint(s[0], "=", s[1], " ")
+	}
+	if got != "synapse=false dns=true port=true certificate=false " {
+		t.Errorf("steps: %s\n%s", got, out)
 	}
 }

@@ -453,6 +453,11 @@ The short list is in the [README](../README.md).
     `.well-known` delegation. `/` searches the names, `s`, `c` and `v`
     filter by status, country and software, `o` sorts by users, rooms,
     name, software, country or requests a minute to this server, and `t` has Synapse try a failing server again at once.
+    `d` **diagnoses** the chosen server from yours, the way Synapse
+    reaches it: its `.well-known` delegation, DNS, the port, the
+    certificate and the federation API, stopping at the first step that
+    fails, and says in plain words what that means and whose side it's on
+    (SRV records aren't looked up).
     `g` swaps the map for a **graph**: this server in the middle, the
     others nearer and joined by a denser line the more rooms they share,
     amber while Synapse backs off and red when sending fails; a click on

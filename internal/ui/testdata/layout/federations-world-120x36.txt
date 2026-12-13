@@ -33,4 +33,4 @@
 │ ◐ interzone  ctrl+y    ││   │ Shares    12 rooms, 340 users of theirs                                            │   │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- / search · s status · c country · v software · o sort · g graph · r reload · p replay the day · w Iran map · ? all keys
+ / search · s status · c country · v software · o sort · g graph · d diagnose · r reload · p replay the day · ? all keys

@@ -178,6 +178,74 @@ GROUP BY 1""", {"local": "%:" + me})
     out = {name: [rooms, users] for name, rooms, users in cur.fetchall()}
     db.close()
     return {"me": me, "servers": out}
+def fedcheck(tok, name):
+    # How this server reaches another, step by step as Synapse does it:
+    # each step [what, ok, detail]; it stops at the first that fails.
+    # shortcut: SRV records (_matrix-fed._tcp) aren't looked up, as Python
+    # can't without dnspython; a server only reachable through one shows
+    # as failing at the port.
+    import re, socket, ssl, time
+    steps = []
+    def step(what, ok, detail):
+        steps.append([what, ok, detail])
+        return ok
+    try:
+        d = call("GET", "/_synapse/admin/v1/federation/destinations/" + urllib.parse.quote(name), token=tok)
+        if d.get("failure_ts"):
+            step("synapse", False, "sending fails")
+        else:
+            step("synapse", True, "sending works")
+    except Exception:
+        step("synapse", True, "never sent to")
+    m = re.match(r"^(\[[^\]]+\]|[^:]+)(?::(\d+))?$", name)
+    if not m:
+        step("name", False, "not a server name")
+        return steps
+    host, port = m.group(1).strip("[]"), m.group(2)
+    tls_name = host
+    if not port and not re.search(r"^[0-9.]+$|:", host):
+        try:
+            with urllib.request.urlopen(urllib.request.Request("https://%s/.well-known/matrix/server" % host, headers={"User-Agent": "interzone"}), timeout=8) as r:
+                at = json.load(r)["m.server"]
+            step("well-known", True, at)
+            m2 = re.match(r"^(\[[^\]]+\]|[^:]+)(?::(\d+))?$", at)
+            host, port = m2.group(1).strip("[]"), m2.group(2)
+            tls_name = host
+        except urllib.error.HTTPError as e:
+            step("well-known", True, "none (HTTP %d): port 8448 of the name" % e.code)
+        except Exception as e:
+            step("well-known", True, "none (%s): port 8448 of the name" % getattr(e, "reason", e))
+    port = int(port or 8448)
+    try:
+        addrs = sorted({i[4][0] for i in socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)}, key=lambda a: ":" in a)
+        step("dns", True, host + " is " + ", ".join(addrs[:3]))
+    except Exception as e:
+        step("dns", False, "%s: %s" % (host, e))
+        return steps
+    try:
+        t = time.time()
+        sock = socket.create_connection((host, port), timeout=8)
+        step("port", True, "%s:%d answers in %d ms" % (host, port, (time.time() - t) * 1000))
+    except Exception as e:
+        step("port", False, "%s:%d: %s" % (host, port, e))
+        return steps
+    try:
+        with ssl.create_default_context().wrap_socket(sock, server_hostname=tls_name) as s:
+            left = (ssl.cert_time_to_seconds(s.getpeercert()["notAfter"]) - time.time()) / 86400
+            step("certificate", left > 0, "valid, %d days left" % left)
+    except ssl.SSLCertVerificationError as e:
+        step("certificate", False, e.verify_message or str(e))
+        return steps
+    except Exception as e:
+        step("certificate", False, str(e))
+        return steps
+    try:
+        with urllib.request.urlopen(urllib.request.Request("https://%s:%d/_matrix/federation/v1/version" % (host if ":" not in host else "[" + host + "]", port), headers={"User-Agent": "interzone"}), timeout=8) as r:
+            v = json.load(r).get("server", {})
+        step("federation", True, ("%s %s" % (v.get("name", ""), v.get("version", ""))).strip() or "answers")
+    except Exception as e:
+        step("federation", False, str(getattr(e, "reason", e)))
+    return steps
 def federation(tok, known):
     # Every server Synapse has sent to, with how that's going; who of
     # theirs shares rooms with this server's people (from the database);
@@ -466,6 +534,8 @@ def run(tok):
         with ThreadPoolExecutor(8) as pool:
             list(pool.map(event, reps))
         return {"reports": reps}
+    if req["op"] == "fedcheck":
+        return {"steps": fedcheck(tok, req["name"])}
     if req["op"] == "calls":
         return {"results": [call(c["method"], c["path"], c.get("body"), token=tok) for c in req["calls"]]}
     if req["op"] == "call":
