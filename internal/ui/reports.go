@@ -199,10 +199,12 @@ func (s *reportsScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		switch what {
 		case "redact":
-			return s.do("deleting "+r.Sender+"'s messages in "+roomLabel(r)+"; Synapse does it in the background",
-				func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) error {
-					return deploy.RedactUserIn(ctx, c, l, r.Sender, r.Room)
-				})
+			return hold(s.name(), "Deleting "+r.Sender+"'s messages", func() tea.Cmd {
+				return s.do("deleting "+r.Sender+"'s messages in "+roomLabel(r)+"; Synapse does it in the background",
+					func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) error {
+						return deploy.RedactUserIn(ctx, c, l, r.Sender, r.Room)
+					})
+			})
 		case "deactivate":
 			return s.do(r.Sender+" deactivated", func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) error {
 				return deploy.UpdateUser(ctx, c, l, r.Sender, map[string]any{"deactivated": true})

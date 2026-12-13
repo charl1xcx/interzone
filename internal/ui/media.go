@@ -197,17 +197,21 @@ func (s *mediaScreen) submit() tea.Cmd {
 				return deploy.PurgeRemoteMedia(ctx, c, l, before)
 			})
 	case "old":
-		return s.do(fmt.Sprintf("deleted %%s uploaded here, not opened for %d days", days),
-			func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) (int, error) {
-				return deploy.DeleteOldUploads(ctx, c, l, before)
-			})
+		return hold(s.name(), "Deleting old uploads", func() tea.Cmd {
+			return s.do(fmt.Sprintf("deleted %%s uploaded here, not opened for %d days", days),
+				func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) (int, error) {
+					return deploy.DeleteOldUploads(ctx, c, l, before)
+				})
+		})
 	}
 	u, ok := s.uploader()
 	if !ok {
 		return nil
 	}
-	return s.do("deleted %s "+u.Name+" uploaded", func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) (int, error) {
-		return deploy.DeleteUserMedia(ctx, c, l, u.Name)
+	return hold(s.name(), "Deleting the files "+u.Name+" uploaded", func() tea.Cmd {
+		return s.do("deleted %s "+u.Name+" uploaded", func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) (int, error) {
+			return deploy.DeleteUserMedia(ctx, c, l, u.Name)
+		})
 	})
 }
 

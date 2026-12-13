@@ -108,8 +108,8 @@ func (a *App) compactView() string {
 	header := a.compactHeader(w)
 	bar := a.compactBar(w)
 	status := ""
-	if a.status != "" {
-		status = truncateANSI(" "+a.status, w)
+	if st := a.statusText(); st != "" {
+		status = truncateANSI(" "+st, w)
 	}
 
 	bodyH := a.h - 1 - lipgloss.Height(bar)

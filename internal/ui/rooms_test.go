@@ -235,8 +235,12 @@ func TestNoticesBulkAndReports(t *testing.T) {
 		t.Error("deactivated without the word")
 	}
 	us.form.get("sure").input.SetValue("deactivate")
-	if cmd := us.update(formDoneMsg{}); cmd == nil || !us.busy {
-		t.Error("typing deactivate didn't deactivate")
+	if cmd := us.update(formDoneMsg{}); cmd == nil || held == nil || us.busy {
+		t.Error("typing deactivate didn't hold the deactivation")
+	}
+	held.at = time.Time{} // its time is up
+	if onHeld(heldMsg{held.id}); !us.busy {
+		t.Error("the deactivation didn't go ahead")
 	}
 
 	openReports(a)

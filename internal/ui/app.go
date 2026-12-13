@@ -107,7 +107,7 @@ func New(cfg *config.Config, loaded bool) *App {
 		}
 	}()
 	zone.NewGlobal()
-	changing = map[string]time.Time{}
+	changing, held = map[string]time.Time{}, nil
 	loadTheme()
 	deploy.Backfill(cfg)
 	a := &App{cfg: cfg, loaded: loaded, sideCollapsed: loadSidebarCollapsed(), sideOpen: loadSideOpen(), layout: loadLayout()}
@@ -280,6 +280,8 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return a, a.go_(1)
 	case switchServerMsg:
 		return a, tea.Batch(a.switchServer(m), a.restartHealth())
+	case heldMsg:
+		return a, onHeld(m)
 	case serverHealthMsg:
 		if a.serverHealth == nil {
 			a.serverHealth = map[string]*deploy.Health{}
@@ -314,6 +316,9 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return a, tea.Batch(cmd, func() tea.Msg { return startDeployMsg{m.opts} })
 	case tea.KeyPressMsg:
 		a.status = ""
+		if m.String() == "ctrl+z" && a.callOff() {
+			return a, nil
+		}
 		if a.gotoOpen {
 			return a.gotoKey(m)
 		}
@@ -679,8 +684,8 @@ func (a *App) footer(w int) string {
 		keys = slices.Delete(keys, len(keys)-2, len(keys)-1)
 		line = join(" · ")
 	}
-	if a.status != "" {
-		line = " " + a.status
+	if st := a.statusText(); st != "" {
+		line = " " + st
 	}
 	return truncateANSI(line, w)
 }
@@ -716,6 +721,7 @@ func (a *App) switchServer(m switchServerMsg) tea.Cmd {
 		return nil
 	}
 	from := config.Active()
+	held = nil // it was for the server being left
 	if err := config.SetActive(m.name); err != nil {
 		a.status = sBad.Render("couldn't switch: " + err.Error())
 		return nil

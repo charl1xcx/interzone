@@ -492,9 +492,6 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 			return nil
 		}
 		s.info, s.password = "✓ "+m.info, m.password
-		if m.op != nil && m.op.bulk != nil {
-			s.picked = nil
-		}
 		s.patch(m.op)
 		return s.reload()
 	case sessionsMsg:
@@ -531,7 +528,10 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 			}
 			ids := s.bulkIDs()
 			s.mode = usersList
-			return s.run(&userOp{desc: plural(len(ids), "account") + " deactivated", bulk: ids})
+			return hold(s.name(), "Deactivating "+plural(len(ids), "account"), func() tea.Cmd {
+				s.picked = nil
+				return s.run(&userOp{desc: plural(len(ids), "account") + " deactivated", bulk: ids})
+			})
 		}
 		return nil
 	}

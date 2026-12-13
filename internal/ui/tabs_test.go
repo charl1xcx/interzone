@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -172,5 +173,35 @@ func TestRetrace(t *testing.T) {
 	a.Update(back)
 	if us, ok := a.cur().(*usersScreen); !ok || us.cursor != 3 {
 		t.Fatalf("second alt+← at %s", a.cur().name())
+	}
+}
+
+// Deleting a room waits, counting down on the status line; ctrl+z calls it
+// off, and left alone it goes ahead.
+func TestHeldChange(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	del := func() {
+		rs.cursor = 0
+		a.Update(runes("x"))
+		for _, r := range "delete" {
+			a.Update(runes(string(r)))
+		}
+		a.Update(formDoneMsg{})
+	}
+	del()
+	if f := ansi.Strip(a.frame()); held == nil || !strings.Contains(f, "Deleting "+rs.list[0].Title()+" in 5s · ctrl+z calls it off") || rs.busy {
+		t.Fatalf("not held:\n%s", f)
+	}
+	a.Update(tea.KeyPressMsg{Code: 'z', Mod: tea.ModCtrl})
+	if f := ansi.Strip(a.frame()); held != nil || !strings.Contains(f, "✓ called off: Deleting") {
+		t.Fatalf("not called off:\n%s", f)
+	}
+	del()
+	held.at = time.Now() // its time is up
+	a.Update(heldMsg{held.id})
+	if held != nil || !rs.busy {
+		t.Fatalf("didn't go ahead: held %v, busy %v", held, rs.busy)
 	}
 }

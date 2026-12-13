@@ -245,10 +245,12 @@ func (s *roomsScreen) purge() tea.Cmd {
 		return nil
 	}
 	before := time.Now().AddDate(0, 0, -days)
-	return s.do(fmt.Sprintf("messages older than %d days are being deleted from %s", days, r.Title()),
-		func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) error {
-			return deploy.PurgeHistory(ctx, c, login, r.ID, before)
-		})
+	return hold(s.name(), "Deleting "+r.Title()+"'s old messages", func() tea.Cmd {
+		return s.do(fmt.Sprintf("messages older than %d days are being deleted from %s", days, r.Title()),
+			func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) error {
+				return deploy.PurgeHistory(ctx, c, login, r.ID, before)
+			})
+	})
 }
 
 func (s *roomsScreen) deleteRoom() tea.Cmd {
@@ -260,23 +262,28 @@ func (s *roomsScreen) deleteRoom() tea.Cmd {
 	if s.confirm == "abandoned" || s.confirm == "pickdelete" {
 		rooms, info := s.abandoned(), " none of your people are in are being deleted"
 		if s.confirm == "pickdelete" {
-			rooms, info, s.picked = s.pickedRooms(), " are being deleted", nil
+			rooms, info = s.pickedRooms(), " are being deleted"
 		}
 		s.form, s.confirm = nil, ""
 		var ids []string
 		for _, r := range rooms {
 			ids = append(ids, r.ID)
 		}
-		return s.do(plural(len(ids), "room")+info, func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) error {
-			return deploy.DeleteRooms(ctx, c, login, ids)
+		return hold(s.name(), "Deleting "+plural(len(ids), "room"), func() tea.Cmd {
+			s.picked = nil
+			return s.do(plural(len(ids), "room")+info, func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) error {
+				return deploy.DeleteRooms(ctx, c, login, ids)
+			})
 		})
 	}
 	s.form, s.confirm = nil, ""
 	if !ok {
 		return nil
 	}
-	return s.do(r.Title()+" is being deleted", func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) error {
-		return deploy.DeleteRoom(ctx, c, login, r.ID)
+	return hold(s.name(), "Deleting "+r.Title(), func() tea.Cmd {
+		return s.do(r.Title()+" is being deleted", func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) error {
+			return deploy.DeleteRoom(ctx, c, login, r.ID)
+		})
 	})
 }
 

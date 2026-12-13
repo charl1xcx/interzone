@@ -99,7 +99,10 @@ Anything that asks before acting (rolling back, restoring, deactivating a
 user) shows what it will do in an amber box, and is confirmed with `y`,
 `enter`, the same key again or a click on the same row; `esc` or moving
 away cancels. What can't be undone (uninstalling, deleting a room) asks
-for a word to be typed instead. After a quick action from Manage (update,
+for a word to be typed instead. Deleting rooms, files, old history or
+someone's messages, and deactivating many people at once, then waits 5
+seconds, counting down on the status line: `ctrl+z` (or a click on it)
+calls it off, and so do switching servers and quitting. After a quick action from Manage (update,
 check, restart, image check, scheduled backups) succeeds, interzone returns
 to Manage by itself a few seconds later; press any key to stay on the
 result.
