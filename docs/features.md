@@ -285,7 +285,18 @@ The short list is in the [README](../README.md).
     runs out. Make new ones limited to some uses or days, and revoke or
     restore them. `Q` shows the selected token's invite in the terminal,
     the printable card's steps beside a QR code a phone scans to install
-    an app from the mirror, to show someone sitting next to you.
+    an app from the mirror, to show someone sitting next to you. The code
+    is **holographic**: its colours shift across it like foil and slowly
+    shimmer. `c` picks the colours (opal, aurora, vaporwave, prism and
+    chrome glow on black; oil slick, sunset foil and mermaid are ink on
+    pearl), `s` the modules' shape (square, dots, rounded, diamond; the
+    corner finders stay solid; a short window draws squares), and `l` puts
+    the domain's initial in the middle, with the code's strongest error
+    correction to make up for it. The choice is kept. `p` saves the
+    whole card as a PNG, 512 to 4096 pixels wide or any width from 256 to
+    8192, in the home folder. Every style decodes; the glowing ones are
+    light on dark, which phone cameras read but some older scanner apps
+    don't.
   - **Update preview:** the playbook's new `CHANGELOG.md` entries, the
     new commits and the component versions they change, before installing
     anything. Entries about your homeserver or a component you've turned

@@ -3,8 +3,10 @@ package ui
 import (
 	"encoding/json"
 	"fmt"
+	"image/png"
 	"net/netip"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -605,31 +607,80 @@ func TestNetworkOutage(t *testing.T) {
 	}
 }
 
-// Q on Tokens draws the invite's QR code: every module where the code has
-// it, in half blocks, beside the server's name and the token.
+// Q on Tokens draws the invite's QR code in a holographic style: c, s
+// and l change it and are kept, and the code underneath is the same.
 func TestTokenQR(t *testing.T) {
-	a := demoApp(t, 140, 48)
+	a := demoApp(t, 140, 60)
 	openTokens(a)
 	a.Update(runes("Q"))
 	f := ansi.Strip(a.frame())
-	if !strings.Contains(f, "q7KzR2mWx9PtL4vNb8Hc") || !strings.Contains(f, appsPage) || !strings.Contains(f, "▄") {
+	if !strings.Contains(f, "q7KzR2mWx9PtL4vNb8Hc") || !strings.Contains(f, appsPage) || !strings.Contains(f, "▀") || !strings.Contains(f, "Style  opal") {
 		t.Fatalf("no QR:\n%s", f)
 	}
-	drawn, _ := qrBlocks(appsPage)
-	code, _ := qr.Encode(appsPage, qr.M)
-	rows := strings.Split(ansi.Strip(drawn), "\n")
+	a.Update(runes("c"))
+	a.Update(runes("s"))
+	a.Update(runes("l"))
+	ts := a.cur().(*tokensScreen)
+	if f := ansi.Strip(a.frame()); ts.style != (qrStyle{1, 1, true}) || !strings.Contains(f, "Style  aurora · dots · logo") || !strings.Contains(f, "● ") {
+		t.Fatalf("style %+v:\n%s", ts.style, f)
+	}
+	if p := viewPrefs(); p["qr.palette"] != 1 || p["qr.shape"] != 1 || p["qr.logo"] != 1 {
+		t.Errorf("not kept: %v", p)
+	}
+	// The grid is the code's, but for the clear middle under the logo.
+	g, _ := newQRGrid(appsPage, true)
+	code, _ := qr.Encode(appsPage, qr.H)
 	for y := range code.Size {
 		for x := range code.Size {
-			r := []rune(rows[(y+2)/2])[x+2]
-			light := map[rune][2]bool{'█': {true, true}, '▀': {true, false}, '▄': {false, true}, ' ': {false, false}}[r][(y+2)%2]
-			if light == code.Black(x, y) {
-				t.Fatalf("module %d,%d wrong", x, y)
+			gx, gy := x+g.quiet, y+g.quiet
+			if g.on[gy][gx] != (code.Black(x, y) && !g.inLogo(gx, gy)) || g.finder[gy][gx] && g.inLogo(gx, gy) {
+				t.Fatalf("module %d,%d", x, y)
 			}
 		}
 	}
 	a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
-	if strings.Contains(ansi.Strip(a.frame()), "▄▄") {
+	if ts.qr {
 		t.Error("esc didn't close it")
+	}
+}
+
+// p saves the invite card as a PNG at the chosen width, and every style
+// of it scans (zbar reads dark-on-light only: the light styles).
+func TestTokenQRPNG(t *testing.T) {
+	a := demoApp(t, 140, 60)
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	openTokens(a)
+	a.Update(runes("Q"))
+	a.Update(runes("p"))
+	ts := a.cur().(*tokensScreen)
+	ts.form.get("size").choice = 4 // other
+	ts.form.get("px").input.SetValue("300")
+	if msg := ts.savePNG()(); !strings.HasPrefix(fmt.Sprint(msg), "✓ saved") {
+		t.Fatalf("%v", msg)
+	}
+	f, err := os.Open(filepath.Join(home, "interzone-invite-example.org-opal-300.png"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	img, err := png.Decode(f)
+	if err != nil || img.Bounds().Dx() != 300 || img.Bounds().Dy() != 450 {
+		t.Fatalf("%v %v", err, img.Bounds())
+	}
+	if _, err := exec.LookPath("zbarimg"); err != nil {
+		return
+	}
+	for p, pal := range qrPalettes {
+		for s := range qrShapes {
+			if pal.dark {
+				continue
+			}
+			path := filepath.Join(home, fmt.Sprintf("%d-%d.png", p, s))
+			_ = writeQRCard(path, appsPage, "example.org", "tok", qrStyle{p, s, s%2 == 0}, 600)
+			if out, _ := exec.Command("zbarimg", "-q", "--raw", path).Output(); strings.TrimSpace(string(out)) != appsPage {
+				t.Errorf("%s %s doesn't scan: %q", pal.name, qrShapes[s], out)
+			}
+		}
 	}
 }
 

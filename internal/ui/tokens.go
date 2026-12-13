@@ -3,6 +3,8 @@ package ui
 import (
 	"context"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -47,6 +49,8 @@ type tokensScreen struct {
 	form    *form // a new token
 	confirm bool  // revoking or restoring the one under the cursor
 	qr      bool  // Q: the token's invite as a QR code
+	style   qrStyle
+	pngForm bool // the form is the PNG export's size
 	narrow  bool
 
 	busy bool
@@ -73,8 +77,11 @@ func (s *tokensScreen) keys() [][2]string {
 		return [][2]string{{"tab/↑↓", "move"}, {"enter", "create"}, {"esc", "cancel"}}
 	case s.confirm:
 		return [][2]string{{"enter", "do it"}, {"esc", "cancel"}}
+	case s.form != nil && s.pngForm:
+		return [][2]string{{"←→", "choose"}, {"enter", "save the PNG"}, {"esc", "cancel"}}
 	case s.qr:
-		return [][2]string{{"↑↓", "another token"}, {"Q/esc", "close"}}
+		return [][2]string{{"c", qrPalettes[(s.style.palette+1)%len(qrPalettes)].name}, {"s", qrShapes[(s.style.shape+1)%len(qrShapes)]},
+			{"l", map[bool]string{true: "no logo", false: "logo"}[s.style.logo]}, {"p", "save as PNG"}, {"↑↓", "another token"}, {"Q/esc", "close"}}
 	}
 	keys := [][2]string{{"↑↓", "select"}, {"n", "new"}}
 	if t, ok := s.current(); ok {
@@ -183,6 +190,9 @@ func (s *tokensScreen) update(msg tea.Msg) tea.Cmd {
 	case spinner.TickMsg:
 		return spinning(s.busy, &s.spin, m)
 	case formDoneMsg:
+		if s.form != nil && s.pngForm {
+			return s.savePNG()
+		}
 		if s.form != nil {
 			return s.create()
 		}
@@ -194,7 +204,7 @@ func (s *tokensScreen) update(msg tea.Msg) tea.Cmd {
 	}
 	if s.form != nil {
 		if k.String() == "esc" {
-			s.form = nil
+			s.form, s.pngForm = nil, false
 			return nil
 		}
 		return s.form.Update(msg)
@@ -221,12 +231,30 @@ func (s *tokensScreen) update(msg tea.Msg) tea.Cmd {
 		return nil
 	}
 	s.cursor = cursorKey(k.String(), s.cursor, len(s.list))
-	if s.qr && (k.String() == "Q" || k.String() == "esc") {
-		s.qr = false
+	if s.qr {
+		switch k.String() {
+		case "Q", "esc":
+			s.qr = false
+		case "c":
+			s.style.palette = (s.style.palette + 1) % len(qrPalettes)
+		case "s":
+			s.style.shape = (s.style.shape + 1) % len(qrShapes)
+		case "l":
+			s.style.logo = !s.style.logo
+		case "p":
+			s.pngForm, s.err, s.info = true, nil, ""
+			size := choiceField("size", "Width", []string{"512", "1024", "2048", "4096", "custom"},
+				[]string{"512 px", "1024 px", "2048 px", "4096 px", "other"}, "2048", "The card is half as tall again as it is wide.")
+			px := textField("px", "Pixels wide", "", "e.g. 3000", "From 256 to 8192.")
+			px.hidden = func() bool { return size.choices[size.choice] != "custom" }
+			s.form = newForm(size, px)
+		}
+		saveViewPrefs(map[string]int{"qr.palette": s.style.palette, "qr.shape": s.style.shape, "qr.logo": map[bool]int{true: 1}[s.style.logo]})
 		return nil
 	}
 	if k.String() == "Q" && len(s.list) > 0 {
-		s.qr = true
+		p := viewPrefs()
+		s.qr, s.style = true, qrStyle{pref(p, "qr.palette", len(qrPalettes)), pref(p, "qr.shape", len(qrShapes)), p["qr.logo"] == 1}
 		return nil
 	}
 	if s.busy || !deploy.UsesMAS(s.cfg) {
@@ -259,6 +287,9 @@ func (s *tokensScreen) view(w, h int) string {
 	}
 	if s.form != nil {
 		head := sSub.Render("A new sign-up token") + "\n"
+		if s.pngForm {
+			head = sSub.Render("Save the invite as a PNG") + sMuted.Render("  "+s.style.pal().name+", "+s.style.shapeName()+map[bool]string{true: ", with the logo"}[s.style.logo]) + "\n"
+		}
 		if s.err != nil {
 			head += sBad.Render("✗ "+s.err.Error()) + "\n"
 		}
@@ -274,7 +305,7 @@ func (s *tokensScreen) view(w, h int) string {
 	t, picked := s.current()
 	switch {
 	case s.qr && picked:
-		body = s.qrView(t, w)
+		body = s.qrView(t, w, listH)
 	case len(s.list) == 0:
 		body = sMuted.Render("No tokens yet. ") + mark("key:n", keyChip("n")+sMuted.Render(" makes one."))
 	case w >= 84 && !s.narrow:
@@ -296,8 +327,8 @@ func (s *tokensScreen) view(w, h int) string {
 
 // qrView is Q's invite, the printable card's on screen: the code installs
 // an app from the mirror, then the server's name and the token sign up.
-func (s *tokensScreen) qrView(t deploy.RegToken, w int) string {
-	code, err := qrBlocks(appsPage)
+func (s *tokensScreen) qrView(t deploy.RegToken, w, h int) string {
+	code, err := qrTerm(appsPage, s.cfg.Domain, s.style, float64(animFrame)*0.004, h)
 	if err != nil {
 		return sBad.Render("✗ " + err.Error())
 	}
@@ -312,12 +343,46 @@ func (s *tokensScreen) qrView(t deploy.RegToken, w int) string {
 	} else if !s.cfg.RegistrationOpen() {
 		lines = append(lines, "", sWarn.Render("Sign-up is closed: open it on Manage first."))
 	}
-	lines = append(lines, "", sFaint.Render("I on Manage prints cards like this one."))
+	lines = append(lines, "", sMuted.Render("Style  ")+sTitle.Render(s.style.pal().name)+sMuted.Render(" · "+s.style.shapeName()+map[bool]string{true: " · logo"}[s.style.logo]),
+		mark("key:c", keyChip("c")+" "+sMuted.Render("colour"))+"  "+mark("key:s", keyChip("s")+" "+sMuted.Render("shape"))+"  "+
+			mark("key:l", keyChip("l")+" "+sMuted.Render("logo"))+"  "+mark("key:p", keyChip("p")+" "+sMuted.Render("PNG")))
+	if s.style.shapeName() != "square" && lipgloss.Height(code) < 30 { // drawn in half blocks: no room for shapes
+		lines = append(lines, sFaint.Render("A taller window shows the shape."))
+	}
 	text := strings.Join(lines, "\n")
 	if w < lipgloss.Width(code)+44 {
 		return code + "\n\n" + text
 	}
 	return lipgloss.JoinHorizontal(lipgloss.Top, code, "   ", text)
+}
+
+func (s *tokensScreen) animating() bool { return s.qr && s.form == nil } // the foil shimmers
+
+// savePNG writes the invite card at the width the form asks for.
+func (s *tokensScreen) savePNG() tea.Cmd {
+	w := s.form.value("size")
+	if w == "custom" {
+		w = strings.TrimSpace(s.form.value("px"))
+	}
+	px, err := strconv.Atoi(w)
+	if err != nil || px < 256 || px > 8192 {
+		s.err = fmt.Errorf("the width should be a number of pixels from 256 to 8192")
+		return nil
+	}
+	s.form, s.pngForm = nil, false
+	t, _ := s.current()
+	st, domain := s.style, s.cfg.Domain
+	return func() tea.Msg {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return failNoteMsg("✗ " + err.Error())
+		}
+		path := filepath.Join(home, fmt.Sprintf("interzone-invite-%s-%s-%d.png", domain, strings.ReplaceAll(st.pal().name, " ", "-"), px))
+		if err := writeQRCard(path, appsPage, domain, t.Token, st, px); err != nil {
+			return failNoteMsg("✗ saving the PNG: " + err.Error())
+		}
+		return noteMsg("✓ saved " + path)
+	}
 }
 
 // status says whether tokens do anything right now.
