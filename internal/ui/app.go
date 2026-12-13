@@ -339,6 +339,9 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if a.colsOpen {
 			return a.colsKey(m)
 		}
+		if e, ok := a.cur().(exportable); ok && m.String() == "E" && !a.cur().typing() {
+			return a, a.exportList(e)
+		}
 		if _, ok := a.cur().(colScreen); ok && m.String() == "C" && !a.cur().typing() {
 			a.colsOpen, a.colsCur = true, 0
 			return a, nil

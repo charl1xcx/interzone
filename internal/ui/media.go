@@ -418,15 +418,7 @@ func (s *mediaScreen) view(w, h int) string {
 	all[3].off = !wide // the bar needs the room, unless C asked for it
 	sorted := s.sortCol(mediaSorts[s.sortBy])
 	cols := shownCols(s.name(), w-colGap, sorted, all...)
-	row := func(i int) []string {
-		r := rows[i]
-		last := sFaint.Render("–")
-		if !r.Last.IsZero() {
-			last = sMuted.Render(r.Last.Format("2006-01-02"))
-		}
-		return []string{r.Name, sTitle.Render(humanBytes(r.Bytes)), sMuted.Render(fmt.Sprint(r.Count)), barOf(float64(r.Bytes)/float64(most), 10),
-			last, sMuted.Render(humanBytes(r.Bytes / int64(max(1, r.Count))))}
-	}
+	row := func(i int) []string { return mediaCells(rows[i], most) }
 	list := sMuted.Render("Nothing here.")
 	if s.find.in.Value() != "" {
 		list = sMuted.Render("Nothing matches " + strings.TrimSpace(s.find.in.Value()) + ".")
@@ -471,6 +463,33 @@ func (s *mediaScreen) footer(w int) string {
 		return sGood.Render(s.info)
 	}
 	return ""
+}
+
+// mediaCells are a row's cells, most the biggest's bytes for its bar.
+func mediaCells(r deploy.MediaOwner, most int64) []string {
+	last := sFaint.Render("–")
+	if !r.Last.IsZero() {
+		last = sMuted.Render(r.Last.Format("2006-01-02"))
+	}
+	return []string{r.Name, sTitle.Render(humanBytes(r.Bytes)), sMuted.Render(fmt.Sprint(r.Count)), barOf(float64(r.Bytes)/float64(max(1, most)), 10),
+		last, sMuted.Render(humanBytes(r.Bytes / int64(max(1, r.Count))))}
+}
+
+// exportRows are the uploaders or servers as searched and sorted, for E;
+// the share is a percentage of the biggest.
+func (s *mediaScreen) exportRows() [][]string {
+	rows := s.rows()
+	var most int64 = 1
+	for _, r := range rows {
+		most = max(most, r.Bytes)
+	}
+	var out [][]string
+	for _, r := range rows {
+		c := mediaCells(r, most)
+		c[3] = fmt.Sprintf("%.0f%%", 100*float64(r.Bytes)/float64(most))
+		out = append(out, c)
+	}
+	return out
 }
 
 // mediaSorts are what s orders the list by, the biggest first at first.

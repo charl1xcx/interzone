@@ -500,3 +500,30 @@ func TestSortReverses(t *testing.T) {
 		t.Errorf("Media: a click on size didn't reverse it: %s first", ms.rows()[0].Name)
 	}
 }
+
+// E writes the list as shown, with the columns C shows, to CSV and JSON.
+func TestExportList(t *testing.T) {
+	a := demoApp(t, 150, 48)
+	home := t.TempDir()
+	t.Setenv("HOME", home) // after demoApp's
+	openFederations(a)
+	saveViewPrefs(map[string]int{"col:Federations:rooms": 2, "col:Federations:status": 1})
+	colPrefs = nil
+	_, cmd := a.Update(runes("E"))
+	if msg := cmd(); !strings.HasPrefix(fmt.Sprint(msg), "✓ 7 rows") {
+		t.Fatalf("export: %v", msg)
+	}
+	csvs, _ := filepath.Glob(filepath.Join(home, "interzone-federations-*.csv"))
+	if len(csvs) != 1 {
+		t.Fatalf("no CSV: %v", csvs)
+	}
+	b, _ := os.ReadFile(csvs[0])
+	lines := strings.Split(string(b), "\n")
+	if lines[0] != "name,users,req/min,software,where,15 min,status" || !strings.HasPrefix(lines[1], "matrix.example.de,340,40,") || !strings.HasSuffix(lines[1], ",working") {
+		t.Errorf("CSV:\n%s", b)
+	}
+	j, _ := os.ReadFile(strings.TrimSuffix(csvs[0], ".csv") + ".json")
+	if !strings.Contains(string(j), `"name": "matrix.example.de"`) {
+		t.Errorf("JSON:\n%s", j)
+	}
+}

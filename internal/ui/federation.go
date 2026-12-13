@@ -581,6 +581,20 @@ func (s *fedScreen) cols(w int) []col {
 	return shownCols(s.name(), w, fedSorts[s.sortBy], s.allCols()...)
 }
 
+// exportRows are the servers as filtered and sorted, for E.
+func (s *fedScreen) exportRows() [][]string {
+	all := s.allCols()
+	all[0].w = 1000
+	var out [][]string
+	now := time.Now()
+	for _, r := range s.rows() {
+		c := append([]string{r.Name}, s.rowCells(r, all, false)[1:]...)
+		c[6], c[7] = fmt.Sprintf("%.0f", sum(s.live.series(r.Name, 15, now))), r.Status(now) // figures, not glyphs
+		out = append(out, c)
+	}
+	return out
+}
+
 func (s *fedScreen) allCols() []col {
 	return []col{{title: "name"}, {title: "users", w: 6, right: true}, {title: "rooms", w: 6, right: true},
 		{title: "req/min", w: 7, right: true}, {title: "software", w: 18}, {title: "where", w: 5}, {title: "15 min", w: 8},

@@ -733,6 +733,17 @@ func roomDot(r deploy.Room) string {
 	return sGood.Render("#")
 }
 
+// exportRows are the rooms as filtered and sorted, for E.
+func (s *roomsScreen) exportRows() [][]string {
+	all := s.allCols()
+	all[0].w = 1000
+	var out [][]string
+	for _, r := range s.list {
+		out = append(out, append([]string{r.Title()}, s.rowCells(r, all, false)[1:]...))
+	}
+	return out
+}
+
 // roomKind is who can find and read a room, and whether it's blocked.
 func roomKind(r deploy.Room) string {
 	kind := []string{map[bool]string{true: "public", false: "private"}[r.Public]}

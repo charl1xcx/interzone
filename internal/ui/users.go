@@ -412,6 +412,26 @@ func (s *usersScreen) rows() []userRow {
 	return rows
 }
 
+// exportRows are the accounts as filtered and sorted, the bridges' folded
+// ones too, for E.
+func (s *usersScreen) exportRows() [][]string {
+	open := s.open
+	s.open = map[string]bool{}
+	for _, u := range s.list.Users {
+		s.open[u.Bridge] = true
+	}
+	defer func() { s.open = open }()
+	all := s.allCols()
+	all[0].w = 1000 // the name whole
+	var out [][]string
+	for _, r := range s.rows() {
+		if r.u != nil {
+			out = append(out, append([]string{userName(r.u)}, s.rowCells(r, all, false)[1:]...))
+		}
+	}
+	return out
+}
+
 // keep reports whether u passes the filter.
 func (s *usersScreen) keep(u *deploy.MatrixUser) bool {
 	recent := seenLately(u)

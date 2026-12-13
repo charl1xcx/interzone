@@ -253,6 +253,38 @@ func (s *liveScreen) body(w, h int) string {
 	return join(s.picture(sc, users, w, mh)) + "\n\n" + join(s.side(users, w, h-mh-1))
 }
 
+// rowCells are a person's cells after their name.
+func (s *liveScreen) rowCells(u liveUser) []string {
+	where, isp := peerWhere(u.ip)
+	rate := sFaint.Render("idle")
+	if u.rpm > 0 {
+		rate = sTitle.Render(fmt.Sprintf("%.0f", math.Ceil(u.rpm)))
+	}
+	addr := sFaint.Render("–")
+	if u.ip.IsValid() && !s.hide {
+		addr = sMuted.Render(u.ip.String())
+	}
+	now := time.Now()
+	return []string{"", rate, sMuted.Render(where), trend(s.live.series(u.id, 15, now), 8),
+		addr, sMuted.Render(isp), sMuted.Render(fmt.Sprintf("%.0f", sum(s.live.series(u.id, historyMins, now))))}
+}
+
+// exportRows are the people as sorted, for E; the sparkline is the last
+// 15 minutes' requests.
+func (s *liveScreen) exportRows() [][]string {
+	var out [][]string
+	for _, u := range s.users() {
+		name := s.shown(u.id)
+		if s.hide {
+			name = "someone"
+		}
+		c := s.rowCells(u)
+		c[0], c[3] = name, fmt.Sprintf("%.0f", sum(s.live.series(u.id, 15, time.Now())))
+		out = append(out, c)
+	}
+	return out
+}
+
 // liveSorts are what o orders the list by, the busiest first at first.
 var liveSorts = []string{"req/min", "name", "where", "15 min", "address", "network", "last hour"}
 
@@ -362,20 +394,11 @@ func (s *liveScreen) side(users []liveUser, w, h int) []string {
 		if s.hide {
 			name = "someone"
 		}
-		where, isp := peerWhere(u.ip)
-		dot, rate := sFaint.Render("○"), sFaint.Render("idle")
+		dot := sFaint.Render("○")
 		if u.rpm > 0 {
-			dot, rate = sGood.Render("●"), sTitle.Render(fmt.Sprintf("%.0f", math.Ceil(u.rpm)))
+			dot = sGood.Render("●")
 		}
-		addr, hour := sFaint.Render("–"), 0.0
-		if u.ip.IsValid() && !s.hide {
-			addr = sMuted.Render(u.ip.String())
-		}
-		for _, n := range s.live.series(u.id, historyMins, time.Now()) {
-			hour += n
-		}
-		out = append(out, dot+" "+cells(cols, name, rate, sMuted.Render(where), trend(s.live.series(u.id, 15, time.Now()), 8),
-			addr, sMuted.Render(isp), sMuted.Render(fmt.Sprintf("%.0f", hour))))
+		out = append(out, dot+" "+cells(cols, append([]string{name}, s.rowCells(u)[1:]...)...))
 	}
 	return append(out, tail...)
 }

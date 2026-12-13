@@ -360,7 +360,10 @@ The short list is in the [README](../README.md).
     Media, whose `o` deletes old uploads); text goes A to Z, figures and
     dates biggest and newest first, the blank last. `O` (`S` on Media),
     or a second click on the column, turns the order round, `↑` marking
-    its title; the next sort starts the usual way again. Reset passwords, grant or
+    its title; the next sort starts the usual way again. `E` exports the
+    list as filtered and sorted, with the columns `C` shows (all of them,
+    not only those that fit; on Users, bridges' folded accounts too), to
+    a CSV and a JSON file in the home folder. Reset passwords, grant or
     remove admin rights, sign someone out everywhere, deactivate and
     reactivate, through the admin API from inside the Synapse container.
     Nothing needs to be exposed publicly.
