@@ -175,7 +175,7 @@ func (s *liveScreen) body(w, h int) string {
 	}
 	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "people, where they last connected from", fx: mapEffects(), names: !s.hide, world: mapWorld("Live")}
 	join := func(l []string) string { return strings.Join(l, "\n") }
-	if w >= 100 {
+	if w >= 100 && !sc.world { // the world is wide: above the list, not beside it
 		sw := clampInt(w*36/100, 38, 56)
 		side := s.side(users, sw, h)
 		rows := swarmMap(sc, w-sw-2, h)

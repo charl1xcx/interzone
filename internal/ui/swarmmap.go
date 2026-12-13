@@ -200,6 +200,38 @@ func (c *mapCanvas) arc(x0, y0, x1, y1, t float64) (float64, float64) {
 	return x + nx*bow, y + ny*bow
 }
 
+// thickCurve draws a link thick dots wide: copies of the curve beside it.
+func (c *mapCanvas) thickCurve(x0, y0, x1, y1 float64, thick, layer, style int) {
+	d := math.Max(1, math.Hypot(x1-x0, y1-y0))
+	nx, ny := -(y1-y0)/d, (x1-x0)/d
+	for i := range thick {
+		o := float64(i) - float64(thick-1)/2
+		c.curve(x0+nx*o, y0+ny*o, x1+nx*o, y1+ny*o, layer, style)
+	}
+}
+
+// arrows marks which way a link's traffic mostly goes: an arrowhead near
+// the end it goes to, mint coming to this server, pink leaving it, one
+// at each end when it goes both ways about as much.
+func (c *mapCanvas) arrows(sx, sy, nx, ny float64, r peerRate) {
+	if math.Hypot(nx-sx, ny-sy) < 16 { // too short to show one
+		return
+	}
+	head := func(fromX, fromY, toX, toY float64, col ac) {
+		x, y := c.arc(fromX, fromY, toX, toY, 0.78)
+		bx, by := c.arc(fromX, fromY, toX, toY, 0.74)
+		glyphs := []string{"→", "↘", "↓", "↙", "←", "↖", "↑", "↗"}
+		i := int(math.Round(math.Atan2(y-by, x-bx)/(math.Pi/4)+8)) % 8
+		c.put(int(x)/2, int(y)/4, glyphs[i], layerLive, c.style(col, true))
+	}
+	if r.in > 0 && r.in >= r.out/2 {
+		head(nx, ny, sx, sy, cMint)
+	}
+	if r.out > 0 && r.out >= r.in/2 {
+		head(sx, sy, nx, ny, cPink)
+	}
+}
+
 // curve draws a link along arc, every dot of it.
 func (c *mapCanvas) curve(x0, y0, x1, y1 float64, layer, style int) {
 	n := int(1.3*math.Hypot(x1-x0, y1-y0)) + 1
@@ -310,15 +342,6 @@ func inside(x, y float64, ring [][2]float64) bool {
 	return in
 }
 
-func inIran(lon, lat float64) bool {
-	for _, s := range geo.Shapes {
-		if s.Country == "IR" && inside(lon, lat, s.Ring) {
-			return true
-		}
-	}
-	return false
-}
-
 // mapNode is a spot on the map: the hosting node, or the peers in one town
 // or one country abroad.
 type mapNode struct {
@@ -417,12 +440,33 @@ func landCanvas(w, h int, big, world bool) *mapCanvas {
 
 func drawLand(w, h int, big, world bool) *mapCanvas {
 	c := newMapCanvas(w, h, world)
-	// The land: Iran filled with a light texture, its provinces, its
-	// neighbours, and its border coloured along the theme's ramp.
-	fill := c.style(cFaint, false)
-	for y := 2; y < 4*h; y += 4 {
-		for x := (y / 4 % 2) * 2; x < 2*w; x += 4 { // every other cell, staggered
-			if inIran(c.unproject(float64(x), float64(y))) {
+	// The land: an even, soft fill with a brighter coast, worked out per
+	// dot, so countries inside a continent don't each draw a border; then
+	// Iran's provinces and its border coloured along the theme's ramp.
+	shapes, iran := geo.Shapes, []geo.Shape(nil)
+	if world {
+		shapes = geo.World
+	}
+	for _, s := range geo.Shapes {
+		if s.Country == "IR" {
+			iran = append(iran, s)
+		}
+	}
+	dw, dh := 2*w, 4*h
+	onLand, inIR := landMask(c, shapes), landMask(c, iran)
+	// Off the canvas counts as land, so land cut off by its edge has no coast there.
+	at := func(m []bool, x, y int) bool { return x < 0 || y < 0 || x >= dw || y >= dh || m[y*dw+x] }
+	fill, home := c.style(mix(cFaint, cMuted, 0.1), false), c.style(mix(cFaint, cPurple, 0.3), false)
+	coast := c.style(mix(cFaint, cMuted, 0.55), false)
+	for y := range dh {
+		for x := range dw {
+			switch {
+			case !onLand[y*dw+x]:
+			case !at(onLand, x-1, y) || !at(onLand, x+1, y) || !at(onLand, x, y-1) || !at(onLand, x, y+1):
+				c.dot(x, y, layerNeighbour, coast)
+			case inIR[y*dw+x] && (x%2 == 0 && y%4 == 0 || x%2 == 1 && y%4 == 2): // the same dots in every cell: an even texture
+				c.dot(x, y, layerFill, home)
+			case !inIR[y*dw+x] && x%2 == 0 && y%4 == 0:
 				c.dot(x, y, layerFill, fill)
 			}
 		}
@@ -435,40 +479,45 @@ func drawLand(w, h int, big, world bool) *mapCanvas {
 			c.line(x0, y0, x1, y1, step, layer, col(float64(i)/float64(len(r))))
 		}
 	}
-	if world { // every country faintly; Iran's own border below
-		coast := c.style(mix(cFaint, cMuted, 0.3), false)
-		for _, s := range geo.World {
-			if s.Country != "IR" {
-				ring(s.Ring, 1, layerNeighbour, func(float64) int { return coast })
-			}
-		}
-	}
 	if big && !world {
 		prov := c.style(mix(cFaint, cMuted, 0.25), false)
 		for _, p := range geo.Provinces {
 			ring(p.Ring, 2, layerProvince, func(float64) int { return prov })
 		}
 	}
-	neighbour := c.style(cFaint, false)
-	for _, s := range geo.Shapes {
-		if s.Country != "IR" && world {
-			continue
+	for _, s := range iran {
+		// The ramp goes there and back, so it has no seam.
+		ring(s.Ring, 1, layerBorder, func(t float64) int {
+			t = 1 - math.Abs(2*t-1)
+			if t < 0.5 {
+				return c.style(mix(cPurple, cPink, t*2), false)
+			}
+			return c.style(mix(cPink, cMint, t*2-1), false)
+		})
+	}
+	return c
+}
+
+// landMask is which of c's dots are inside any of shapes.
+func landMask(c *mapCanvas, shapes []geo.Shape) []bool {
+	dw, dh := 2*c.w, 4*c.h
+	m := make([]bool, dw*dh)
+	for _, s := range shapes {
+		// Only the dots in the ring's box are tested.
+		x0, y0, x1, y1 := math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)
+		for _, p := range s.Ring {
+			x, y := c.project(p[0], p[1])
+			x0, y0, x1, y1 = math.Min(x0, x), math.Min(y0, y), math.Max(x1, x), math.Max(y1, y)
 		}
-		if s.Country == "IR" {
-			// The ramp goes there and back, so it has no seam.
-			ring(s.Ring, 1, layerBorder, func(t float64) int {
-				t = 1 - math.Abs(2*t-1)
-				if t < 0.5 {
-					return c.style(mix(cPurple, cPink, t*2), false)
+		for y := max(0, int(y0)); y <= min(dh-1, int(y1)); y++ {
+			for x := max(0, int(x0)); x <= min(dw-1, int(x1)); x++ {
+				if lon, lat := c.unproject(float64(x)+0.5, float64(y)+0.5); !m[y*dw+x] && inside(lon, lat, s.Ring) {
+					m[y*dw+x] = true
 				}
-				return c.style(mix(cPink, cMint, t*2-1), false)
-			})
-		} else {
-			ring(s.Ring, 1, layerNeighbour, func(float64) int { return neighbour })
+			}
 		}
 	}
-
-	return c
+	return m
 }
 
 // swarmMap draws a scene in w×h cells: the map, then two rows of legend.
@@ -586,18 +635,20 @@ func swarmMap(sc mapScene, w, h int) []string {
 		}
 	}
 
-	// The node's own links, and comets along them as data moves: more,
-	// longer and faster with more traffic, their tails fading.
-	link := c.style(mix(cPurple, cFaint, 0.35), false)
+	// The node's own links: a faint thread when quiet; with traffic
+	// brighter toward white and up to three dots thick, shimmering a
+	// little; and comets along them as data moves, more, longer and
+	// faster with more traffic, their tails fading.
+	link := c.style(mix(cPurple, cFaint, 0.55), false)
 	for _, n := range nodes {
-		layer, style := layerLink, link
+		layer, style, thick := layerLink, link, 1
 		if rate := n.rate.in + n.rate.out; rate > 0 {
-			// Brighter toward white with more traffic, shimmering a little.
-			shine := math.Min(1, math.Max(0, math.Log10(rate/1e3))/3)
-			shine *= 0.5 + 0.5*swing(sc.phase+n.x/28, math.Pi/2)
-			layer, style = layerLive, c.style(mix(cPurple, cText, shine), shine > 0.5)
+			busy := math.Min(1, math.Max(0, math.Log10(rate/1e3))/3)
+			shine := busy * (0.6 + 0.4*swing(sc.phase+n.x/28, math.Pi/2))
+			layer, style, thick = layerLive, c.style(mix(mix(cPurple, cFaint, 0.3), cText, shine), shine > 0.5), 1+int(busy*2.5)
 		}
-		c.curve(self.x, self.y, n.x, n.y, layer, style)
+		c.thickCurve(self.x, self.y, n.x, n.y, thick, layer, style)
+		c.arrows(self.x, self.y, n.x, n.y, n.rate)
 		comets := func(rate float64, fromX, fromY, toX, toY float64, layer int, col ac) {
 			if rate <= 0 {
 				return

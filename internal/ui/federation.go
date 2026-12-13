@@ -423,7 +423,7 @@ func (s *fedScreen) body(w, h int) string {
 	}
 	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "servers it federates with", fx: mapEffects(), world: mapWorld("Federations")}
 	join := func(l []string) string { return strings.Join(l, "\n") }
-	if w >= 100 && !s.narrow {
+	if w >= 100 && !s.narrow && (!sc.world || s.graph) { // the world is wide: above the list, not beside it
 		sw := clampInt(w*40/100, 40, 60)
 		side := s.side(rows, sw, h, foot)
 		mapRows := s.picture(sc, rows, w-sw-2, h)

@@ -124,7 +124,12 @@ The short list is in the [README](../README.md).
   remembers it, between Iran's map and the whole world's (from 75°N to
   56°S, Natural Earth's 1:110m countries): there servers and people abroad
   sit in their country's middle, Iran's still in their town, and links
-  bow like flight paths, the comets following them.
+  bow like flight paths, the comets following them; being wide, the world
+  goes above the list rather than beside it. Land is an even, soft fill
+  with a brighter coast, and only Iran's border is drawn. A quiet link is
+  a faint thread; a busy one is brighter and up to three dots thick, with
+  an arrowhead showing which way its traffic mostly goes (mint toward
+  this server, pink away from it, both when it's even).
   interzone won't set up a second node there: Host refuses, and an IPFS
   deploy to it uses the mirror's node.
 

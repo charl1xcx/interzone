@@ -3,18 +3,18 @@
 │ ▸ Setup                ││                                                                                            │
 │                        ││   Who's using example.org, live                                                            │
 │ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││          ⢥⡄                     ⢩⢗⡬⣥⣠⣖⡄⡬Caspian Sea     ⠈⠢⡀    ⡔⠼⠋ ⠁⠈                      │
-│  ▾ Community           ││          ⠼⢃            [▴]⢄⣀⣀   ⢘⡦⡇⠍Tabriz   ⡇⢀⡤⡤⢤⣀⣀      ⠈⠈⠢⢄⠄⢐⠅ ⢀⠐⣄                      │
-│   @ Users              ││           ⠱⢤⠠  ⠤⢀  ⢀⠄⡀@tom⡀⠤⠒⢋⠋⠒⠲⢻⡦⣔⣤⣊⠖[●]⢀⣠⡤Sari⡤⢜⡅⠜Mashhad⠘⠐⠒⠺⠐⠚⠈ ⢃⡤⠮⠧⠗⠤⡀                │
-│   # Rooms              ││              ⠉⠈  ⠑⠁⠁ ⠸⠊⣀⣀⣀⣀⣀⣈⣆⣀⣀⣠⠤⠷⣶⠬⣼⠽⣯⠾⣿◆you ⠄⢀⣧ ⠄⠈⠄⢘⠧⣄⠔⠒⠁        ⢧     ⠒⢆               │
-│   ⚐ Reports            ││    ◂@ana⠒⠒⠒⠒⠒⠋⠉⠉⠉⠉⠉⠉⠉⠉⣻⠁   ⡠⠴     ⣾⢉⢮⠿⣕⣛⠮⢳Qom⠤⠤⠤⠍⡐⠅⠠⡤⡀⡾           ⡀⣰⠁  ⢴⡒⠒⠐⠂               │
-│  ▾ Network             ││                      ⢰⠁⢀⡠⢲⠉       ⠈⢧⡁⢤⠌⣭⣅⡄⢀Isfahan⢡⡌⠄Birjand     ⠠⠘    ⠘⣄                  │
-│   ⇄ Federations        ││                       ⠈⡡⠄⠒⠓⠒⢄⡀      ⠈⡣⢄Ahvaz⣅ Yazd⠤⡁⠄ ⣎⣀      ⡀⣀⠤⠜      ⠜⠁                 │
-│ ▌ ◉ Live map           ││                        ⢈⠦    ⠈⠐⢄    ⢀⣩⣤⣄⣓⣼⠗⠄ ⢦⠇⠌ ⠤Kerman     ⢰        ⢀⣠⠉                  │
-│   ◎ Seen from outside  ││                     ⢐⠄⠔⠁        ⠑⠤⠤⠤⠦⠚⡁ ⠈⣯⠦⠐Shiraz⠄ ⢼ ⠜Zahedan       ⢀⠔                    │
-│  ▾ Insights            ││                     ⠓⢄               ⠉⠱⡀ ⠈⠮⢦⡀⢄⢀⠮⠓⠷ ⠜⠁⠄ ⠌⠙⡆        ⡀⠢⠤⠁                     │
-│   ▦ Dashboard          ││                      ⠐⢄       Persian Gulf ⠈⠙⠛⠤⠖⣛Bandar Abbas    ⠘⠠                        │
-│   ∿ Trends             ││                       ⠈⢢                ⠙⡍⡃   ⢀⢔⣻⠈⠓⠚⠷⠤⠆⡼⠤⠤⠤⠠⠤⠒⡄   ⠘⢂                       │
+│   ⌂ Overview           ││          ⠣⡁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⢡⢗⡅⠁⣡⣓⡵⠁Caspian Sea⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠡⡓⠃                          │
+│  ▾ Community           ││          ⠒⡅⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁[▴]⢅⣁⣁⠁⠁⠁⢹⡣⡧⠭Tabriz   ⡇⢁⡥⡥⢡⣁⣁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⡹  ⢠⠲⡀                      │
+│   @ Users              ││           ⠘⠓⠣⣁⡕⠓⢅⡁⣁⠥⠣⢕@tom⠁⠁⠁⠉⠉⠓⠻⢻⡧⣵⣥⣫→[●]⣀⣠⡤Sari⡥⢹⡥⠹Mashhad⠁⠁⠁⠣⠒⠊⠁⠙⠤⠔⠊⠊⠢⢄                 │
+│   # Rooms              ││                  ⠈   ⢸⠁⣁⣁⣁⣁⣁⣁⣁⣁⣁⣡⠥⠷⣷⠭⣽⠽⣯⠿⣿◆you⠡⠡⢡⣣⠡⠡⠩⠡⢱⠇⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠉⠒⡄               │
+│   ⚐ Reports            ││    ◂@ana⠒⠒⠒⠒⠒⠋⠉⠉⠉⠉⠉⠉⠉⠉⡹⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⣿⢩⢫⠿⣱⣻⠫⢳Qom⠥⠥⠥⠩⡱⠡⠡⡡⡡⡿⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⡏⠉⠉⠉                │
+│  ▾ Network             ││                      ⠸⣁⡡⠓⢱⠁⠁⠁⠁⠁⠁⠁⠁⠉⠧⠡⢥⠭⣩⣥⡡⢡Isfahan⢡⡭⠥Birjand⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠣⡀                  │
+│   ⇄ Federations        ││                        ⢠⠤⠒⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠉⡣⢡Ahvaz⣥⠡Yazd⠥⡡⠡⠡⣋⣁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⢡⠋                  │
+│ ▌ ◉ Live map           ││                        ⣀⠕⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⢩⣵⣥⣷⣹⠷⠡⠡⢣⠧⠩⠡⠡Kerman⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⡡⠏                   │
+│   ◎ Seen from outside  ││                     ⡰⠤⠊⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⢣  ⠈⣯⠣⠱Shiraz⠡⠡⢹⠡⠹Zahedan⠁⠁⠁⠁⠁⠁⢁⠵⠁                    │
+│  ▾ Insights            ││                     ⠉⢇⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠉⢆  ⠈⠿⢧⡡⢡⢡⢯⣳⠳⠡⠹⠡⠡⠡⠩⠹⡇⠁⠁⠁⠁⠁⠁⠁⢁⠏⠓⠋                      │
+│   ▦ Dashboard          ││                      ⠈⢣⠁⠁⠁⠁⠁⠁⠁Persian Gulf ⠈⠙⠛⠷⠗⡛Bandar Abbas⠁⠁⠁⠁⠑⡄                        │
+│   ∿ Trends             ││                        ⢣⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠣⢺    ⢠⠔⡇⠈⠛⠛⠷⠷⠗⡿⠓⠓⠓⠓⠓⠑⢅⠁⠁⠁⠑⡄                       │
 │   ☷ Audit log         ││   ◆ this server  ● people, where they last connected from  ⠒ requests to it                │
 │  ▾ Safety              ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
 │   ◷ Backups            ││                                                                                            │
