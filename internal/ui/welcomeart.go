@@ -2,10 +2,12 @@ package ui
 
 import (
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"interzone/internal/art"
 )
@@ -42,7 +44,8 @@ func welcomeArt(w, h int) string {
 		r, g, b, _ := img.At(x, y).RGBA()
 		return (0.2126*float64(r>>8) + 0.7152*float64(g>>8) + 0.0722*float64(b>>8)) / 255, [3]uint32{r >> 8, g >> 8, b >> 8}
 	}
-	// Stretched so the darkest part is blank and the brightest the most ink.
+	// Stretched so the darker part is blank (no wall texture) and the
+	// brightest the most ink.
 	var all []float64
 	for y := range rows {
 		for x := range cols {
@@ -51,9 +54,14 @@ func welcomeArt(w, h int) string {
 		}
 	}
 	slices.Sort(all)
-	lo, hi := all[len(all)*2/100], all[len(all)*98/100]
-	var b strings.Builder
+	lo, hi := all[len(all)*25/100], all[len(all)*98/100]
+	bg := uint32(0)
+	if !darkBackground {
+		bg = 255
+	}
+	var lines []string
 	for y := range rows {
+		var b strings.Builder
 		for x := range cols {
 			l, c := lum(x, y)
 			r, g, bl := c[0], c[1], c[2]
@@ -61,15 +69,27 @@ func welcomeArt(w, h int) string {
 			if !darkBackground {
 				lum = 1 - lum // ink is dark on a light screen
 			}
+			// Faded out towards the edges, ink and colour, into the screen.
+			dx, dy := (float64(x)+0.5)/float64(cols)*2-1, (float64(y)+0.5)/float64(rows)*2-1
+			a := min(1, max(0, (1-math.Hypot(dx, dy))/0.45))
+			a = a * a * (3 - 2*a)
+			lum *= a
+			mix := func(c uint32) uint32 { return uint32(float64(bg) + (float64(c)-float64(bg))*a) }
 			ch := ramp[min(len(ramp)-1, int(lum*float64(len(ramp))))]
-			fmt.Fprintf(&b, "\x1b[38;2;%d;%d;%dm%c", r, g, bl, ch)
+			fmt.Fprintf(&b, "\x1b[38;2;%d;%d;%dm%c", mix(r), mix(g), mix(bl), ch)
 		}
 		b.WriteString("\x1b[39m")
-		if y < rows-1 {
-			b.WriteByte('\n')
-		}
+		lines = append(lines, b.String())
 	}
-	asciiCache.key, asciiCache.art = key, b.String()
+	// The faded rows at the top and bottom left blank take no room.
+	blank := func(l string) bool { return strings.TrimSpace(ansi.Strip(l)) == "" }
+	for len(lines) > 0 && blank(lines[0]) {
+		lines = lines[1:]
+	}
+	for len(lines) > 0 && blank(lines[len(lines)-1]) {
+		lines = lines[:len(lines)-1]
+	}
+	asciiCache.key, asciiCache.art = key, strings.Join(lines, "\n")
 	return asciiCache.art
 }
 
