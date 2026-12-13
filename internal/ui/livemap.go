@@ -360,6 +360,7 @@ func (s *liveScreen) side(users []liveUser, w, h int) []string {
 	for i := range out {
 		out[i] = truncate(out[i], w)
 	}
+	out = append(out, networkRows(networks(users, &s.live, time.Now()), w, 4)...)
 	var tail []string
 	switch {
 	case s.confirm && s.exactLog():

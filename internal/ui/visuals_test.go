@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"slices"
@@ -562,5 +563,41 @@ func TestSavedViews(t *testing.T) {
 	a.Update(runes("x"))
 	if len(loadViews()["Federations"]) != 0 {
 		t.Error("x didn't forget it")
+	}
+}
+
+// A network whose people all go quiet while another's carry on is called
+// out as that network's outage; one quiet alone with the rest isn't.
+func TestNetworkOutage(t *testing.T) {
+	now := time.Date(2026, 12, 13, 14, 30, 0, 0, time.UTC)
+	var users []liveUser
+	var hits []deploy.Hit
+	for i := range 4 {
+		mci, tci := fmt.Sprintf("@m%d:x", i), fmt.Sprintf("@t%d:x", i)
+		users = append(users, liveUser{id: mci, ip: netip.MustParseAddr("37.98.0.1")}, liveUser{id: tci, ip: netip.MustParseAddr("2.176.0.1")})
+		for m := 20; m >= 1; m-- {
+			at := now.Add(-time.Duration(m) * time.Minute)
+			hits = append(hits, deploy.Hit{At: at, Who: tci})
+			if m > 5 { // MCI's went quiet 5 minutes ago
+				hits = append(hits, deploy.Hit{At: at, Who: mci})
+			}
+		}
+	}
+	var l live
+	l.keep(hits, now, func(h deploy.Hit) []string { return []string{h.Who} })
+	nets := networks(users, &l, now)
+	if len(nets) != 2 {
+		t.Fatalf("networks: %+v", nets)
+	}
+	for _, n := range nets {
+		if n.out != (n.name == "MCI") {
+			t.Errorf("%s out=%v", n.name, n.out)
+		}
+	}
+	if rows := networkRows(nets, 120, 4); !strings.Contains(ansi.Strip(rows[0]), "MCI's people all went quiet at 14:25") {
+		t.Errorf("warning: %q", ansi.Strip(rows[0]))
+	}
+	if nets := networks(users[:1], &l, now); len(nets) != 1 || nets[0].out { // nobody else on: the server's, not MCI's
+		t.Errorf("alone: %+v", nets)
 	}
 }

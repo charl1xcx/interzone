@@ -475,6 +475,12 @@ The short list is in the [README](../README.md).
     one's busiest minute; each person in the list has a 15-minute
     sparkline. The last hour is what interzone has read while watching:
     it starts when the screen is first opened, and is kept until it quits.
+    Under the list's header a **networks** strip shows, for each Iranian
+    network people use (TCI, MCI, Irancell…), how many were active each
+    of the last 30 minutes. When a network that had 3 or more people
+    active goes quiet for 3 minutes while another network's people carry
+    on, a red line says so ("MCI's people all went quiet at 14:25…"):
+    that network's trouble, not the server's.
     By default who made a request is guessed from nginx's access log and
     the addresses Synapse saw each user at in the last week, so people
     behind one address share its requests. `e` turns on Synapse's own
