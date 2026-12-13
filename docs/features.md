@@ -363,7 +363,10 @@ The short list is in the [README](../README.md).
     its title; the next sort starts the usual way again. `E` exports the
     list as filtered and sorted, with the columns `C` shows (all of them,
     not only those that fit; on Users, bridges' folded accounts too), to
-    a CSV and a JSON file in the home folder. Reset passwords, grant or
+    a CSV and a JSON file in the home folder. `V` keeps the list's
+    filters, sort, its direction and columns as a named view (enter on
+    "save this view", then a name), to bring back with enter; `x`
+    forgets one. Views are kept per screen and server. Reset passwords, grant or
     remove admin rights, sign someone out everywhere, deactivate and
     reactivate, through the admin API from inside the Synapse container.
     Nothing needs to be exposed publicly.

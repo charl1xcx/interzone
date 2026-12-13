@@ -67,6 +67,7 @@ type App struct {
 	sheetOpen     bool                 // the compact layout lists every key (⋯)
 	gotoOpen      bool                 // ctrl+k's go-to box is up (goto.go)
 	colsOpen      bool                 // C's column picker is up (colpick.go)
+	views         viewsPick            // V's saved views (views.go)
 	colsCur       int
 	tabs          []string // Manage screens opened, by name (tabs.go)
 	trail         []int    // screens gone through, for alt+← (tabs.go)
@@ -338,6 +339,13 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if a.colsOpen {
 			return a.colsKey(m)
+		}
+		if a.views.open {
+			return a.viewsKey(m)
+		}
+		if _, ok := a.cur().(viewable); ok && m.String() == "V" && !a.cur().typing() {
+			a.openViews()
+			return a, nil
 		}
 		if e, ok := a.cur().(exportable); ok && m.String() == "E" && !a.cur().typing() {
 			return a, a.exportList(e)
@@ -676,7 +684,10 @@ func (a *App) screenView(w, h int) string {
 	if _, ok := a.cur().(colScreen); ok && a.colsOpen {
 		return a.colsView(w, h)
 	}
-	a.colsOpen = false // left the screen it was for
+	if _, ok := a.cur().(viewable); ok && a.views.open {
+		return a.viewsView(w, h)
+	}
+	a.colsOpen, a.views.open = false, false // left the screen they were for
 	return a.cur().view(w, h)
 }
 
@@ -695,7 +706,9 @@ func (a *App) footer(w int) string {
 	if _, ok := a.cur().(colScreen); ok && !a.cur().typing() {
 		keys = append(keys, [2]string{"C", "columns"})
 	}
-	if a.colsOpen {
+	if a.views.open {
+		keys = [][2]string{{"↑↓", "choose"}, {"enter", "use or save"}, {"x", "forget"}, {"esc", "close"}}
+	} else if a.colsOpen {
 		keys = [][2]string{{"↑↓", "choose"}, {"space", "show or hide"}, {"esc", "close"}}
 	} else if a.sideFocus {
 		keys = a.menuKeyHints()

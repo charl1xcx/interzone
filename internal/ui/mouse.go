@@ -238,6 +238,10 @@ func (a *App) tap(ids []string) (tea.Model, tea.Cmd) {
 			a.gotoSel, _ = strconv.Atoi(n)
 			return a.gotoKey(tea.KeyPressMsg{Code: tea.KeyEnter})
 		}
+		if n, ok := strings.CutPrefix(id, "viewpick:"); ok && a.views.open && !a.views.naming {
+			a.views.cur, _ = strconv.Atoi(n)
+			return a.viewsKey(tea.KeyPressMsg{Code: tea.KeyEnter})
+		}
 		if n, ok := strings.CutPrefix(id, "colpick:"); ok && a.colsOpen {
 			a.colsCur, _ = strconv.Atoi(n)
 			return a.colsKey(tea.KeyPressMsg{Code: tea.KeyEnter})

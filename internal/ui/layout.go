@@ -345,7 +345,7 @@ func (a *App) sheetLines(inner int) ([]string, int) {
 	if _, ok := a.cur().(colScreen); ok {
 		rev := map[bool]string{true: "S", false: "O"}[a.cur().name() == "Media"] // Media's o deletes, so it sorts with s
 		keys = append(slices.Clone(keys), [2]string{rev, "reverse the sort (or click its column again)"}, [2]string{"C", "show or hide columns"},
-			[2]string{"E", "export the list to CSV and JSON"})
+			[2]string{"E", "export the list to CSV and JSON"}, [2]string{"V", "saved views of the list"})
 	}
 	if mk, ok := a.cur().(interface{ moreKeys() [][2]string }); ok && !a.compact() { // a phone taps them
 		keys = append(slices.Clone(keys), mk.moreKeys()...)

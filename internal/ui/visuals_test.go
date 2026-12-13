@@ -527,3 +527,40 @@ func TestExportList(t *testing.T) {
 		t.Errorf("JSON:\n%s", j)
 	}
 }
+
+// V saves the list's filters, sort and columns under a name; enter on it
+// later brings them all back.
+func TestSavedViews(t *testing.T) {
+	a := demoApp(t, 150, 48)
+	openFederations(a)
+	fs := a.cur().(*fedScreen)
+	a.Update(runes("O"))                                       // reversed
+	saveViewPrefs(map[string]int{"col:Federations:status": 1}) // an extra column
+	a.Update(runes("V"))
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter}) // + save this view
+	for _, r := range "big ones" {
+		a.Update(tea.KeyPressMsg{Code: r, Text: string(r)})
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if a.views.open || len(loadViews()["Federations"]) != 1 {
+		t.Fatalf("not saved: %+v", loadViews())
+	}
+	a.Update(runes("o")) // another sort, the usual way round
+	saveViewPrefs(map[string]int{"col:Federations:status": 2})
+	a.Update(runes("V"))
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "big ones") || !strings.Contains(f, "reversed true") {
+		t.Fatalf("not listed:\n%s", f)
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	colPrefs = nil
+	if fedSorts[fs.sortBy] != "users" || !fs.rev || !colShown("Federations", col{title: "status", off: true}) {
+		t.Errorf("not brought back: sort %s rev %v", fedSorts[fs.sortBy], fs.rev)
+	}
+	a.Update(runes("V"))
+	a.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+	a.Update(runes("x"))
+	if len(loadViews()["Federations"]) != 0 {
+		t.Error("x didn't forget it")
+	}
+}
