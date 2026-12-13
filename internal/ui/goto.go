@@ -12,6 +12,27 @@ import (
 	"interzone/internal/deploy"
 )
 
+// showPerson opens Users narrowed to someone; esc shows everyone.
+func (a *App) showPerson(id string) tea.Cmd {
+	cmd := a.sideClick("side:manage:Users")
+	if us, ok := a.cur().(*usersScreen); ok {
+		us.search.SetValue(id)
+		us.cursor = 0
+	}
+	return cmd
+}
+
+// showRoom opens Rooms narrowed to a room.
+func (a *App) showRoom(id string) tea.Cmd {
+	cmd := a.sideClick("side:manage:Rooms")
+	if rs, ok := a.cur().(*roomsScreen); ok {
+		rs.search.SetValue(id)
+		rs.cursor, rs.shape = 0, 0
+		rs.sortRooms("")
+	}
+	return cmd
+}
+
 // ── Go to ──────────────────────────────────────────────────────────
 //
 // ctrl+k, from anywhere: type a few letters of a screen, a Manage action,
@@ -163,20 +184,9 @@ func (a *App) gotoKey(m tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		e := ms[min(a.gotoSel, len(ms)-1)]
 		switch {
 		case e.user != "":
-			cmd := a.sideClick("side:manage:Users")
-			if us, ok := a.cur().(*usersScreen); ok {
-				us.search.SetValue(e.user) // the list narrowed to them; esc shows everyone
-				us.cursor = 0
-			}
-			return a, cmd
+			return a, a.showPerson(e.user)
 		case e.room != "":
-			cmd := a.sideClick("side:manage:Rooms")
-			if rs, ok := a.cur().(*roomsScreen); ok {
-				rs.search.SetValue(e.room)
-				rs.cursor, rs.shape = 0, 0
-				rs.sortRooms("")
-			}
-			return a, cmd
+			return a, a.showRoom(e.room)
 		case e.id == "side:server:"+config.Active():
 			return a, nil // already on it
 		case e.act == "":

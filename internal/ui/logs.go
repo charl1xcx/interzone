@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"log/slog"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -31,6 +32,42 @@ type logsScreen struct {
 	rev     bool
 	find    searchBox
 	cursor  int
+	follow  bool // f: new entries come in as they're logged
+	gen     int
+}
+
+// logsFollowMsg is f's once a second; it's not itself logged, or the log
+// would fill with its own reading.
+type logsFollowMsg int
+
+func (logsFollowMsg) owner() string { return "Logs" }
+
+func (s *logsScreen) followTick() tea.Cmd {
+	gen := s.gen
+	return tea.Tick(time.Second, func(time.Time) tea.Msg { return logsFollowMsg(gen) })
+}
+
+// showMsg asks the app to show what a log entry is about: someone, a
+// room, or the screen it happened on.
+type showMsg struct{ user, room, screen string }
+
+var matrixID = regexp.MustCompile(`(^|[\s=(])([@!#][\w.=/+-]+:[\w.-]+\.[a-z]{2,}(:\d+)?)`)
+
+// about is what an entry names: a person or room first, or else its screen.
+func about(e logx.Entry) showMsg {
+	texts := []string{e.Msg}
+	for _, a := range e.Attrs {
+		texts = append(texts, a[1])
+	}
+	for _, t := range texts {
+		if m := matrixID.FindStringSubmatch(t); m != nil {
+			if m[2][0] == '@' {
+				return showMsg{user: m[2]}
+			}
+			return showMsg{room: m[2]}
+		}
+	}
+	return showMsg{screen: cmp.Or(attr(e, "to"), attr(e, "screen"), attr(e, "from"))}
 }
 
 func newLogsScreen() *logsScreen {
@@ -118,14 +155,20 @@ func (s *logsScreen) name() string         { return "Logs" }
 func (s *logsScreen) title() string        { return "What interzone did" }
 func (s *logsScreen) typing() bool         { return s.find.on }
 func (s *logsScreen) handlesEsc() bool     { return s.find.active() }
-func (s *logsScreen) leave(*config.Config) {}
+func (s *logsScreen) leave(*config.Config) { s.follow = false; s.gen++ }
 func (s *logsScreen) keys() [][2]string {
 	if s.find.on {
 		return s.find.keys()
 	}
-	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}, {"v", "show " + strings.ToLower(nextLevel(s.show).String()) + " and up"},
+	keys := [][2]string{{"↑↓", "select"}}
+	if len(s.entries) > 0 {
+		if a := about(s.entries[s.cursor]); a != (showMsg{}) {
+			keys = append(keys, [2]string{"enter", "show " + cmp.Or(a.user, a.room, a.screen)})
+		}
+	}
+	keys = append(keys, [][2]string{{"/", "search"}, {"f", map[bool]string{true: "stop following", false: "follow"}[s.follow]}, {"v", "show " + strings.ToLower(nextLevel(s.show).String()) + " and up"},
 		{"s", "sort: " + logSorts[(s.sortBy+1)%len(logSorts)]}, {"S", "reverse"}, {"L", "record " + strings.ToLower(nextLevel(logx.Level()).String()) + " and up"},
-		{"b", "help bundle"}, {"r", "reload"}}
+		{"b", "help bundle"}, {"r", "reload"}}...)
 	if s.find.active() {
 		keys = append(keys, s.find.keys()...)
 	}
@@ -145,6 +188,18 @@ func (s *logsScreen) enter(c *config.Config) tea.Cmd {
 }
 
 func (s *logsScreen) update(msg tea.Msg) tea.Cmd {
+	if m, ok := msg.(logsFollowMsg); ok {
+		if !s.follow || int(m) != s.gen {
+			return nil
+		}
+		top := s.cursor == 0
+		s.all = logx.Read(5000)
+		s.refilter()
+		if top {
+			s.cursor = 0
+		}
+		return s.followTick()
+	}
 	cmd, used := s.find.update(msg)
 	if used {
 		s.refilter()
@@ -168,6 +223,20 @@ func (s *logsScreen) update(msg tea.Msg) tea.Cmd {
 	case "L":
 		logx.SetLevel(nextLevel(logx.Level()))
 		return s.enter(s.cfg)
+	case "f":
+		s.follow, s.gen = !s.follow, s.gen+1
+		if s.follow {
+			s.sortBy, s.rev, s.cursor = 0, false, 0 // the newest on top, as they come
+			s.all = logx.Read(5000)
+			s.refilter()
+			return s.followTick()
+		}
+	case "enter":
+		if len(s.entries) > 0 {
+			if a := about(s.entries[s.cursor]); a != (showMsg{}) {
+				return func() tea.Msg { return a }
+			}
+		}
 	case "b":
 		return s.bundle()
 	case "r":
@@ -234,7 +303,8 @@ func levelStyle(l slog.Level) lipgloss.Style {
 
 func (s *logsScreen) view(w, h int) string {
 	head := truncateANSI(s.find.chip(w)+"   "+sTitle.Render(fmt.Sprintf("%d %s", len(s.entries), noun(len(s.entries), "entry", "entries")))+
-		sMuted.Render(" · showing "+strings.ToLower(s.show.String())+" and up · recording "+strings.ToLower(logx.Level().String())+" and up"), w)
+		sMuted.Render(" · showing "+strings.ToLower(s.show.String())+" and up · recording "+strings.ToLower(logx.Level().String())+" and up")+
+		map[bool]string{true: sGood.Render(" · ● following"), false: ""}[s.follow], w)
 	if len(s.all) == 0 {
 		return head + "\n\n" + sMuted.Width(min(w, 70)).Render("Nothing logged yet. Everything interzone does is: keys, clicks, screens, forms, errors and notes, runs and changes, and at debug every message, admin call, command, HTTP request and line of output.")
 	}

@@ -2,6 +2,8 @@ package ui
 
 import (
 	"fmt"
+	"log/slog"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -9,6 +11,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"interzone/internal/deploy"
+	"interzone/internal/logx"
 )
 
 // clip is what a command puts on the clipboard, "" if it doesn't.
@@ -29,6 +32,33 @@ func clip(cmd tea.Cmd) string {
 		return fmt.Sprint(m)
 	}
 	return ""
+}
+
+// find runs cmd, batches too, for the first message of type T; commands
+// that wait (ticks) aren't run.
+func find[T any](cmd tea.Cmd) *T {
+	if cmd == nil {
+		return nil
+	}
+	done := make(chan tea.Msg, 1)
+	go func() { done <- cmd() }()
+	var m tea.Msg
+	select {
+	case m = <-done:
+	case <-time.After(50 * time.Millisecond):
+		return nil
+	}
+	if b, ok := m.(tea.BatchMsg); ok {
+		for _, c := range b {
+			if t := find[T](c); t != nil {
+				return t
+			}
+		}
+	}
+	if t, ok := m.(T); ok {
+		return &t
+	}
+	return nil
 }
 
 // alt+← then alt+→ comes back; a new way taken forgets what was ahead.
@@ -92,5 +122,51 @@ func TestTitleAndRunEnd(t *testing.T) {
 	}
 	if raw := fmt.Sprint(cmd()); !strings.Contains(raw, "\a") || !strings.Contains(raw, "]777;notify;interzone;") {
 		t.Errorf("rang %q", raw)
+	}
+}
+
+// enter on a log entry shows who, which room or which screen it's about;
+// f brings in new entries as they're logged.
+func TestLogsShowAndFollow(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	t.Setenv("INTERZONE_LOG", "info")
+	logx.Setup()
+	defer slog.SetDefault(slog.New(slog.DiscardHandler))
+	for _, c := range []struct {
+		e    logx.Entry
+		want showMsg
+	}{
+		{logx.Entry{Msg: "changed", Attrs: [][2]string{{"what", "deactivated @bob:example.org"}}}, showMsg{user: "@bob:example.org"}},
+		{logx.Entry{Msg: "changed", Attrs: [][2]string{{"what", "blocked !abc:example.org"}}}, showMsg{room: "!abc:example.org"}},
+		{logx.Entry{Msg: "key", Attrs: [][2]string{{"key", "d"}, {"screen", "Audit"}}}, showMsg{screen: "Audit"}},
+		{logx.Entry{Msg: "mail", Attrs: [][2]string{{"to", "x@example.org"}}}, showMsg{screen: "x@example.org"}},
+	} {
+		if got := about(c.e); got != c.want {
+			t.Errorf("%+v: %+v, want %+v", c.e, got, c.want)
+		}
+	}
+	slog.Info("changed", "what", "deactivated @bob:example.org")
+	a.cfg.APIOnly = true // as if installed: Users opens
+	a.Update(gotoMsg("Logs"))
+	ls := a.cur().(*logsScreen)
+	ls.cursor = slices.IndexFunc(ls.entries, func(e logx.Entry) bool { return e.Msg == "changed" })
+	_, cmd := a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if m := find[showMsg](cmd); m != nil {
+		a.Update(*m)
+	}
+	if us, ok := a.cur().(*usersScreen); !ok || us.search.Value() != "@bob:example.org" {
+		t.Fatalf("enter went to %s (%s) %v", a.cur().name(), a.status, find[showMsg](cmd))
+	}
+	a.Update(gotoMsg("Logs"))
+	a.Update(runes("f"))
+	slog.Warn("a new thing")
+	a.Update(logsFollowMsg(ls.gen))
+	if !ls.follow || ls.entries[0].Msg != "a new thing" {
+		t.Errorf("following: %v, first %q", ls.follow, ls.entries[0].Msg)
+	}
+	a.Update(gotoMsg("Audit"))
+	if ls.follow {
+		t.Error("still following after leaving")
 	}
 }

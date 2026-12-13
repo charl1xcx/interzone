@@ -327,6 +327,8 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return a, a.onHealth(m)
 	case gotoMsg:
 		return a, a.jump(a.index(string(m)))
+	case showMsg:
+		return a, a.show(m)
 	case maintainMsg:
 		a.screens[a.index("Maintenance")].(*maintenanceScreen).open(string(m))
 		return a, a.jump(a.index("Maintenance"))

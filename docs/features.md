@@ -623,7 +623,10 @@ The short list is in the [README](../README.md).
     URLs' queries and logins aren't logged, as they can carry passwords
     and tokens. `v` picks the lowest level shown, `L` the lowest recorded
     (everything at first; kept, and `INTERZONE_LOG` overrides it for a
-    run). `/` searches; the columns sort (`s`, `S` or a click on a
+    run). `enter` shows what an entry is about: the person or room it
+    names, in Users or Rooms, or else the screen it happened on. `f`
+    follows: new entries come in on top as they're logged, until `f`
+    again or you leave. `/` searches; the columns sort (`s`, `S` or a click on a
     title), `C` adds the screen and how long a call took, and `E`
     exports what's shown. It's in
     `~/.local/share/interzone/interzone.log`, JSON lines, moved to

@@ -166,3 +166,22 @@ func (a *App) runEnded() tea.Cmd {
 	text = strings.NewReplacer("\x1b", "", "\a", "", ";", ",").Replace(text)
 	return tea.Raw("\a\x1b]777;notify;interzone;" + text + "\x1b\\\x1b]9;" + text + "\x1b\\")
 }
+
+// show opens what a log entry is about.
+func (a *App) show(m showMsg) tea.Cmd {
+	switch {
+	case m.user != "":
+		return a.showPerson(m.user)
+	case m.room != "":
+		return a.showRoom(m.room)
+	}
+	i := a.index(m.screen)
+	if a.screens[i].name() != m.screen {
+		a.status = sMuted.Render("no screen called " + m.screen)
+		return nil
+	}
+	if a.isTool(i) {
+		return a.sideClick("side:manage:" + m.screen) // as the menu would, so a server not installed stops it
+	}
+	return a.jump(i)
+}
