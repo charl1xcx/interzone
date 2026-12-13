@@ -347,6 +347,9 @@ func (a *App) sheetLines(inner int) ([]string, int) {
 		keys = append(slices.Clone(keys), [2]string{rev, "reverse the sort (or click its column again)"}, [2]string{"C", "show or hide columns"},
 			[2]string{"E", "export the list to CSV and JSON"}, [2]string{"V", "saved views of the list"})
 	}
+	if _, ok := a.cur().(idCopier); ok {
+		keys = append(slices.Clone(keys), [2]string{"y", "copy the selected row's ID"})
+	}
 	if mk, ok := a.cur().(interface{ moreKeys() [][2]string }); ok && !a.compact() { // a phone taps them
 		keys = append(slices.Clone(keys), mk.moreKeys()...)
 	}
@@ -362,7 +365,7 @@ func (a *App) sheetLines(inner int) ([]string, int) {
 	mine := len(lines)
 	lines = append(lines, "", sSection.Render("Anywhere"))
 	anywhere := [][2]string{{"ctrl+k", "go to a screen, action, person or room"}, {"ctrl+b", "the menu"}, {"esc", "back"}, {"?", "these keys"}, {"ctrl+s", "save answers"},
-		{"ctrl+g", "simple or advanced mode"}, {"alt+s", "switch server"}, {"alt+←", "the screen before"},
+		{"ctrl+g", "simple or advanced mode"}, {"alt+s", "switch server"}, {"alt+←→ c", "back · forward · copy screen"},
 		{"alt+1…9", "go to a tab; ctrl+w closes it"},
 		{"ctrl+l", "layout: " + a.layoutName()}, {"ctrl+y", "theme: " + themeName}, {"q", "quit, when not typing (ctrl+c too)"}}
 	if a.compact() {

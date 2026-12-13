@@ -88,10 +88,19 @@ has a light and a dark variant that follows the terminal's background.
 | `alt+s` | switch server: each with a dot for whether it answers; `enter` or `1`…`9` switches, and each server comes back on the screen and tabs it was left on |
 | `ctrl+g` | switch between Simple and Advanced |
 | `alt+1`…`alt+9` / `ctrl+w` | go to a tab / close the tab you're on |
-| `alt+←` | back to the screen you were on before, as you left it, and on back through the ones before |
+| `alt+←` / `alt+→` | back to the screen you were on before, as you left it, and on back through the ones before / forward again to the one you went back from |
+| `alt+c` | copy the screen as plain text, to paste into a bug report or a chat |
+| `y` | on a list, copy the selected row's ID: a person, room, report's event, server, token or log entry |
 | `ctrl+e` | open the running action's full log, from its drawer, or go back to the screen whose change (deactivating, deleting rooms, purging media …) is still running |
 | `?` | every key of the screen you're on, and the ones that work anywhere (not while typing) |
 | `esc` | back |
+
+The terminal's title says the server and how it is (`interzone ·
+example.org · ● up`, `● down`, `● cert 5d`, or the run going on), so a tab
+in the background still tells you. A run that ends while you're in
+another window, after 20 seconds or more, rings the terminal's bell and
+sends a desktop notification on terminals that take one (VTE ones like
+GNOME Terminal, foot, kitty, WezTerm, iTerm2, Windows Terminal).
 
 The first few times Manage, Users, Rooms, Federations, Trends, Reports
 and the Audit log show, their title line has a tip (`✦`) on the screen's

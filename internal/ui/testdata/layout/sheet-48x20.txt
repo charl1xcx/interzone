@@ -9,7 +9,7 @@
    ctrl+s   save answers                        
    ctrl+g   simple or advanced mode             
    alt+s    switch server                       
-   alt+←    the screen before                   
+   alt+←→ c back · forward · copy screen        
    alt+1…9  go to a tab; ctrl+w closes it       
    ctrl+l   layout: auto (compact)              
    ctrl+y   theme: interzone                    

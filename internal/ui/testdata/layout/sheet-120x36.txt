@@ -26,7 +26,7 @@
 │  ▾ Server              ││     b        Back up the database              ctrl+s   save answers                       │
 │   ↻ What's new         ││     s        Backups                           ctrl+g   simple or advanced mode            │
 │   ▧ Media              ││     e        Restore a backup                  alt+s    switch server                      │
-│   ✎ Fine-tune          ││     z        Roll back                         alt+←    the screen before                  │
+│   ✎ Fine-tune          ││     z        Roll back                         alt+←→ c back · forward · copy screen       │
 │   ⚒ Maintenance        ││     D        Disk space                        alt+1…9  go to a tab; ctrl+w closes it      │
 │   ▼ more               ││     V        Vacuum the database               ctrl+l   layout: auto (wide)                │
 │ ◫ auto (wide)  ctrl+l  ││     P        Upgrade Postgres                  ctrl+y   theme: interzone                   │

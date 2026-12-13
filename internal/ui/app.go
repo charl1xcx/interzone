@@ -73,6 +73,10 @@ type App struct {
 	tabs          []string // Manage screens opened, by name (tabs.go)
 	trail         []int    // screens gone through, for alt+← (tabs.go)
 	retracing     bool     // alt+← is going back: not a step to note
+	ahead         []int    // screens alt+← went back from, for alt+→ (qol.go)
+	forwarding    bool     // alt+→ is going forward: ahead stays
+	away          bool     // the terminal isn't looked at (qol.go)
+	wasRunning    bool     // a run was going at the last message
 	gotoIn        textinput.Model
 	gotoSel       int
 	gotoFind      []gotoEntry // people and rooms, as Users and Rooms last loaded them
@@ -215,6 +219,11 @@ func (a *App) jump(n int) tea.Cmd {
 	if !a.retracing {
 		a.trail = append(a.trail[max(0, len(a.trail)-49):], a.step)
 	}
+	if a.retracing {
+		a.ahead = append(a.ahead, a.step)
+	} else if !a.forwarding {
+		a.ahead = nil // a new way taken
+	}
 	was := a.section()
 	slog.Info("screen", "from", a.cur().name(), "to", a.screens[n].name())
 	a.step = n
@@ -247,7 +256,7 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 	m, cmd := a.update(msg)
 	a.logShown()
-	return m, tea.Batch(cmd, a.animate())
+	return m, tea.Batch(cmd, a.animate(), a.runEnded())
 }
 
 func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -257,6 +266,12 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		a.w, a.h = m.Width, m.Height
 	case tea.MouseMsg:
 		return a.mouse(m)
+	case tea.FocusMsg:
+		a.away = false
+		return a, nil
+	case tea.BlurMsg:
+		a.away = true
+		return a, nil
 	case tea.BackgroundColorMsg:
 		darkBackground = m.IsDark() // the theme's colours pick their shade as they're drawn
 		return a, nil
@@ -388,6 +403,17 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.String() == "alt+left" && !a.sheetOpen && !a.inMenu() && !a.deployer().running {
 			return a, a.retrace()
 		}
+		if m.String() == "alt+right" && !a.sheetOpen && !a.inMenu() && !a.deployer().running {
+			return a, a.forward()
+		}
+		if m.String() == "alt+c" {
+			return a, a.copyScreen()
+		}
+		if m.String() == "y" && !a.sheetOpen && !a.inMenu() {
+			if cmd, ok := a.copyID(); ok {
+				return a, cmd
+			}
+		}
 		if a.sheetOpen {
 			a.sheetOpen = false
 			if m.String() == "esc" || m.String() == "q" {
@@ -506,6 +532,10 @@ func (a *App) back() tea.Cmd {
 func (a *App) View() tea.View {
 	v := tea.NewView(a.frame())
 	v.AltScreen = true
+	v.ReportFocus = true
+	if a.cfg != nil {
+		v.WindowTitle = a.windowTitle()
+	}
 	if mouseOn {
 		v.MouseMode = tea.MouseModeCellMotion
 	}
