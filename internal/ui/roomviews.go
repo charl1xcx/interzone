@@ -540,8 +540,8 @@ func roomServers(rooms []deploy.Room, cursor int, self string, w, h int) []strin
 		return []string{sMuted.Render("Which servers each room's members are on comes from the database, with the next reload (r).")}
 	}
 	slices.SortStableFunc(rs, func(a, b int) int { return cmp.Compare(rooms[b].Members, rooms[a].Members) })
-	rows := max(2, min(h-1, 20))
-	rs = rs[:min(len(rs), rows)]
+	rows := max(2, h-1)
+	rs = rs[:min(len(rs), 45)] // up to four a line: each its own row of dots
 	if cursor >= 0 && cursor < len(rooms) && len(rooms[cursor].Servers) > 0 && !slices.Contains(rs, cursor) {
 		rs[len(rs)-1] = cursor
 	}
@@ -561,6 +561,7 @@ func roomServers(rooms []deploy.Room, cursor int, self string, w, h int) []strin
 	mid := max(6, w-2*labW-2)
 	p := newPlot(mid, rows)
 	rowOf := func(k, n int) int { return (2*k + 1) * rows / (2 * n) }
+	dotOf := func(k, n int) float64 { return float64((2*k + 1) * 4 * rows / (2 * n)) }
 	draw := func(k, i int, c0 color.Color) {
 		r := rooms[i]
 		for sk, s := range servers {
@@ -574,7 +575,7 @@ func roomServers(rooms []deploy.Room, cursor int, self string, w, h int) []strin
 				c = shade(0.2 + 0.8*share)
 			}
 			step := 3 - int(math.Round(2*share))
-			p.line(0, float64(4*rowOf(k, len(rs))+2), float64(2*mid-1), float64(4*rowOf(sk, len(servers))+2), step, c)
+			p.line(0, dotOf(k, len(rs)), float64(2*mid-1), float64(4*rowOf(sk, len(servers))+2), step, c)
 		}
 	}
 	for k, i := range rs {
@@ -587,12 +588,23 @@ func roomServers(rooms []deploy.Room, cursor int, self string, w, h int) []strin
 	}
 	canvas := strings.Split(p.String(), "\n")
 	left, right := make([]string, rows), make([]string, rows)
+	named := make([]int, rows) // 1 + the room named on each line: the most members, or the picked one
 	for k, i := range rs {
+		if y := int(dotOf(k, len(rs))) / 4; named[y] == 0 || i == cursor {
+			named[y] = i + 1
+		}
+	}
+	shown := 0
+	for y, n := range named {
+		if n == 0 {
+			continue
+		}
+		shown++
 		st := lipgloss.NewStyle().Foreground(cText).Width(labW).Align(lipgloss.Right)
-		if i == cursor {
+		if n-1 == cursor {
 			st = st.Foreground(cPink)
 		}
-		left[rowOf(k, len(rs))] = mark(rowID(i), st.Render(truncate(rooms[i].Title(), labW)))
+		left[y] = mark(rowID(n-1), st.Render(truncate(rooms[n-1].Title(), labW)))
 	}
 	for k, s := range servers {
 		st := sMuted
@@ -605,7 +617,11 @@ func roomServers(rooms []deploy.Room, cursor int, self string, w, h int) []strin
 	for y := range rows {
 		lines = append(lines, lipgloss.NewStyle().Width(labW).Render(left[y])+" "+canvas[y]+" "+right[y])
 	}
-	legend := sMuted.Render(fmt.Sprintf("the %s with the most members, and the servers they're on: ", plural(len(rs), "room"))) +
+	what := fmt.Sprintf("the %s with the most members", plural(len(rs), "room"))
+	if shown < len(rs) {
+		what += fmt.Sprintf(" (%d named: a taller window names more)", shown)
+	}
+	legend := sMuted.Render(what+", and the servers they're on: ") +
 		swatch(shade(1), "most of a room  ") + swatch(shade(0.2), "a few")
 	return append(lines, truncateANSI(legend, w))
 }

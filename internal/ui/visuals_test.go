@@ -158,3 +158,15 @@ func TestRoomViews(t *testing.T) {
 		}
 	}
 }
+
+// Servers draws up to 45 rooms, naming as many as there are lines.
+func TestRoomServers45(t *testing.T) {
+	var rooms []deploy.Room
+	for i := range 60 {
+		rooms = append(rooms, deploy.Room{Name: fmt.Sprintf("room %02d", i), Members: 100 - i, Servers: map[string]int{"example.org": 1, fmt.Sprintf("s%d.example", i%7): 2}})
+	}
+	got := ansi.Strip(strings.Join(roomServers(rooms, 50, "example.org", 120, 21), "\n"))
+	if !strings.Contains(got, "the 45 rooms with the most members (20 named") || !strings.Contains(got, "room 50") || strings.Contains(got, "room 46") {
+		t.Fatalf("\n%s", got)
+	}
+}
