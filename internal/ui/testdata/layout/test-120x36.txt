@@ -4,20 +4,20 @@
 │                        ││   Test Matrix servers                                                                      │
 │ ▸ Manage example.org   ││                                                                                            │
 │                        ││   ▌  Servers to test                                                                       │
-│ ▸ Mirrors              ││   ▌  › example.org, matrix.org                                                             │
-│                        ││   ▌  One or more, split by spaces or commas: a server name, a user ID like                 │
-│ ▾ Test                 ││   ▌  @alice:example.org, or a URL.                                                         │
-│ ▌ · Test servers       ││                                                                                            │
-│   ✗ example.org        ││   ✗ example.org  1 failed, 2 warnings                                                      │
-│   · matrix.org         ││     Network                                                                                │
-│                        ││     ✓  DNS               matrix.example.org → 192.0.2.1 (Tehran, Asiatech)                 │
-│ ▸ Host                 ││     !  IPv4 and IPv6     matrix.example.org:443: IPv4 connects, IPv6 timed out             │
-│                        ││     TLS                                                                                    │
-│ ▾ Servers              ││     ✓  Certificate       matrix.example.org:443: TLS 1.3, Let's Encrypt R11, 62 days       │
-│   ● example.org        ││                          left                                                              │
+│ ▾ Tools                ││   ▌  › example.org, matrix.org                                                             │
+│  ▾ Mirrors             ││   ▌  One or more, split by spaces or commas: a server name, a user ID like                 │
+│   · Repositories       ││   ▌  @alice:example.org, or a URL.                                                         │
+│   · Mirrors            ││                                                                                            │
+│   · Images             ││   ✗ example.org  1 failed, 2 warnings                                                      │
+│  ▾ Test                ││     Network                                                                                │
+│ ▌ · Test servers       ││     ✓  DNS               matrix.example.org → 192.0.2.1 (Tehran, Asiatech)                 │
+│   ✗ example.org        ││     !  IPv4 and IPv6     matrix.example.org:443: IPv4 connects, IPv6 timed out             │
+│   · matrix.org         ││     TLS                                                                                    │
+│  ▾ Host                ││     ✓  Certificate       matrix.example.org:443: TLS 1.3, Let's Encrypt R11, 62 days       │
+│   · Host for IPFS      ││                          left                                                              │
 │                        ││     Federation                                                                             │
-│                        ││     ✓  Delegation        /.well-known/matrix/server sends servers to                       │
-│                        ││                          matrix.example.org:443                                            │
+│ ▾ Servers              ││     ✓  Delegation        /.well-known/matrix/server sends servers to                       │
+│   ● example.org        ││                          matrix.example.org:443                                            │
 │                        ││     ✓  Federation API    matrix.example.org:443 answers as example.org, with a trusted     │
 │                        ││                          certificate                                                       │
 │                        ││     ✓  Software          Synapse 1.140.0                                                   │

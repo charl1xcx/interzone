@@ -83,7 +83,7 @@ func TestMenuTiles(t *testing.T) {
 	a.jump(a.index("Manage"))
 	a.tap([]string{"app:menu"})
 	view := ansi.Strip(a.frame())
-	if !strings.Contains(view, "▦  Dashboard") || !strings.Contains(view, "▼ more below") {
+	if !strings.Contains(view, "@  Users") || !strings.Contains(view, "▾ Community") || !strings.Contains(view, "▼ more below") {
 		t.Fatalf("expected Manage's tiles and a scroll hint:\n%s", view)
 	}
 	a.Update(tea.KeyPressMsg{Code: tea.KeyEnd})
@@ -129,11 +129,22 @@ func TestMenuKeys(t *testing.T) {
 	if !strings.Contains(ansi.Strip(a.frame()), "esc back to Manage") {
 		t.Error("the footer doesn't show the menu's keys")
 	}
+	key(a, tea.KeyPressMsg{Code: tea.KeyDown}) // the Community heading, then Users
 	key(a, tea.KeyPressMsg{Code: tea.KeyDown})
 	if a.menuSel != "side:manage:Users" {
-		t.Errorf("↓ selected %q", a.menuSel)
+		t.Errorf("↓↓ selected %q", a.menuSel)
 	}
-	key(a, tea.KeyPressMsg{Code: tea.KeyLeft}) // to the heading, then fold it
+	key(a, tea.KeyPressMsg{Code: tea.KeyLeft}) // to the group's heading, then fold it
+	key(a, tea.KeyPressMsg{Code: tea.KeyLeft})
+	if a.menuSel != "side:group:community" || !a.groupShut["community"] {
+		t.Errorf("←←: selected %q, Community shut %v", a.menuSel, a.groupShut["community"])
+	}
+	key(a, tea.KeyPressMsg{Code: tea.KeyRight})
+	if a.groupShut["community"] {
+		t.Error("→ didn't unfold Community")
+	}
+	key(a, tea.KeyPressMsg{Code: tea.KeyLeft}) // fold it, to the section's heading, fold that
+	key(a, tea.KeyPressMsg{Code: tea.KeyLeft})
 	key(a, tea.KeyPressMsg{Code: tea.KeyLeft})
 	if a.menuSel != "side:head:manage" || a.sideOpen[sideManage] {
 		t.Errorf("←←: selected %q, Manage open %v", a.menuSel, a.sideOpen[sideManage])
@@ -143,7 +154,7 @@ func TestMenuKeys(t *testing.T) {
 		t.Error("→ didn't unfold Manage")
 	}
 	a.menuSel = "side:mirrors:1"
-	a.sideOpen[sideMirrors] = true
+	a.sideOpen[sideTools] = true
 	key(a, tea.KeyPressMsg{Code: tea.KeyEnter})
 	if a.sideFocus || a.cur().name() != "Mirrors" {
 		t.Errorf("enter led to %s (focus %v)", a.cur().name(), a.sideFocus)
@@ -161,15 +172,17 @@ func TestMenuKeys(t *testing.T) {
 	if !a.menuOpen || a.menuSel != "side:manage:Manage" {
 		t.Fatalf("ctrl+b: open %v, selected %q", a.menuOpen, a.menuSel)
 	}
+	key(a, tea.KeyPressMsg{Code: tea.KeyDown})
+	key(a, tea.KeyPressMsg{Code: tea.KeyDown})
 	key(a, tea.KeyPressMsg{Code: tea.KeyRight})
-	if a.menuSel != "side:manage:Users" {
-		t.Errorf("→ selected %q, want the tile beside Overview", a.menuSel)
+	if a.menuSel != "side:manage:Rooms" {
+		t.Errorf("↓↓→ selected %q, want the tile beside Users", a.menuSel)
 	}
 	key(a, tea.KeyPressMsg{Code: tea.KeyDown})
-	if a.menuSel != "side:manage:Federations" {
-		t.Errorf("↓ selected %q, want the tile under Users", a.menuSel)
+	if a.menuSel != "side:manage:Reports" {
+		t.Errorf("↓ selected %q, want the tile under them", a.menuSel)
 	}
-	if v := ansi.Strip(a.frame()); !strings.Contains(v, "›  Federations") {
+	if v := ansi.Strip(a.frame()); !strings.Contains(v, "›  Reports") {
 		t.Errorf("the selected tile isn't marked:\n%s", v)
 	}
 }

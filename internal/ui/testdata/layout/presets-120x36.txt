@@ -10,14 +10,14 @@
 │                        ││     │ Chat plus voice and video calls, and an admin panel.                           │     │
 │ ▸ Manage example.org   ││     │                                                                                │     │
 │                        ││     │ Core   • Coturn TURN server                                                    │     │
-│ ▸ Mirrors              ││     │ Apps   • Element Web                                                           │     │
+│ ▸ Tools                ││     │ Apps   • Element Web                                                           │     │
 │                        ││     │        • Sable                                                                 │     │
-│ ▸ Test                 ││     │ Login  • Matrix Authentication Service                                         │     │
-│                        ││     │        • Ketesa admin panel                                                    │     │
-│ ▸ Host                 ││     │ Calls  • Element Call                                                          │     │
+│ ▾ Servers              ││     │ Login  • Matrix Authentication Service                                         │     │
+│   ● example.org        ││     │        • Ketesa admin panel                                                    │     │
+│                        ││     │ Calls  • Element Call                                                          │     │
 │                        ││     ╰────────────────────────────────────────────────────────────────────────────────╯     │
-│ ▾ Servers              ││     Bridge hub        Synapse · 11 components                                              │
-│   ● example.org        ││     Public community  Synapse · 8 components                                               │
+│                        ││     Bridge hub        Synapse · 11 components                                              │
+│                        ││     Public community  Synapse · 8 components                                               │
 │                        ││     Lightweight       Tuwunel · 3 components                                               │
 │                        ││                                                                                            │
 │                        ││   Or only the homeserver, and pick the components yourself                                 │

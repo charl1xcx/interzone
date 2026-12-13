@@ -4,14 +4,14 @@
 │                        ││                                                                                            │
 │ ▸ Manage example.org   ││                                                                                            │
 │                        ││                                                                                            │
-│ ▸ Mirrors              ││                                                                                            │
+│ ▸ Tools                ││                                                                                            │
 │                        ││                                                                                            │
-│ ▸ Test                 ││                   ▀█▀ █▄ █ ▀█▀ █▀▀ █▀█ ▀▀█ █▀█ █▄ █ █▀▀                                    │
-│                        ││                    █  █ ▀█  █  ██▄ █▀▄ ▄▀  █▄█ █ ▀█ ██▄                                    │
-│ ▸ Host                 ││                                                                                            │
+│ ▾ Servers              ││                   ▀█▀ █▄ █ ▀█▀ █▀▀ █▀█ ▀▀█ █▀█ █▄ █ █▀▀                                    │
+│   ● example.org        ││                    █  █ ▀█  █  ██▄ █▀▄ ▄▀  █▄█ █ ▀█ ██▄                                    │
+│                        ││                                                                                            │
 │                        ││    Your own Matrix server, set up with matrix-docker-ansible-deploy,                       │
-│ ▾ Servers              ││                   without editing a single YAML file.                                      │
-│   ● example.org        ││                                                                                            │
+│                        ││                   without editing a single YAML file.                                      │
+│                        ││                                                                                            │
 │                        ││                                                                                            │
 │                        ││    ╭─────────────────────────╮ ╭─────────────────────────╮ ╭──────────────────────────╮    │
 │                        ││    │ ◆  Pick any homeserver  │ │ ⊕  Opt into anything    │ │ ⇅  Works in a blackout   │    │

@@ -4,30 +4,30 @@
 │                        ││   Reports on example.org   ✦ / searches the reports                                        │
 │ ▾ Manage example.org   ││                                                                                            │
 │   ⌂ Overview           ││    /  search   2 reports, newest first                                                     │
-│   @ Users              ││                                                                                            │
-│   # Rooms              ││   when       room                 reason                    sent by                        │
-│   ⇄ Federations        ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ◉ Live map           ││   2h ago     Lounge               spam links                @spammer:example.org           │
-│   ▧ Media              ││   2d ago     Matrix HQ                                      @troll:matrix.org              │
-│ ▌ ⚐ Reports            ││                                                                                            │
-│   ▦ Dashboard          ││   Report ─────────────────────────────────────────────────────────────────                 │
-│   ∿ Trends             ││   Room      Lounge  !kQx:example.org                                                       │
-│   ☷ Audit log         ││   Sent by   @spammer:example.org                                                           │
-│   ◎ Seen from outside  ││   Reported  @bob:example.org  2h ago                                                       │
-│   ↻ What's new         ││   Reason    spam links                                                                     │
-│   ◷ Backups            ││   Message                                                                                  │
-│   ⚑ Alerts             ││     Free crypto for everyone who clicks https://example.com/claim before                   │
-│   ↺ Restore            ││     midnight!                                                                              │
+│  ▾ Community           ││                                                                                            │
+│   @ Users              ││   when       room                 reason                    sent by                        │
+│   # Rooms              ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│ ▌ ⚐ Reports            ││   2h ago     Lounge               spam links                @spammer:example.org           │
+│  ▾ Network             ││   2d ago     Matrix HQ                                      @troll:matrix.org              │
+│   ⇄ Federations        ││                                                                                            │
+│   ◉ Live map           ││   Report ─────────────────────────────────────────────────────────────────                 │
+│   ◎ Seen from outside  ││   Room      Lounge  !kQx:example.org                                                       │
+│  ▾ Insights            ││   Sent by   @spammer:example.org                                                           │
+│   ▦ Dashboard          ││   Reported  @bob:example.org  2h ago                                                       │
+│   ∿ Trends             ││   Reason    spam links                                                                     │
+│   ☷ Audit log         ││   Message                                                                                  │
+│  ▾ Safety              ││     Free crypto for everyone who clicks https://example.com/claim before                   │
+│   ◷ Backups            ││     midnight!                                                                              │
+│   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
+│   ⚑ Alerts             ││                                                                                            │
+│  ▾ Server              ││                                                                                            │
+│   ↻ What's new         ││                                                                                            │
+│   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Mirrors              ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Test                 ││                                                                                            │
-│                        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

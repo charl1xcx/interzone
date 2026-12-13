@@ -3,29 +3,29 @@
 │   ▲ more               ││                                                                                            │
 │   @ Users              ││   Fine-tune the playbook's roles                                                           │
 │   # Rooms              ││                                                                                            │
-│   ⇄ Federations        ││   3 roles, 5 settings  ·  1 changed                                                        │
-│   ◉ Live map           ││   / to search every role's settings                                                        │
-│   ▧ Media              ││                                                                                            │
-│   ⚐ Reports            ││   role                          what it is            settings                             │
-│   ▦ Dashboard          ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ∿ Trends             ││   ● matrix-synapse              Synapse               3 settings    1 changed  in use      │
-│   ☷ Audit log         ││     matrix-element-web          Element               1 setting     in use                 │
-│   ◎ Seen from outside  ││     ntfy                        ntfy                  1 setting                            │
-│   ↻ What's new         ││                                                                                            │
+│   ⚐ Reports            ││   3 roles, 5 settings  ·  1 changed                                                        │
+│  ▾ Network             ││   / to search every role's settings                                                        │
+│   ⇄ Federations        ││                                                                                            │
+│   ◉ Live map           ││   role                          what it is            settings                             │
+│   ◎ Seen from outside  ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│  ▾ Insights            ││   ● matrix-synapse              Synapse               3 settings    1 changed  in use      │
+│   ▦ Dashboard          ││     matrix-element-web          Element               1 setting     in use                 │
+│   ∿ Trends             ││     ntfy                        ntfy                  1 setting                            │
+│   ☷ Audit log         ││                                                                                            │
+│  ▾ Safety              ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │
-│   ⚑ Alerts             ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
+│   ⚑ Alerts             ││                                                                                            │
+│  ▾ Server              ││                                                                                            │
+│   ↻ What's new         ││                                                                                            │
+│   ▧ Media              ││                                                                                            │
 │ ▌ ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││                                                                                            │
 │                        ││                                                                                            │
-│ ▸ Mirrors              ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Test                 ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Host                 ││                                                                                            │
+│ ▸ Tools                ││                                                                                            │
 │                        ││                                                                                            │
 │ ▾ Servers              ││                                                                                            │
 │   ● example.org        ││                                                                                            │

@@ -10,14 +10,14 @@
 │                        ││   ▌  Created automatically after install.   │    │                                         │
 │ ▸ Manage example.org   ││                                             │    │                                         │
 │                        ││      Admin password                         │    │                                         │
-│ ▸ Mirrors              ││      › ••••••••••••••••••••                 │                                              │
+│ ▸ Tools                ││      › ••••••••••••••••••••                 │                                              │
 │                        ││                                             │                                              │
-│ ▸ Test                 ││                                             │                                              │
-│                        ││   ◆ Coturn TURN server ──────────────────── │                                              │
-│ ▸ Host                 ││                                             │                                              │
+│ ▾ Servers              ││                                             │                                              │
+│   ● example.org        ││   ◆ Coturn TURN server ──────────────────── │                                              │
+│                        ││                                             │                                              │
 │                        ││      Public IP address(es)                  │                                              │
-│ ▾ Servers              ││      › comma, separated, values             │                                              │
-│   ● example.org        ││                                             │                                              │
+│                        ││      › comma, separated, values             │                                              │
+│                        ││                                             │                                              │
 │                        ││                                             │                                              │
 │                        ││   ◆ Addresses ───────────────────────────── │                                              │
 │                        ││                                             │                                              │

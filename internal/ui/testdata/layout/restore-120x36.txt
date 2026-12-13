@@ -3,29 +3,29 @@
 │   ▲ more               ││                                                                                            │
 │   @ Users              ││   Restore a database backup                                                                │
 │   # Rooms              ││                                                                                            │
-│   ⇄ Federations        ││   ~/.local/share/interzone/backups                                                         │
-│   ◉ Live map           ││                                                                                            │
-│   ▧ Media              ││   made                                                size  file                           │
-│   ⚐ Reports            ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ▦ Dashboard          ││   0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz              │
-│   ∿ Trends             ││   0000-00-00 00:00                                398.0 MB  0000-00-00.sql.gz              │
+│   ⚐ Reports            ││   ~/.local/share/interzone/backups                                                         │
+│  ▾ Network             ││                                                                                            │
+│   ⇄ Federations        ││   made                                                size  file                           │
+│   ◉ Live map           ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ◎ Seen from outside  ││   0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz              │
+│  ▾ Insights            ││   0000-00-00 00:00                                398.0 MB  0000-00-00.sql.gz              │
+│   ▦ Dashboard          ││                                                                                            │
+│   ∿ Trends             ││                                                                                            │
 │   ☷ Audit log         ││                                                                                            │
-│   ◎ Seen from outside  ││                                                                                            │
-│   ↻ What's new         ││                                                                                            │
+│  ▾ Safety              ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │
-│   ⚑ Alerts             ││                                                                                            │
 │ ▌ ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
+│   ⚑ Alerts             ││                                                                                            │
+│  ▾ Server              ││                                                                                            │
+│   ↻ What's new         ││                                                                                            │
+│   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││                                                                                            │
 │                        ││                                                                                            │
-│ ▸ Mirrors              ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Test                 ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Host                 ││                                                                                            │
+│ ▸ Tools                ││                                                                                            │
 │                        ││                                                                                            │
 │ ▾ Servers              ││                                                                                            │
 │   ● example.org        ││                                                                                            │

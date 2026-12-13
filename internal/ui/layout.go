@@ -225,12 +225,8 @@ func (a *App) compactWhere() string {
 			name = a.screens[a.deployBack].name()
 		}
 		return sAccent.Render("◆ ") + sMuted.Render("Manage › ") + sTitle.Render(name)
-	case sideMirrors:
-		return sAccent.Render("⇅ Mirrors")
-	case sideTest:
-		return sAccent.Render("⌖ Test")
-	case sideHost:
-		return sAccent.Render("⇄ Host")
+	case sideTools:
+		return sAccent.Render("◈ ") + sMuted.Render("Tools › ") + sTitle.Render(name)
 	case sideServers:
 		return sAccent.Render("▤ Servers")
 	}

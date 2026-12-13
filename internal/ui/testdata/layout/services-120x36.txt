@@ -4,30 +4,30 @@
 │                        ││   Which service's logs?                                                                    │
 │ ▾ Manage example.org   ││                                                                                            │
 │ ▌ ⌂ Overview           ││   service                                                                                  │
-│   @ Users              ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   # Rooms              ││   matrix-synapse                                                                           │
-│   ⇄ Federations        ││   matrix-postgres                                                                          │
-│   ◉ Live map           ││   matrix-traefik                                                                           │
-│   ▧ Media              ││   matrix-client-element                                                                    │
-│   ⚐ Reports            ││   matrix-coturn                                                                            │
+│  ▾ Community           ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   @ Users              ││   matrix-synapse                                                                           │
+│   # Rooms              ││   matrix-postgres                                                                          │
+│   ⚐ Reports            ││   matrix-traefik                                                                           │
+│  ▾ Network             ││   matrix-client-element                                                                    │
+│   ⇄ Federations        ││   matrix-coturn                                                                            │
+│   ◉ Live map           ││                                                                                            │
+│   ◎ Seen from outside  ││                                                                                            │
+│  ▾ Insights            ││                                                                                            │
 │   ▦ Dashboard          ││                                                                                            │
 │   ∿ Trends             ││                                                                                            │
 │   ☷ Audit log         ││                                                                                            │
-│   ◎ Seen from outside  ││                                                                                            │
-│   ↻ What's new         ││                                                                                            │
+│  ▾ Safety              ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │
-│   ⚑ Alerts             ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
+│   ⚑ Alerts             ││                                                                                            │
+│  ▾ Server              ││                                                                                            │
+│   ↻ What's new         ││                                                                                            │
+│   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Mirrors              ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Test                 ││                                                                                            │
-│                        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

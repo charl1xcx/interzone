@@ -10,14 +10,14 @@
 │                        ││   │    Relays voice/video calls for users behind NAT. Strongly recommended.            │   │
 │ ▸ Manage example.org   ││   │                                                                                    │   │
 │                        ││   │    docs/configuring-playbook-turn.md                                               │   │
-│ ▸ Mirrors              ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
+│ ▸ Tools                ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
 │                        ││                                                                                            │
-│ ▸ Test                 ││     ○  Exim email relay    needs settings                                                  │
-│                        ││        Lets services send email (password resets, notifications).                          │
-│ ▸ Host                 ││                                                                                            │
+│ ▾ Servers              ││     ○  Exim email relay    needs settings                                                  │
+│   ● example.org        ││        Lets services send email (password resets, notifications).                          │
+│                        ││                                                                                            │
 │                        ││     ○  Serve the base domain                                                               │
-│ ▾ Servers              ││        Host a simple page and .well-known files on <domain> itself (only if nothing els…   │
-│   ● example.org        ││                                                                                            │
+│                        ││        Host a simple page and .well-known files on <domain> itself (only if nothing els…   │
+│                        ││                                                                                            │
 │                        ││     ○  Dynamic DNS (ddclient)    needs settings                                            │
 │                        ││        Keep DNS records updated when your server has a changing IP.                        │
 │                        ││                                                                                            │

@@ -4,14 +4,14 @@
 │                        ││   Your servers                                                                             │
 │ ▸ Manage example.org   ││                                                                                            │
 │                        ││   name                            domain                      host                         │
-│ ▸ Mirrors              ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│ ▸ Tools                ││   ──────────────────────────────────────────────────────────────────────────────────────   │
 │                        ││   default               ● active  example.org                 root@203.0.113.7             │
-│ ▸ Test                 ││   lab                             lab.example.net             this machine                 │
-│                        ││   friends                         (not set up yet)            admin@198.51.100.20          │
-│ ▸ Host                 ││                                                                                            │
+│ ▾ Servers              ││   lab                             lab.example.net             this machine                 │
+│ ▌ ● example.org        ││   friends                         (not set up yet)            admin@198.51.100.20          │
+│                        ││                                                                                            │
 │                        ││   Each server has its own answers and playbook copy. Commands use the active one;          │
-│ ▾ Servers              ││   INTERZONE_SERVER=name picks another for a single run.                                    │
-│ ▌ ● example.org        ││                                                                                            │
+│                        ││   INTERZONE_SERVER=name picks another for a single run.                                    │
+│                        ││                                                                                            │
 │                        ││                                                                                            │
 │                        ││                                                                                            │
 │                        ││                                                                                            │

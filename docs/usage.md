@@ -39,16 +39,19 @@ interzone has two modes, and `ctrl+g` switches between them at any time
   drawer at the bottom of every screen shows its last lines, so you can
   keep working; `ctrl+e` opens the full log and `ctrl+c` stops it.
 
-The menu on the left shows where you are: the setup steps, the Manage
-screens (with the action running, if any), the mirror checks and your
-servers. Each section folds on its own: click its heading to open or
-close just that one, and going to a screen opens its section without
-closing the others; interzone remembers which are open. `◂ fold` at its
-bottom folds the whole menu to a rail of icons, and terminals narrower
-than 100 columns always get the rail.
+The menu on the left shows where you are, in four sections: the setup
+steps; Manage, its screens grouped into Community, Network, Insights,
+Safety and Server (with the action running, if any); Tools, the mirror
+checks, server tests and IPFS hosting; and your servers. Each section and
+each group folds on its own: click its heading to open or close just that
+one, and going to a screen opens its section and group without closing
+the others; interzone remembers which are open. When the menu is taller
+than the window, the mouse wheel scrolls it. `◂ fold` at its bottom folds
+the whole menu to a rail of icons, and terminals narrower than 100
+columns always get the rail.
 
 The menu works from the keyboard too: `ctrl+b` moves the keys to it
-(unfolding it if needed), `↑↓` move, `←→` fold and unfold a section,
+(unfolding it if needed), `↑↓` move, `←→` fold and unfold a section or group,
 `enter` opens what's selected and `esc` goes back to the screen.
 
 On a phone (Termux, or any narrow or portrait terminal) interzone switches

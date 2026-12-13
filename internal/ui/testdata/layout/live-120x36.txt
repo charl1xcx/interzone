@@ -4,30 +4,30 @@
 │                        ││   Who's using example.org, live                                                            │
 │ ▾ Manage example.org   ││                                                                                            │
 │   ⌂ Overview           ││   ⠁⠁⠁⠁⠁⠁⠁⢥⡅⠁⠁⠅⠁⠁⠁⠁⠁⠉⠁⠁⠁⠁⠁⠅⠁⠁⠁⠁⠁⠁⢩⢗⡭⣥⣣⣗⡅⡭Caspian Sea⠁⠁⡁⠁⠁⠉⠣⡁⠡⠁⠁⠁⡕⠽⠫⠁⠁⠉⠁⠁⠡⠁⠁⠁⠁⠁⠑⠁⠁⠁⠁⠁⠁⠃⠁⠁⠁   │
-│   @ Users              ││       ⠐  ⠼⢃ ⢀     ⠈    [▴]⢄⣀⣀  ⠁⢘⡦⡇⠍Tabriz⠈  ⡇⢅⡥⡤⢤⣀⣀      ⠈⠈⡢⢄⠄⢐⠅ ⣀⠐⣄   ⡀     ⠄     ⠄      │
-│   # Rooms              ││       ⠠   ⠱⢤⠠  ⠤⢀ ⠐⢀⠄⡀@tom⡀⠤⠒⢋⠛⠒⠲⢻⡦⣔⣤⣊⠖[●]⢈⣠⡴Sari⡤⢜⡅⠜Mashhad⠘⠐⠒⠺⠐⠚⠈ ⢃⡤⠮⠧⠗⠤⡀   ⡀     ⡀      │
-│   ⇄ Federations        ││    ⠠ ⠠⢀⠠ ⠠ ⠠⠈⠩⠈⠠ ⠱⠡⠡ ⠸⠊⣠⣈⣠⣀⣠⣈⣦⣠⣠⣠⠤⠷⣶⠬⣼⠽⣯⠾⣿◆you⠤⠤⢦⣧⠤⠤⠬⠤⢾⠧⣤⠴⠶⠥⠥⠤⠤⠤⠤⠤⠥⠤⢧⠤⠤⠤⠥⠤⠶⢦⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤   │
-│ ▌ ◉ Live map           ││    ◂@ana⠒⠒⠒⠒⠒⠋⠉⠉⠉⠉⢉⠉⠉⠉⣻⠁⠐  ⡠⠴ ⢀   ⣾⢉⢮⠿⣕⣛⠮⢳Qom⠤⠤⠤⠍⡐⠅⠠⡤⡀⡾     ⠄     ⡄⣰⠁  ⢴⡖⠒⠐⠂  ⠄     ⠄      │
-│   ▧ Media              ││       ⠈     ⠠        ⢰⠁⢀⡠⢲⠉       ⠈⢧⡁⢴⠜⣭⣅⡄⢈Isfahan⢡⡌⠄Birjand     ⢠⠘    ⠘⣄     ⡀     ⡀      │
-│   ⚐ Reports            ││       ⠐      ⡀     ⠁  ⠈⡡⠄⠲⠓⠒⢄⡀ ⠈    ⠌⡣⢄Ahvaz⣇ Yazd⠤⡁⠄ ⣎⣀      ⡀⣀⠤⠜      ⠜⠁                 │
-│   ▦ Dashboard          ││        ⠄           ⠐   ⢈⠦ ⢀  ⠈⠐⢄⠈ ⠐ ⢀⣩⣤⣄⣓⣼⠟⠄ ⢦⠇⠌ ⠤Kerman  ⠈  ⢰   ⠁    ⢀⣨⠉    ⠈     ⠈       │
-│   ∿ Trends             ││         ⠄    ⠈      ⢰⠄⠔⠁    ⡀  ⢀⠑⠥⠬⠤⠦⠚⡁ ⠈⣯⠮⠐Shiraz⠄⠈⢼⡀⠜Zahedan  ⠂    ⢀⠔      ⠂     ⠂       │
-│   ☷ Audit log         ││   ⠂     ⢀     ⠈     ⠓⢤       ⢀⠄      ⠉⠹⡀ ⠊⠮⢶⡀⢄⢁⠮⠓⠷ ⠜⠁⠄⠠⠌⠛⡆     ⠂  ⡀⠢⠤⠡      ⠄     ⠠        │
-│   ◎ Seen from outside  ││   ⠠            ⠐     ⠐⢄⠄   ⢀ ⠁Persian Gulf⠈⠈⠙⠛⠤⠖⣛Bandar Abbas⠠   ⠘⠠ ⠠      ⡀     ⢀         │
-│   ↻ What's new         ││    ⠠     ⠈       ⠂    ⠈⢢⠠ ⠄      ⠐ ⢀    ⠙⡍⡋   ⢀⢔⣻⠈⠗⠚⠷⠤⠆⡼⠤⠤⠤⠠⠦⠒⡄   ⠘⢂      ⡀     ⢀          │
-│   ◷ Backups            ││   ◆ this server  ● people, where they last connected from  ⠒ requests to it                │
-│   ⚑ Alerts             ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
-│   ↺ Restore            ││                                                                                            │
-│   ↶ Roll back          ││   3 active of 6 this week · 154 requests a minute                                          │
-│   ✎ Fine-tune          ││   who's who guessed from nginx's log and the addresses Synapse saw them at                 │
-│   ⚒ Maintenance        ││    n  hide names   e  access log                                                           │
-│   ⇢ Move server        ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
-│   ▤ Servers            ││                                                                                            │
-│                        ││   ● @sara                                                                120/min  Tehran   │
-│ ▸ Mirrors              ││   ● @reza                                                                 30/min  Tehran   │
-│                        ││   ● @tom                                                                       4/min  DE   │
-│ ▸ Test                 ││   ○ @ana                                                                        idle  US   │
-│                        ││   ○ @nika                                                                   idle  Tehran   │
+│  ▾ Community           ││       ⠐  ⠼⢃ ⢀     ⠈    [▴]⢄⣀⣀  ⠁⢘⡦⡇⠍Tabriz⠈  ⡇⢅⡥⡤⢤⣀⣀      ⠈⠈⡢⢄⠄⢐⠅ ⣀⠐⣄   ⡀     ⠄     ⠄      │
+│   @ Users              ││       ⠠   ⠱⢤⠠  ⠤⢀ ⠐⢀⠄⡀@tom⡀⠤⠒⢋⠛⠒⠲⢻⡦⣔⣤⣊⠖[●]⢈⣠⡴Sari⡤⢜⡅⠜Mashhad⠘⠐⠒⠺⠐⠚⠈ ⢃⡤⠮⠧⠗⠤⡀   ⡀     ⡀      │
+│   # Rooms              ││    ⠠ ⠠⢀⠠ ⠠ ⠠⠈⠩⠈⠠ ⠱⠡⠡ ⠸⠊⣠⣈⣠⣀⣠⣈⣦⣠⣠⣠⠤⠷⣶⠬⣼⠽⣯⠾⣿◆you⠤⠤⢦⣧⠤⠤⠬⠤⢾⠧⣤⠴⠶⠥⠥⠤⠤⠤⠤⠤⠥⠤⢧⠤⠤⠤⠥⠤⠶⢦⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤   │
+│   ⚐ Reports            ││    ◂@ana⠒⠒⠒⠒⠒⠋⠉⠉⠉⠉⢉⠉⠉⠉⣻⠁⠐  ⡠⠴ ⢀   ⣾⢉⢮⠿⣕⣛⠮⢳Qom⠤⠤⠤⠍⡐⠅⠠⡤⡀⡾     ⠄     ⡄⣰⠁  ⢴⡖⠒⠐⠂  ⠄     ⠄      │
+│  ▾ Network             ││       ⠈     ⠠        ⢰⠁⢀⡠⢲⠉       ⠈⢧⡁⢴⠜⣭⣅⡄⢈Isfahan⢡⡌⠄Birjand     ⢠⠘    ⠘⣄     ⡀     ⡀      │
+│   ⇄ Federations        ││       ⠐      ⡀     ⠁  ⠈⡡⠄⠲⠓⠒⢄⡀ ⠈    ⠌⡣⢄Ahvaz⣇ Yazd⠤⡁⠄ ⣎⣀      ⡀⣀⠤⠜      ⠜⠁                 │
+│ ▌ ◉ Live map           ││        ⠄           ⠐   ⢈⠦ ⢀  ⠈⠐⢄⠈ ⠐ ⢀⣩⣤⣄⣓⣼⠟⠄ ⢦⠇⠌ ⠤Kerman  ⠈  ⢰   ⠁    ⢀⣨⠉    ⠈     ⠈       │
+│   ◎ Seen from outside  ││         ⠄    ⠈      ⢰⠄⠔⠁    ⡀  ⢀⠑⠥⠬⠤⠦⠚⡁ ⠈⣯⠮⠐Shiraz⠄⠈⢼⡀⠜Zahedan  ⠂    ⢀⠔      ⠂     ⠂       │
+│  ▾ Insights            ││   ⠂     ⢀     ⠈     ⠓⢤       ⢀⠄      ⠉⠹⡀ ⠊⠮⢶⡀⢄⢁⠮⠓⠷ ⠜⠁⠄⠠⠌⠛⡆     ⠂  ⡀⠢⠤⠡      ⠄     ⠠        │
+│   ▦ Dashboard          ││   ⠠            ⠐     ⠐⢄⠄   ⢀ ⠁Persian Gulf⠈⠈⠙⠛⠤⠖⣛Bandar Abbas⠠   ⠘⠠ ⠠      ⡀     ⢀         │
+│   ∿ Trends             ││    ⠠     ⠈       ⠂    ⠈⢢⠠ ⠄      ⠐ ⢀    ⠙⡍⡋   ⢀⢔⣻⠈⠗⠚⠷⠤⠆⡼⠤⠤⠤⠠⠦⠒⡄   ⠘⢂      ⡀     ⢀          │
+│   ☷ Audit log         ││   ◆ this server  ● people, where they last connected from  ⠒ requests to it                │
+│  ▾ Safety              ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
+│   ◷ Backups            ││                                                                                            │
+│   ↺ Restore            ││   3 active of 6 this week · 154 requests a minute                                          │
+│   ↶ Roll back          ││   who's who guessed from nginx's log and the addresses Synapse saw them at                 │
+│   ⚑ Alerts             ││    n  hide names   e  access log                                                           │
+│  ▾ Server              ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
+│   ↻ What's new         ││                                                                                            │
+│   ▧ Media              ││   ● @sara                                                                120/min  Tehran   │
+│   ✎ Fine-tune          ││   ● @reza                                                                 30/min  Tehran   │
+│   ⚒ Maintenance        ││   ● @tom                                                                       4/min  DE   │
+│   ⇢ Move server        ││   ○ @ana                                                                        idle  US   │
+│   ▤ Servers            ││   ○ @nika                                                                   idle  Tehran   │
 │   ▼ more               ││   ○ @telegram_42                                                     idle  local network   │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

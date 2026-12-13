@@ -181,6 +181,15 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 			}
 			return a, nil
 		}
+		if onSide && !a.compact() {
+			if b == tea.MouseWheelUp {
+				a.sideTop = max(0, a.sideTop-3)
+			} else {
+				a.sideTop += 3 // the sidebar keeps it in range
+			}
+			a.sideWheeled = true
+			return a, nil
+		}
 		if onSide || a.menuOpen || a.sheetOpen || a.cur().typing() && !a.wheelOK() {
 			return a, nil
 		}
@@ -311,6 +320,10 @@ func (a *App) sideClick(id string) tea.Cmd {
 		n, _ := strconv.Atoi(arg)
 		a.screens[a.index("Mirrors")].(*mirrorsScreen).show(n)
 		return a.jump(a.index("Mirrors"))
+	case "group":
+		a.toggleGroup(arg)
+		a.menuOpen, a.sideFocus = inMenu, focus
+		return nil
 	case "head":
 		if inMenu || !a.compact() && !a.sidebarRail() {
 			// The full menu: the heading folds or unfolds its section alone.
@@ -329,12 +342,10 @@ func (a *App) sideClick(id string) tea.Cmd {
 			}
 		case "manage":
 			return a.sideClick("side:manage:Manage")
-		case "mirrors":
-			return a.jump(a.index("Mirrors"))
-		case "test":
-			return a.jump(a.index("Test"))
-		case "host":
-			return a.jump(a.index("Host"))
+		case "tools":
+			if a.section() != sideTools {
+				return a.jump(a.index("Mirrors"))
+			}
 		case "servers":
 			return a.jump(a.index("Servers"))
 		}

@@ -4,30 +4,30 @@
 │                        ││   Sign-up tokens on example.org                                                            │
 │ ▾ Manage example.org   ││                                                                                            │
 │   ⌂ Overview           ││   ● Sign-up is open to anyone with an active token.                                        │
-│   @ Users              ││                                                                                            │
-│   # Rooms              ││   token                           used    ╭────────────────────────────────────────────╮   │
-│   ⇄ Federations        ││   ──────────────────────────────────────  │ ●  q7KzR2mWx9PtL4vNb8Hc                    │   │
-│   ◉ Live map           ││   ●  q7KzR2mWx…  interzone     14 used    │    the token interzone made for sign-up    │   │
-│   ▧ Media              ││   ●  book-club               4/10 used    │                                            │   │
-│   ⚐ Reports            ││   ⊘  family2025               5/5 used    │ Used       14  no limit                    │   │
-│ ▌ ⚿ Sign-up tokens     ││   ⊘  old-link                   2 used    │ Last used  3h ago                          │   │
-│   ▦ Dashboard          ││                                           │ Made       0000-00-00  40d ago             │   │
-│   ∿ Trends             ││                                           │ Expires    never                           │   │
-│   ☷ Audit log         ││                                           │                                            │   │
-│   ◎ Seen from outside  ││                                           │  x  revoke    n  new token                 │   │
-│   ↻ What's new         ││                                           ╰────────────────────────────────────────────╯   │
+│  ▾ Community           ││                                                                                            │
+│   @ Users              ││   token                           used    ╭────────────────────────────────────────────╮   │
+│   # Rooms              ││   ──────────────────────────────────────  │ ●  q7KzR2mWx9PtL4vNb8Hc                    │   │
+│   ⚐ Reports            ││   ●  q7KzR2mWx…  interzone     14 used    │    the token interzone made for sign-up    │   │
+│ ▌ ⚿ Sign-up tokens     ││   ●  book-club               4/10 used    │                                            │   │
+│  ▾ Network             ││   ⊘  family2025               5/5 used    │ Used       14  no limit                    │   │
+│   ⇄ Federations        ││   ⊘  old-link                   2 used    │ Last used  3h ago                          │   │
+│   ◉ Live map           ││                                           │ Made       0000-00-00  40d ago             │   │
+│   ◎ Seen from outside  ││                                           │ Expires    never                           │   │
+│  ▾ Insights            ││                                           │                                            │   │
+│   ▦ Dashboard          ││                                           │  x  revoke    n  new token                 │   │
+│   ∿ Trends             ││                                           ╰────────────────────────────────────────────╯   │
+│   ☷ Audit log         ││                                                                                            │
+│  ▾ Safety              ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │
-│   ⚑ Alerts             ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
+│   ⚑ Alerts             ││                                                                                            │
+│  ▾ Server              ││                                                                                            │
+│   ↻ What's new         ││                                                                                            │
+│   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
-│   ▤ Servers            ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Mirrors              ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Test                 ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

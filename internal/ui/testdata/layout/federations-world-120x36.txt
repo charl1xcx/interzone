@@ -4,30 +4,30 @@
 │                        ││   Servers example.org federates with   ✦ g draws the servers as a graph                    │
 │ ▾ Manage example.org   ││                                                                                            │
 │   ⌂ Overview           ││   ⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⣷⣃⡡⣥⠱⠡⠥⡅⠥⠥⠯⠻⡿⣿⣿⣿⠿⣿⡿⣗⢯⣁⠉⡧⠁⢁⣃⡁⢵⣏⣁⠁⠁⠁⠡⢁⡡⣵⢧⣥⣁⣥⡱⠯⠭⢣⣳⡓⠋⠉⠍⢁⠁⠉⠃⠛⠑⠗⠻⠙⠛⠥⠥⠥⠥⠗⠇⠁⠁⠁⠁⠃⠁⠁⠁⠁   │
-│   @ Users              ││       ⠈     ⠩⠉⠹⣯⣤⡔⠒⠳⢤⡀   ⠄ ⠰⡭⣙⣻⡝⠫⢏⣀⠈⢒⣎⣀⡠⠬⠭⣈⣀⣬⡀⢮⣟⡶●FI⠉⠠⠈ ⠄⢀⡀ ⠐    ⡀    ⣀⠤⠤⢰⢶⡶⠆⠺⠃    ⠠       │
-│   # Rooms              ││       ⠐     ⢀     ⠐ ⠈⠙⢦⠤⢤⠤⠤⠴⠄⠤⡙⣀⣤⣶⡾⠯⢁      NL●●]⣾⣿⣼⣕⡵⣴⣾⣒⠛⡁⠍⣙⡶⢦⢦⠷⠶⢶⡶⣏⡑⣤⠨⣧⡀⠐⠉   ⡀     ⡀      │
-│ ▌ ⇄ Federations        ││       ⠠           ⠠   ⠣⣀⡀    ●US⠁⠁        ⠐⢸⢭DE⡧⢟⣷⡿[●]⡿⢿⣽⠿⣿⣯⠁ ⠈⠈⠁⠁⠑⡾⣿⣙●JP                  │
-│   ◉ Live map           ││    ⠠ ⠠⢀⠠ ⠠ ⠠⠈⠠ ⠠ ⠠⢀⠠ ⠠ ⠨⢻⣬⠒⡶⠚⢱⣧⡤ ⠠ ⠠⠈⠠ ⠠ ⠠⢰⡷⣍⡡⠨⣧⡉⢹⣈⣿⡉⠛◆you⡮⠽⠷⣶⣶⣦⢤⠤⣦⣿⠤⠥⠤⠤⠥⠤⠤⠤⠤⠤⠥⠤⠤⠤⠤⠤⠥⠤⠤⠤   │
-│   ▧ Media              ││             ⠐   ⠙       ⠐⠈⠒⠰⠾⣧⢜⢛⡓⠂⡀ ⠐     ⣟⣤⣆⣭⣏⣠⠋⡬ ⣠⢯⣖⣾⠛⠠ ⢩⢠⠊⠉⠱⣟⣿⣏⡄⣶⡀   ⠄     ⠄     ⠄      │
-│   ⚐ Reports            ││       ⠈     ⠠     ⠈     ⠠    ⠈⢛⡏⣻⣭⣷⣦⡠     ⠘⠻⠽⠛⢶⣾⡿⢽⢽⣿⠤⡥⠏   ⠢⡛⠂ ⠐⣽⡋⣠⣽⣿⣃  ⢀     ⢀      ⡀      │
-│   ▦ Dashboard          ││       ⠐      ⡀    ⠐      ⡀    ⢿⢹⡋⡀  ⠁⠱⢲    ⠈  ⠈⠾⠧⢄⣸⣉⣎⠐⠈ ⠂   ⠠  ⠐⠵⠷⣺⣿⣚⢿⣳⣵⣼⠲⢄⡀               │
-│   ∿ Trends             ││        ⠄           ⠄           ⠲⣽⣁⣲   ⢅     ⠈ ⠐⠮⢠⡯⡝⣿⠕⡖⡏       ⢂ ⠁ ⣀⡰⠒⠉⢫⠗⢄  ⣰ ⠡⠆    ⠈       │
-│   ☷ Audit log         ││        ⢀     ⠈      ⠄    ⠈      ⡽⠉⢙⣇⠖⠉  ⡀  ⢀ ⠁⠈⠈⢶⠒⡽⠏ ⠓⠈     ⠠  ⠈ ⡀⡇ ⡀⣈ ●AU ⠈⠂     ⠐        │
-│   ◎ Seen from outside  ││               ⠂     ⢀     ⠈    ⢰⡇⣠⠜⠁     ⢀⠄     ⠈⠉⠈  ⠂⠈⠐  ⠁       ⠩⠉⠃ ⠙⢲⡖  ⠂⣨⡷   ⠠         │
-│   ↻ What's new         ││   ⠄     ⠁     ⠠            ⠐   ⢺⣿⠃⡤⠄   ⢀ ⠁ ⠠          ⠈  ⠰⠄     ⢀ ⠈⠈ ⡀   ⠠ ⠈⠋   ⠠      ⡀   │
-│   ◷ Backups            ││   ◆ this server  ● servers it federates with  ⠒ requests to it                             │
-│   ⚑ Alerts             ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
-│   ↺ Restore            ││                                                                                            │
-│   ↶ Roll back          ││   7 servers of 7    /  search                                                              │
-│   ✎ Fine-tune          ││    s  status any   c  country any                                                          │
-│   ⚒ Maintenance        ││    v  software any   o  by users   g  map                                                  │
-│   ⇢ Move server        ││    1  sweep   2  sonar   3  blips   4  grid   w  Iran map                                  │
-│   ▤ Servers            ││                                                                                            │
-│                        ││   name                                        users   rooms  software            where     │
-│ ▸ Mirrors              ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│                        ││   ● matrix.example.de                           340      12  Synapse 1.142.0     DE        │
-│ ▸ Test                 ││                                                                                            │
-│                        ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
+│  ▾ Community           ││       ⠈     ⠩⠉⠹⣯⣤⡔⠒⠳⢤⡀   ⠄ ⠰⡭⣙⣻⡝⠫⢏⣀⠈⢒⣎⣀⡠⠬⠭⣈⣀⣬⡀⢮⣟⡶●FI⠉⠠⠈ ⠄⢀⡀ ⠐    ⡀    ⣀⠤⠤⢰⢶⡶⠆⠺⠃    ⠠       │
+│   @ Users              ││       ⠐     ⢀     ⠐ ⠈⠙⢦⠤⢤⠤⠤⠴⠄⠤⡙⣀⣤⣶⡾⠯⢁      NL●●]⣾⣿⣼⣕⡵⣴⣾⣒⠛⡁⠍⣙⡶⢦⢦⠷⠶⢶⡶⣏⡑⣤⠨⣧⡀⠐⠉   ⡀     ⡀      │
+│   # Rooms              ││       ⠠           ⠠   ⠣⣀⡀    ●US⠁⠁        ⠐⢸⢭DE⡧⢟⣷⡿[●]⡿⢿⣽⠿⣿⣯⠁ ⠈⠈⠁⠁⠑⡾⣿⣙●JP                  │
+│   ⚐ Reports            ││    ⠠ ⠠⢀⠠ ⠠ ⠠⠈⠠ ⠠ ⠠⢀⠠ ⠠ ⠨⢻⣬⠒⡶⠚⢱⣧⡤ ⠠ ⠠⠈⠠ ⠠ ⠠⢰⡷⣍⡡⠨⣧⡉⢹⣈⣿⡉⠛◆you⡮⠽⠷⣶⣶⣦⢤⠤⣦⣿⠤⠥⠤⠤⠥⠤⠤⠤⠤⠤⠥⠤⠤⠤⠤⠤⠥⠤⠤⠤   │
+│  ▾ Network             ││             ⠐   ⠙       ⠐⠈⠒⠰⠾⣧⢜⢛⡓⠂⡀ ⠐     ⣟⣤⣆⣭⣏⣠⠋⡬ ⣠⢯⣖⣾⠛⠠ ⢩⢠⠊⠉⠱⣟⣿⣏⡄⣶⡀   ⠄     ⠄     ⠄      │
+│ ▌ ⇄ Federations        ││       ⠈     ⠠     ⠈     ⠠    ⠈⢛⡏⣻⣭⣷⣦⡠     ⠘⠻⠽⠛⢶⣾⡿⢽⢽⣿⠤⡥⠏   ⠢⡛⠂ ⠐⣽⡋⣠⣽⣿⣃  ⢀     ⢀      ⡀      │
+│   ◉ Live map           ││       ⠐      ⡀    ⠐      ⡀    ⢿⢹⡋⡀  ⠁⠱⢲    ⠈  ⠈⠾⠧⢄⣸⣉⣎⠐⠈ ⠂   ⠠  ⠐⠵⠷⣺⣿⣚⢿⣳⣵⣼⠲⢄⡀               │
+│   ◎ Seen from outside  ││        ⠄           ⠄           ⠲⣽⣁⣲   ⢅     ⠈ ⠐⠮⢠⡯⡝⣿⠕⡖⡏       ⢂ ⠁ ⣀⡰⠒⠉⢫⠗⢄  ⣰ ⠡⠆    ⠈       │
+│  ▾ Insights            ││        ⢀     ⠈      ⠄    ⠈      ⡽⠉⢙⣇⠖⠉  ⡀  ⢀ ⠁⠈⠈⢶⠒⡽⠏ ⠓⠈     ⠠  ⠈ ⡀⡇ ⡀⣈ ●AU ⠈⠂     ⠐        │
+│   ▦ Dashboard          ││               ⠂     ⢀     ⠈    ⢰⡇⣠⠜⠁     ⢀⠄     ⠈⠉⠈  ⠂⠈⠐  ⠁       ⠩⠉⠃ ⠙⢲⡖  ⠂⣨⡷   ⠠         │
+│   ∿ Trends             ││   ⠄     ⠁     ⠠            ⠐   ⢺⣿⠃⡤⠄   ⢀ ⠁ ⠠          ⠈  ⠰⠄     ⢀ ⠈⠈ ⡀   ⠠ ⠈⠋   ⠠      ⡀   │
+│   ☷ Audit log         ││   ◆ this server  ● servers it federates with  ⠒ requests to it                             │
+│  ▾ Safety              ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
+│   ◷ Backups            ││                                                                                            │
+│   ↺ Restore            ││   7 servers of 7    /  search                                                              │
+│   ↶ Roll back          ││    s  status any   c  country any                                                          │
+│   ⚑ Alerts             ││    v  software any   o  by users   g  map                                                  │
+│  ▾ Server              ││    1  sweep   2  sonar   3  blips   4  grid   w  Iran map                                  │
+│   ↻ What's new         ││                                                                                            │
+│   ▧ Media              ││   name                                        users   rooms  software            where     │
+│   ✎ Fine-tune          ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ⚒ Maintenance        ││   ● matrix.example.de                           340      12  Synapse 1.142.0     DE        │
+│   ⇢ Move server        ││                                                                                            │
+│   ▤ Servers            ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
 │   ▼ more               ││   │ ●  matrix.example.de                                                               │   │
 │ ◫ auto (wide)  ctrl+l  ││   │ Sending   works                                                                    │   │
 │ ◐ interzone  ctrl+y    ││   │ Shares    12 rooms, 340 users of theirs                                            │   │

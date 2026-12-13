@@ -4,30 +4,30 @@
 │                        ││   example.org seen from outside                                                            │
 │ ▾ Manage example.org   ││                                                                                            │
 │   ⌂ Overview           ││   ! 2 warnings  checked just now from this computer                                        │
-│   @ Users              ││                                                                                            │
-│   # Rooms              ││     ✓  Synapse      matrix.example.org  203.0.113.7                                        │
-│   ⇄ Federations        ││     ✓  1 ports get through  (v for details)                                                │
-│   ◉ Live map           ││     ✓  1 federation checks passed  (v for details)                                         │
-│   ▧ Media              ││     ✓  1 certificates good  (v for details)                                                │
-│   ⚐ Reports            ││     !  element.example…  11 days left, until 0000-00-00 (R11): it should have been         │
-│   ▦ Dashboard          ││                          renewed by now                                                    │
-│   ∿ Trends             ││     ✓  1 hostnames not seen blocked  (v for details)                                       │
-│   ☷ Audit log         ││     !  matrix.example.…  blocked in IR: 12 of 20 tests blocked, since 0000-00-00. Change   │
-│ ▌ ◎ Seen from outside  ││                          the address in Manage to give apps a new one.                     │
-│   ↻ What's new         ││                                                                                            │
+│  ▾ Community           ││                                                                                            │
+│   @ Users              ││     ✓  Synapse      matrix.example.org  203.0.113.7                                        │
+│   # Rooms              ││     ✓  1 ports get through  (v for details)                                                │
+│   ⚐ Reports            ││     ✓  1 federation checks passed  (v for details)                                         │
+│  ▾ Network             ││     ✓  1 certificates good  (v for details)                                                │
+│   ⇄ Federations        ││     !  element.example…  11 days left, until 0000-00-00 (R11): it should have been         │
+│   ◉ Live map           ││                          renewed by now                                                    │
+│ ▌ ◎ Seen from outside  ││     ✓  1 hostnames not seen blocked  (v for details)                                       │
+│  ▾ Insights            ││     !  matrix.example.…  blocked in IR: 12 of 20 tests blocked, since 0000-00-00. Change   │
+│   ▦ Dashboard          ││                          the address in Manage to give apps a new one.                     │
+│   ∿ Trends             ││                                                                                            │
+│   ☷ Audit log         ││                                                                                            │
+│  ▾ Safety              ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │
-│   ⚑ Alerts             ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
+│   ⚑ Alerts             ││                                                                                            │
+│  ▾ Server              ││                                                                                            │
+│   ↻ What's new         ││                                                                                            │
+│   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Mirrors              ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Test                 ││                                                                                            │
-│                        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

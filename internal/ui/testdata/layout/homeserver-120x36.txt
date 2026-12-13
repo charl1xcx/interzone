@@ -10,14 +10,14 @@
 │                        ││     Public community  Synapse · 8 components                                               │
 │ ▸ Manage example.org   ││     Lightweight       Tuwunel · 3 components                                               │
 │                        ││                                                                                            │
-│ ▸ Mirrors              ││   Or only the homeserver, and pick the components yourself                                 │
+│ ▸ Tools                ││   Or only the homeserver, and pick the components yourself                                 │
 │                        ││                                                                                            │
-│ ▸ Test                 ││   ╭──────────────────────────────────────────────────────────────────────────────────╮     │
-│                        ││   │  ◉  Synapse   the reference server · recommended                                 │     │
-│ ▸ Host                 ││   │                                                                                  │     │
+│ ▾ Servers              ││   ╭──────────────────────────────────────────────────────────────────────────────────╮     │
+│   ● example.org        ││   │  ◉  Synapse   the reference server · recommended                                 │     │
+│                        ││   │                                                                                  │     │
 │                        ││   │     Most complete and best supported implementation. Every component in this     │     │
-│ ▾ Servers              ││   │     tool works with it.                                                          │     │
-│   ● example.org        ││   ╰──────────────────────────────────────────────────────────────────────────────────╯     │
+│                        ││   │     tool works with it.                                                          │     │
+│                        ││   ╰──────────────────────────────────────────────────────────────────────────────────╯     │
 │                        ││      ○  Continuwuity   lightweight Rust server                                             │
 │                        ││      ○  Tuwunel   lightweight Rust server                                                  │
 │                        ││      ○  Conduit   minimal Rust server                                                      │

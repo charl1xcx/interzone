@@ -4,30 +4,30 @@
 │                        ││   Manage example.org   ✦ ctrl+k finds any screen, person or room · alt+s switches server   │
 │ ▾ Manage example.org   ││                                                                                            │
 │ ▌ ⌂ Overview           ││   Keep it running ──────────────────────────────────────────────────────────────────────   │
-│   @ Users              ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
-│   # Rooms              ││   │ ↻  Update the server                                                            u  │   │
-│   ⇄ Federations        ││   │    Pull the latest playbook and roles, then re-run the install with your saved     │   │
-│   ◉ Live map           ││   │    answers. Also applies any changes you made in the setup.                        │   │
-│   ▧ Media              ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
-│   ⚐ Reports            ││     ✓  Check services                                                               c      │
-│   ▦ Dashboard          ││     ↯  Restart all services                                                         r      │
-│   ∿ Trends             ││     ±  What's new                                                                   n      │
-│   ☷ Audit log         ││     ▣  Check container images                                                       i      │
-│   ◎ Seen from outside  ││     ⚑  Alerts                                                                       A      │
-│   ↻ What's new         ││     ⏻  Start, stop or reinstall services                                            p      │
-│   ◷ Backups            ││     ⇪  Update interzone                                                             U      │
-│   ⚑ Alerts             ││                                                                                            │
-│   ↺ Restore            ││   People ───────────────────────────────────────────────────────────────────────────────   │
-│   ↶ Roll back          ││     +  Add a user                                                                   a      │
-│   ✎ Fine-tune          ││     ✉  Invite card                                                                  I      │
-│   ⚒ Maintenance        ││     @  Manage users                                                                 m      │
-│   ⇢ Move server        ││     #  Manage rooms                                                                 R      │
-│   ▤ Servers            ││     ⇄  Federations                                                                  F      │
-│                        ││     ◉  Live map                                                                     L      │
-│ ▸ Mirrors              ││     ⚐  Reports                                                                      !      │
-│                        ││                                                                                            │
-│ ▸ Test                 ││   Data ─────────────────────────────────────────────────────────────────────────────────   │
-│                        ││     ▧  Media                                                                        M      │
+│  ▾ Community           ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
+│   @ Users              ││   │ ↻  Update the server                                                            u  │   │
+│   # Rooms              ││   │    Pull the latest playbook and roles, then re-run the install with your saved     │   │
+│   ⚐ Reports            ││   │    answers. Also applies any changes you made in the setup.                        │   │
+│  ▾ Network             ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
+│   ⇄ Federations        ││     ✓  Check services                                                               c      │
+│   ◉ Live map           ││     ↯  Restart all services                                                         r      │
+│   ◎ Seen from outside  ││     ±  What's new                                                                   n      │
+│  ▾ Insights            ││     ▣  Check container images                                                       i      │
+│   ▦ Dashboard          ││     ⚑  Alerts                                                                       A      │
+│   ∿ Trends             ││     ⏻  Start, stop or reinstall services                                            p      │
+│   ☷ Audit log         ││     ⇪  Update interzone                                                             U      │
+│  ▾ Safety              ││                                                                                            │
+│   ◷ Backups            ││   People ───────────────────────────────────────────────────────────────────────────────   │
+│   ↺ Restore            ││     +  Add a user                                                                   a      │
+│   ↶ Roll back          ││     ✉  Invite card                                                                  I      │
+│   ⚑ Alerts             ││     @  Manage users                                                                 m      │
+│  ▾ Server              ││     #  Manage rooms                                                                 R      │
+│   ↻ What's new         ││     ⇄  Federations                                                                  F      │
+│   ▧ Media              ││     ◉  Live map                                                                     L      │
+│   ✎ Fine-tune          ││     ⚐  Reports                                                                      !      │
+│   ⚒ Maintenance        ││                                                                                            │
+│   ⇢ Move server        ││   Data ─────────────────────────────────────────────────────────────────────────────────   │
+│   ▤ Servers            ││     ▧  Media                                                                        M      │
 │   ▼ more               ││     ⇩  Back up the database                                                         b      │
 │ ◫ auto (wide)  ctrl+l  ││     ◷  Backups                                                                      s      │
 │ ◐ interzone  ctrl+y    ││     ▼ more below                                                                           │

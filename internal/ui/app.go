@@ -59,6 +59,9 @@ type App struct {
 	simple        bool                 // Simple mode: Home's tiles, no menu; ctrl+g switches
 	sideCollapsed bool                 // the left menu is folded to its icon rail
 	sideOpen      map[sideSection]bool // which of its sections are unfolded
+	groupShut     map[string]bool      // which groups inside them are folded
+	sideTop       int                  // the first menu line the sidebar shows
+	sideWheeled   bool                 // the wheel set sideTop, not where you are
 	layout        string               // auto, compact or wide (layout.go)
 	menuOpen      bool                 // the compact layout shows the menu
 	sheetOpen     bool                 // the compact layout lists every key (⋯)
@@ -110,7 +113,8 @@ func New(cfg *config.Config, loaded bool) *App {
 	changing, held, tipsSeen = map[string]time.Time{}, nil, nil
 	loadTheme()
 	deploy.Backfill(cfg)
-	a := &App{cfg: cfg, loaded: loaded, sideCollapsed: loadSidebarCollapsed(), sideOpen: loadSideOpen(), layout: loadLayout()}
+	a := &App{cfg: cfg, loaded: loaded, sideCollapsed: loadSidebarCollapsed(), layout: loadLayout()}
+	a.sideOpen, a.groupShut = loadSideOpen()
 	a.screens = []screen{
 		&welcomeScreen{loaded: loaded},
 		newServerScreen(),
@@ -210,6 +214,10 @@ func (a *App) jump(n int) tea.Cmd {
 	if sec := a.section(); sec != was {
 		a.openSection(sec)
 	}
+	if g := a.groupHere(); a.groupShut[g] {
+		a.toggleGroup(g)
+	}
+	a.sideWheeled = false
 	// A repaint: a line the terminal drew wider than measured (some emoji)
 	// would otherwise leave the last screen's rows behind.
 	return tea.Batch(a.cur().enter(a.cfg), tea.ClearScreen)

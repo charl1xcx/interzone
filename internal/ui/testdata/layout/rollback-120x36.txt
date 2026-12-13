@@ -3,29 +3,29 @@
 │   ▲ more               ││                                                                                            │
 │   @ Users              ││   Roll back to an earlier deploy                                                           │
 │   # Rooms              ││                                                                                            │
-│   ⇄ Federations        ││   when              commit      playbook change                homeserver   components     │
-│   ◉ Live map           ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ▧ Media              ││   0000-00-00 00:00  4f1c2a9e0b  latest  Upgrade Synapse (v1.…  synapse               9     │
-│   ⚐ Reports            ││   0000-00-00 00:00  a03d77e1c2  Merge pull request #4120 fro…  synapse               8     │
+│   ⚐ Reports            ││   when              commit      playbook change                homeserver   components     │
+│  ▾ Network             ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ⇄ Federations        ││   0000-00-00 00:00  4f1c2a9e0b  latest  Upgrade Synapse (v1.…  synapse               9     │
+│   ◉ Live map           ││   0000-00-00 00:00  a03d77e1c2  Merge pull request #4120 fro…  synapse               8     │
+│   ◎ Seen from outside  ││                                                                                            │
+│  ▾ Insights            ││                                                                                            │
 │   ▦ Dashboard          ││                                                                                            │
 │   ∿ Trends             ││                                                                                            │
 │   ☷ Audit log         ││                                                                                            │
-│   ◎ Seen from outside  ││                                                                                            │
-│   ↻ What's new         ││                                                                                            │
+│  ▾ Safety              ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │
-│   ⚑ Alerts             ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
 │ ▌ ↶ Roll back          ││                                                                                            │
+│   ⚑ Alerts             ││                                                                                            │
+│  ▾ Server              ││                                                                                            │
+│   ↻ What's new         ││                                                                                            │
+│   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
 │   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││                                                                                            │
 │                        ││                                                                                            │
-│ ▸ Mirrors              ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Test                 ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Host                 ││                                                                                            │
+│ ▸ Tools                ││                                                                                            │
 │                        ││                                                                                            │
 │ ▾ Servers              ││                                                                                            │
 │   ● example.org        ││                                                                                            │

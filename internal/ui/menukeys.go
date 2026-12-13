@@ -20,6 +20,8 @@ type menuEntry struct {
 	row, col int
 	sec      sideSection
 	head     bool
+	group    string // the group it's in, or heads
+	ghead    bool   // a group's heading
 }
 
 // menuEntries lists them in reading order.
@@ -33,10 +35,16 @@ func (a *App) menuEntries() []menuEntry {
 	for _, m := range a.menu() {
 		es = append(es, menuEntry{id: "side:head:" + sectionNames[m.sec], row: row, sec: m.sec, head: true})
 		row++
-		for i, it := range m.items {
-			es = append(es, menuEntry{id: it.id, row: row + i/cols, col: i % cols, sec: m.sec})
+		for _, run := range tileRuns(m.items) {
+			for i, it := range run {
+				es = append(es, menuEntry{id: it.id, row: row + i/cols, col: i % cols, sec: m.sec, group: it.group, ghead: it.head})
+			}
+			if run[0].head {
+				row++ // a group's heading is a row of its own
+			} else {
+				row += (len(run) + cols - 1) / cols
+			}
 		}
-		row += (len(m.items) + cols - 1) / cols
 	}
 	if a.menuOpen { // the compact menu has its two links on one row
 		return append(es, menuEntry{id: "app:layout", row: row}, menuEntry{id: "app:theme", row: row, col: 1})
@@ -82,7 +90,7 @@ func (a *App) focusSidebar() {
 		}
 		a.toggleSidebar()
 	}
-	a.sideFocus, a.menuKeys = true, true
+	a.sideFocus, a.menuKeys, a.sideWheeled = true, true, false
 	a.selectHere()
 }
 
@@ -102,7 +110,7 @@ func (a *App) menuKey(m tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 	}
 	cur := es[i]
-	a.menuSel, a.menuKeys, a.menuFollow = cur.id, true, true
+	a.menuSel, a.menuKeys, a.menuFollow, a.sideWheeled = cur.id, true, true, false
 	// row finds the entry on row r nearest column col.
 	row := func(r, col int) int {
 		best := -1
@@ -134,6 +142,10 @@ func (a *App) menuKey(m tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			move(i - 1)
 		case cur.head && a.sideOpen[cur.sec]:
 			a.toggleSection(cur.sec)
+		case cur.ghead && !a.groupShut[cur.group]:
+			a.toggleGroup(cur.group)
+		case !cur.head && !cur.ghead && cur.group != "":
+			a.menuSel = "side:group:" + cur.group
 		case !cur.head && cur.sec != sideNone:
 			a.menuSel = "side:head:" + sectionNames[cur.sec]
 		}
@@ -143,6 +155,8 @@ func (a *App) menuKey(m tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			move(i + 1)
 		case cur.head && !a.sideOpen[cur.sec]:
 			a.toggleSection(cur.sec)
+		case cur.ghead && a.groupShut[cur.group]:
+			a.toggleGroup(cur.group)
 		}
 	case "home", "g":
 		move(0)
@@ -161,6 +175,9 @@ func (a *App) menuPick(e menuEntry) (tea.Model, tea.Cmd) {
 	switch {
 	case e.head:
 		a.toggleSection(e.sec)
+		return a, nil
+	case e.ghead:
+		a.toggleGroup(e.group)
 		return a, nil
 	case e.id == "app:layout":
 		on := a.inMenu()

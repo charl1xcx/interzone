@@ -4,18 +4,18 @@
 │                        ││   Host interzone's files over IPFS                                                         │
 │ ▸ Manage example.org   ││                                                                                            │
 │                        ││   Help servers set up and update during a blackout: the machine keeps the newest signed    │
-│ ▸ Mirrors              ││   copy of what interzone downloads and shares it with interzone's IPFS swarm. It listens   │
-│                        ││   on TCP port 4001 (open it in the firewall), and the swarm's members can see that it      │
-│ ▸ Test                 ││   holds Matrix software.                                                                   │
-│                        ││                                                                                            │
-│ ▾ Host                 ││   ▌  ●  Host the container images (about 12 GB)  on                                        │
-│ ▌ ✓ Host for IPFS      ││   ▌  Host any mix of parts. All four let other servers set up from scratch through         │
-│                        ││   ▌  yours; new publishes replace the old one every hour.                                  │
-│ ▾ Servers              ││                                                                                            │
-│   ● example.org        ││      ●  Host the OS, Docker and Python packages (about 3.7 GB)  on                         │
+│ ▾ Tools                ││   copy of what interzone downloads and shares it with interzone's IPFS swarm. It listens   │
+│  ▾ Mirrors             ││   on TCP port 4001 (open it in the firewall), and the swarm's members can see that it      │
+│   · Repositories       ││   holds Matrix software.                                                                   │
+│   · Mirrors            ││                                                                                            │
+│   · Images             ││   ▌  ●  Host the container images (about 12 GB)  on                                        │
+│  ▾ Test                ││   ▌  Host any mix of parts. All four let other servers set up from scratch through         │
+│   · Test servers       ││   ▌  yours; new publishes replace the old one every hour.                                  │
+│  ▾ Host                ││                                                                                            │
+│ ▌ ✓ Host for IPFS      ││      ●  Host the OS, Docker and Python packages (about 3.7 GB)  on                         │
 │                        ││     ▼ more below                                                                           │
-│                        ││                                                                                            │
-│                        ││   ✓ hosting. It keeps going without interzone; enter sets it up again.                     │
+│ ▾ Servers              ││                                                                                            │
+│   ● example.org        ││   ✓ hosting. It keeps going without interzone; enter sets it up again.                     │
 │                        ││     installing IPFS v0.43.1 (from https://infamous.g0th.ir/.ipfs)                          │
 │                        ││     the server is downloading about 15.7 GB in the background and shares it as it          │
 │                        ││   arrives                                                                                  │

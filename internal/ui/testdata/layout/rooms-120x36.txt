@@ -4,30 +4,30 @@
 │                        ││   Rooms on example.org   ✦ g shows the rooms as pictures · space marks several             │
 │ ▾ Manage example.org   ││                                                                                            │
 │   ⌂ Overview           ││    /  search   5 rooms · 2.6 GB on disk    o  by size    g  view list    f  2 need care    │
-│   @ Users              ││   X  delete 1 abandoned                                                                    │
-│ ▌ # Rooms              ││   Database 18.0 GB · state_groups_state 11.0 GB · event_json 3.0 GB · events 1.0 GB        │
-│   ⇄ Federations        ││   Mostly room state: Manage › C compresses it, then V gives the space back.                │
-│   ◉ Live map           ││                                                                                            │
-│   ▧ Media              ││   name               members      size    ╭────────────────────────────────────────────╮   │
-│   ⚐ Reports            ││   ──────────────────────────────────────  │ !  Matrix HQ                               │   │
-│   ▦ Dashboard          ││   !  Matrix HQ          9120    2.3 GB    │    #matrix:matrix.org                      │   │
-│   ∿ Trends             ││   #  Lounge              214    334 MB    │                                            │   │
-│   ☷ Audit log         ││   #  Book club             7    4.0 MB    │ Members    9120  2 from here               │   │
-│   ◎ Seen from outside  ││   ⊘  free crypto           3         ?    │ Size       2.3 GB on disk                  │   │
-│   ↻ What's new         ││   !  Old bridge po…       40         ?    │ History    2.2 GB in the database          │   │
-│   ◷ Backups            ││                                           │ Created    0000-00-00                      │   │
-│   ⚑ Alerts             ││                                           │ Active     0000-00-00                      │   │
-│   ↺ Restore            ││                                           │ Media      6.0 MB in 31 files              │   │
-│   ↶ Roll back          ││                                           │            public                          │   │
-│   ✎ Fine-tune          ││                                           │ ID         !Hw2:matrix.org                 │   │
-│   ⚒ Maintenance        ││                                           │                                            │   │
-│   ⇢ Move server        ││                                           │ ! a big history in the database            │   │
-│   ▤ Servers            ││                                           │   h deletes old history                    │   │
-│                        ││                                           │                                            │   │
-│ ▸ Mirrors              ││                                           │  b  block    h  old history    x  delete   │   │
-│                        ││                                           ╰────────────────────────────────────────────╯   │
-│ ▸ Test                 ││                                                                                            │
-│                        ││                                                                                            │
+│  ▾ Community           ││   X  delete 1 abandoned                                                                    │
+│   @ Users              ││   Database 18.0 GB · state_groups_state 11.0 GB · event_json 3.0 GB · events 1.0 GB        │
+│ ▌ # Rooms              ││   Mostly room state: Manage › C compresses it, then V gives the space back.                │
+│   ⚐ Reports            ││                                                                                            │
+│  ▾ Network             ││   name               members      size    ╭────────────────────────────────────────────╮   │
+│   ⇄ Federations        ││   ──────────────────────────────────────  │ !  Matrix HQ                               │   │
+│   ◉ Live map           ││   !  Matrix HQ          9120    2.3 GB    │    #matrix:matrix.org                      │   │
+│   ◎ Seen from outside  ││   #  Lounge              214    334 MB    │                                            │   │
+│  ▾ Insights            ││   #  Book club             7    4.0 MB    │ Members    9120  2 from here               │   │
+│   ▦ Dashboard          ││   ⊘  free crypto           3         ?    │ Size       2.3 GB on disk                  │   │
+│   ∿ Trends             ││   !  Old bridge po…       40         ?    │ History    2.2 GB in the database          │   │
+│   ☷ Audit log         ││                                           │ Created    0000-00-00                      │   │
+│  ▾ Safety              ││                                           │ Active     0000-00-00                      │   │
+│   ◷ Backups            ││                                           │ Media      6.0 MB in 31 files              │   │
+│   ↺ Restore            ││                                           │            public                          │   │
+│   ↶ Roll back          ││                                           │ ID         !Hw2:matrix.org                 │   │
+│   ⚑ Alerts             ││                                           │                                            │   │
+│  ▾ Server              ││                                           │ ! a big history in the database            │   │
+│   ↻ What's new         ││                                           │   h deletes old history                    │   │
+│   ▧ Media              ││                                           │                                            │   │
+│   ✎ Fine-tune          ││                                           │  b  block    h  old history    x  delete   │   │
+│   ⚒ Maintenance        ││                                           ╰────────────────────────────────────────────╯   │
+│   ⇢ Move server        ││                                                                                            │
+│   ▤ Servers            ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

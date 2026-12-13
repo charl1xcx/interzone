@@ -10,14 +10,14 @@
 │                        ││   │ ▦  Components    4                                                   │                 │
 │ ▸ Manage example.org   ││   │ ≈  Needs about   1.4 GB RAM, 7 GB disk                               │                 │
 │                        ││   │ ◈  Certificates  Let's Encrypt                                       │                 │
-│ ▸ Mirrors              ││   │ ⇩  Images from   mechatok.g0th.ir/                                   │                 │
-│                        ││   ╰──────────────────────────────────────────────────────────────────────╯                 │
-│ ▸ Test                 ││                                                                                            │
-│                        ││   ╭──────────────────────────────────────────────────────────────────────╮                 │
-│ ▸ Host                 ││   │ ✓ Ready to deploy.                                                   │                 │
+│ ▸ Tools                ││   │ ⇩  Images from   mechatok.g0th.ir/                                   │                 │
 │                        ││   ╰──────────────────────────────────────────────────────────────────────╯                 │
 │ ▾ Servers              ││                                                                                            │
-│   ● example.org        ││   Pre-deploy checks  ⠋ checking the server… 0s  c stop                                     │
+│   ● example.org        ││   ╭──────────────────────────────────────────────────────────────────────╮                 │
+│                        ││   │ ✓ Ready to deploy.                                                   │                 │
+│                        ││   ╰──────────────────────────────────────────────────────────────────────╯                 │
+│                        ││                                                                                            │
+│                        ││   Pre-deploy checks  ⠋ checking the server… 0s  c stop                                     │
 │                        ││                                                                                            │
 │                        ││     ○  Synapse      matrix.example.org                                                     │
 │                        ││     ○  Element Web  element.example.org                                                    │

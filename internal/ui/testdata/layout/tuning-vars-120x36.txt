@@ -3,29 +3,29 @@
 │   ▲ more               ││                                                                                            │
 │   @ Users              ││   Fine-tune Synapse (matrix-synapse)                                                       │
 │   # Rooms              ││                                                                                            │
-│   ⇄ Federations        ││   3 settings in the matrix-synapse role  ·  1 changed                                      │
-│   ◉ Live map           ││   / to filter                                                                              │
-│   ▧ Media              ││                                                                                            │
-│   ⚐ Reports            ││   setting                                      value                                       │
-│   ▦ Dashboard          ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ∿ Trends             ││   ● matrix_synapse_max_upload_size_mb          200                                         │
-│   ☷ Audit log         ││     matrix_synapse_url_preview_enabled         true                                        │
-│   ◎ Seen from outside  ││     matrix_synapse_federation_domain_whiteli…  "{{ matrix_synapse_federation_domain_w…     │
-│   ↻ What's new         ││                                                                                            │
-│   ◷ Backups            ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
-│   ⚑ Alerts             ││   │  matrix_synapse_max_upload_size_mb                                                 │   │
+│   ⚐ Reports            ││   3 settings in the matrix-synapse role  ·  1 changed                                      │
+│  ▾ Network             ││   / to filter                                                                              │
+│   ⇄ Federations        ││                                                                                            │
+│   ◉ Live map           ││   setting                                      value                                       │
+│   ◎ Seen from outside  ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│  ▾ Insights            ││   ● matrix_synapse_max_upload_size_mb          200                                         │
+│   ▦ Dashboard          ││     matrix_synapse_url_preview_enabled         true                                        │
+│   ∿ Trends             ││     matrix_synapse_federation_domain_whiteli…  "{{ matrix_synapse_federation_domain_w…     │
+│   ☷ Audit log         ││                                                                                            │
+│  ▾ Safety              ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
+│   ◷ Backups            ││   │  matrix_synapse_max_upload_size_mb                                                 │   │
 │   ↺ Restore            ││   │                                                                                    │   │
 │   ↶ Roll back          ││   │  Default  50                                                                       │   │
-│ ▌ ✎ Fine-tune          ││   │  Yours    200                                                                      │   │
-│   ⚒ Maintenance        ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
+│   ⚑ Alerts             ││   │  Yours    200                                                                      │   │
+│  ▾ Server              ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
+│   ↻ What's new         ││                                                                                            │
+│   ▧ Media              ││                                                                                            │
+│ ▌ ✎ Fine-tune          ││                                                                                            │
+│   ⚒ Maintenance        ││                                                                                            │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││                                                                                            │
 │                        ││                                                                                            │
-│ ▸ Mirrors              ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Test                 ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Host                 ││                                                                                            │
+│ ▸ Tools                ││                                                                                            │
 │                        ││                                                                                            │
 │ ▾ Servers              ││                                                                                            │
 │   ● example.org        ││                                                                                            │

@@ -4,11 +4,9 @@ import (
 	"os"
 	"strings"
 	"testing"
-	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
-	zone "github.com/lrstanley/bubblezone/v2"
 
 	"interzone/internal/config"
 )
@@ -29,13 +27,17 @@ func TestSectionsFoldAlone(t *testing.T) {
 	if !strings.Contains(view, "Overview") || strings.Contains(view, "Homeserver") {
 		t.Errorf("menu doesn't match the folds:\n%s", view)
 	}
-	if got := loadSideOpen(); !got[sideManage] || got[sideSetup] {
-		t.Errorf("folds weren't kept: %v", got)
+	a.sideClick("side:group:safety")
+	if strings.Contains(ansi.Strip(a.frame()), "Roll back") {
+		t.Error("Safety didn't fold")
+	}
+	if got, shut := loadSideOpen(); !got[sideManage] || got[sideSetup] || !shut["safety"] || shut["community"] {
+		t.Errorf("folds weren't kept: %v %v", got, shut)
 	}
 
 	// Going to a screen opens its section and nothing else changes.
 	a.jump(a.index("Mirrors"))
-	if !a.sideOpen[sideMirrors] || !a.sideOpen[sideManage] || a.sideOpen[sideSetup] {
+	if !a.sideOpen[sideTools] || !a.sideOpen[sideManage] || a.sideOpen[sideSetup] {
 		t.Errorf("after going to Mirrors: %v", a.sideOpen)
 	}
 	a.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
@@ -97,20 +99,7 @@ func TestClick(t *testing.T) {
 	a.sideOpen[sideManage] = true
 	a.cfg.APIOnly, a.cfg.APIBase = true, "https://matrix.example.org" // Manage opens without an install
 	a.frame()
-	at := func(prefix string) (int, int) {
-		for end := time.Now().Add(2 * time.Second); time.Now().Before(end); time.Sleep(5 * time.Millisecond) {
-			for _, id := range marked { // bubblezone records zones in the background
-				if strings.HasPrefix(id, prefix) {
-					if z := zone.Get(id); !z.IsZero() {
-						return z.StartX, z.StartY
-					}
-				}
-			}
-		}
-		t.Fatalf("%s isn't on screen", prefix)
-		return 0, 0
-	}
-	x, y := at("side:manage:Users#")
+	x, y, _ := zoneAt(a, "side:manage:Users#")
 	a.Update(tea.MouseClickMsg{Button: tea.MouseRight, X: x, Y: y})
 	if a.cur().name() == "Users" {
 		t.Error("a right click opened Users")
@@ -118,5 +107,30 @@ func TestClick(t *testing.T) {
 	a.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
 	if a.cur().name() != "Users" {
 		t.Errorf("clicking Users opened %s", a.cur().name())
+	}
+}
+
+// The wheel scrolls the sidebar when it's taller than the window, and
+// going somewhere brings it back to where you are.
+func TestSidebarWheel(t *testing.T) {
+	a := demoApp(t, 120, 24)
+	a.jump(a.index("Manage"))
+	a.sideOpen[sideManage], a.sideOpen[sideTools] = true, true
+	if !strings.Contains(ansi.Strip(a.frame()), "Overview") {
+		t.Fatal("Overview isn't shown at first")
+	}
+	x, y, ok := zoneAt(a, "side:manage:Users")
+	if !ok {
+		t.Fatal("Users isn't in the sidebar")
+	}
+	for range 10 {
+		deliver(a, tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: x, Y: y})
+	}
+	if v := ansi.Strip(a.frame()); strings.Contains(v, "Overview") || !strings.Contains(v, "Host for IPFS") || !strings.Contains(v, "▲ more") {
+		t.Errorf("the wheel didn't scroll to the end:\n%s", v)
+	}
+	a.jump(a.index("Users"))
+	if !strings.Contains(ansi.Strip(a.frame()), "@ Users") {
+		t.Error("going to Users didn't bring the sidebar back to it")
 	}
 }
