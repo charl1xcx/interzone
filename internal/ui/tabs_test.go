@@ -95,3 +95,25 @@ func TestGotoFindsPeopleAndRooms(t *testing.T) {
 		t.Error("people listed before typing")
 	}
 }
+
+// A change left running on another screen shows at the panel's foot;
+// ctrl+e goes back to it, and its end is told on the status line.
+func TestChangeElsewhere(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	_ = rs.do("2 rooms blocked", nil) // the command isn't run
+	a.jump(a.index("Users"))
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "Rooms is making a change  0:00") {
+		t.Fatalf("no change line:\n%s", f)
+	}
+	a.Update(tea.KeyPressMsg{Code: 'e', Mod: tea.ModCtrl})
+	if a.cur().name() != "Rooms" {
+		t.Fatalf("ctrl+e went to %s", a.cur().name())
+	}
+	a.jump(a.index("Users"))
+	a.Update(roomOpMsg{info: "2 rooms blocked"})
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "✓ Rooms: 2 rooms blocked") || strings.Contains(f, "making a change") {
+		t.Fatalf("no ending:\n%s", f)
+	}
+}

@@ -215,6 +215,7 @@ func (s *roomsScreen) reload() tea.Cmd {
 // do runs a change, then reloads the list.
 func (s *roomsScreen) do(info string, fn func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) error) tea.Cmd {
 	s.busy, s.err, s.info = true, nil, ""
+	changeStarted(s.name())
 	cfg, login := *s.cfg.Clone(), s.login()
 	return tea.Batch(s.spin.Tick, func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)

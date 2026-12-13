@@ -107,6 +107,7 @@ func (s *tokensScreen) reload() tea.Cmd {
 // do runs a change, then reloads the list.
 func (s *tokensScreen) do(info string, fn func(ctx context.Context, c *config.Config) error) tea.Cmd {
 	s.busy, s.err, s.info = true, nil, ""
+	changeStarted(s.name())
 	cfg := *s.cfg.Clone()
 	return tea.Batch(s.spin.Tick, func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)

@@ -18,7 +18,7 @@ func (a *App) deployer() *deployScreen { return a.screens[a.index("Deploy")].(*d
 func (a *App) drawer(w int) string {
 	ds := a.deployer()
 	if ds.shown || !ds.running && !ds.unseen {
-		return ""
+		return a.changeLine(w)
 	}
 	t := actionTitles[ds.opts.Action]
 	head := ds.spin.View() + " " + sAccent.Render(strings.TrimSuffix(t[0], "…"))

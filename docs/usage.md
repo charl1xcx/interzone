@@ -82,7 +82,7 @@ and a dark variant that follows the terminal's background.
 | `ctrl+k` | go to: type part of a screen's or Manage action's name, or of a person's or room's (as Users and Rooms last loaded them), `enter` goes there |
 | `ctrl+g` | switch between Simple and Advanced |
 | `alt+1`…`alt+9` / `ctrl+w` | go to a tab / close the tab you're on |
-| `ctrl+e` | open the running action's full log, from its drawer |
+| `ctrl+e` | open the running action's full log, from its drawer, or go back to the screen whose change (deactivating, deleting rooms, purging media …) is still running |
 | `?` | every key of the screen you're on, and the ones that work anywhere (not while typing) |
 | `esc` | back |
 

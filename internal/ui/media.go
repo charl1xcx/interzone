@@ -130,6 +130,7 @@ func (s *mediaScreen) reload() tea.Cmd {
 // do runs a change, saying how many files it dealt with, then reloads.
 func (s *mediaScreen) do(info string, fn func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) (int, error)) tea.Cmd {
 	s.busy, s.err, s.info = true, nil, ""
+	changeStarted(s.name())
 	cfg, login := *s.cfg.Clone(), s.login()
 	return tea.Batch(s.spin.Tick, func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)

@@ -33,7 +33,8 @@ type animator interface{ animating() bool }
 // is on its way already.
 func (a *App) animate() tea.Cmd {
 	an, ok := a.cur().(animator)
-	if a.animOn || plain || !ok || !an.animating() || os.Getenv("INTERZONE_MOTION") == "off" {
+	moving := ok && an.animating() || a.changeTicks()
+	if a.animOn || plain || !moving || os.Getenv("INTERZONE_MOTION") == "off" {
 		return nil
 	}
 	a.animOn = true

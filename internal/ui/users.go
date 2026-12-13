@@ -334,6 +334,7 @@ func (s *usersScreen) loginForm() {
 
 func (s *usersScreen) run(op *userOp) tea.Cmd {
 	s.busy, s.info, s.password, s.err = true, "", "", nil
+	changeStarted(s.name())
 	cfg, login := *s.cfg.Clone(), s.login
 	return tea.Batch(s.spin.Tick, func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)

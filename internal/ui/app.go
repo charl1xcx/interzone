@@ -101,6 +101,7 @@ func New(cfg *config.Config, loaded bool) *App {
 		}
 	}()
 	zone.NewGlobal()
+	changing = map[string]time.Time{}
 	loadTheme()
 	deploy.Backfill(cfg)
 	a := &App{cfg: cfg, loaded: loaded, sideCollapsed: loadSidebarCollapsed(), sideOpen: loadSideOpen(), layout: loadLayout()}
@@ -245,6 +246,9 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return a, tea.Batch(cmds...)
 	case ownedMsg:
+		if r, ok := m.(opResult); ok {
+			a.endChange(r)
+		}
 		// A screen's result reaches it even when another one is showing by
 		// now, or the screen would wait for it forever.
 		for _, s := range a.screens {
@@ -303,6 +307,10 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return a, a.toggleMode()
 		}
 		if m.String() == "ctrl+e" && !a.cur().typing() && a.drawer(80) != "" {
+			if ds := a.deployer(); ds.shown || !ds.running && !ds.unseen { // the drawer is a change elsewhere
+				screen, _ := a.elsewhere()
+				return a, a.jump(a.index(screen))
+			}
 			return a, a.jump(a.index("Deploy"))
 		}
 		if m.String() == "ctrl+k" {

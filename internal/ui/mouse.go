@@ -217,6 +217,9 @@ func (a *App) tap(ids []string) (tea.Model, tea.Cmd) {
 		if id == "drawer" && !a.gotoOpen && !a.menuOpen && !a.sheetOpen {
 			return a, a.jump(a.index("Deploy"))
 		}
+		if screen, ok := strings.CutPrefix(id, "change:"); ok && !a.gotoOpen && !a.menuOpen && !a.sheetOpen {
+			return a, a.jump(a.index(screen))
+		}
 		if n, ok := strings.CutPrefix(id, "tab:"); ok && !a.gotoOpen && !a.menuOpen && !a.sheetOpen {
 			if i, _ := strconv.Atoi(n); i < len(a.tabs) {
 				return a, a.jump(a.index(a.tabs[i]))
