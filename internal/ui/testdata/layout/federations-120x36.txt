@@ -3,14 +3,14 @@
 │ ▸ Setup                ││                                                                                            │
 │                        ││   Servers example.org federates with   ✦ g draws the servers as a graph                    │
 │ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││                         ⢱⠁⠁⠁⠁⠁⠁⠁▴NL⠁⠁⠱⣧⢥Tabriz⠁⣁⠁⠁⠁⠁⠁⠁⠁⢫⠁ ⡀                                │
-│  ▾ Community           ││                         ⠈⠓⠥⠕⠣⠥⠓⢣⠁[▴]⣵⣿FI▴●]⣤TehranMashhad⠊⠣⠔⠒⢤                             │
-│   @ Users              ││    ◂US⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢼⠥DE⠥⠥⠥⢭⣿⣿→⣿◆you⢿⢧⣥⡽⠥⠥⠥⠥⠥⠥⠥⠥⠥⡵⠷⠧⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤JP▸    │
+│   ⌂ Overview           ││                         ⢱⠁⠁⠁⠁⠁⠁⢁▴NL⠉⠣⡱⣧⣥Tabriz⠁⣁⠁⠁⠁⠁⠁⠁⠁⢫⠁ ⡀                                │
+│  ▾ Community           ││                         ⠈⠓⠥⠕⠣⠥⠓⣣⠁[▴]⣵⣿FI▴●]⣬TehranMashhad⠊⠣⠔⠒⢤                             │
+│   @ Users              ││    ◂US⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢼⠧DE⢥⠵⠥⢭⣿⣿→⣿◆you⢿⢧⣥⡽⠥⠥⠥⠥⠥⠥⠥⠥⠥⡵⠷⠧⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤JP▸    │
 │   # Rooms              ││                                ⠘⢋⡱⠁⠁⠁⠁⠁⠛⢵⠻⢧⣷⣹⢷⣧⡩⡻⠫Birjand⠁⠁⠁⢱                              │
 │   ⚐ Reports            ││                               ⢀⢀⠬⠃⠁⠁⠁⠁⠁⠁⡹⠷⢿⣿⡩⢷⡩⠱⢭⣱⢫Zahedan⠁⡡⠋                              │
 │  ▾ Network             ││                               ⠘⢅⠁⠁⠁⠁⠁⠁⠁⠁⠙⢄⠈⠷⣥⡡⡿⣷⠡⡿▾AU⠁⠁⠁⢁⠕⠛                                │
 │ ▌ ⇄ Federations        ││                                ⠈⢣Persian Gulf⠙⣻⠹⠿⣧⣥⡿⠭⠥⠥⡁⠁⢣                                 │
-│   ◉ Live map           ││   ◆ this server  ● servers it federates with  ⠒ requests to it                             │
+│   ◉ Live map           ││   ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users             │
 │   ◎ Seen from outside  ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
 │  ▾ Insights            ││                                                                                            │
 │   ▦ Dashboard          ││   7 servers of 7    /  search                                                              │

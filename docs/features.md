@@ -129,7 +129,11 @@ The short list is in the [README](../README.md).
   with a brighter coast, and only Iran's border is drawn. A quiet link is
   a faint thread; a busy one is brighter and up to three dots thick, with
   an arrowhead showing which way its traffic mostly goes (mint toward
-  this server, pink away from it, both when it's even).
+  this server, pink away from it, both when it's even). Markers grow
+  (`•` `●` `◉`) with a server's users on Federations and a person's
+  requests on Live, a halo breathes around the busy ones, and the
+  countries (on the world map) or Iran's provinces they're in are tinted,
+  deeper the more there are.
   interzone won't set up a second node there: Host refuses, and an IPFS
   deploy to it uses the mirror's node.
 

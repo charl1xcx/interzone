@@ -166,14 +166,16 @@ func (s *liveScreen) body(w, h int) string {
 	}
 	users := s.users()
 	st := &deploy.HostStats{Self: s.live.self}
-	rates := map[string]peerRate{}
+	rates, reqs := map[string]peerRate{}, map[string]float64{}
 	for _, u := range users {
 		if u.ip.IsValid() && u.ip.IsGlobalUnicast() && !u.ip.IsPrivate() {
 			st.PeerList = append(st.PeerList, deploy.Peer{ID: s.shown(u.id), Addr: u.ip})
 			rates[s.shown(u.id)] = peerRate{in: rpmRate(u.rpm)}
+			reqs[s.shown(u.id)] = u.rpm
 		}
 	}
-	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "people, where they last connected from", fx: mapEffects(), names: !s.hide, world: mapWorld("Live")}
+	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "people, where they last connected from", fx: mapEffects(), names: !s.hide, world: mapWorld("Live"),
+		weight: reqs, sizeBy: "requests"}
 	join := func(l []string) string { return strings.Join(l, "\n") }
 	if w >= 100 && !sc.world { // the world is wide: above the list, not beside it
 		sw := clampInt(w*36/100, 38, 56)

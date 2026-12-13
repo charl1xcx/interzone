@@ -1,11 +1,11 @@
  ◢◤ ◆ Manage › Federations                      
  Servers example.org federates with             
-     ⠠⠰⡲⠶⢖⠊⠫⠓⢥⠎⢃⣒⣀⡱⠵⠯⠥⠤⣄⣀⢴●FI⠜⠒⠊⠊⠁⠁⠁⠁⠉⢒⠶⠶⡲⠶     
-          ⢩⠃⠁⠁●US⠝    NL●●]●]⡧⠁⣁⣡⠥⠥⢅⣁⡡⠕⠇⠈       
-           ⠉⢣⡕⠓⢋      ⡠⠒DE⠊⢖⡍◆you⡥⣅⣁⠽⠙●JP       
-             ⠈⠁⢠⠤⠤⡀   ⠱⠥⠥⡁⠁⠉⢪⠅  ⠋ ⠩⠋⡲⡄          
+     ⠠⠰⡲⠶⢖⠊⠫⠓⢥⠎⢃⣒⣀⡱⠵⠯⡵⠥⣄⣔⢵•FI⢟⠳⠊⠊⠁⠁⠁⠁⠉⢒⠶⠶⡲⠶     
+          ⢩⠣⠡⠡●US⠝  ⠨⡀NL◉◉]●]⡯⡇⣇⣡⠥⠥⢅⣁⡡⠕⠇⠈       
+           ⠉⢣⡕⠓⢋     ⢡⡠⠚DE⠊⢖⡍◆you⡥⣅⣁⠽⠙•JP       
+             ⠈⠁⢠⠤⠤⡀   ⠱⠵⠧⡥⠙⠋⢫⠅  ⠋ ⠩⠋⡲⡄          
                ⠸⡁⠁⠉⢱⠂    ⢱⠁⢑⣅⡀     ⠐⠉⣈⣯⡆        
-                ⢸⢁⠕⠁     ⠘⠥⠇⠈       ⠪⠥⠭●AU      
+                ⢸⢁⠕⠁     ⠘⠥⠇⠈       ⠪⠥⠭•AU      
                 ⡷⠁                        ⠊     
  ◆ this server  ● servers it federates with  ⠒… 
  IP locations by DB-IP.com · borders by Natura… 

@@ -81,12 +81,14 @@ type mapScene struct {
 	rates   map[string]peerRate
 	phase   float64 // seconds into the animation
 	ripples []ripple
-	big     bool       // the full-screen map: details and every animation
-	home    *geo.Place // where the user says the node is, over its address's place
-	fed     string     // what the dots are when they aren't IPFS peers; no guessed links then
-	fx      mapFX      // the radar effects that are on
-	names   bool       // label each spot with its busiest peer's ID, not its place
-	world   bool       // the whole world, not Iran and around it (big maps only)
+	big     bool               // the full-screen map: details and every animation
+	home    *geo.Place         // where the user says the node is, over its address's place
+	fed     string             // what the dots are when they aren't IPFS peers; no guessed links then
+	fx      mapFX              // the radar effects that are on
+	names   bool               // label each spot with its busiest peer's ID, not its place
+	world   bool               // the whole world, not Iran and around it (big maps only)
+	weight  map[string]float64 // by peer ID: what sizes its marker (users, requests); none, all alike
+	sizeBy  string             // what weight is, for the legend: "users"
 }
 
 type mapCell struct {
@@ -349,7 +351,9 @@ type mapNode struct {
 	key    string  // its group: country/town
 	label  string
 	abroad bool
-	edge   string // the arrow an abroad marker points with
+	edge   string  // the arrow an abroad marker points with
+	region string  // what's shaded for it: its country on the world map, its province in Iran
+	weight float64 // its peers' weights, added up
 	peers  int
 	rate   peerRate
 	top    string  // its busiest peer
@@ -415,7 +419,14 @@ func (c *mapCanvas) place(p geo.Place, label string) *mapNode {
 // and the key of its group.
 func (c *mapCanvas) placeAddr(a netip.Addr) (*mapNode, string) {
 	if p, ok := geo.Locate(a); ok {
-		return c.place(p, ""), p.Country + "/" + p.Town
+		n := c.place(p, "")
+		switch {
+		case c.world:
+			n.region = p.Country
+		case !n.abroad:
+			n.region = p.Province
+		}
+		return n, p.Country + "/" + p.Town
 	}
 	x, y, arrow := c.edgePoint(c.project(iranLon, mapLatMin-10))
 	return &mapNode{x: x, y: y, abroad: true, edge: arrow, label: "?"}, "?"
@@ -562,6 +573,7 @@ func swarmMap(sc mapScene, w, h int) []string {
 			nodes = append(nodes, n)
 		}
 		n.peers++
+		n.weight += sc.weight[p.ID]
 		r := sc.rates[p.ID]
 		if n.top == "" || r.in+r.out > n.topAt {
 			n.top, n.topAt = p.ID, r.in+r.out
@@ -590,8 +602,20 @@ func swarmMap(sc mapScene, w, h int) []string {
 		}
 	}
 
+	c.shade(nodes)
 	if sc.fx&fxGrid != 0 {
 		c.radarGrid(self.x, self.y, sc.phase)
+	}
+	// Halos breathing around the busy spots, wider the busier.
+	for _, n := range nodes {
+		if rate := n.rate.in + n.rate.out; rate > 0 && sc.big {
+			busy := math.Min(1, math.Max(0, math.Log10(rate/1e3))/3)
+			rad := 5 + (2+4*busy)*swing(sc.phase+n.x/40, 2.5)
+			halo := c.style(mix(cMint, cFaint, 0.3+0.3*(1-busy)), false)
+			for a := 0.0; a < 2*math.Pi; a += 1.5 / rad {
+				c.dotf(n.x+math.Cos(a)*rad, n.y+math.Sin(a)*rad*0.9, layerSonar, halo)
+			}
+		}
 	}
 	if sc.fx&fxSweep != 0 {
 		c.radarSweep(self.x, self.y, sc.phase, nodes)
@@ -716,8 +740,12 @@ func swarmMap(sc mapScene, w, h int) []string {
 	me := c.style(mix(cPurple, cFaint, glow), true)
 	sx, sy := mark(self, "◆", me)
 	label := c.style(cMuted, false)
+	heaviest := 0.0
 	for _, n := range nodes {
-		glyph, col, bold := "●", mix(cMuted, cFaint, 0.2), false
+		heaviest = math.Max(heaviest, n.weight)
+	}
+	for _, n := range nodes {
+		glyph, col, bold := markerFor(n.weight, heaviest), mix(cMuted, cFaint, 0.2), false
 		if n.rate.in+n.rate.out > 0 {
 			col, bold = mix(cMint, cFaint, glow), true
 		}
@@ -778,12 +806,69 @@ func swarmMap(sc mapScene, w, h int) []string {
 		key(cPink, "⠒", "going out") + "  " + key(cAmber, "⠂⠂", "guessed links")
 	if sc.fed != "" {
 		legend = key(cPurple, "◆", "this server") + "  " + key(cMuted, "●", sc.fed) + "  " + key(cMint, "⠒", "requests to it")
+		if sc.sizeBy != "" {
+			legend += "  " + key(cMuted, "•●◉", "more "+sc.sizeBy)
+		}
 	}
 	rows = append(rows, truncate(legend, w), truncate(sFaint.Render(geo.Credit+" · borders by Natural Earth"), w))
 	for _, i := range []int{len(rows) - 2, len(rows) - 1} {
 		rows[i] += strings.Repeat(" ", max(0, w-ansi.StringWidth(rows[i])))
 	}
 	return rows
+}
+
+// markerFor is a spot's marker, bigger the more of the heaviest's weight
+// it has, on a log scale so a few big ones don't shrink the rest to dots.
+func markerFor(w, heaviest float64) string {
+	if heaviest <= 0 {
+		return "●"
+	}
+	switch f := math.Log1p(w) / math.Log1p(heaviest); {
+	case f < 0.34:
+		return "•"
+	case f < 0.7:
+		return "●"
+	}
+	return "◉"
+}
+
+var regionMasks = map[string][]bool{}
+
+// shade tints the countries (on the world map) or Iran's provinces that
+// have spots in them, deeper the more peers they hold.
+func (c *mapCanvas) shade(nodes []*mapNode) {
+	count, most := map[string]int{}, 0
+	for _, n := range nodes {
+		if n.region != "" {
+			count[n.region] += n.peers
+			most = max(most, count[n.region])
+		}
+	}
+	if len(regionMasks) > 200 {
+		clear(regionMasks)
+	}
+	dw := 2 * c.w
+	for region, k := range count {
+		key := fmt.Sprint(c.w, c.h, c.world, region)
+		m, ok := regionMasks[key]
+		if !ok {
+			var shapes []geo.Shape
+			for _, s := range map[bool][]geo.Shape{true: geo.World, false: geo.Provinces}[c.world] {
+				if s.Country == region {
+					shapes = append(shapes, s)
+				}
+			}
+			m = landMask(c, shapes)
+			regionMasks[key] = m
+		}
+		t := 0.3 + 0.4*math.Log1p(float64(k))/math.Log1p(float64(most))
+		st := c.style(mix(cFaint, cMint, t), false)
+		for i, on := range m {
+			if x, y := i%dw, i/dw; on && y%2 == 0 && (x+y/2)%2 == 0 { // denser than the land's fill
+				c.dot(x, y, layerFill, st)
+			}
+		}
+	}
 }
 
 func clampInt(v, lo, hi int) int { return max(lo, min(hi, v)) }

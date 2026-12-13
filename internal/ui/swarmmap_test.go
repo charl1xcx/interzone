@@ -2,6 +2,7 @@ package ui
 
 import (
 	"net/netip"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -116,5 +117,26 @@ func TestHostStop(t *testing.T) {
 	s.stats.Mirror = "mirror-ipfs-1"
 	if has("ctrl+x") || has("ctrl+d") {
 		t.Fatalf("keys %v on the mirror's node", s.keys())
+	}
+}
+
+// Markers grow with their weight, and a country with spots is tinted.
+func TestMapShapes(t *testing.T) {
+	if markerFor(1, 1000) != "•" || markerFor(40, 1000) != "●" || markerFor(1000, 1000) != "◉" || markerFor(5, 0) != "●" {
+		t.Errorf("markers: %s %s %s %s", markerFor(1, 1000), markerFor(40, 1000), markerFor(1000, 1000), markerFor(5, 0))
+	}
+	c := landCanvas(120, 40, true, true)
+	before := slices.Clone(c.cells)
+	us, _ := c.placeAddr(netip.MustParseAddr("8.8.8.8"))
+	us.peers = 1
+	c.shade([]*mapNode{us})
+	changed := 0
+	for i := range c.cells {
+		if c.cells[i] != before[i] {
+			changed++
+		}
+	}
+	if us.region == "" || changed < 20 {
+		t.Errorf("region %q, %d cells tinted", us.region, changed)
 	}
 }

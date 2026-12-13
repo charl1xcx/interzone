@@ -417,11 +417,15 @@ func (s *fedScreen) body(w, h int) string {
 	for _, r := range rows {
 		st.PeerList = append(st.PeerList, deploy.Peer{ID: r.Name, Addr: r.Addr})
 	}
-	rates := map[string]peerRate{}
+	rates, users := map[string]peerRate{}, map[string]float64{}
 	for name, n := range s.live.rpm(s.fedKey) {
 		rates[name] = peerRate{in: rpmRate(n)}
 	}
-	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "servers it federates with", fx: mapEffects(), world: mapWorld("Federations")}
+	for _, r := range rows {
+		users[r.Name] = float64(r.Users)
+	}
+	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "servers it federates with", fx: mapEffects(), world: mapWorld("Federations"),
+		weight: users, sizeBy: "users"}
 	join := func(l []string) string { return strings.Join(l, "\n") }
 	if w >= 100 && !s.narrow && (!sc.world || s.graph) { // the world is wide: above the list, not beside it
 		sw := clampInt(w*40/100, 40, 60)
