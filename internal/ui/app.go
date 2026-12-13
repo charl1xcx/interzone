@@ -66,13 +66,14 @@ type App struct {
 	tabs          []string             // Manage screens opened, by name (tabs.go)
 	gotoIn        textinput.Model
 	gotoSel       int
-	menuTop       int    // how far the compact menu is scrolled
-	sideFocus     bool   // the wide layout's keys are on the sidebar (menukeys.go)
-	menuSel       string // the menu entry selected from the keyboard
-	menuKeys      bool   // the selection is shown: the menu was reached by key
-	menuCols      int    // tiles across in the compact menu, as last drawn
-	menuFollow    bool   // scroll the compact menu to the selection
-	menuFocusLine int    // the selection's line in the compact menu, or -1
+	gotoFind      []gotoEntry // people and rooms, as Users and Rooms last loaded them
+	menuTop       int         // how far the compact menu is scrolled
+	sideFocus     bool        // the wide layout's keys are on the sidebar (menukeys.go)
+	menuSel       string      // the menu entry selected from the keyboard
+	menuKeys      bool        // the selection is shown: the menu was reached by key
+	menuCols      int         // tiles across in the compact menu, as last drawn
+	menuFollow    bool        // scroll the compact menu to the selection
+	menuFocusLine int         // the selection's line in the compact menu, or -1
 
 	health    *deploy.Health // the header's dot (health.go)
 	healthGen int

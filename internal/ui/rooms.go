@@ -251,6 +251,7 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		s.saveToken(m.token)
 		if m.err == nil {
 			s.all, s.loaded, s.db = m.list, true, m.db
+			saveCache("rooms", s.all) // for ctrl+k
 			s.cursor = min(s.cursor, max(0, len(s.list)-1))
 			s.sortRooms("")
 		}

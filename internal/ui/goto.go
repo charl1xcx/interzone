@@ -9,27 +9,30 @@ import (
 	"charm.land/lipgloss/v2"
 
 	"interzone/internal/config"
+	"interzone/internal/deploy"
 )
 
 // ── Go to ──────────────────────────────────────────────────────────
 //
-// ctrl+k, from anywhere: type a few letters of a screen or a Manage
-// action, and enter goes there. It goes the way the menu does (sideClick),
+// ctrl+k, from anywhere: type a few letters of a screen, a Manage action,
+// a person or a room, and enter goes there. It goes the way the menu does (sideClick),
 // so a running deploy and a server not installed yet stop it the same way.
 
 type gotoEntry struct {
 	label string
 	id    string // a menu id
 	act   string // or a Manage action
+	user  string // or a person, shown in Users
+	room  string // or a room, shown in Rooms
 }
 
 func (a *App) openGoto() {
 	in := textinput.New()
 	in.Prompt = sAccent.Render("› ")
-	in.Placeholder = "a screen or an action, e.g. backup"
+	in.Placeholder = "a screen, an action, a person or a room, e.g. backup"
 	inputStyles(&in, lipgloss.NewStyle(), lipgloss.NewStyle().Foreground(cText), lipgloss.NewStyle().Foreground(cFaint))
 	in.Focus()
-	a.gotoIn, a.gotoSel, a.gotoOpen = in, 0, true
+	a.gotoIn, a.gotoSel, a.gotoOpen, a.gotoFind = in, 0, true, a.findables()
 	a.menuOpen, a.sheetOpen, a.sideFocus = false, false, false
 }
 
@@ -68,12 +71,50 @@ func (a *App) gotoEntries() []gotoEntry {
 	return es
 }
 
-// gotoMatches are the entries holding every word typed, in any order.
+// findables are the people and rooms Users and Rooms last loaded for this
+// server, read once as the box opens.
+func (a *App) findables() []gotoEntry {
+	var es []gotoEntry
+	if !manageHidden(a.cfg, "Users") {
+		us := a.screens[a.index("Users")].(*usersScreen)
+		list := us.list
+		if us.server != config.Active() || list == nil {
+			if l, _, ok := loadCache[deploy.UserList]("userlist"); ok {
+				list = &l
+			}
+		}
+		if list != nil {
+			for _, u := range list.Users {
+				if u.Person() {
+					es = append(es, gotoEntry{label: "Person › " + strings.TrimSpace(u.DisplayName+"  "+u.ID), user: u.ID})
+				}
+			}
+		}
+	}
+	if !manageHidden(a.cfg, "Rooms") {
+		rs := a.screens[a.index("Rooms")].(*roomsScreen)
+		rooms := rs.all
+		if rs.server != config.Active() || !rs.loaded {
+			rooms, _, _ = loadCache[[]deploy.Room]("rooms")
+		}
+		for _, r := range rooms {
+			es = append(es, gotoEntry{label: "Room › " + strings.TrimSpace(r.Title()+"  "+r.Alias), room: r.ID})
+		}
+	}
+	return es
+}
+
+// gotoMatches are the entries holding every word typed, in any order;
+// people and rooms only once something is typed, so they don't bury the rest.
 func (a *App) gotoMatches() []gotoEntry {
 	words := strings.Fields(strings.ToLower(a.gotoIn.Value()))
+	es := a.gotoEntries()
+	if len(words) > 0 {
+		es = append(es, a.gotoFind...)
+	}
 	var out []gotoEntry
 next:
-	for _, e := range a.gotoEntries() {
+	for _, e := range es {
 		for _, w := range words {
 			if !strings.Contains(strings.ToLower(e.label), w) {
 				continue next
@@ -102,7 +143,23 @@ func (a *App) gotoKey(m tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 		a.gotoOpen = false
 		e := ms[min(a.gotoSel, len(ms)-1)]
-		if e.act == "" {
+		switch {
+		case e.user != "":
+			cmd := a.sideClick("side:manage:Users")
+			if us, ok := a.cur().(*usersScreen); ok {
+				us.search.SetValue(e.user) // the list narrowed to them; esc shows everyone
+				us.cursor = 0
+			}
+			return a, cmd
+		case e.room != "":
+			cmd := a.sideClick("side:manage:Rooms")
+			if rs, ok := a.cur().(*roomsScreen); ok {
+				rs.search.SetValue(e.room)
+				rs.cursor, rs.shape = 0, 0
+				rs.sortRooms("")
+			}
+			return a, cmd
+		case e.act == "":
 			return a, a.sideClick(e.id)
 		}
 		cmd := a.sideClick("side:manage:Manage")

@@ -2,6 +2,8 @@ package ui
 
 import (
 	"interzone/internal/config"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -51,5 +53,45 @@ func TestTabsClearOnSwitch(t *testing.T) {
 	a.switchServer(switchServerMsg{name: "other", cfg: c})
 	if len(a.tabs) != 0 || strings.Contains(ansi.Strip(a.frame()), "2 Rooms") {
 		t.Fatalf("tabs %v after switching", a.tabs)
+	}
+}
+
+// ctrl+k finds people and rooms Users and Rooms loaded, and enter opens the
+// screen narrowed to the one picked.
+func TestGotoFindsPeopleAndRooms(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	a.cfg.PlaybookDir = t.TempDir() // installed: the menu opens Users and Rooms
+	vars := filepath.Join(a.cfg.PlaybookDir, "inventory", "host_vars", a.cfg.HostName(), "vars.yml")
+	if os.MkdirAll(filepath.Dir(vars), 0o700) != nil || os.WriteFile(vars, nil, 0o600) != nil {
+		t.Fatal("no vars.yml")
+	}
+	openUsers(a)
+	openRooms(a)
+	a.jump(a.index("Manage"))
+	find := func(q string) {
+		a.Update(tea.KeyPressMsg{Code: 'k', Mod: tea.ModCtrl})
+		for _, r := range q {
+			a.Update(runes(string(r)))
+		}
+	}
+	find("liddell")
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "Person › Alice Liddell  @alice:example.org") {
+		t.Fatalf("no person:\n%s", f)
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	us, ok := a.cur().(*usersScreen)
+	if !ok || us.search.Value() != "@alice:example.org" || len(us.rows()) != 1 {
+		t.Fatalf("at %s", a.cur().name())
+	}
+	find("matrix hq")
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	rs, ok := a.cur().(*roomsScreen)
+	if !ok || len(rs.list) != 1 || rs.list[0].Name != "Matrix HQ" {
+		t.Fatalf("at %s", a.cur().name())
+	}
+	// With nothing typed, the box lists screens, not everyone.
+	a.Update(tea.KeyPressMsg{Code: 'k', Mod: tea.ModCtrl})
+	if strings.Contains(ansi.Strip(a.frame()), "Person ›") {
+		t.Error("people listed before typing")
 	}
 }
