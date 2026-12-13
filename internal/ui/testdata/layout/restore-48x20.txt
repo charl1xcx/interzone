@@ -1,4 +1,4 @@
- ◢◤ ◆ Manage › Restore                          
+ ▀▀ ◆ Manage › Restore                          
  Restore a database backup                      
  ~/.local/share/interzone/backups               
                                                 

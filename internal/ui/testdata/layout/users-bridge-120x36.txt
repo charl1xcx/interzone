@@ -1,4 +1,4 @@
- ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
+ ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ▸ Setup                ││                                                                                            │
 │                        ││   Users on example.org   ✦ space marks people, to act on several at once                   │

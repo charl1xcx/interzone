@@ -57,6 +57,7 @@ const Usage = `Usage:
   interzone servers         list servers; 'servers use NAME' switches, 'rm NAME' forgets
   interzone import PATH     take over a server set up with the playbook by hand
   interzone self-update     install the newest interzone release
+  interzone desktop         add interzone to the desktop's app menu
 
 INTERZONE_SERVER=NAME runs any command against another saved server.
 

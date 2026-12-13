@@ -1,4 +1,4 @@
- ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
+ ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ▸ Setup                ││                                                                                            │
 │                        ││   Servers example.org federates with   ✦ g shows the servers as a graph, then as charts    │

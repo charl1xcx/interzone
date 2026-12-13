@@ -74,7 +74,7 @@ func (s *welcomeScreen) view(w, h int) string {
 	}
 	brand := gradientLinesAt(strings.TrimPrefix(logo, "\n"), math.Floor(float64(animFrame)/33)+cycle(float64(animFrame), 33))
 	if lipgloss.Width(brand) > w || plain {
-		brand = gradient("◢◤ interzone")
+		brand = brandMark() + " " + gradient("interzone")
 	}
 	head := lipgloss.JoinVertical(lipgloss.Center,
 		brand,
@@ -128,10 +128,27 @@ func (s *welcomeScreen) view(w, h int) string {
 		tail = append(tail, mark("key:enter", sAccent.Render("Press enter to begin ›")), "",
 			mark("key:i", wrap(sMuted, "", "Already set up a server with the playbook yourself? Press i to import it.")))
 	}
-	parts := append([]string{head, "", ""}, append(features, tail...)...)
-	block := lipgloss.JoinVertical(lipgloss.Left, parts...)
+	full := lipgloss.JoinVertical(lipgloss.Left, append([]string{head, "", ""}, append(features, tail...)...)...)
+	short := lipgloss.JoinVertical(lipgloss.Left, append([]string{head, "", ""}, tail...)...)
+	block := full
 	if lipgloss.Height(block) > h { // short or narrow: the choices matter more
-		block = lipgloss.JoinVertical(lipgloss.Left, append([]string{head, "", ""}, tail...)...)
+		block = short
+	}
+	// The photo beside the text or above it, whichever draws it biggest,
+	// giving up the feature tiles for it if that helps.
+	best := 0
+	for _, text := range []string{full, short} {
+		if lipgloss.Height(text) > h {
+			continue
+		}
+		beside := welcomeArt(w-lipgloss.Width(text)-6, h)
+		above := welcomeArt(w, h-lipgloss.Height(text)-2)
+		if n := lipgloss.Height(beside); beside != "" && n > best {
+			best, block = n, lipgloss.JoinHorizontal(lipgloss.Center, beside, "      ", text)
+		}
+		if n := lipgloss.Height(above); above != "" && n > best {
+			best, block = n, lipgloss.JoinVertical(lipgloss.Center, above, "", text)
+		}
 	}
 	return lipgloss.Place(w, h, lipgloss.Center, lipgloss.Center, block)
 }

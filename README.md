@@ -108,6 +108,7 @@ tests: [docs/usage.md](docs/usage.md#building-and-testing).
 ./interzone           # the wizard (or Manage, once installed)
 ./interzone apply     # deploy with saved answers, without the wizard
 ./interzone check     # test mirrors, the server and DNS
+./interzone desktop   # add it to the desktop's app menu, with its icon
 ```
 
 The wizard walks through **Server**, **Homeserver**, **Components**,

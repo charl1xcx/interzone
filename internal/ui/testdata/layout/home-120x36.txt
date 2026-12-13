@@ -1,4 +1,4 @@
- ◢◤ interzone  matrix, deployed anywhere                                                     ● up · cert 63d    ONLINE  
+ ▀▀ interzone  matrix, deployed anywhere                                                     ● up · cert 63d    ONLINE  
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │                                                                                                                      │
 │   ✓ example.org is running fine.                                                                                     │

@@ -1,4 +1,4 @@
- ◢◤ ◆ Manage › Tuning                           
+ ▀▀ ◆ Manage › Tuning                           
  Fine-tune Synapse (matrix-synapse)             
  3 settings in the matrix-synapse role  ·  1 ch 
  / to filter                                    

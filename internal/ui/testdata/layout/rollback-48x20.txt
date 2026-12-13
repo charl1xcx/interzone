@@ -1,4 +1,4 @@
- ◢◤ ◆ Manage › Rollback                         
+ ▀▀ ◆ Manage › Rollback                         
  Roll back to an earlier deploy                 
  when              playbook change              
  ────────────────────────────────────────────── 

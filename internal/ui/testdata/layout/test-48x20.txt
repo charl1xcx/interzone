@@ -1,4 +1,4 @@
- ◢◤ ◈ Tools › Test                              
+ ▀▀ ◈ Tools › Test                              
  Test Matrix servers                            
  ▌  Servers to test                             
  ▌  › example.org, matrix.org                   

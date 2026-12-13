@@ -182,7 +182,7 @@ func (a *App) menuScrolled(menu string, h int) string {
 
 // compactHeader is one line: the brand, where you are, and the health.
 func (a *App) compactHeader(w int) string {
-	brand := gradient("◢◤")
+	brand := brandMark()
 	right := ""
 	if a.cfg.Sources.Blackout {
 		right = badge("BLACKOUT", cAmber)

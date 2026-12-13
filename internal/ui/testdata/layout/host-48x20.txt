@@ -1,4 +1,4 @@
- ◢◤ ◈ Tools › Host                              
+ ▀▀ ◈ Tools › Host                              
  Host interzone's files over IPFS               
  Help servers set up and update during a        
  blackout: the machine keeps the newest signed  

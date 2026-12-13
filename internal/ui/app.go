@@ -194,7 +194,7 @@ func (a *App) index(name string) int {
 func (a *App) wizard() []screen { return a.screens[1:a.index("Manage")] }
 
 func (a *App) Init() tea.Cmd {
-	return tea.Batch(a.resume(), a.checkHealth(), a.animate(), tea.RequestBackgroundColor)
+	return tea.Batch(a.resume(), a.checkHealth(), a.animate(), tea.RequestBackgroundColor, sendIcon())
 }
 
 func (a *App) cur() screen { return a.screens[a.step] }
@@ -666,7 +666,7 @@ func (a *App) frame() (out string) {
 }
 
 func (a *App) header(w int) string {
-	brand := gradient("◢◤ interzone") + sMuted.Render("  matrix, deployed anywhere")
+	brand := brandMark() + " " + gradient("interzone") + sMuted.Render("  matrix, deployed anywhere")
 	mode := badge("ONLINE", cMint)
 	if a.cfg.Sources.Blackout {
 		mode = badge("BLACKOUT-READY", cAmber)

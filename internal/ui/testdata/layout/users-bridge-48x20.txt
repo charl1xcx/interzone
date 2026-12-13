@@ -1,4 +1,4 @@
- ◢◤ ◆ Manage › Users                            
+ ▀▀ ◆ Manage › Users                            
  Users on example.org                           
  4 people   2 active   1 admin   1 new          
   /  search    f  everyone    o  by last seen   
