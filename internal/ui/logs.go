@@ -34,6 +34,17 @@ type logsScreen struct {
 	cursor  int
 	follow  bool // f: new entries come in as they're logged
 	gen     int
+	undo    undoer
+	note    string // what u last did
+	noteErr error
+}
+
+// changed is the selected entry's change, if it's one that worked: what u would undo.
+func (s *logsScreen) changed() string {
+	if s.cursor < len(s.entries) && s.entries[s.cursor].Msg == "changed" {
+		return attr(s.entries[s.cursor], "what")
+	}
+	return ""
 }
 
 // logsFollowMsg is f's once a second; it's not itself logged, or the log
@@ -154,13 +165,16 @@ func (s *logsScreen) tool()                {}
 func (s *logsScreen) name() string         { return "Logs" }
 func (s *logsScreen) title() string        { return "What interzone did" }
 func (s *logsScreen) typing() bool         { return s.find.on }
-func (s *logsScreen) handlesEsc() bool     { return s.find.active() }
+func (s *logsScreen) handlesEsc() bool     { return s.find.active() || s.undo.ask != "" }
 func (s *logsScreen) leave(*config.Config) { s.follow = false; s.gen++ }
 func (s *logsScreen) keys() [][2]string {
 	if s.find.on {
 		return s.find.keys()
 	}
-	keys := [][2]string{{"↑↓", "select"}}
+	if s.undo.ask != "" {
+		return s.undo.keys(s.cfg, "")
+	}
+	keys := append([][2]string{{"↑↓", "select"}}, s.undo.keys(s.cfg, s.changed())...)
 	if len(s.entries) > 0 {
 		if a := about(s.entries[s.cursor]); a != (showMsg{}) {
 			keys = append(keys, [2]string{"enter", "show " + cmp.Or(a.user, a.room, a.screen)})
@@ -188,6 +202,16 @@ func (s *logsScreen) enter(c *config.Config) tea.Cmd {
 }
 
 func (s *logsScreen) update(msg tea.Msg) tea.Cmd {
+	if m, ok := msg.(undoneMsg); ok {
+		s.note, s.noteErr = s.undo.done(m, s.cfg)
+		return s.enter(s.cfg)
+	}
+	if k, ok := msg.(tea.KeyPressMsg); ok && !s.find.on {
+		if cmd, used := s.undo.key(k.String(), s.name(), s.cfg, s.changed()); used {
+			s.note, s.noteErr = "", nil
+			return cmd
+		}
+	}
 	if m, ok := msg.(logsFollowMsg); ok {
 		if !s.follow || int(m) != s.gen {
 			return nil
@@ -325,6 +349,16 @@ func (s *logsScreen) view(w, h int) string {
 		card = append(card[:8], sFaint.Render("…"))
 	}
 	card = append(card, sFaint.Render(truncate("kept in "+logx.File(), w)))
+	switch {
+	case s.undo.ask != "":
+		card = append(card, "", s.undo.view(w, s.cfg))
+	case s.undo.busy:
+		card = append(card, "", sMuted.Render("undoing…"))
+	case s.noteErr != nil:
+		card = append(card, "", sBad.Render("✗ "+s.noteErr.Error()))
+	case s.note != "":
+		card = append(card, "", sGood.Render(s.note))
+	}
 
 	sorted := logSorts[s.sortBy]
 	cols := shownCols(s.name(), w-colGap, sorted, s.allCols()...)
@@ -338,7 +372,7 @@ func (s *logsScreen) view(w, h int) string {
 		}
 		return []string{sMuted.Render(c[0]), lvl.Render(c[1]), sFaint.Render(c[2]), sFaint.Render(c[3]), what.Render(c[4]), sFaint.Render(c[5]), sMuted.Render(c[6])}
 	}
-	listH := max(3, h-4-len(card))
+	listH := max(3, h-4-lipgloss.Height(strings.Join(card, "\n")))
 	return head + "\n\n" + tableView(cols, sortedTitle(sorted, s.rev), len(s.entries), row, s.cursor, listH, w, func(i int) string { return "row:" + fmt.Sprint(i) }) +
 		"\n\n" + strings.Join(card, "\n")
 }

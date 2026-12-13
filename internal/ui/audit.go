@@ -25,6 +25,15 @@ type auditScreen struct {
 	cursor  int
 	err     error
 	info    string
+	undo    undoer
+}
+
+// changed is the selected change, if it worked: what u would undo.
+func (s *auditScreen) changed() string {
+	if s.cursor < len(s.entries) && s.entries[s.cursor].Err == "" {
+		return s.entries[s.cursor].What
+	}
+	return ""
 }
 
 func newAuditScreen() *auditScreen {
@@ -40,13 +49,17 @@ func (s *auditScreen) tool()                {}
 func (s *auditScreen) name() string         { return "Audit" }
 func (s *auditScreen) title() string        { return "Changes made to " + s.cfg.Domain + " from interzone" }
 func (s *auditScreen) typing() bool         { return s.find.on }
-func (s *auditScreen) handlesEsc() bool     { return s.find.active() }
+func (s *auditScreen) handlesEsc() bool     { return s.find.active() || s.undo.ask != "" }
 func (s *auditScreen) leave(*config.Config) {}
 func (s *auditScreen) keys() [][2]string {
 	if s.find.on {
 		return s.find.keys()
 	}
-	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}, {"e", "save as CSV"}, {"r", "reload"}}
+	if s.undo.ask != "" {
+		return s.undo.keys(s.cfg, "")
+	}
+	keys := append([][2]string{{"↑↓", "select"}, {"/", "search"}}, s.undo.keys(s.cfg, s.changed())...)
+	keys = append(keys, [][2]string{{"e", "save as CSV"}, {"r", "reload"}}...)
 	if s.find.active() {
 		keys = append(keys, s.find.keys()...)
 	}
@@ -61,6 +74,18 @@ func (s *auditScreen) enter(c *config.Config) tea.Cmd {
 }
 
 func (s *auditScreen) update(msg tea.Msg) tea.Cmd {
+	if m, ok := msg.(undoneMsg); ok {
+		info, err := s.undo.done(m, s.cfg)
+		s.enter(s.cfg)
+		s.info, s.err = info, err
+		return nil
+	}
+	if k, ok := msg.(tea.KeyPressMsg); ok && !s.find.on {
+		if cmd, used := s.undo.key(k.String(), s.name(), s.cfg, s.changed()); used {
+			s.info, s.err = "", nil
+			return cmd
+		}
+	}
 	cmd, used := s.find.update(msg)
 	if used {
 		s.refilter()
@@ -118,6 +143,10 @@ func (s *auditScreen) export() (string, error) {
 func (s *auditScreen) view(w, h int) string {
 	var foot string
 	switch {
+	case s.undo.ask != "":
+		foot = s.undo.view(w, s.cfg)
+	case s.undo.busy:
+		foot = sMuted.Render("undoing…")
 	case s.err != nil:
 		foot = sBad.Render("✗ " + s.err.Error())
 	case s.info != "":
@@ -155,7 +184,7 @@ func (s *auditScreen) view(w, h int) string {
 	if e.Err != "" {
 		card = append(card, sBad.Render("✗ "+e.Err))
 	}
-	listH := max(3, h-4-len(card)-map[bool]int{true: 2, false: 0}[foot != ""])
+	listH := max(3, h-4-len(card)-map[bool]int{true: 1 + strings.Count(foot, "\n") + 1, false: 0}[foot != ""])
 	out := head + "\n\n" + tableView(cols, "", len(s.entries), row, s.cursor, listH, w, func(i int) string { return "row:" + fmt.Sprint(i) }) +
 		"\n\n" + truncateANSI(card[0], w)
 	for _, l := range card[1:] {

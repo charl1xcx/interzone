@@ -614,6 +614,12 @@ The short list is in the [README](../README.md).
     room, MAS) and whether it worked. Reading isn't noted, and passwords
     never are. It's kept on this computer, a JSON line a change in
     `~/.local/share/interzone/audit.jsonl`; `e` saves this server's as CSV.
+    `u` undoes the change selected, here or on its "changed" entry in
+    Logs, after a `y`: someone made or unmade an admin, a room blocked or
+    unblocked, a sign-up token made, revoked or restored, and with MAS
+    someone deactivated or reactivated. Deleting can't be undone, nor
+    reactivating on Synapse alone (it needs a new password; `d` in Users
+    does that).
   - **Logs**: everything interzone itself did, on every server, newest
     first, at four levels. **error**: failed runs, tasks and changes, and
     interzone stopping on one; **warn**: every error a screen shows;

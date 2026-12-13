@@ -277,3 +277,35 @@ func TestQKeptByMedia(t *testing.T) {
 		t.Error("q on Logs didn't quit")
 	}
 }
+
+// u on a change that can be undone asks, and y undoes it; one that
+// can't offers nothing.
+func TestUndo(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	a.cfg.APIOnly = true
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	logx.Setup()
+	defer slog.SetDefault(slog.New(slog.DiscardHandler))
+	slog.Info("changed", "what", "deleted the room !gone:example.org")
+	slog.Info("changed", "what", "@bob:example.org: made an admin")
+	a.Update(gotoMsg("Logs"))
+	ls := a.cur().(*logsScreen)
+	ls.cursor = slices.IndexFunc(ls.entries, func(e logx.Entry) bool { return e.Msg == "changed" })
+	if ls.changed() != "@bob:example.org: made an admin" {
+		t.Fatalf("selected %q", ls.changed())
+	}
+	a.Update(runes("u"))
+	if v := ansi.Strip(a.frame()); !strings.Contains(v, "Undo this?") || !strings.Contains(v, "@bob:example.org no longer an admin") {
+		t.Fatalf("no question:\n%s", v)
+	}
+	_, cmd := a.Update(runes("y"))
+	if !ls.undo.busy || cmd == nil {
+		t.Error("y didn't undo")
+	}
+	ls.undo.busy = false
+	a.Update(runes("j"))
+	a.Update(runes("u"))
+	if ls.undo.ask != "" {
+		t.Error("asked to undo deleting a room")
+	}
+}
