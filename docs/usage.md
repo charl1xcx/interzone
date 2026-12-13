@@ -88,6 +88,10 @@ and a dark variant that follows the terminal's background.
 | `?` | every key of the screen you're on, and the ones that work anywhere (not while typing) |
 | `esc` | back |
 
+The first few times Manage, Users, Rooms, Federations, Trends, Reports
+and the Audit log show, their title line has a tip (`✦`) on the screen's
+most useful key; it's gone once that key is used, or after five visits.
+
 How each server's screens were last set to show it (Users' sort and
 filter, Rooms' sort, picture and "needing care", Federations' sort, status
 and graph, Media's tab, Trends' growth target) comes back the next time,

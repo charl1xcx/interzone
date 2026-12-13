@@ -1,7 +1,7 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ▸ Setup                ││                                                                                            │
-│                        ││   Manage example.org                                                                       │
+│                        ││   Manage example.org   ✦ ctrl+k finds any screen, person or room · alt+s switches server   │
 │ ▾ Manage example.org   ││                                                                                            │
 │ ▌ ⌂ Overview           ││   Keep it running ──────────────────────────────────────────────────────────────────────   │
 │   @ Users              ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │

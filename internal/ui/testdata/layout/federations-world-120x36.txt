@@ -1,7 +1,7 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ▸ Setup                ││                                                                                            │
-│                        ││   Servers example.org federates with                                                       │
+│                        ││   Servers example.org federates with   ✦ g draws the servers as a graph                    │
 │ ▾ Manage example.org   ││                                                                                            │
 │   ⌂ Overview           ││   ⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⣷⣃⡡⣥⠱⠡⠥⡅⠥⠥⠯⠻⡿⣿⣿⣿⠿⣿⡿⣗⢯⣁⠉⡧⠁⢁⣃⡁⢵⣏⣁⠁⠁⠁⠡⢁⡡⣵⢧⣥⣁⣥⡱⠯⠭⢣⣳⡓⠋⠉⠍⢁⠁⠉⠃⠛⠑⠗⠻⠙⠛⠥⠥⠥⠥⠗⠇⠁⠁⠁⠁⠃⠁⠁⠁⠁   │
 │   @ Users              ││       ⠈     ⠩⠉⠹⣯⣤⡔⠒⠳⢤⡀   ⠄ ⠰⡭⣙⣻⡝⠫⢏⣀⠈⢒⣎⣀⡠⠬⠭⣈⣀⣬⡀⢮⣟⡶●FI⠉⠠⠈ ⠄⢀⡀ ⠐    ⡀    ⣀⠤⠤⢰⢶⡶⠆⠺⠃    ⠠       │

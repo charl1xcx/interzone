@@ -107,7 +107,7 @@ func New(cfg *config.Config, loaded bool) *App {
 		}
 	}()
 	zone.NewGlobal()
-	changing, held = map[string]time.Time{}, nil
+	changing, held, tipsSeen = map[string]time.Time{}, nil, nil
 	loadTheme()
 	deploy.Backfill(cfg)
 	a := &App{cfg: cfg, loaded: loaded, sideCollapsed: loadSidebarCollapsed(), sideOpen: loadSideOpen(), layout: loadLayout()}
@@ -206,6 +206,7 @@ func (a *App) jump(n int) tea.Cmd {
 	was := a.section()
 	a.step = n
 	a.noteTab()
+	visited(a.cur().name())
 	if sec := a.section(); sec != was {
 		a.openSection(sec)
 	}
@@ -316,6 +317,9 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return a, tea.Batch(cmd, func() tea.Msg { return startDeployMsg{m.opts} })
 	case tea.KeyPressMsg:
 		a.status = ""
+		if !a.cur().typing() && !a.gotoOpen {
+			keyUsed(a.cur().name(), m.String())
+		}
 		if m.String() == "ctrl+z" && a.callOff() {
 			return a, nil
 		}
@@ -520,6 +524,9 @@ func (a *App) frame() (out string) {
 	title := sTitle.Render(a.cur().title())
 	if a.cur().name() == "Home" {
 		title = a.healthSentence()
+	}
+	if t := tipFor(a.cur().name()); t != "" && !a.simple && lipgloss.Width(title)+len(" ✦ ")+lipgloss.Width(t) <= inner {
+		title += sFaint.Render("   ✦ " + t)
 	}
 	contentH := max(3, bodyH-2*padY-2)
 	if tabs := a.tabStrip(inner); tabs != "" && !a.gotoOpen && !a.sheetOpen {

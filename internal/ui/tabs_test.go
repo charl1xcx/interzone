@@ -224,3 +224,24 @@ func TestViewPrefsKept(t *testing.T) {
 		t.Fatalf("users %d/%d, rooms %d/%d/%v", us2.sortBy, us2.filter, rs2.sortBy, rs2.shape, rs2.care)
 	}
 }
+
+// A screen's tip goes once its key is used, or after a few visits.
+func TestTipsFade(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	openRooms(a)
+	if !strings.Contains(ansi.Strip(a.frame()), "✦ g shows the rooms") {
+		t.Fatal("no tip on Rooms")
+	}
+	a.Update(runes("g"))
+	if strings.Contains(ansi.Strip(a.frame()), "✦") {
+		t.Error("the tip stayed after g")
+	}
+	for range tipVisits + 1 {
+		a.jump(a.index("Federations"))
+		a.jump(a.index("Manage"))
+	}
+	a.jump(a.index("Federations"))
+	if strings.Contains(ansi.Strip(a.frame()), "✦") {
+		t.Error("the tip stayed past its visits")
+	}
+}

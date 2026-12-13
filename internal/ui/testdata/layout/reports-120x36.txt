@@ -1,7 +1,7 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ▸ Setup                ││                                                                                            │
-│                        ││   Reports on example.org                                                                   │
+│                        ││   Reports on example.org   ✦ / searches the reports                                        │
 │ ▾ Manage example.org   ││                                                                                            │
 │   ⌂ Overview           ││    /  search   2 reports, newest first                                                     │
 │   @ Users              ││                                                                                            │

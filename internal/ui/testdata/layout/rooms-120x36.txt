@@ -1,7 +1,7 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ▸ Setup                ││                                                                                            │
-│                        ││   Rooms on example.org                                                                     │
+│                        ││   Rooms on example.org   ✦ g shows the rooms as pictures · space marks several             │
 │ ▾ Manage example.org   ││                                                                                            │
 │   ⌂ Overview           ││    /  search   5 rooms · 2.6 GB on disk    o  by size    g  view list    f  2 need care    │
 │   @ Users              ││   X  delete 1 abandoned                                                                    │
