@@ -539,6 +539,17 @@ The short list is in the [README](../README.md).
     "new in a day" for a raid's accounts; `X` deactivates everyone such a
     filter shows but the admins, once `deactivate` is typed. `i` lists a person's sessions with the address,
     app and time each was last used.
+  - **Telegram import** (Rooms, `T`): a Telegram group moves over with
+    its history. In Telegram Desktop, the group's ⋮ menu › Export chat
+    history, as JSON with photos and files; give `T` its folder. A new
+    room gets every message, sent by you and led by who wrote it and when
+    (Telegram's clock for whoever exported it), with bold, links and code
+    kept, replies quoted, forwards noted, and photos, stickers, voice
+    messages, videos and files uploaded (a file over the server's upload
+    limit is named instead). Give it an address for anyone with the link
+    to join, or invite Matrix IDs. It goes from this computer through the
+    server's client API as the admin, with Synapse's rate limit lifted
+    for the admin while it runs; the footer counts the messages in.
   - **Database** (Rooms, Synapse): the database's size and its biggest
     tables, over SSH; when room state is most of it, a pointer to
     compressing it and vacuuming after.

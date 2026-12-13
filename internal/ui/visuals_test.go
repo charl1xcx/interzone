@@ -8,6 +8,8 @@ import (
 	"interzone/internal/logx"
 	"io"
 	"log/slog"
+	"net/http"
+	"net/http/httptest"
 	"net/netip"
 	"os"
 	"os/exec"
@@ -917,5 +919,61 @@ func TestDriftView(t *testing.T) {
 	s.d = deploy.Drift{}
 	if f := ansi.Strip(s.view(120, 40)); !strings.Contains(f, "vars.yml is as interzone wrote it") || !strings.Contains(f, "once interzone has recorded one") {
 		t.Errorf("clean:\n%s", f)
+	}
+}
+
+// T on Rooms asks for a Telegram export, checks it and the invites, and
+// says why an import failed.
+func TestTelegramImportForm(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	a.Update(gotoMsg("Rooms"))
+	s := a.cur().(*roomsScreen)
+	s.busy = false
+	s.update(runes("T"))
+	if s.confirm != "telegram" || s.form == nil || !strings.Contains(ansi.Strip(a.frame()), "Import a Telegram group") {
+		t.Fatalf("T: %q\n%s", s.confirm, ansi.Strip(a.frame()))
+	}
+	s.form.get("path").input.SetValue(t.TempDir())
+	if s.update(formDoneMsg{}); s.err == nil || !strings.Contains(s.err.Error(), "no Telegram export") {
+		t.Errorf("empty folder: %v", s.err)
+	}
+	dir := t.TempDir()
+	_ = os.WriteFile(filepath.Join(dir, "result.json"), []byte(`{"name": "Owls", "id": 1, "messages": [{"id": 1, "type": "message", "date": "2021-03-04T12:00:00", "from": "Sara", "text": "hi"}]}`), 0o600)
+	s.form.get("path").input.SetValue(dir)
+	s.form.get("invite").input.SetValue("sara")
+	if s.update(formDoneMsg{}); s.err == nil || !strings.Contains(s.err.Error(), "isn't a Matrix ID") {
+		t.Errorf("bad invite: %v", s.err)
+	}
+	s.form.get("invite").input.SetValue("")
+	refuse := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(401)
+		_, _ = io.WriteString(w, `{"errcode": "M_UNKNOWN_TOKEN", "error": "Invalid access token passed."}`)
+	}))
+	defer refuse.Close()
+	s.cfg.APIOnly, s.cfg.APIBase, s.cfg.APIToken = true, refuse.URL, "tok"
+	cmd := s.update(formDoneMsg{})
+	if s.tg == nil || s.tg.total != 1 || !strings.Contains(ansi.Strip(a.frame()), "importing Owls: 0 of 1") {
+		t.Fatalf("not running:\n%s", ansi.Strip(a.frame()))
+	}
+	msgs := []tea.Cmd{cmd}
+	for len(msgs) > 0 {
+		c := msgs[0]
+		msgs = msgs[1:]
+		if c == nil {
+			continue
+		}
+		switch m := c().(type) {
+		case tea.BatchMsg:
+			msgs = append(msgs, m...)
+		case tgProgressMsg, tgDoneMsg:
+			msgs = append(msgs, s.update(m))
+		}
+		if s.tg == nil {
+			break
+		}
+	}
+	if s.tg != nil || s.err == nil || !strings.Contains(s.err.Error(), "importing Owls") {
+		t.Errorf("failure: %v", s.err)
 	}
 }

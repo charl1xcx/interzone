@@ -65,6 +65,7 @@ type roomsScreen struct {
 	picked  map[string]bool // space: rooms marked for b and x
 	db      *deploy.DBSize
 	inside  roomInside // i: the last room looked inside
+	tg      *tgRun     // T: a Telegram import running
 
 	search    textinput.Model // /: rooms whose name, alias or ID has this
 	searching bool
@@ -129,6 +130,8 @@ func (s *roomsScreen) keys() [][2]string {
 		return [][2]string{{"enter", "delete them"}, {"esc", "cancel"}}
 	case s.form != nil && s.confirm == "abandoned":
 		return [][2]string{{"enter", "delete them"}, {"esc", "cancel"}}
+	case s.form != nil && s.confirm == "telegram":
+		return [][2]string{{"tab", "next"}, {"enter", "import"}, {"esc", "cancel"}}
 	case s.form != nil:
 		return [][2]string{{"enter", "delete history"}, {"esc", "cancel"}}
 	case s.confirm != "":
@@ -146,7 +149,7 @@ func (s *roomsScreen) keys() [][2]string {
 	if r, ok := s.current(); ok {
 		keys = append(keys, [2]string{"space", map[bool]string{true: "unmark", false: "mark"}[s.picked[r.ID]]})
 	}
-	keys = append(keys, [2]string{"f", map[bool]string{true: "all rooms", false: "needing care"}[s.care]})
+	keys = append(keys, [2]string{"f", map[bool]string{true: "all rooms", false: "needing care"}[s.care]}, [2]string{"T", "import from Telegram"})
 	if len(s.abandoned()) > 0 {
 		keys = append(keys, [2]string{"X", "delete rooms none of yours are in"})
 	}
@@ -326,8 +329,13 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		s.info = "✓ " + m.info
 		return s.reload()
 	case spinner.TickMsg:
-		return spinning(s.busy || s.inside.running, &s.spin, m)
+		return spinning(s.busy || s.inside.running || s.tg != nil, &s.spin, m)
+	case tgProgressMsg, tgDoneMsg:
+		return s.tgUpdate(msg)
 	case formDoneMsg:
+		if s.form != nil && s.confirm == "telegram" {
+			return s.importTG()
+		}
 		if s.form != nil && (s.confirm == "delete" || s.confirm == "abandoned" || s.confirm == "pickdelete") {
 			return s.deleteRoom()
 		}
@@ -489,6 +497,11 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 			sure.required = true
 			s.form, s.confirm = newForm(sure), "abandoned"
 		}
+	case "T":
+		if s.tg == nil {
+			s.tgForm()
+		}
+		return nil
 	case "i":
 		if r, ok := s.current(); ok && !s.inside.running {
 			return s.readInside(r.ID)
@@ -588,6 +601,9 @@ func (s *roomsScreen) view(w, h int) string {
 			head = confirmView(w, sWarn.Render(fmt.Sprintf("Delete the %s you marked?", plural(len(ps), "room"))), sSub.Render(roomNames(ps)),
 				sSub.Render("Your people in them are made to leave, their messages are removed from this server, and they're blocked so they can't be joined again. This can't be undone.")) + "\n"
 		}
+		if s.confirm == "telegram" {
+			head = sSub.Render("Import a Telegram group") + "\n" + sMuted.Width(min(w, 90)).Render("Its messages are sent into a new room by you, each led by who wrote it and when, with replies quoted and photos and files uploaded. Telegram's people aren't on Matrix: invite those who are, or give the room an address to share.") + "\n"
+		}
 		if s.confirm == "delete" {
 			head = confirmView(w, sWarn.Render("Delete "+r.Title()+"?"),
 				sSub.Render(fmt.Sprintf("Its %d people on this server are made to leave, its messages are removed from this server, and it's blocked so it can't be joined again. This can't be undone.", r.Local))) + "\n"
@@ -684,6 +700,8 @@ func (s *roomsScreen) dbLine(w int) string {
 func (s *roomsScreen) footer(w int) string {
 	var status string
 	switch {
+	case s.tg != nil:
+		status = s.tgStatus(w)
 	case s.busy:
 		status = s.spin.View() + sMuted.Render(" talking to Synapse on the server…")
 	case s.err != nil:
