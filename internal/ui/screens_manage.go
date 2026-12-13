@@ -107,6 +107,8 @@ type manageScreen struct {
 	spin     spinner.Model
 
 	logs liveLogs
+
+	since sinceState // the card on top (since.go)
 }
 
 func newManageScreen() *manageScreen {
@@ -145,6 +147,9 @@ func (s *manageScreen) keys() [][2]string {
 	case modeLogs:
 		return [][2]string{{"↑↓", "scroll"}, {"end", "follow"}}
 	}
+	if s.since.picking {
+		return s.since.pickKeys()
+	}
 	return [][2]string{{"↑↓", "select"}, {"enter", "run"}, {"a–z", "shortcuts"}}
 }
 
@@ -164,12 +169,15 @@ func (s *manageScreen) moreKeys() [][2]string {
 
 // inSubview reports whether esc should return to the action list rather
 // than leave the screen.
-func (s *manageScreen) inSubview() bool { return s.mode != modeList }
+func (s *manageScreen) inSubview() bool { return s.mode != modeList || s.since.picking }
 
 func (s *manageScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
 	s.logs.stop()
 	s.mode, s.armed = modeList, false
+	if c.Installed() || c.APIOnly {
+		return s.since.open(c)
+	}
 	return nil
 }
 
@@ -344,10 +352,16 @@ func (s *manageScreen) update(msg tea.Msg) tea.Cmd {
 		return s.register()
 	case addressMsg:
 		return s.moveAddress(m)
+	case sinceMsg:
+		s.since.take(m, s.cfg)
+		return nil
 	}
 
 	k, ok := msg.(tea.KeyPressMsg)
 	if !ok {
+		return nil
+	}
+	if s.mode == modeList && s.since.key(k.String()) {
 		return nil
 	}
 	wasArmed := s.armed && s.armedKey == k.String()
@@ -536,6 +550,14 @@ func (s *manageScreen) view(w, h int) string {
 	case modeAddress, modeKeepLess:
 		return s.addressView(w, h)
 	}
+	if c := s.since.card(w); c != "" {
+		return c + "\n\n" + s.listView(w, max(6, h-lipgloss.Height(c)-2))
+	}
+	return s.listView(w, h)
+}
+
+// listView is the actions, as the menu lists them.
+func (s *manageScreen) listView(w, h int) string {
 	acts := s.actions()
 	s.cursor = min(s.cursor, len(acts)-1)
 	tw := min(w, maxFormWidth)

@@ -309,3 +309,42 @@ func TestUndo(t *testing.T) {
 		t.Error("asked to undo deleting a room")
 	}
 }
+
+// Overview's card tells what's new since the last visit and what needs a
+// look; Z snoozes a problem out of it, the header and the title.
+func TestSinceAndSnooze(t *testing.T) {
+	a := demoApp(t, 140, 44)
+	a.cfg.APIOnly, a.cfg.Homeserver = true, "synapse"
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	logx.Setup()
+	defer slog.SetDefault(slog.New(slog.DiscardHandler))
+	saveCache("lastseen", time.Now().Add(-48*time.Hour))
+	slog.Error("run failed", "action", "update the server", "err", "ssh: no route")
+	a.Update(healthMsg{a.healthGen, &deploy.Health{Up: true, CertLeft: 5 * 24 * time.Hour}})
+	a.Update(gotoMsg("Manage"))
+	ms := a.cur().(*manageScreen)
+	var users []deploy.MatrixUser
+	for i := range 12 {
+		users = append(users, deploy.MatrixUser{ID: fmt.Sprintf("@new%d:example.org", i), Created: time.Now().Add(-time.Hour)})
+	}
+	ms.update(sinceMsg{server: ms.since.server, users: &deploy.UserList{Users: users},
+		reports: []deploy.Report{{At: time.Now()}}})
+	v := ansi.Strip(a.frame())
+	for _, want := range []string{"Since you were last here, 2d ago", "The certificate expires in 5 days", "A burst of sign-ups: 12 accounts", "12 new people", "1 new report", "1 run failed"} {
+		if !strings.Contains(v, want) {
+			t.Errorf("no %q in\n%s", want, v)
+		}
+	}
+	a.Update(runes("Z"))
+	a.Update(runes("3")) // the certificate, until it changes
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	if v := ansi.Strip(a.frame()); strings.Contains(v, "certificate expires") || !strings.Contains(v, "1 snoozed") {
+		t.Errorf("the snoozed certificate still shows:\n%s", v)
+	}
+	if strings.Contains(a.windowTitle(), "cert") {
+		t.Errorf("title %q", a.windowTitle())
+	}
+	if !snoozed("cert", "expiring") || snoozed("cert", "expired") {
+		t.Error("until it changes doesn't follow the state")
+	}
+}

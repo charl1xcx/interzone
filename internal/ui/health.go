@@ -45,7 +45,7 @@ func (a *App) checkHealth() tea.Cmd {
 // restartHealth forgets the last result and checks again now.
 func (a *App) restartHealth() tea.Cmd {
 	a.healthGen++
-	a.health = nil
+	a.health, healthNow = nil, nil
 	return a.checkHealth()
 }
 
@@ -56,6 +56,7 @@ func (a *App) onHealth(msg tea.Msg) tea.Cmd {
 			return nil
 		}
 		a.health = m.h
+		healthNow = m.h
 		return tea.Tick(healthEvery, func(time.Time) tea.Msg { return healthTickMsg{m.gen} })
 	case healthTickMsg:
 		if m.gen == a.healthGen {
@@ -72,10 +73,14 @@ func (a *App) healthBadge(short bool) string {
 		return ""
 	}
 	if !h.Up {
-		if short {
-			return sBad.Render("● down")
+		st := sBad
+		if snoozed("down", h.Err) {
+			st = sMuted // snoozed on Overview: still said, no longer shouted
 		}
-		return sBad.Render("● not answering") + sFaint.Render(" · "+truncate(h.Err, 32))
+		if short {
+			return st.Render("● down")
+		}
+		return st.Render("● not answering") + sFaint.Render(" · "+truncate(h.Err, 32))
 	}
 	out := sGood.Render("●")
 	if !short {
@@ -89,6 +94,9 @@ func (a *App) healthBadge(short bool) string {
 			style = sBad
 		case days < 21:
 			style = sWarn
+		}
+		if snoozed("cert", certState(h.CertLeft)) {
+			style = sMuted
 		}
 		label := fmt.Sprintf("cert %dd", days)
 		switch {

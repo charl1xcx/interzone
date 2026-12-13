@@ -279,7 +279,16 @@ The short list is in the [README](../README.md).
   service's log live. Every action has a one-letter shortcut on Manage
   (`u` update, `r` restart, `d` dashboard, `l` logs, `b` back up …; `?`
   lists them all); the ones that change the server right away want the
-  letter twice. Also:
+  letter twice. Above them, a card says **what happened since you were
+  last here** (the first visit of each run): new people and reports
+  (Synapse, from the admin account Users signs in as), runs and changes
+  that failed; and **what needs a look now**: the server not answering,
+  a certificate expiring within three weeks, the disk filling within a
+  month, rooms needing care, a burst of sign-ups (ten or more in a day,
+  three times the usual). `Z` **snoozes** a problem for an hour, a day,
+  or until it changes (a certificate expiring becoming expired, a
+  different error); snoozed, it leaves the card, and the header and the
+  terminal's title stop shouting about it. `0` wakes it. Also:
   - **Sign-up tokens** (Synapse with MAS, `t`): every registration token
     with how many accounts it has made, when it was last used and when it
     runs out. Make new ones limited to some uses or days, and revoke or
