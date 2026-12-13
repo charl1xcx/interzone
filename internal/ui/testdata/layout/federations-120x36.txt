@@ -1,7 +1,7 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ▸ Setup                ││                                                                                            │
-│                        ││   Servers example.org federates with   ✦ g draws the servers as a graph                    │
+│                        ││   Servers example.org federates with   ✦ g shows the servers as a graph, then as charts    │
 │ ▾ Manage example.org   ││                                                                                            │
 │   ⌂ Overview           ││                         ⢱⠁⠁⠁⠁⠁⠁⢁▴NL⠉⠣⡱⣧⣥Tabriz⠁⣁⠁⠁⠁⠁⠁⠁⠁⢫⠁ ⡀                                │
 │  ▾ Community           ││                         ⠈⠓⠥⠕⠣⠥⠓⣣⠁[▴]⣵⣿FI▴●]⣬TehranMashhad⠊⠣⠔⠒⢤                             │
@@ -18,17 +18,17 @@
 │   ☷ Audit log         ││    v  software any   o  by users   g  map                                                  │
 │  ▾ Safety              ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
 │   ◷ Backups            ││                                                                                            │
-│   ↺ Restore            ││   name                                        users   rooms  software            where     │
+│   ↺ Restore            ││   name                              users   rooms  software            where  15 min       │
 │   ↶ Roll back          ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ⚑ Alerts             ││   ● matrix.example.de                           340      12  Synapse 1.142.0     DE        │
-│  ▾ Server              ││   ● chat.example.nl                              61       4  Synapse 1.141.1     NL        │
-│   ↻ What's new         ││                                                                                            │
-│   ▧ Media              ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
-│   ✎ Fine-tune          ││   │ ●  matrix.example.de                                                               │   │
-│   ⚒ Maintenance        ││   │ Sending   works                                                                    │   │
-│   ⇢ Move server        ││   │ Shares    12 rooms, 340 users of theirs                                            │   │
-│   ▤ Servers            ││   │ Runs      Synapse 1.142.0                                                          │   │
-│   ▼ more               ││   │ To us     40 requests a minute                                                     │   │
+│   ⚑ Alerts             ││   ● matrix.example.de                 340      12  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁     │
+│  ▾ Server              ││                                                                                            │
+│   ↻ What's new         ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
+│   ▧ Media              ││   │ ●  matrix.example.de                                                               │   │
+│   ✎ Fine-tune          ││   │ Sending   works                                                                    │   │
+│   ⚒ Maintenance        ││   │ Shares    12 rooms, 340 users of theirs                                            │   │
+│   ⇢ Move server        ││   │ Runs      Synapse 1.142.0                                                          │   │
+│   ▤ Servers            ││   │ To us     40 requests a minute                                                     │   │
+│   ▼ more               ││   │ Last hour ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁                                           │   │
 │ ◫ auto (wide)  ctrl+l  ││   │ Address   5.9.10.1  DE                                                             │   │
 │ ◐ interzone  ctrl+y    ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │

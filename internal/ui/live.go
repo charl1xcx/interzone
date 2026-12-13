@@ -3,6 +3,7 @@ package ui
 import (
 	"context"
 	"fmt"
+	"maps"
 	"net/netip"
 	"slices"
 	"strings"
@@ -61,6 +62,11 @@ type live struct {
 
 	ripples []ripple
 	seen    map[string]bool // who had traffic in the window: newcomers ripple
+
+	// Requests a minute for the last hour, by the minute (Unix minutes),
+	// all together and by whose they are, for the charts.
+	allMin map[int64]float64
+	perMin map[int64]map[string]float64
 
 	replay *replay // the last day instead of the last minute, when on
 }
@@ -326,6 +332,7 @@ func (l *live) add(r *deploy.TrafficRead, now time.Time, key func(deploy.Hit) []
 		}
 	}
 	l.exact, l.read = r.Exact, true
+	l.keep(r.Hits, now, key)
 	l.hits = append(slices.DeleteFunc(l.hits, func(h deploy.Hit) bool { return now.Sub(h.At) > liveWindow }), r.Hits...)
 	phase := livePhase()
 	seen := map[string]bool{}
@@ -339,6 +346,64 @@ func (l *live) add(r *deploy.TrafficRead, now time.Time, key func(deploy.Hit) []
 	}
 	l.seen = seen
 	l.ripples = slices.DeleteFunc(l.ripples, func(r ripple) bool { return phase-r.start > rippleSecs })
+}
+
+// keep adds hits to the minutes they came in, and forgets those past
+// historyMins.
+func (l *live) keep(hits []deploy.Hit, now time.Time, key func(deploy.Hit) []string) {
+	if l.allMin == nil {
+		l.allMin, l.perMin = map[int64]float64{}, map[int64]map[string]float64{}
+	}
+	for _, h := range hits {
+		m, n := h.At.Unix()/60, float64(max(1, h.N))
+		ks := key(h)
+		if len(ks) > 0 { // only what the screen counts: other servers', or people's
+			l.allMin[m] += n
+		}
+		for _, k := range ks {
+			if l.perMin[m] == nil {
+				l.perMin[m] = map[string]float64{}
+			}
+			l.perMin[m][k] += n / float64(len(ks))
+		}
+	}
+	old := now.Unix()/60 - historyMins
+	maps.DeleteFunc(l.allMin, func(m int64, _ float64) bool { return m <= old })
+	maps.DeleteFunc(l.perMin, func(m int64, _ map[string]float64) bool { return m <= old })
+}
+
+const historyMins = 60
+
+// series is the last mins minutes' requests, oldest first: everyone's
+// with who "", else that one's. The minute going on is left out, being
+// partial.
+func (l *live) series(who string, mins int, now time.Time) []float64 {
+	out := make([]float64, mins)
+	last := now.Unix()/60 - 1
+	for i := range out {
+		m := last - int64(mins-1-i)
+		if who == "" {
+			out[i] = l.allMin[m]
+		} else {
+			out[i] = l.perMin[m][who]
+		}
+	}
+	return out
+}
+
+// trend is a series as a sparkline w wide, scaled to its own largest.
+func trend(vals []float64, w int) string {
+	top := slices.Max(append([]float64{0}, vals...))
+	scaled := make([]float64, len(vals))
+	for i, v := range vals {
+		if top > 0 {
+			scaled[i] = v / top
+		}
+	}
+	if top == 0 {
+		return sFaint.Render(strings.Repeat("▁", min(w, len(vals))))
+	}
+	return sGood.Render(sparkline(scaled, w))
 }
 
 // rpm is requests a minute by whose they are.

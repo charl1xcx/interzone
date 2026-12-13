@@ -1,7 +1,7 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ▸ Setup                ││                                                                                            │
-│                        ││   Who's using example.org, live                                                            │
+│                        ││   Who's using example.org, live   ✦ g shows charts of who's using it                       │
 │ ▾ Manage example.org   ││                                                                                            │
 │   ⌂ Overview           ││          ⠣⡁⠁⠁⠁⠁⠁⠁⠁⠁⠁⢁⠕⠁⠁⠁⠁⠉⠣⡁⠁⠁⠁⢡⢗⡅⠁⣡⣓⡵⠁Caspian Sea⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠡⡓⠃                          │
 │  ▾ Community           ││          ⠒⡅⠁⠁⠁⠁⠁⠁⠁⠁⠁⢱⠁⠁[▴]⢅⣁⣇⠁⠁⠁⢹⡣⡧⠭Tabriz⢄  ⡇⢁⡥⡥⢡⣁⣁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⡹  ⢠⠲⡀                      │
@@ -23,14 +23,14 @@
 │   ⚑ Alerts             ││    n  hide names   e  access log                                                           │
 │  ▾ Server              ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
 │   ↻ What's new         ││                                                                                            │
-│   ▧ Media              ││   ● @sara                                                                120/min  Tehran   │
-│   ✎ Fine-tune          ││   ● @reza                                                                 30/min  Tehran   │
-│   ⚒ Maintenance        ││   ● @tom                                                                       4/min  DE   │
-│   ⇢ Move server        ││   ○ @ana                                                                        idle  US   │
-│   ▤ Servers            ││   ○ @nika                                                                   idle  Tehran   │
-│   ▼ more               ││   ○ @telegram_42                                                     idle  local network   │
+│   ▧ Media              ││   ● @sara                                                      ▁▁▁▁▁▁▁▁  120/min  Tehran   │
+│   ✎ Fine-tune          ││   ● @reza                                                       ▁▁▁▁▁▁▁▁  30/min  Tehran   │
+│   ⚒ Maintenance        ││   ● @tom                                                             ▁▁▁▁▁▁▁▁  4/min  DE   │
+│   ⇢ Move server        ││   ○ @ana                                                              ▁▁▁▁▁▁▁▁  idle  US   │
+│   ▤ Servers            ││   ○ @nika                                                         ▁▁▁▁▁▁▁▁  idle  Tehran   │
+│   ▼ more               ││   ○ @telegram_42                                           ▁▁▁▁▁▁▁▁  idle  local network   │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- n hide names · e Synapse's access log · p replay the day · w world map · 1-4 radar effects · esc back · ? all keys     
+ n hide names · g charts · e Synapse's access log · p replay the day · w world map · 1-4 radar effects · ? all keys     

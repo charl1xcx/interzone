@@ -27,7 +27,6 @@
  ● tuwunel.example.com           18       3   
  ● home.example.fi                3       2   
  ● gone.example.jp                1       1   
- ● old.example.au                 0       0   
                                               
  ╭──────────────────────────────────────────╮ 
  │ ●  matrix.example.de                     │ 
@@ -35,6 +34,7 @@
  │ Shares    12 rooms, 340 users of theirs  │ 
  │ Runs      Synapse 1.142.0                │ 
  │ To us     40 requests a minute           │ 
+ │ Last hour ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁ │ 
  │ Address   5.9.10.1  DE                   │ 
  ╰──────────────────────────────────────────╯ 
        ‹ back             ≡ menu          ⋯  

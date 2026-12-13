@@ -57,7 +57,7 @@ type fedScreen struct {
 	fed    *deploy.Federation
 	cursor int
 	narrow bool
-	graph  bool // g: the servers as a graph around this one, not on the map
+	pic    int // g cycles it: fedPics
 
 	search    textinput.Model
 	searching bool
@@ -93,7 +93,7 @@ func (s *fedScreen) handlesEsc() bool {
 }
 func (s *fedScreen) leave(*config.Config) {
 	s.live.close()
-	saveViewPrefs(map[string]int{"fed.sort": s.sortBy, "fed.status": s.status, "fed.graph": map[bool]int{true: 1}[s.graph]})
+	saveViewPrefs(map[string]int{"fed.sort": s.sortBy, "fed.status": s.status, "fed.graph": s.pic})
 }
 func (s *fedScreen) animating() bool    { return s.fed != nil && !s.searching }
 func (s *fedScreen) setCompact(on bool) { s.narrow = on }
@@ -106,7 +106,7 @@ func (s *fedScreen) keys() [][2]string {
 		return s.live.replayKeys()
 	}
 	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}, {"s", "status"}, {"c", "country"}, {"v", "software"}, {"o", "sort"},
-		{"g", map[bool]string{true: "map", false: "graph"}[s.graph]}}
+		{"g", fedPics[(s.pic+1)%len(fedPics)]}}
 	if s.retryable() {
 		keys = append(keys, [2]string{"t", "try again now"})
 	}
@@ -119,7 +119,7 @@ func (s *fedScreen) enter(c *config.Config) tea.Cmd {
 	if srv := config.Active(); srv != s.server {
 		s.server, s.fed, s.cursor, s.country, s.software = srv, nil, 0, "", ""
 		p := viewPrefs()
-		s.sortBy, s.status, s.graph = pref(p, "fed.sort", len(fedSorts)), pref(p, "fed.status", len(fedStatuses)), p["fed.graph"] == 1
+		s.sortBy, s.status, s.pic = pref(p, "fed.sort", len(fedSorts)), pref(p, "fed.status", len(fedStatuses)), pref(p, "fed.graph", len(fedPics))
 	}
 	if !deploy.HasAdminAPI(c) {
 		return nil
@@ -370,7 +370,7 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 	case "w":
 		worldKey("Federations")
 	case "g":
-		s.graph = !s.graph
+		s.pic = (s.pic + 1) % len(fedPics)
 	case "ctrl+t":
 		note, ok := switchVia(s.cfg, s.name())
 		if ok {
@@ -427,7 +427,7 @@ func (s *fedScreen) body(w, h int) string {
 	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "servers it federates with", fx: mapEffects(), world: mapWorld("Federations"),
 		weight: users, sizeBy: "users"}
 	join := func(l []string) string { return strings.Join(l, "\n") }
-	if w >= 100 && !s.narrow && (!sc.world || s.graph) { // the world is wide: above the list, not beside it
+	if w >= 100 && !s.narrow && (!sc.world || s.pic != 0) { // the world is wide: above the list, not beside it
 		sw := clampInt(w*40/100, 40, 60)
 		side := s.side(rows, sw, h, foot)
 		mapRows := s.picture(sc, rows, w-sw-2, h)
@@ -448,10 +448,39 @@ func (s *fedScreen) body(w, h int) string {
 
 // picture is the map, or with g the graph, w×h.
 func (s *fedScreen) picture(sc mapScene, rows []deploy.FedServer, w, h int) []string {
-	if s.graph {
+	switch fedPics[s.pic] {
+	case "graph":
 		return fedGraph(rows, s.cursor, s.cfg.Domain, w, h)
+	case "charts":
+		return s.charts(rows, w, h)
 	}
 	return swarmMap(sc, w, h)
+}
+
+// fedPics are what g cycles through, in place of the map.
+var fedPics = []string{"map", "graph", "charts"}
+
+// charts are how federation is doing, the last hour's requests from
+// other servers, and the servers by country and by software.
+func (s *fedScreen) charts(rows []deploy.FedServer, w, h int) []string {
+	now := time.Now()
+	n := map[string]int{}
+	var countries, software []string
+	for _, r := range rows {
+		n[r.Status(now)]++
+		countries = append(countries, cmp.Or(fedCountry(r), "?"))
+		software = append(software, cmp.Or(r.Software, "didn't say"))
+	}
+	ringH := clampInt(h/3, 4, 8)
+	out := ring([]ringPart{{"working", n["working"], cMint}, {"backing off", n["backing off"], cAmber}, {"failing", n["failing"], cRed}},
+		"sending to them", w, ringH)
+	out = append(out, "")
+	if s.live.read {
+		out = append(append(out, lineChart("requests a minute from other servers, last hour", s.live.series("", historyMins, now), w, clampInt(h/4, 3, 7), cMint)...), "")
+	}
+	room, half := max(3, h-len(out)), (w-2)/2
+	out = append(out, beside(bars("by country", tally(countries, room-1), half, cPurple), bars("by software", tally(software, room-1), w-half-2, cPink), half)...)
+	return box(out, w, h)
 }
 
 // side is the filters, the list and the chosen server's card, in h rows.
@@ -472,7 +501,7 @@ func (s *fedScreen) side(rows []deploy.FedServer, w, h int, foot string) []strin
 		sTitle.Render(plural(len(rows), "server")) + sMuted.Render(fmt.Sprintf(" of %d", len(s.fed.Servers))) + "   " + search,
 		chip("s", "status", fedStatuses[s.status]) + "  " + chip("c", "country", s.country),
 		chip("v", "software", s.software) + "  " + mark("key:o", keyChip("o")+sMuted.Render(" by ")+sAccent.Render(fedSorts[s.sortBy])) +
-			"  " + mark("key:g", keyChip("g")+sMuted.Render(" ")+sAccent.Render(map[bool]string{true: "graph", false: "map"}[s.graph])),
+			"  " + mark("key:g", keyChip("g")+sMuted.Render(" ")+sAccent.Render(fedPics[s.pic])),
 		fxChips("Federations"),
 		"",
 	}
@@ -512,7 +541,7 @@ func fedDot(r deploy.FedServer) string {
 
 func (s *fedScreen) cols(w int) []col {
 	return fitCols(w, fedSorts[s.sortBy], col{title: "name"}, col{title: "users", w: 6, right: true}, col{title: "rooms", w: 6, right: true},
-		col{title: "software", w: 18}, col{title: "where", w: 5})
+		col{title: "software", w: 18}, col{title: "where", w: 5}, col{title: "15 min", w: 8})
 }
 
 func (s *fedScreen) rowCells(r deploy.FedServer, cols []col, on bool) []string {
@@ -525,7 +554,7 @@ func (s *fedScreen) rowCells(r deploy.FedServer, cols []col, on bool) []string {
 		soft = sMuted.Render(r.Software + " " + r.Version)
 	}
 	return []string{fedDot(r) + " " + name.Render(truncate(r.Name, max(1, cols[0].w-2))),
-		sMuted.Render(fmt.Sprint(r.Users)), sMuted.Render(fmt.Sprint(r.Rooms)), soft, sMuted.Render(fedCountry(r))}
+		sMuted.Render(fmt.Sprint(r.Users)), sMuted.Render(fmt.Sprint(r.Rooms)), soft, sMuted.Render(fedCountry(r)), trend(s.live.series(r.Name, 15, time.Now()), 8)}
 }
 
 func (s *fedScreen) card(r deploy.FedServer, w int) string {
@@ -556,6 +585,7 @@ func (s *fedScreen) card(r deploy.FedServer, w int) string {
 			v = sGood.Render(fmt.Sprintf("%.0f requests a minute", math.Ceil(n)))
 		}
 		kv("To us", v)
+		kv("Last hour", trend(s.live.series(r.Name, historyMins, time.Now()), min(30, inner-10)))
 	}
 	if r.Addr.IsValid() {
 		where, isp := peerWhere(r.Addr)

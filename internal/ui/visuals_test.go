@@ -329,3 +329,35 @@ func TestMarkSeveral(t *testing.T) {
 		t.Fatalf("x:\n%s", f)
 	}
 }
+
+// g cycles Federations through map, graph and charts, and switches Live
+// to its charts; the charts use the minutes the live reading kept.
+func TestMapCharts(t *testing.T) {
+	a := demoApp(t, 150, 48)
+	openFederations(a)
+	fs := a.cur().(*fedScreen)
+	now := time.Now()
+	fs.live.keep([]deploy.Hit{
+		{At: now.Add(-2 * time.Minute), Who: "matrix.example.de", Fed: true, N: 30},
+		{At: now.Add(-2 * time.Minute), Who: "@someone:example.org", N: 99}, // not another server's: not counted
+	}, now, fs.fedKey)
+	if got := fs.live.series("", 3, now); got[1] != 30 {
+		t.Errorf("the last minutes: %v", got)
+	}
+	a.Update(runes("g"))
+	a.Update(runes("g"))
+	f := ansi.Strip(a.frame())
+	if fedPics[fs.pic] != "charts" || !strings.Contains(f, "sending to them") || !strings.Contains(f, "by software") || !strings.Contains(f, "last hour") {
+		t.Fatalf("g g didn't show the charts:\n%s", f)
+	}
+	a.Update(runes("g"))
+	if fedPics[fs.pic] != "map" {
+		t.Error("g didn't come back to the map")
+	}
+
+	openLive(a)
+	a.Update(runes("g"))
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "where they are") || !strings.Contains(f, "active this minute") {
+		t.Fatalf("g didn't show Live's charts:\n%s", f)
+	}
+}

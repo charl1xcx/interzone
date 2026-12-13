@@ -1,7 +1,7 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ▸ Setup                ││                                                                                            │
-│                        ││   Servers example.org federates with   ✦ g draws the servers as a graph                    │
+│                        ││   Servers example.org federates with   ✦ g shows the servers as a graph, then as charts    │
 │ ▾ Manage example.org   ││                                                                                            │
 │   ⌂ Overview           ││             ⢆⡀⢠⠤⠢⠤⠤⠤⠤⠤⠬⠽⣒⠶⣈⠜⣕⡲⠓⢲⡤⡀⠈⢱⠁⡡⠥⠕⠛⣀⡀    ⣀⢤⢴⠢⡤⢀⢄⡠⠣⠤⠒⠔⠒⠁⠁⠁⠁⠁⠑⠑⠊⠒⠒⠒⠒⠒⠤⠤⠤⠤⢤             │
 │  ▾ Community           ││                ⠓⠥⠓⠉⠓⠣⡁⠁⠁⠁⠁⠁⠫⣀⣀⢀⠖⠣⢄⡀⠈⢉⣀⣀⡠⠤⠤⣀⣀⣤⠔⢻⠧⣇•FI⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⢁⠕⠓⠓⢫⡵⠋⠉⠉             │
@@ -23,9 +23,9 @@
 │   ⚑ Alerts             ││    v  software any   o  by users   g  map                                                  │
 │  ▾ Server              ││    1  sweep   2  sonar   3  blips   4  grid   w  Iran map                                  │
 │   ↻ What's new         ││                                                                                            │
-│   ▧ Media              ││   name                                        users   rooms  software            where     │
+│   ▧ Media              ││   name                              users   rooms  software            where  15 min       │
 │   ✎ Fine-tune          ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ⚒ Maintenance        ││   ● matrix.example.de                           340      12  Synapse 1.142.0     DE        │
+│   ⚒ Maintenance        ││   ● matrix.example.de                 340      12  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁     │
 │   ⇢ Move server        ││                                                                                            │
 │   ▤ Servers            ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
 │   ▼ more               ││   │ ●  matrix.example.de                                                               │   │

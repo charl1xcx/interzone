@@ -7,6 +7,7 @@ import (
 	"net/netip"
 	"slices"
 	"strings"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -30,17 +31,21 @@ type liveScreen struct {
 	hide    bool // names hidden
 	confirm bool // e pressed: y switches the access log
 	info    string
+	charts  bool // g: charts in place of the map
 }
 
 func newLiveScreen() *liveScreen { return &liveScreen{live: live{to: "Live"}} }
 
-func (s *liveScreen) tool()                {}
-func (s *liveScreen) name() string         { return "Live" }
-func (s *liveScreen) title() string        { return "Who's using " + s.cfg.Domain + ", live" }
-func (s *liveScreen) typing() bool         { return false }
-func (s *liveScreen) handlesEsc() bool     { return s.confirm || s.live.replay != nil }
-func (s *liveScreen) leave(*config.Config) { s.live.close() }
-func (s *liveScreen) animating() bool      { return s.cfg.Homeserver == "synapse" }
+func (s *liveScreen) tool()            {}
+func (s *liveScreen) name() string     { return "Live" }
+func (s *liveScreen) title() string    { return "Who's using " + s.cfg.Domain + ", live" }
+func (s *liveScreen) typing() bool     { return false }
+func (s *liveScreen) handlesEsc() bool { return s.confirm || s.live.replay != nil }
+func (s *liveScreen) leave(*config.Config) {
+	s.live.close()
+	saveViewPrefs(map[string]int{"live.charts": map[bool]int{true: 1}[s.charts]})
+}
+func (s *liveScreen) animating() bool { return s.cfg.Homeserver == "synapse" }
 
 func (s *liveScreen) keys() [][2]string {
 	if s.confirm {
@@ -53,12 +58,15 @@ func (s *liveScreen) keys() [][2]string {
 	if s.hide {
 		names = "show names"
 	}
-	return append(append([][2]string{{"n", names}, {"e", "Synapse's access log"}}, s.live.replayKeys()...), fxKeys("Live")...)
+	return append(append([][2]string{{"n", names}, {"g", map[bool]string{true: "map", false: "charts"}[s.charts]}, {"e", "Synapse's access log"}},
+		s.live.replayKeys()...), fxKeys("Live")...)
 }
 
 func (s *liveScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
-	s.server = config.Active()
+	if srv := config.Active(); srv != s.server {
+		s.server, s.charts = srv, viewPrefs()["live.charts"] == 1
+	}
 	return s.live.open(c, s.server)
 }
 
@@ -152,6 +160,8 @@ func (s *liveScreen) update(msg tea.Msg) tea.Cmd {
 		s.confirm, s.info = true, ""
 	case "w":
 		worldKey("Live")
+	case "g":
+		s.charts = !s.charts
 	default:
 		fxKey(k.String())
 	}
@@ -177,10 +187,10 @@ func (s *liveScreen) body(w, h int) string {
 	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "people, where they last connected from", fx: mapEffects(), names: !s.hide, world: mapWorld("Live"),
 		weight: reqs, sizeBy: "requests"}
 	join := func(l []string) string { return strings.Join(l, "\n") }
-	if w >= 100 && !sc.world { // the world is wide: above the list, not beside it
+	if w >= 100 && (!sc.world || s.charts) { // the world is wide: above the list, not beside it
 		sw := clampInt(w*36/100, 38, 56)
 		side := s.side(users, sw, h)
-		rows := swarmMap(sc, w-sw-2, h)
+		rows := s.picture(sc, users, w-sw-2, h)
 		for i := range rows {
 			rows[i] += "  "
 			if i < len(side) {
@@ -193,7 +203,43 @@ func (s *liveScreen) body(w, h int) string {
 	if sc.world {
 		mh = worldHeight(w, h)
 	}
-	return join(swarmMap(sc, w, mh)) + "\n\n" + join(s.side(users, w, h-mh-1))
+	return join(s.picture(sc, users, w, mh)) + "\n\n" + join(s.side(users, w, h-mh-1))
+}
+
+// picture is the map, or with g the charts: who's active, the last hour's
+// requests, and people by country and by requests.
+func (s *liveScreen) picture(sc mapScene, users []liveUser, w, h int) []string {
+	if !s.charts {
+		return swarmMap(sc, w, h)
+	}
+	now := time.Now()
+	active, idle := 0, 0
+	var countries []string
+	var top []barRow
+	for _, u := range users {
+		if u.rpm > 0 {
+			active++
+		} else {
+			idle++
+		}
+		where, _ := peerWhere(u.ip)
+		countries = append(countries, cmp.Or(where, "?"))
+		name := s.shown(u.id)
+		if s.hide {
+			name = "someone"
+		}
+		if n := slices.Max(append(s.live.series(u.id, historyMins, now), 0)); n > 0 {
+			top = append(top, barRow{name, n})
+		}
+	}
+	slices.SortFunc(top, func(a, b barRow) int { return cmp.Compare(b.n, a.n) })
+	out := ring([]ringPart{{"active this minute", active, cMint}, {"idle this week", idle, cFaint}}, "people", w, clampInt(h/3, 4, 8))
+	out = append(append(out, ""), lineChart("requests a minute, last hour", s.live.series("", historyMins, now), w, clampInt(h/4, 3, 7), cMint)...)
+	out = append(out, "")
+	room, half := max(3, h-len(out)), (w-2)/2
+	out = append(out, beside(bars("where they are", tally(countries, room-1), half, cPurple),
+		bars("busiest minute, last hour", top[:min(len(top), room-1)], w-half-2, cMint), half)...)
+	return box(out, w, h)
 }
 
 func (s *liveScreen) side(users []liveUser, w, h int) []string {
@@ -261,6 +307,9 @@ func (s *liveScreen) side(users []liveUser, w, h int) []string {
 		}
 		left := dot + " " + truncate(name, max(8, w/2-2))
 		right := rate + "  " + sMuted.Render(truncate(where, 14))
+		if w >= 44 {
+			right = trend(s.live.series(u.id, 15, time.Now()), 8) + "  " + right
+		}
 		out = append(out, left+strings.Repeat(" ", max(1, w-lipgloss.Width(left)-lipgloss.Width(right)))+right)
 	}
 	return append(out, tail...)

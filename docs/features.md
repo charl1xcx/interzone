@@ -428,7 +428,12 @@ The short list is in the [README](../README.md).
     `g` swaps the map for a **graph**: this server in the middle, the
     others nearer and joined by a denser line the more rooms they share,
     amber while Synapse backs off and red when sending fails; a click on
-    one picks it. The
+    one picks it. `g` again shows **charts**: a ring of how sending to
+    them is going (working, backing off, failing), a line of the requests
+    a minute from other servers over the last hour, and bars of the
+    servers by country and by software; `g` once more is the map. Each
+    server's row has its last 15 minutes as a sparkline, and its card the
+    last hour. The
     map is live: comets run from each server as it sends requests, read
     every five seconds from the server's logs, and its card says how many
     a minute. Finding every server's software takes minutes, so the list
@@ -438,6 +443,12 @@ The short list is in the [README](../README.md).
     address they last used, with a line to the server that shines and
     runs faster the more requests a minute they make, and the busiest
     named on the map (`n` hides the names, on the map and in the list).
+    `g` switches the map for **charts**: a ring of who's active this
+    minute against who's been idle this week, a line of the requests a
+    minute over the last hour, and bars of where people are and of each
+    one's busiest minute; each person in the list has a 15-minute
+    sparkline. The last hour is what interzone has read while watching:
+    it starts when the screen is first opened, and is kept until it quits.
     By default who made a request is guessed from nginx's access log and
     the addresses Synapse saw each user at in the last week, so people
     behind one address share its requests. `e` turns on Synapse's own
