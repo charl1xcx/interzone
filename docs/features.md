@@ -643,7 +643,10 @@ The short list is in the [README](../README.md).
     there (following the playbook's migration guide).
   - **Several servers:** each has its own answers and playbook copy;
     switch on the Servers screen (in the menu, or `s` on Welcome) or with
-    `interzone servers use NAME`.
+    `interzone servers use NAME`. The Servers screen shows them side by
+    side: whether each answers now (asked from this computer on opening
+    it), and its people, disk use and federations down as interzone last
+    read them on that server's screens, with how long ago that was.
   - **Take over a server set up by hand:** if you installed
     matrix-docker-ansible-deploy yourself, `i` on Welcome or the Servers
     screen (or `interzone import PATH`) reads its `vars.yml` and

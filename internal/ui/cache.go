@@ -21,13 +21,18 @@ type cached[T any] struct {
 	Data  T
 }
 
-func cachePath(name string) string {
-	return filepath.Join(config.Dir(), "cache", config.Active(), name+".json")
+func cachePath(name string) string { return cachePathOf(config.Active(), name) }
+
+func cachePathOf(server, name string) string {
+	return filepath.Join(config.Dir(), "cache", server, name+".json")
 }
 
 // loadCache reads what was saved under name for the active server.
-func loadCache[T any](name string) (data T, taken time.Time, ok bool) {
-	b, err := os.ReadFile(cachePath(name))
+func loadCache[T any](name string) (T, time.Time, bool) { return loadCacheOf[T](config.Active(), name) }
+
+// loadCacheOf reads what was saved under name for a server.
+func loadCacheOf[T any](server, name string) (data T, taken time.Time, ok bool) {
+	b, err := os.ReadFile(cachePathOf(server, name))
 	if err != nil {
 		return data, taken, false
 	}

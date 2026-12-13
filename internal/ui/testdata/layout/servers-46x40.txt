@@ -1,11 +1,11 @@
  ◢◤ ▤ Servers                                 
  Your servers                                 
                                               
- name                                         
+ name                    domain               
  ──────────────────────────────────────────── 
- default                           ● active   
- lab                                          
- friends                                      
+ default       ● active  example.org          
+ lab                     lab.example.net      
+ friends                 (not set up yet)     
                                               
  Each server has its own answers and playbook 
  INTERZONE_SERVER=name picks another for a si 

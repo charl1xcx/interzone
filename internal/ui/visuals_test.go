@@ -1,10 +1,12 @@
 package ui
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/netip"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -727,5 +729,37 @@ func TestReachability(t *testing.T) {
 	strip := ansi.Strip(reachStrip([]reachSample{{At: now.Add(-23 * time.Hour), OK: true}, {At: now, OK: false}}, 24, now))
 	if strip != "▮"+strings.Repeat("·", 22)+"▮" {
 		t.Errorf("strip %q", strip)
+	}
+}
+
+// Servers shows every server side by side: whether it answers, and its
+// people, disk and failing federations as last read, with their age.
+func TestFleet(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	openServers(a)
+	ss := a.cur().(*serversScreen)
+	write := func(server, name string, data any) {
+		p := cachePathOf(server, name)
+		_ = os.MkdirAll(filepath.Dir(p), 0o700)
+		b, _ := json.Marshal(cached[any]{time.Now().Add(-2 * time.Hour), data})
+		_ = os.WriteFile(p, b, 0o600)
+	}
+	write("lab", "userlist", deploy.UserList{Users: []deploy.MatrixUser{{ID: "@a:x"}, {ID: "@b:x"}, {ID: "@c:x", Deactivated: true}, {ID: "@bot:x", Bridge: "telegram"}}})
+	write("lab", "status", deploy.ServerStatus{Disks: []deploy.Disk{{Mount: "/", Total: 100, Used: 93}, {Mount: "/boot", Total: 10, Used: 1}}})
+	write("lab", "federation", deploy.Federation{Servers: []deploy.FedServer{{Name: "a"}, {Name: "b", Failing: time.Now()}}})
+	for _, p := range ss.list {
+		ss.fleet[p.Name] = fleetOf(p.Name)
+	}
+	a.Update(fleetMsg{"lab", deploy.Health{Up: true}})
+	a.Update(fleetMsg{"default", deploy.Health{Err: "timed out"}})
+	f := ansi.Strip(a.frame())
+	var lab string
+	for _, l := range strings.Split(f, "\n") {
+		if strings.Contains(l, "lab.example.net") {
+			lab = l
+		}
+	}
+	if !strings.Contains(lab, "● up") || !strings.Contains(lab, "93%") || !regexp.MustCompile(` 2 .* 1 .*2h ago`).MatchString(lab) || !strings.Contains(f, "timed out") {
+		t.Errorf("fleet:\n%s", f)
 	}
 }

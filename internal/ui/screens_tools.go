@@ -589,6 +589,8 @@ type serversScreen struct {
 	imp     *importState // taking over a server set up by hand (import.go)
 	remote  bool         // the form adds a server reached by its admin API only
 	probing bool
+	health  map[string]deploy.Health // each server's answer, asked on entering (fleet.go)
+	fleet   map[string]fleetRow      // and what was last read of it
 }
 
 // remoteMsg is what a server added by its admin API said about itself.
@@ -647,7 +649,11 @@ func (s *serversScreen) enter(c *config.Config) tea.Cmd {
 			s.cursor = i
 		}
 	}
-	return nil
+	s.health, s.fleet = map[string]deploy.Health{}, map[string]fleetRow{}
+	for _, p := range s.list {
+		s.fleet[p.Name] = fleetOf(p.Name)
+	}
+	return checkFleet(s.list)
 }
 
 func (s *serversScreen) update(msg tea.Msg) tea.Cmd {
@@ -660,6 +666,10 @@ func (s *serversScreen) update(msg tea.Msg) tea.Cmd {
 	}
 	if m, ok := msg.(remoteMsg); ok {
 		return s.addRemote(m)
+	}
+	if m, ok := msg.(fleetMsg); ok {
+		s.health[m.name] = m.h
+		return nil
 	}
 	if _, ok := msg.(formDoneMsg); ok && s.form != nil && s.remote {
 		return s.probeRemote()
@@ -861,9 +871,11 @@ func (s *serversScreen) view(w, h int) string {
 		if p.Name == config.Active() {
 			active = sGood.Render("● active")
 		}
-		return []string{sTitle.Render(p.Name), active, sSub.Render(domain), sFaint.Render(p.Host)}
+		return append([]string{sTitle.Render(p.Name), active, sSub.Render(domain)}, append(s.fleetCells(p), sFaint.Render(p.Host))...)
 	}
-	out := listTable([]col{{title: "name"}, {title: "", w: 8}, {title: "domain", w: 26}, {title: "host", w: 24}}, len(s.list), row, s.cursor, h-8, w) + "\n\n" +
+	cols := []col{{title: "name", w: 12}, {title: "", w: 8}, {title: "domain"}, {title: "health", w: 12}, {title: "people", w: 6, right: true},
+		{title: "disk", w: 11}, {title: "feds down", w: 9, right: true}, {title: "as of", w: 8}, {title: "host", w: 20}}
+	out := listTable(cols, len(s.list), row, s.cursor, h-8, w) + "\n\n" +
 		sFaint.Render("Each server has its own answers and playbook copy. Commands use the active one;\nINTERZONE_SERVER=name picks another for a single run.")
 	if s.confirm {
 		out += "\n\n" + confirmView(w, sWarn.Render("Forget "+s.list[s.cursor].Name+"?"),
