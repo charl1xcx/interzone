@@ -94,13 +94,14 @@ func networkRows(nets []network, w, n int) []string {
 		}
 	}
 	out = append(out, sSub.Render("networks")+sFaint.Render(fmt.Sprintf("  people active a minute, last %d", netMins)))
+	top := 1.0
+	for _, nt := range nets {
+		top = max(top, slices.Max(nt.active))
+	}
 	for _, nt := range nets[:min(len(nets), n)] {
-		top := slices.Max(nt.active)
 		scaled := make([]float64, len(nt.active))
 		for i, v := range nt.active {
-			if top > 0 {
-				scaled[i] = v / top
-			}
+			scaled[i] = 0.7 * v / top // the busiest network's peak, with a gap above for the next row
 		}
 		line := sparkline(scaled, min(netMins, max(8, w-26)))
 		dot := sGood.Render("●")

@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"rsc.io/qr"
 
 	"interzone/internal/config"
@@ -44,6 +45,32 @@ func qrSVG(text string) (string, error) {
 	}
 	b.WriteString(`"/></svg>`)
 	return b.String(), nil
+}
+
+// qrBlocks draws text's QR code in half blocks, two modules a line, dark
+// on light whatever the theme, with the quiet zone scanners need.
+func qrBlocks(text string) (string, error) {
+	code, err := qr.Encode(text, qr.M)
+	if err != nil {
+		return "", err
+	}
+	const quiet = 2
+	n := code.Size + 2*quiet
+	light := func(x, y int) bool {
+		x, y = x-quiet, y-quiet
+		return x < 0 || y < 0 || x >= code.Size || y >= code.Size || !code.Black(x, y)
+	}
+	paint := lipgloss.NewStyle().Foreground(lipgloss.Color("#ffffff")).Background(lipgloss.Color("#000000"))
+	var lines []string
+	for y := 0; y < n; y += 2 {
+		var b strings.Builder
+		for x := range n {
+			top, bottom := light(x, y), y+1 < n && light(x, y+1)
+			b.WriteString(map[[2]bool]string{{true, true}: "█", {true, false}: "▀", {false, true}: "▄", {false, false}: " "}[[2]bool{top, bottom}])
+		}
+		lines = append(lines, paint.Render(b.String()))
+	}
+	return strings.Join(lines, "\n"), nil
 }
 
 // inviteHTML is the printable page of four cards.

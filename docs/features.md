@@ -283,7 +283,9 @@ The short list is in the [README](../README.md).
   - **Sign-up tokens** (Synapse with MAS, `t`): every registration token
     with how many accounts it has made, when it was last used and when it
     runs out. Make new ones limited to some uses or days, and revoke or
-    restore them.
+    restore them. `Q` shows the selected token's invite in the terminal,
+    the printable card's steps beside a QR code a phone scans to install
+    an app from the mirror, to show someone sitting next to you.
   - **Update preview:** the playbook's new `CHANGELOG.md` entries, the
     new commits and the component versions they change, before installing
     anything. Entries about your homeserver or a component you've turned

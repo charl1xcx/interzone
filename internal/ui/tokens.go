@@ -46,6 +46,7 @@ type tokensScreen struct {
 	cursor  int
 	form    *form // a new token
 	confirm bool  // revoking or restoring the one under the cursor
+	qr      bool  // Q: the token's invite as a QR code
 	narrow  bool
 
 	busy bool
@@ -61,7 +62,7 @@ func (s *tokensScreen) tool()                {}
 func (s *tokensScreen) name() string         { return "Tokens" }
 func (s *tokensScreen) title() string        { return "Sign-up tokens on " + s.cfg.Domain }
 func (s *tokensScreen) typing() bool         { return s.form != nil && s.form.typing() }
-func (s *tokensScreen) handlesEsc() bool     { return s.form != nil || s.confirm }
+func (s *tokensScreen) handlesEsc() bool     { return s.form != nil || s.confirm || s.qr }
 func (s *tokensScreen) leave(*config.Config) {}
 func (s *tokensScreen) setCompact(on bool)   { s.narrow = on }
 func (s *tokensScreen) activeForm() *form    { return s.form }
@@ -72,10 +73,12 @@ func (s *tokensScreen) keys() [][2]string {
 		return [][2]string{{"tab/↑↓", "move"}, {"enter", "create"}, {"esc", "cancel"}}
 	case s.confirm:
 		return [][2]string{{"enter", "do it"}, {"esc", "cancel"}}
+	case s.qr:
+		return [][2]string{{"↑↓", "another token"}, {"Q/esc", "close"}}
 	}
 	keys := [][2]string{{"↑↓", "select"}, {"n", "new"}}
 	if t, ok := s.current(); ok {
-		keys = append(keys, [2]string{"x", map[bool]string{true: "restore", false: "revoke"}[t.RevokedAt != nil]})
+		keys = append(keys, [2]string{"x", map[bool]string{true: "restore", false: "revoke"}[t.RevokedAt != nil]}, [2]string{"Q", "QR invite"})
 	}
 	return append(keys, [2]string{"r", "reload"})
 }
@@ -218,6 +221,14 @@ func (s *tokensScreen) update(msg tea.Msg) tea.Cmd {
 		return nil
 	}
 	s.cursor = cursorKey(k.String(), s.cursor, len(s.list))
+	if s.qr && (k.String() == "Q" || k.String() == "esc") {
+		s.qr = false
+		return nil
+	}
+	if k.String() == "Q" && len(s.list) > 0 {
+		s.qr = true
+		return nil
+	}
 	if s.busy || !deploy.UsesMAS(s.cfg) {
 		return nil
 	}
@@ -260,7 +271,10 @@ func (s *tokensScreen) view(w, h int) string {
 	}
 	listH := max(3, h-lipgloss.Height(top)-lipgloss.Height(foot)-4)
 	var body string
+	t, picked := s.current()
 	switch {
+	case s.qr && picked:
+		body = s.qrView(t, w)
 	case len(s.list) == 0:
 		body = sMuted.Render("No tokens yet. ") + mark("key:n", keyChip("n")+sMuted.Render(" makes one."))
 	case w >= 84 && !s.narrow:
@@ -278,6 +292,32 @@ func (s *tokensScreen) view(w, h int) string {
 		out += "\n\n" + foot
 	}
 	return out
+}
+
+// qrView is Q's invite, the printable card's on screen: the code installs
+// an app from the mirror, then the server's name and the token sign up.
+func (s *tokensScreen) qrView(t deploy.RegToken, w int) string {
+	code, err := qrBlocks(appsPage)
+	if err != nil {
+		return sBad.Render("✗ " + err.Error())
+	}
+	lines := []string{
+		sSub.Render("Join " + s.cfg.Domain), "",
+		sMuted.Render("1  Scan the code to install an app:"), "   " + sAccent.Render(appsPage), "",
+		sMuted.Render("2  In the app, enter the server:"), "   " + sTitle.Render(s.cfg.Domain), "",
+		sMuted.Render("3  Sign up with the token:"), "   " + gradient(t.Token),
+	}
+	if state := t.State(time.Now()); state != "active" {
+		lines = append(lines, "", sWarn.Render("This token is "+state+": it won't sign anyone up."))
+	} else if !s.cfg.RegistrationOpen() {
+		lines = append(lines, "", sWarn.Render("Sign-up is closed: open it on Manage first."))
+	}
+	lines = append(lines, "", sFaint.Render("I on Manage prints cards like this one."))
+	text := strings.Join(lines, "\n")
+	if w < lipgloss.Width(code)+44 {
+		return code + "\n\n" + text
+	}
+	return lipgloss.JoinHorizontal(lipgloss.Top, code, "   ", text)
 }
 
 // status says whether tokens do anything right now.

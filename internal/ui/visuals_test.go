@@ -16,6 +16,7 @@ import (
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
+	"rsc.io/qr"
 )
 
 // zoneAt is where the leftmost zone whose id starts with prefix is drawn.
@@ -599,5 +600,33 @@ func TestNetworkOutage(t *testing.T) {
 	}
 	if nets := networks(users[:1], &l, now); len(nets) != 1 || nets[0].out { // nobody else on: the server's, not MCI's
 		t.Errorf("alone: %+v", nets)
+	}
+}
+
+// Q on Tokens draws the invite's QR code: every module where the code has
+// it, in half blocks, beside the server's name and the token.
+func TestTokenQR(t *testing.T) {
+	a := demoApp(t, 140, 48)
+	openTokens(a)
+	a.Update(runes("Q"))
+	f := ansi.Strip(a.frame())
+	if !strings.Contains(f, "q7KzR2mWx9PtL4vNb8Hc") || !strings.Contains(f, appsPage) || !strings.Contains(f, "▄") {
+		t.Fatalf("no QR:\n%s", f)
+	}
+	drawn, _ := qrBlocks(appsPage)
+	code, _ := qr.Encode(appsPage, qr.M)
+	rows := strings.Split(ansi.Strip(drawn), "\n")
+	for y := range code.Size {
+		for x := range code.Size {
+			r := []rune(rows[(y+2)/2])[x+2]
+			light := map[rune][2]bool{'█': {true, true}, '▀': {true, false}, '▄': {false, true}, ' ': {false, false}}[r][(y+2)%2]
+			if light == code.Black(x, y) {
+				t.Fatalf("module %d,%d wrong", x, y)
+			}
+		}
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	if strings.Contains(ansi.Strip(a.frame()), "▄▄") {
+		t.Error("esc didn't close it")
 	}
 }
