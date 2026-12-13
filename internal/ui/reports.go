@@ -3,6 +3,7 @@ package ui
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -46,7 +47,8 @@ type reportsScreen struct {
 	find    searchBox
 	loaded  bool
 	cursor  int
-	confirm string // "redact", "deactivate" or "block", for the report under the cursor
+	confirm string         // "redact", "deactivate" or "block", for the marked reports or the one under the cursor
+	picked  map[int64]bool // space: reports marked for x, m, d and b
 
 	busy bool
 	gen  int
@@ -66,11 +68,60 @@ func (s *reportsScreen) refilter() {
 	s.cursor = min(s.cursor, max(0, len(s.reports)-1))
 }
 
-func (s *reportsScreen) tool()                {}
-func (s *reportsScreen) name() string         { return "Reports" }
-func (s *reportsScreen) title() string        { return "Reports on " + s.cfg.Domain }
-func (s *reportsScreen) typing() bool         { return s.find.on }
-func (s *reportsScreen) handlesEsc() bool     { return s.confirm != "" || s.find.active() }
+func (s *reportsScreen) tool()         {}
+func (s *reportsScreen) name() string  { return "Reports" }
+func (s *reportsScreen) title() string { return "Reports on " + s.cfg.Domain }
+func (s *reportsScreen) typing() bool  { return s.find.on }
+func (s *reportsScreen) handlesEsc() bool {
+	return s.confirm != "" || s.find.active() || len(s.picked) > 0
+}
+
+// targets are the marked reports, in the list's order, or else the one
+// under the cursor.
+func (s *reportsScreen) targets() []deploy.Report {
+	var out []deploy.Report
+	for _, r := range s.all {
+		if s.picked[r.ID] {
+			out = append(out, r)
+		}
+	}
+	if len(out) == 0 {
+		if r, ok := s.current(); ok {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// senders are the targets' senders of this server's, each once.
+func (s *reportsScreen) senders() []string {
+	var out []string
+	for _, r := range s.targets() {
+		if s.local(r) && !slices.Contains(out, r.Sender) {
+			out = append(out, r.Sender)
+		}
+	}
+	return out
+}
+
+// rooms are the targets' rooms, each once.
+func (s *reportsScreen) rooms() []deploy.Report {
+	var out []deploy.Report
+	for _, r := range s.targets() {
+		if !slices.ContainsFunc(out, func(o deploy.Report) bool { return o.Room == r.Room }) {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// some says what a batch is about: the one, or how many.
+func some(names []string, many string) string {
+	if len(names) == 1 {
+		return names[0]
+	}
+	return fmt.Sprintf("%d %s", len(names), many)
+}
 func (s *reportsScreen) leave(*config.Config) {}
 
 func (s *reportsScreen) current() (deploy.Report, bool) {
@@ -96,12 +147,21 @@ func (s *reportsScreen) keys() [][2]string {
 	if s.find.active() {
 		keys = append(keys, s.find.keys()...)
 	}
-	if r, ok := s.current(); ok {
+	if n := len(s.picked); n > 0 {
+		keys = append(keys, [2]string{"x", "dismiss the " + plural(n, "marked")})
+		if len(s.senders()) > 0 {
+			keys = append(keys, [2]string{"m", "delete their messages there"}, [2]string{"d", "deactivate their senders"})
+		}
+		keys = append(keys, [2]string{"b", "block their rooms"}, [2]string{"esc", "unmark all"})
+	} else if r, ok := s.current(); ok {
 		keys = append(keys, [2]string{"x", "dismiss"})
 		if s.local(r) {
 			keys = append(keys, [2]string{"m", "delete their messages here"}, [2]string{"d", "deactivate sender"})
 		}
 		keys = append(keys, [2]string{"b", "block room"})
+	}
+	if r, ok := s.current(); ok {
+		keys = append(keys, [2]string{"space", map[bool]string{true: "unmark", false: "mark"}[s.picked[r.ID]]})
 	}
 	return append(append(keys, [2]string{"r", "reload"}), viaKeys(s.cfg, s.name())...)
 }
@@ -190,28 +250,51 @@ func (s *reportsScreen) update(msg tea.Msg) tea.Cmd {
 			return cmd
 		}
 	}
-	r, has := s.current()
+	_, has := s.current()
 	if s.confirm != "" {
 		what := s.confirm
 		s.confirm = ""
 		if k.String() != "y" || !has {
 			return nil
 		}
+		ts, senders, rooms := s.targets(), s.senders(), s.rooms()
+		s.picked = nil
+		var names []string
+		for _, r := range rooms {
+			names = append(names, roomLabel(r))
+		}
 		switch what {
 		case "redact":
-			return hold(s.name(), "Deleting "+r.Sender+"'s messages", func() tea.Cmd {
-				return s.do("deleting "+r.Sender+"'s messages in "+roomLabel(r)+"; Synapse does it in the background",
+			return hold(s.name(), "Deleting "+some(senders, "people")+"'s messages", func() tea.Cmd {
+				return s.do("deleting "+some(senders, "people")+"'s messages there; Synapse does it in the background",
 					func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) error {
-						return deploy.RedactUserIn(ctx, c, l, r.Sender, r.Room)
+						for _, r := range ts {
+							if s.local(r) {
+								if err := deploy.RedactUserIn(ctx, c, l, r.Sender, r.Room); err != nil {
+									return err
+								}
+							}
+						}
+						return nil
 					})
 			})
 		case "deactivate":
-			return s.do(r.Sender+" deactivated", func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) error {
-				return deploy.UpdateUser(ctx, c, l, r.Sender, map[string]any{"deactivated": true})
+			return s.do(some(senders, "people")+" deactivated", func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) error {
+				for _, id := range senders {
+					if err := deploy.UpdateUser(ctx, c, l, id, map[string]any{"deactivated": true}); err != nil {
+						return err
+					}
+				}
+				return nil
 			})
 		case "block":
-			return s.do(roomLabel(r)+" blocked: nobody here can join it", func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) error {
-				return deploy.BlockRoom(ctx, c, l, r.Room, true)
+			return s.do(some(names, "rooms")+" blocked: nobody here can join", func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) error {
+				for _, r := range rooms {
+					if err := deploy.BlockRoom(ctx, c, l, r.Room, true); err != nil {
+						return err
+					}
+				}
+				return nil
 			})
 		}
 		return nil
@@ -229,18 +312,36 @@ func (s *reportsScreen) update(msg tea.Msg) tea.Cmd {
 		return note
 	case "r":
 		return s.reload()
+	case "space":
+		if r, ok := s.current(); ok {
+			if s.picked == nil {
+				s.picked = map[int64]bool{}
+			}
+			if s.picked[r.ID] = !s.picked[r.ID]; !s.picked[r.ID] {
+				delete(s.picked, r.ID)
+			}
+			s.cursor = min(s.cursor+1, len(s.reports)-1)
+		}
+	case "esc":
+		s.picked = nil
 	case "x":
-		if has {
-			return s.do("report dismissed", func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) error {
-				return deploy.DismissReport(ctx, c, l, r.ID)
+		if ts := s.targets(); len(ts) > 0 {
+			s.picked = nil
+			return s.do(plural(len(ts), "report")+" dismissed", func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) error {
+				for _, r := range ts {
+					if err := deploy.DismissReport(ctx, c, l, r.ID); err != nil {
+						return err
+					}
+				}
+				return nil
 			})
 		}
 	case "m":
-		if has && s.local(r) {
+		if len(s.senders()) > 0 {
 			s.confirm, s.info, s.err = "redact", "", nil
 		}
 	case "d":
-		if has && s.local(r) {
+		if len(s.senders()) > 0 {
 			s.confirm, s.info, s.err = "deactivate", "", nil
 		}
 	case "b":
@@ -289,7 +390,11 @@ func (s *reportsScreen) view(w, h int) string {
 	cols := fitCols(w-colGap, "", col{title: "when", w: 9}, col{title: "room"}, col{title: "reason", w: 24}, col{title: "sent by", w: 26})
 	row := func(i int) []string {
 		r := s.reports[i]
-		return []string{sMuted.Render(ago(r.At)), roomLabel(r), sFaint.Render(r.Reason), sMuted.Render(r.Sender)}
+		room := "  " + roomLabel(r)
+		if s.picked[r.ID] {
+			room = sAccent.Render("✓ " + roomLabel(r))
+		}
+		return []string{sMuted.Render(ago(r.At)), room, sFaint.Render(r.Reason), sMuted.Render(r.Sender)}
 	}
 	list := tableView(cols, "", len(s.reports), row, s.cursor, listH+2, w, func(i int) string { return fmt.Sprintf("row:%d", i) })
 	out := top + "\n\n" + list + "\n\n" + card
@@ -348,6 +453,15 @@ func (s *reportsScreen) footer(w int) string {
 			out += "\n" + sMuted.Render("Sign in on Users first; Reports uses the same admin account.")
 		}
 		return out
+	case s.confirm == "redact" && len(s.picked) > 0:
+		return confirmView(w, sWarn.Render("Delete everything "+some(s.senders(), "people")+" sent in the rooms reported?"),
+			sSub.Render("Their messages are redacted for everyone, on other servers too. This can't be undone."), "", confirmKeys("y", "delete them"))
+	case s.confirm == "deactivate" && len(s.picked) > 0:
+		return confirmView(w, sWarn.Render("Deactivate "+some(s.senders(), "people")+"?"),
+			sSub.Render("They're signed out and can't sign in again; Users can reactivate them."), "", confirmKeys("y", "deactivate"))
+	case s.confirm == "block" && len(s.picked) > 0:
+		return confirmView(w, sWarn.Render("Block "+plural(len(s.rooms()), "room")+"?"),
+			sSub.Render("Nobody on this server can join them; those in them stay until you delete them in Rooms."), "", confirmKeys("y", "block"))
 	case s.confirm == "redact":
 		return confirmView(w, sWarn.Render("Delete everything "+r.Sender+" sent in "+roomLabel(r)+"?"),
 			sSub.Render("Their messages are redacted for everyone, on other servers too. This can't be undone."), "", confirmKeys("y", "delete them"))

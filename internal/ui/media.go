@@ -53,7 +53,8 @@ type mediaScreen struct {
 	find    searchBox
 	cursor  int
 	form    *form
-	confirm string // "purge", "old" or "delete" with a form; "quarantine" with y
+	confirm string          // "purge", "old" or "delete" with a form; "quarantine" with y
+	picked  map[string]bool // space: uploaders marked for q and x
 	narrow  bool
 
 	busy bool
@@ -67,11 +68,62 @@ func newMediaScreen() *mediaScreen {
 	return &mediaScreen{spin: newSpinner(), find: newSearchBox("person or server…")}
 }
 
-func (s *mediaScreen) tool()            {}
-func (s *mediaScreen) name() string     { return "Media" }
-func (s *mediaScreen) title() string    { return "Media on " + s.cfg.Domain }
-func (s *mediaScreen) typing() bool     { return s.find.on || s.form != nil && s.form.typing() }
-func (s *mediaScreen) handlesEsc() bool { return s.form != nil || s.confirm != "" || s.find.active() }
+func (s *mediaScreen) tool()         {}
+func (s *mediaScreen) name() string  { return "Media" }
+func (s *mediaScreen) title() string { return "Media on " + s.cfg.Domain }
+func (s *mediaScreen) typing() bool  { return s.find.on || s.form != nil && s.form.typing() }
+func (s *mediaScreen) handlesEsc() bool {
+	return s.form != nil || s.confirm != "" || s.find.active() || len(s.picked) > 0
+}
+
+// owners are the marked uploaders, or else the one under the cursor.
+func (s *mediaScreen) owners() []deploy.MediaOwner {
+	var out []deploy.MediaOwner
+	if s.use != nil {
+		for _, u := range s.use.Users {
+			if s.picked[u.Name] {
+				out = append(out, u)
+			}
+		}
+	}
+	if u, ok := s.uploader(); ok && len(out) == 0 {
+		out = append(out, u)
+	}
+	return out
+}
+
+// ownersLabel is "the 12 files @bob uploaded" or "the 40 files 3 people uploaded".
+func ownersLabel(us []deploy.MediaOwner) string {
+	n := 0
+	for _, u := range us {
+		n += u.Count
+	}
+	return fmt.Sprintf("the %s %s uploaded", plural(n, "file"), ownersWho(us))
+}
+
+// ownersWho is "@bob" or "3 people".
+func ownersWho(us []deploy.MediaOwner) string {
+	var names []string
+	for _, u := range us {
+		names = append(names, u.Name)
+	}
+	return some(names, "people")
+}
+
+// eachOwner runs fn for each, adding up the files.
+func eachOwner(us []deploy.MediaOwner, fn func(ctx context.Context, c *config.Config, l *deploy.AdminLogin, id string) (int, error)) func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) (int, error) {
+	return func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) (int, error) {
+		total := 0
+		for _, u := range us {
+			n, err := fn(ctx, c, l, u.Name)
+			total += n
+			if err != nil {
+				return total, err
+			}
+		}
+		return total, nil
+	}
+}
 func (s *mediaScreen) leave(*config.Config) {
 	saveViewPrefs(map[string]int{"media.servers": map[bool]int{true: 1}[s.servers], "media.sort": s.sortBy, "media.rev": map[bool]int{true: 1}[s.rev]})
 }
@@ -91,8 +143,13 @@ func (s *mediaScreen) keys() [][2]string {
 	if s.find.active() {
 		keys = append(keys, s.find.keys()...)
 	}
-	if _, ok := s.uploader(); ok {
+	if n := len(s.picked); n > 0 {
+		keys = append(keys, [2]string{"q", fmt.Sprintf("quarantine the %d marked one's files", n)}, [2]string{"x", "delete them"}, [2]string{"esc", "unmark all"})
+	} else if _, ok := s.uploader(); ok {
 		keys = append(keys, [2]string{"q", "quarantine their files"}, [2]string{"x", "delete their files"})
+	}
+	if u, ok := s.uploader(); ok {
+		keys = append(keys, [2]string{"space", map[bool]string{true: "unmark", false: "mark"}[s.picked[u.Name]]})
 	}
 	keys = append(keys, [2]string{"s", "sort: " + s.sortCol(mediaSorts[(s.sortBy+1)%len(mediaSorts)])})
 	return append(keys, [2]string{"p", "clear cached copies"}, [2]string{"o", "delete old uploads"}, [2]string{"r", "reload"})
@@ -231,14 +288,14 @@ func (s *mediaScreen) submit() tea.Cmd {
 				})
 		})
 	}
-	u, ok := s.uploader()
-	if !ok {
+	us := s.owners()
+	if len(us) == 0 {
 		return nil
 	}
-	return hold(s.name(), "Deleting the files "+u.Name+" uploaded", func() tea.Cmd {
-		return s.do("deleted %s "+u.Name+" uploaded", func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) (int, error) {
-			return deploy.DeleteUserMedia(ctx, c, l, u.Name)
-		})
+	s.picked = nil
+	label := ownersLabel(us)
+	return hold(s.name(), "Deleting "+label, func() tea.Cmd {
+		return s.do("deleted %s "+strings.ReplaceAll(ownersWho(us), "%", "%%")+" uploaded", eachOwner(us, deploy.DeleteUserMedia))
 	})
 }
 
@@ -291,12 +348,11 @@ func (s *mediaScreen) update(msg tea.Msg) tea.Cmd {
 		return s.form.Update(msg)
 	}
 	if s.confirm == "quarantine" {
-		u, ok := s.uploader()
+		us := s.owners()
 		s.confirm = ""
-		if k.String() == "y" && ok {
-			return s.do("quarantined %s "+u.Name+" uploaded", func(ctx context.Context, c *config.Config, l *deploy.AdminLogin) (int, error) {
-				return deploy.QuarantineUserMedia(ctx, c, l, u.Name)
-			})
+		if k.String() == "y" && len(us) > 0 {
+			s.picked = nil
+			return s.do("quarantined %s "+strings.ReplaceAll(ownersWho(us), "%", "%%")+" uploaded", eachOwner(us, deploy.QuarantineUserMedia))
 		}
 		return nil
 	}
@@ -322,6 +378,18 @@ func (s *mediaScreen) update(msg tea.Msg) tea.Cmd {
 	case "o":
 		s.err, s.info, s.confirm = nil, "", "old"
 		s.form = newForm(daysField("365", "Files uploaded here that nobody opened since are deleted for good, avatars kept."), sureField())
+	case "space":
+		if u, ok := s.uploader(); ok {
+			if s.picked == nil {
+				s.picked = map[string]bool{}
+			}
+			if s.picked[u.Name] = !s.picked[u.Name]; !s.picked[u.Name] {
+				delete(s.picked, u.Name)
+			}
+			s.cursor = min(s.cursor+1, len(s.rows())-1)
+		}
+	case "esc":
+		s.picked = nil
 	case "q":
 		if isUser {
 			s.err, s.info, s.confirm = nil, "", "quarantine"
@@ -361,8 +429,7 @@ func (s *mediaScreen) view(w, h int) string {
 		case "old":
 			head = confirmView(w, sWarn.Render("Delete old files uploaded here?"), sSub.Render("They're gone for good: messages linking to them show nothing."))
 		case "delete":
-			u, _ := s.uploader()
-			head = confirmView(w, sWarn.Render(fmt.Sprintf("Delete the %s %s uploaded?", plural(u.Count, "file"), u.Name)),
+			head = confirmView(w, sWarn.Render("Delete "+ownersLabel(s.owners())+"?"),
 				sSub.Render("They're gone for good, avatars included. This can't be undone."))
 		}
 		if s.err != nil {
@@ -418,7 +485,13 @@ func (s *mediaScreen) view(w, h int) string {
 	all[3].off = !wide // the bar needs the room, unless C asked for it
 	sorted := s.sortCol(mediaSorts[s.sortBy])
 	cols := shownCols(s.name(), w-colGap, sorted, all...)
-	row := func(i int) []string { return mediaCells(rows[i], most) }
+	row := func(i int) []string {
+		c := mediaCells(rows[i], most)
+		if !s.servers && s.picked[rows[i].Name] {
+			c[0] = sAccent.Render("✓ " + rows[i].Name)
+		}
+		return c
+	}
 	list := sMuted.Render("Nothing here.")
 	if s.find.in.Value() != "" {
 		list = sMuted.Render("Nothing matches " + strings.TrimSpace(s.find.in.Value()) + ".")
@@ -456,8 +529,7 @@ func (s *mediaScreen) footer(w int) string {
 		}
 		return out
 	case s.confirm == "quarantine":
-		u, _ := s.uploader()
-		return confirmView(w, sWarn.Render(fmt.Sprintf("Quarantine the %s %s uploaded?", plural(u.Count, "file"), u.Name)),
+		return confirmView(w, sWarn.Render("Quarantine "+ownersLabel(s.owners())+"?"),
 			sSub.Render("Nobody can download them any more; an admin can release them."), "", confirmKeys("y", "quarantine"))
 	case s.info != "":
 		return sGood.Render(s.info)

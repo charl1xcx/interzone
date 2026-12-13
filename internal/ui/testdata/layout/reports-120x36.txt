@@ -7,8 +7,8 @@
 │  ▾ Community           ││                                                                                            │
 │   @ Users              ││   when       room                 reason                    sent by                        │
 │   # Rooms              ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│ ▌ ⚐ Reports            ││   2h ago     Lounge               spam links                @spammer:example.org           │
-│  ▾ Network             ││   2d ago     Matrix HQ                                      @troll:matrix.org              │
+│ ▌ ⚐ Reports            ││   2h ago       Lounge             spam links                @spammer:example.org           │
+│  ▾ Network             ││   2d ago       Matrix HQ                                    @troll:matrix.org              │
 │   ⇄ Federations        ││                                                                                            │
 │   ◉ Live map           ││   Report ─────────────────────────────────────────────────────────────────                 │
 │   ◎ Seen from outside  ││   Room      Lounge  !kQx:example.org                                                       │
@@ -33,4 +33,4 @@
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- / search · x dismiss · m delete their messages here · d deactivate sender · b block room · r reload · ? all keys       
+ / search · x dismiss · m delete their messages here · d deactivate sender · b block room · space mark · ? all keys     

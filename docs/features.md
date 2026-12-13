@@ -522,12 +522,15 @@ The short list is in the [README](../README.md).
     opened for some days (they're fetched again when someone does), `o`
     deletes this server's own uploads nobody opened for longer (avatars
     kept; `delete` is typed), and on an uploader `q` quarantines their
-    files and `x` deletes them.
+    files and `x` deletes them. `space` marks uploaders; `q` and `x` then
+    take everyone marked, and `esc` unmarks.
   - **Reports** (Synapse, key `!`): the messages people reported to the
     admins, newest first, with the room, who sent and who reported it, the
     reason and what the message said. `x` dismisses a report; for a sender
     of this server's, `m` deletes their messages in that room and `d`
-    deactivates them; `b` blocks the room.
+    deactivates them; `b` blocks the room. `space` marks reports; `x`,
+    `m`, `d` and `b` then take all marked (each sender and room once), and
+    `esc` unmarks.
   - **Server notices** (Users, `m`, Synapse): a message from the server to
     everyone, the people seen in the last 30 days, the admins, the people
     the list shows or one person, into a room of its own they can't leave

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"interzone/internal/deploy"
 	"interzone/internal/logx"
@@ -223,5 +224,56 @@ func TestRepeat(t *testing.T) {
 	a.Update(runes("."))
 	if changes != n+2 || rs.confirm != "block" {
 		t.Errorf("a typed confirmation was repeated: %d changes, confirm %q", changes-n, rs.confirm)
+	}
+}
+
+// Space marks reports and uploaders; their keys then act on all marked.
+func TestMarkBatches(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	a.cfg.Homeserver = "synapse"
+	openReports(a)
+	rs := a.cur().(*reportsScreen)
+	a.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
+	a.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
+	if len(rs.picked) != 2 || len(rs.rooms()) != 2 || len(rs.senders()) != 1 {
+		t.Fatalf("marked %v: rooms %d, local senders %d", rs.picked, len(rs.rooms()), len(rs.senders()))
+	}
+	a.Update(runes("b"))
+	if v := ansi.Strip(a.frame()); !strings.Contains(v, "Block 2 rooms?") {
+		t.Errorf("no batch confirm:\n%s", v)
+	}
+	n := changes
+	a.Update(runes("y"))
+	if changes != n+1 || rs.picked != nil {
+		t.Errorf("block on the marked didn't start, or kept the marks")
+	}
+
+	openMedia(a)
+	ms := a.cur().(*mediaScreen)
+	ms.sortBy = slices.Index(mediaSorts, "size")
+	a.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
+	a.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
+	a.Update(runes("q"))
+	if v := ansi.Strip(a.frame()); !strings.Contains(v, "Quarantine the 4,093 files 2 people uploaded?") && !strings.Contains(v, "Quarantine the 4093 files 2 people uploaded?") {
+		t.Errorf("no batch quarantine:\n%s", v)
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	if len(ms.picked) != 0 {
+		t.Error("esc didn't unmark")
+	}
+}
+
+// q quits, except where a screen's own q does something (Media's quarantines).
+func TestQKeptByMedia(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	openMedia(a)
+	if _, cmd := a.Update(runes("q")); find[tea.QuitMsg](cmd) != nil {
+		t.Error("q on Media quit")
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	a.Update(gotoMsg("Logs"))
+	if _, cmd := a.Update(runes("q")); find[tea.QuitMsg](cmd) == nil {
+		t.Error("q on Logs didn't quit")
 	}
 }

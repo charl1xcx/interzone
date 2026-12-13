@@ -5,8 +5,8 @@
                                               
  when       room                              
  ──────────────────────────────────────────── 
- 2h ago     Lounge                            
- 2d ago     Matrix HQ                         
+ 2h ago       Lounge                          
+ 2d ago       Matrix HQ                       
                                               
  Report ───────────────────────────────────── 
  Room      Lounge  !kQx:example.org           

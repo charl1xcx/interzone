@@ -33,4 +33,4 @@
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- / search · tab servers · q quarantine their files · x delete their files · s sort: files · ? all keys                  
+ / search · tab servers · q quarantine their files · x delete their files · space mark · s sort: files · ? all keys     

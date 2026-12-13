@@ -504,7 +504,7 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return a, nil
 		case "q":
-			if !a.cur().typing() && !a.deployer().running {
+			if !a.cur().typing() && !a.deployer().running && !slices.ContainsFunc(a.cur().keys(), func(k [2]string) bool { return k[0] == "q" && k[1] != "quit" }) { // Media's q quarantines
 				a.cur().leave(a.cfg)
 				_ = a.cfg.Save()
 				return a, tea.Quit
