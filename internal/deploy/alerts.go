@@ -226,6 +226,30 @@ PY
 )
 fi
 
+# Abuse, from Synapse's database over the last hour: a burst of new
+# accounts, someone here inviting crowds, a room flooded with joins. Each
+# is worded without its count, so it's told once while it lasts.
+if [ "${IZ_ABUSE:-false}" = true ]; then
+  while IFS= read -r p; do
+    [ -n "$p" ] && problems+=("$p")
+  done < <(docker exec -i --env-file=/matrix/postgres/env-postgres-psql matrix-postgres psql -h matrix-postgres -d synapse -At -v dom="$IZ_DOMAIN" 2>/dev/null <<'SQL'
+SELECT 'a burst of new accounts: far more signed up in the last hour than usual' FROM (
+  SELECT (SELECT count(*) FROM users WHERE creation_ts > extract(epoch FROM now()) - 3600 AND appservice_id IS NULL) AS n,
+    (SELECT count(*) / 720.0 FROM users WHERE creation_ts > extract(epoch FROM now()) - 30 * 86400 AND appservice_id IS NULL) AS usual) s
+  WHERE n >= 10 AND n >= 5 * usual
+UNION ALL
+SELECT rm.sender || ' invited 20 or more people in the last hour' FROM room_memberships rm JOIN events e USING (event_id)
+  WHERE rm.membership = 'invite' AND e.origin_server_ts > (extract(epoch FROM now()) - 3600) * 1000 AND rm.sender LIKE '%:' || :'dom'
+  GROUP BY rm.sender HAVING count(DISTINCT rm.user_id) >= 20
+UNION ALL
+SELECT 'a flood of joins into ' || left(regexp_replace(coalesce(max(s.name), rm.room_id), '[[:cntrl:]]', ' ', 'g'), 60) || ': 50 or more in the last hour'
+  FROM room_memberships rm JOIN events e USING (event_id) LEFT JOIN room_stats_state s USING (room_id)
+  WHERE rm.membership = 'join' AND e.origin_server_ts > (extract(epoch FROM now()) - 3600) * 1000
+  GROUP BY rm.room_id HAVING count(*) >= 50;
+SQL
+)
+fi
+
 # A report every day or week, the figures beside the last report's.
 rstate=${IZ_RSTATE:-/var/lib/interzone-alerts.report}
 case "${IZ_REPORT:-off}" in daily) every=1380 ;; weekly) every=10020 ;; *) every= ;; esac
@@ -353,6 +377,7 @@ const alertsPlay = `- name: Set up alerts
           IZ_HOMESERVER={{ interzone_homeserver | quote }}
           IZ_WATCH={{ interzone_watch | join('|') | quote }}
           IZ_TRAFFIC={{ interzone_traffic | bool | lower }}
+          IZ_ABUSE={{ interzone_abuse | bool | lower }}
           IZ_REPORT={{ interzone_report | quote }}
           IZ_BACKUPS={{ interzone_backups | quote }}
       no_log: true
@@ -540,7 +565,8 @@ func (r *Runner) alerts(ctx context.Context) error {
 		"interzone_script": alertsScript, "interzone_mirrors": alertMirrors(r.cfg),
 		"interzone_playbook": r.cfg.Sources.PlaybookGit, "interzone_homeserver": hsName(r.cfg.Homeserver),
 		"interzone_watch": watchWords(r.cfg), "interzone_seen": seenTitles(r.cfg),
-		"interzone_traffic": !a.NoTraffic && r.cfg.Homeserver == "synapse", "interzone_report": a.ReportEvery(),
+		"interzone_traffic": !a.NoTraffic && r.cfg.Homeserver == "synapse",
+		"interzone_abuse":   !a.NoAbuse && r.cfg.Homeserver == "synapse", "interzone_report": a.ReportEvery(),
 		"interzone_backups": ServerBackupDir})
 	dir := filepath.Join(r.cfg.PlaybookDir, "inventory")
 	varsFile := filepath.Join(dir, "interzone-alerts-vars.json")

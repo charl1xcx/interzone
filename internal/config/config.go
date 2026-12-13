@@ -154,6 +154,9 @@ type Alerts struct {
 	Token      string `json:",omitempty"`
 	// NoTraffic turns off the alerts about requests (Synapse only).
 	NoTraffic bool `json:",omitempty"`
+	// NoAbuse turns off the alerts about sign-up bursts, invite spam and
+	// join floods (Synapse only).
+	NoAbuse bool `json:",omitempty"`
 	// Report is "weekly" (also when empty), "daily" or "off".
 	Report string `json:",omitempty"`
 }

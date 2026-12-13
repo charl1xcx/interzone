@@ -69,6 +69,8 @@ func (s *alertsScreen) enter(c *config.Config) tea.Cmd {
 		textField("every", "Check", a.Every, "*:0/5", "A systemd calendar time: *:0/5 is every 5 minutes, hourly, daily …"),
 		toggleField("traffic", "Traffic alerts", !a.NoTraffic,
 			"From the homeserver's requests: one person, address or server suddenly making ten times its usual, and other servers going silent for 15 minutes, which is how filtering or a cut-off often looks."),
+		toggleField("abuse", "Abuse alerts", !a.NoAbuse,
+			"From the homeserver's database, over the last hour: far more sign-ups than usual, someone here inviting 20 or more people, or a room getting 50 or more joins. Spam usually starts like this."),
 		choiceField("report", "Report", []string{"weekly", "daily", "off"}, []string{"Weekly", "Daily", "Off"}, a.ReportEvery(),
 			"A summary sent the same way: people, active and new, rooms, federation, requests, database and media size, disk use and the last backup, each beside the last report's."),
 	)
@@ -78,6 +80,7 @@ func (s *alertsScreen) enter(c *config.Config) tea.Cmd {
 	s.form.get("url").hidden, s.form.get("format").hidden, s.form.get("every").hidden = notMatrix, off, off
 	s.form.get("report").hidden = off
 	s.form.get("traffic").hidden = func() bool { return off() || c.Homeserver != "synapse" }
+	s.form.get("abuse").hidden = s.form.get("traffic").hidden
 	for _, k := range []string{"hs", "room", "token"} {
 		s.form.get(k).hidden = func() bool { return !matrix() }
 	}
@@ -99,7 +102,7 @@ func (s *alertsScreen) apply() tea.Cmd {
 		JSON: s.form.value("format") == "json", Every: strings.TrimSpace(s.form.value("every")),
 		Matrix: s.form.value("format") == "matrix", Homeserver: strings.TrimSpace(s.form.value("hs")),
 		Room: strings.TrimSpace(s.form.value("room")), Token: strings.TrimSpace(s.form.value("token")),
-		NoTraffic: !s.form.get("traffic").on, Report: s.form.value("report")}
+		NoTraffic: !s.form.get("traffic").on, NoAbuse: !s.form.get("abuse").on, Report: s.form.value("report")}
 	if !a.Matrix {
 		a.Homeserver, a.Room, a.Token = "", "", ""
 	}

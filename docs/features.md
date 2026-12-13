@@ -317,7 +317,10 @@ The short list is in the [README](../README.md).
     turned it on, nginx's otherwise): one person, address or server
     suddenly making ten times its usual (60 a minute at least), and no
     requests from other servers for 15 minutes after steady traffic, as
-    filtering or a cut-off looks. A **report** goes out weekly (or daily,
+    filtering or a cut-off looks. **Abuse alerts** read the database for
+    the last hour: far more sign-ups than the month's usual (10 at least),
+    someone here inviting 20 or more people, or a room getting 50 or more
+    joins; each is told once while it lasts. A **report** goes out weekly (or daily,
     or never): accounts, active and new people, rooms, federation servers
     and failing ones, requests, database and media size, disk use beside
     the last report's, and the age of the newest backup.
