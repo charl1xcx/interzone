@@ -401,3 +401,39 @@ func TestMapLayoutAndFull(t *testing.T) {
 		t.Fatal("esc didn't bring the UI back")
 	}
 }
+
+// C lists a list's columns; space hides one or shows an extra one, kept
+// for the next time, and the list follows.
+func TestColumnPicker(t *testing.T) {
+	a := demoApp(t, 150, 48)
+	for _, open := range []func(*App){openFederations, openLive} {
+		open(a)
+		name := a.cur().name()
+		all := a.cur().(colScreen).allCols()
+		a.Update(runes("C"))
+		f := ansi.Strip(a.frame())
+		if !strings.Contains(f, "Columns on "+name) || !strings.Contains(f, "[✓] req/min") || !strings.Contains(f, "[ ] address") {
+			t.Fatalf("%s: no picker:\n%s", name, f)
+		}
+		a.Update(tea.KeyPressMsg{Code: tea.KeySpace})                                                  // the first after the name: hide it
+		for range len(all) - slices.IndexFunc(all, func(c col) bool { return c.title == "address" }) { // row i is column i+1
+			a.Update(tea.KeyPressMsg{Code: tea.KeyUp}) // up from the top wraps to the bottom
+		}
+		a.Update(tea.KeyPressMsg{Code: tea.KeySpace}) // show address
+		a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+		colPrefs = nil
+		if colShown(name, all[1]) || !colShown(name, all[slices.IndexFunc(all, func(c col) bool { return c.title == "address" })]) {
+			t.Fatalf("%s: the choices weren't kept", name)
+		}
+		f = ansi.Strip(a.frame())
+		var header string // address shows only where there's room for it, so the hidden one is checked
+		for _, l := range strings.Split(f, "\n") {
+			if strings.Contains(l, " name ") {
+				header = l
+			}
+		}
+		if strings.Contains(f, "Columns on") || header == "" || strings.Contains(header, all[1].title) {
+			t.Fatalf("%s: the list didn't follow:\n%s", name, f)
+		}
+	}
+}

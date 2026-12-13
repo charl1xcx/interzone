@@ -238,6 +238,10 @@ func (a *App) tap(ids []string) (tea.Model, tea.Cmd) {
 			a.gotoSel, _ = strconv.Atoi(n)
 			return a.gotoKey(tea.KeyPressMsg{Code: tea.KeyEnter})
 		}
+		if n, ok := strings.CutPrefix(id, "colpick:"); ok && a.colsOpen {
+			a.colsCur, _ = strconv.Atoi(n)
+			return a.colsKey(tea.KeyPressMsg{Code: tea.KeyEnter})
+		}
 		if a.gotoOpen && !strings.HasPrefix(id, "key:") {
 			continue
 		}

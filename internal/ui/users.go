@@ -951,8 +951,14 @@ func (s *usersScreen) listView(rows []userRow, w, h int, inline bool) string {
 
 // rowLine is one row of the list, w wide.
 func (s *usersScreen) cols(w int) []col {
-	return fitCols(w, userSorts[s.sortBy], col{title: "name"}, col{title: "last seen", w: 9}, col{title: "joined", w: 10},
-		col{title: "media", w: 8, right: true}, col{title: "rooms", w: 5, right: true}, col{title: "devices", w: 7, right: true})
+	return shownCols(s.name(), w, userSorts[s.sortBy], s.allCols()...)
+}
+
+func (s *usersScreen) allCols() []col {
+	return []col{{title: "name"}, {title: "last seen", w: 9}, {title: "joined", w: 10},
+		{title: "media", w: 8, right: true}, {title: "rooms", w: 5, right: true}, {title: "devices", w: 7, right: true},
+		{title: "id", w: 24, off: true}, {title: "email", w: 22, off: true}, {title: "files", w: 6, right: true, off: true},
+		{title: "kind", w: 10, off: true}, {title: "state", w: 12, off: true}}
 }
 
 func (s *usersScreen) rowLine(r userRow, w int, on bool) string {
@@ -1010,8 +1016,34 @@ func (s *usersScreen) rowCells(r userRow, cols []col, on bool) []string {
 	if s.picked[u.ID] {
 		tick, nameStyle = sAccent.Render("✓")+" ", sAccent
 	}
+	email, files := sFaint.Render("–"), sFaint.Render("–")
+	if len(u.Emails) > 0 {
+		email = sMuted.Render(u.Emails[0])
+	}
+	if u.MediaCount > 0 {
+		files = sMuted.Render(fmt.Sprint(u.MediaCount))
+	}
+	kind := "person"
+	switch {
+	case u.Bot:
+		kind = "bridge bot"
+	case !u.Person():
+		kind = bridgeName(u.Bridge)
+	case u.Type != "":
+		kind = u.Type
+	}
+	state := sGood.Render("active")
+	switch {
+	case u.Deactivated:
+		state = sFaint.Render("deactivated")
+	case u.Locked:
+		state = sWarn.Render("locked")
+	case u.ShadowBanned:
+		state = sWarn.Render("shadow-banned")
+	}
 	return []string{indent + activity(*u) + tick + nameStyle.Render(truncate(userName(u), max(4, room))) + tags,
-		seen, joined, media, sMuted.Render(fmt.Sprint(u.Rooms)), sMuted.Render(fmt.Sprint(u.Devices))}
+		seen, joined, media, sMuted.Render(fmt.Sprint(u.Rooms)), sMuted.Render(fmt.Sprint(u.Devices)),
+		sMuted.Render(u.ID), email, files, sMuted.Render(kind), state}
 }
 
 // card is everything about the row under the cursor, w wide.

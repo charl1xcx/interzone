@@ -546,8 +546,14 @@ func fedDot(r deploy.FedServer) string {
 }
 
 func (s *fedScreen) cols(w int) []col {
-	return fitCols(w, fedSorts[s.sortBy], col{title: "name"}, col{title: "users", w: 6, right: true}, col{title: "rooms", w: 6, right: true},
-		col{title: "req/min", w: 7, right: true}, col{title: "software", w: 18}, col{title: "where", w: 5}, col{title: "15 min", w: 8})
+	return shownCols(s.name(), w, fedSorts[s.sortBy], s.allCols()...)
+}
+
+func (s *fedScreen) allCols() []col {
+	return []col{{title: "name"}, {title: "users", w: 6, right: true}, {title: "rooms", w: 6, right: true},
+		{title: "req/min", w: 7, right: true}, {title: "software", w: 18}, {title: "where", w: 5}, {title: "15 min", w: 8},
+		{title: "status", w: 11, off: true}, {title: "address", w: 15, off: true},
+		{title: "failing since", w: 16, off: true}, {title: "next try", w: 16, off: true}}
 }
 
 func (s *fedScreen) rowCells(r deploy.FedServer, cols []col, on bool) []string {
@@ -559,12 +565,23 @@ func (s *fedScreen) rowCells(r deploy.FedServer, cols []col, on bool) []string {
 	if r.Software != "" {
 		soft = sMuted.Render(r.Software + " " + r.Version)
 	}
+	addr := sFaint.Render("–")
+	if r.Addr.IsValid() {
+		addr = sMuted.Render(r.Addr.String())
+	}
+	when := func(t time.Time) string {
+		if t.IsZero() {
+			return sFaint.Render("–")
+		}
+		return sMuted.Render(t.Format("2006-01-02 15:04"))
+	}
 	rate := sFaint.Render("–")
 	if n := s.live.rpm(s.fedKey)[r.Name]; n > 0 {
 		rate = sGood.Render(fmt.Sprintf("%.0f", math.Ceil(n)))
 	}
 	return []string{fedDot(r) + " " + name.Render(truncate(r.Name, max(1, cols[0].w-2))),
-		sMuted.Render(fmt.Sprint(r.Users)), sMuted.Render(fmt.Sprint(r.Rooms)), rate, soft, sMuted.Render(fedCountry(r)), trend(s.live.series(r.Name, 15, time.Now()), 8)}
+		sMuted.Render(fmt.Sprint(r.Users)), sMuted.Render(fmt.Sprint(r.Rooms)), rate, soft, sMuted.Render(fedCountry(r)), trend(s.live.series(r.Name, 15, time.Now()), 8),
+		fedDot(r) + " " + sMuted.Render(r.Status(time.Now())), addr, when(r.Failing), when(r.NextTry)}
 }
 
 func (s *fedScreen) card(r deploy.FedServer, w int) string {

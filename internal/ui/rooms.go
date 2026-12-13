@@ -713,8 +713,16 @@ func roomSortCol(sort string) string {
 }
 
 func (s *roomsScreen) cols(w int) []col {
-	return fitCols(w, roomSortCol(roomSorts[s.sortBy]), col{title: "name"}, col{title: "members", w: 7, right: true}, col{title: "size", w: 8, right: true},
-		col{title: "media", w: 9, right: true}, col{title: "created", w: 10}, col{title: "active", w: 10})
+	return shownCols(s.name(), w, roomSortCol(roomSorts[s.sortBy]), s.allCols()...)
+}
+
+func (s *roomsScreen) allCols() []col {
+	return []col{{title: "name"}, {title: "members", w: 7, right: true}, {title: "size", w: 8, right: true},
+		{title: "media", w: 9, right: true}, {title: "created", w: 10}, {title: "active", w: 10},
+		{title: "local", w: 5, right: true, off: true}, {title: "servers", w: 7, right: true, off: true},
+		{title: "events", w: 7, right: true, off: true}, {title: "files", w: 6, right: true, off: true},
+		{title: "kind", w: 18, off: true}, {title: "creator", w: 22, off: true}, {title: "alias", w: 22, off: true},
+		{title: "id", w: 24, off: true}}
 }
 
 func (s *roomsScreen) rowLine(r deploy.Room, w int, on bool) string {
@@ -744,8 +752,32 @@ func (s *roomsScreen) rowCells(r deploy.Room, cols []col, on bool) []string {
 	if s.picked[r.ID] {
 		tick, name = sAccent.Render("✓")+" ", sAccent
 	}
+	servers, files := sFaint.Render("?"), sFaint.Render("?")
+	if r.Servers != nil {
+		servers = sMuted.Render(fmt.Sprint(len(r.Servers)))
+	}
+	if r.MediaCount >= 0 {
+		files = sMuted.Render(fmt.Sprint(r.MediaCount))
+	}
+	var kind []string
+	for _, k := range []struct {
+		on   bool
+		name string
+	}{{r.Public, "public"}, {!r.Public, "private"}, {r.Encrypted, "encrypted"}, {!r.Federated, "local only"}, {r.Blocked, "blocked"}} {
+		if k.on {
+			kind = append(kind, k.name)
+		}
+	}
+	orDash := func(v string) string {
+		if v == "" {
+			return sFaint.Render("–")
+		}
+		return sMuted.Render(v)
+	}
 	return []string{roomDot(r) + tick + name.Render(truncate(r.Title(), max(1, cols[0].w-3))),
-		sMuted.Render(fmt.Sprint(r.Members)), size, sMuted.Render(roomMedia(r, true)), date(r.Created), date(r.Active)}
+		sMuted.Render(fmt.Sprint(r.Members)), size, sMuted.Render(roomMedia(r, true)), date(r.Created), date(r.Active),
+		sMuted.Render(fmt.Sprint(r.Local)), servers, sMuted.Render(fmt.Sprint(r.Events)), files,
+		sMuted.Render(strings.Join(kind, ", ")), orDash(r.Creator), orDash(r.Alias), sMuted.Render(r.ID)}
 }
 
 // roomFix is what helps with a room's problem.

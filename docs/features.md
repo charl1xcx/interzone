@@ -346,7 +346,16 @@ The short list is in the [README](../README.md).
     Bridges' puppets and bots are folded into a group per bridge. `/`
     searches, `f` filters (admins, active, inactive, deactivated) and `o`
     sorts (last seen, name, joined, media, rooms, devices), as does a click
-    on a column's title in Users, Rooms and Federations. Reset passwords, grant or
+    on a column's title in Users, Rooms and Federations. `C` on Users,
+    Rooms, Federations, Live map and Media lists every column the list
+    can have, to show or hide each (the name always stays), kept per
+    screen and server. Besides the usual ones there are Users' id, email,
+    files, kind and state; Rooms' local members, servers, state events,
+    files, kind, creator, alias and id; Federations' status, address and
+    when sending began failing and is next tried; Live map's address,
+    network and requests in the last hour; and Media's last upload (or
+    last opened) and average size. When they don't all fit, the ones
+    `C` turned on are the last left out. Reset passwords, grant or
     remove admin rights, sign someone out everywhere, deactivate and
     reactivate, through the admin API from inside the Synapse container.
     Nothing needs to be exposed publicly.

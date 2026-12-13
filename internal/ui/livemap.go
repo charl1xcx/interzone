@@ -206,6 +206,13 @@ func (s *liveScreen) body(w, h int) string {
 	return join(s.picture(sc, users, w, mh)) + "\n\n" + join(s.side(users, w, h-mh-1))
 }
 
+// allCols are the list's columns, its first the name; the sparkline is
+// left out first when it's too narrow for all of them.
+func (s *liveScreen) allCols() []col {
+	return []col{{title: "name"}, {title: "req/min", w: 7, right: true}, {title: "where", w: 12}, {title: "15 min", w: 8},
+		{title: "address", w: 15, off: true}, {title: "network", w: 14, off: true}, {title: "last hour", w: 9, right: true, off: true}}
+}
+
 // picture is the map, or with g the charts: who's active, the last hour's
 // requests, and people by country and by requests.
 func (s *liveScreen) picture(sc mapScene, users []liveUser, w, h int) []string {
@@ -287,10 +294,9 @@ func (s *liveScreen) side(users []liveUser, w, h int) []string {
 	if len(tail) > 0 {
 		tail = append([]string{""}, tail...)
 	}
-	// The sparkline goes first when it's too narrow for all of them.
-	cols := fitCols(w, "", col{title: "name"}, col{title: "req/min", w: 7, right: true}, col{title: "where", w: 12}, col{title: "15 min", w: 8})
+	cols := shownCols(s.name(), w, "", s.allCols()...)
 	if len(users) > 0 {
-		out = append(out, sFaint.Render(cells(cols, "  name", "req/min", "where", "15 min")))
+		out = append(out, sFaint.Render(cells(cols, append([]string{"  name"}, titles(s.allCols()[1:])...)...)))
 	}
 	room := max(0, h-len(out)-len(tail))
 	for i, u := range users {
@@ -305,12 +311,20 @@ func (s *liveScreen) side(users []liveUser, w, h int) []string {
 		if s.hide {
 			name = "someone"
 		}
-		where, _ := peerWhere(u.ip)
+		where, isp := peerWhere(u.ip)
 		dot, rate := sFaint.Render("○"), sFaint.Render("idle")
 		if u.rpm > 0 {
 			dot, rate = sGood.Render("●"), sTitle.Render(fmt.Sprintf("%.0f", math.Ceil(u.rpm)))
 		}
-		out = append(out, cells(cols, dot+" "+name, rate, sMuted.Render(where), trend(s.live.series(u.id, 15, time.Now()), 8)))
+		addr, hour := sFaint.Render("–"), 0.0
+		if u.ip.IsValid() && !s.hide {
+			addr = sMuted.Render(u.ip.String())
+		}
+		for _, n := range s.live.series(u.id, historyMins, time.Now()) {
+			hour += n
+		}
+		out = append(out, cells(cols, dot+" "+name, rate, sMuted.Render(where), trend(s.live.series(u.id, 15, time.Now()), 8),
+			addr, sMuted.Render(isp), sMuted.Render(fmt.Sprintf("%.0f", hour))))
 	}
 	return append(out, tail...)
 }

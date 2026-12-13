@@ -21,6 +21,8 @@ type col struct {
 	w     int
 	right bool // figures
 	cell  int  // which of a row's cells it shows: its place before fitCols dropped any
+	off   bool // hidden until C's picker shows it
+	asked bool // C's picker showed it: dropped for room last
 }
 
 const colGap = 2
@@ -30,6 +32,43 @@ func fitCols(w int, sorted string, cols ...col) []col {
 	for i := range cols {
 		cols[i].cell = i
 	}
+	return fit(w, sorted, cols)
+}
+
+// shownCols is fitCols with the columns C's picker hid on screen left out.
+// The first, the rows' name, always stays.
+func shownCols(screen string, w int, sorted string, cols ...col) []col {
+	var keep []col
+	for i, c := range cols {
+		c.cell = i
+		if i == 0 || colShown(screen, c) {
+			c.asked = colPrefs["col:"+screen+":"+c.title] == 1
+			keep = append(keep, c)
+		}
+	}
+	return fit(w, sorted, keep)
+}
+
+// colShown is whether a column is shown: as C's picker left it, else
+// unless it's one of the extra ones.
+func colShown(screen string, c col) bool {
+	if colPrefs == nil {
+		colPrefs = viewPrefs()
+	}
+	switch colPrefs["col:"+screen+":"+c.title] {
+	case 1:
+		return true
+	case 2:
+		return false
+	}
+	return !c.off
+}
+
+// colPrefs are the view settings, read once a frame: colShown asks for
+// every column of every row.
+var colPrefs map[string]int
+
+func fit(w int, sorted string, cols []col) []col {
 	flex := max(0, slices.IndexFunc(cols, func(c col) bool { return c.w == 0 }))
 	for {
 		rest := 0
@@ -38,9 +77,11 @@ func fitCols(w int, sorted string, cols ...col) []col {
 				rest += c.w + colGap
 			}
 		}
-		drop := len(cols) - 1
-		for drop >= 0 && (drop == flex || cols[drop].title == sorted) {
-			drop--
+		drop := -1 // the rightmost that may go, one C's picker asked for only if no other
+		for i := len(cols) - 1; i >= 0; i-- {
+			if i != flex && cols[i].title != sorted && (drop < 0 || cols[drop].asked && !cols[i].asked) {
+				drop = i
+			}
 		}
 		if w-rest >= 16 || drop < 0 {
 			cols[flex].w = max(1, w-rest)

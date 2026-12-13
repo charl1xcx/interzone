@@ -379,18 +379,17 @@ func (s *mediaScreen) view(w, h int) string {
 	for _, r := range rows {
 		most = max(most, r.Bytes)
 	}
-	who := "uploader"
-	if s.servers {
-		who = "server"
-	}
-	cols := []col{{title: who}, {title: "size", w: 9, right: true}, {title: "files", w: 7, right: true}}
-	if wide {
-		cols = append(cols, col{title: "share", w: 10})
-	}
-	cols = fitCols(w-colGap, "", cols...)
+	all := s.allCols()
+	all[3].off = !wide // the bar needs the room, unless C asked for it
+	cols := shownCols(s.name(), w-colGap, "", all...)
 	row := func(i int) []string {
 		r := rows[i]
-		return []string{r.Name, sTitle.Render(humanBytes(r.Bytes)), sMuted.Render(fmt.Sprint(r.Count)), barOf(float64(r.Bytes)/float64(most), 10)}
+		last := sFaint.Render("–")
+		if !r.Last.IsZero() {
+			last = sMuted.Render(r.Last.Format("2006-01-02"))
+		}
+		return []string{r.Name, sTitle.Render(humanBytes(r.Bytes)), sMuted.Render(fmt.Sprint(r.Count)), barOf(float64(r.Bytes)/float64(most), 10),
+			last, sMuted.Render(humanBytes(r.Bytes / int64(max(1, r.Count))))}
 	}
 	list := sMuted.Render("Nothing here.")
 	if s.find.in.Value() != "" {
@@ -436,4 +435,14 @@ func (s *mediaScreen) footer(w int) string {
 		return sGood.Render(s.info)
 	}
 	return ""
+}
+
+// allCols are the list's columns, the first whose files they are.
+func (s *mediaScreen) allCols() []col {
+	who, last := "uploader", "last upload"
+	if s.servers {
+		who, last = "server", "last opened"
+	}
+	return []col{{title: who}, {title: "size", w: 9, right: true}, {title: "files", w: 7, right: true}, {title: "share", w: 10},
+		{title: last, w: 11, off: true}, {title: "average", w: 9, right: true, off: true}}
 }

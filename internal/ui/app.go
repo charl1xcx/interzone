@@ -66,9 +66,11 @@ type App struct {
 	menuOpen      bool                 // the compact layout shows the menu
 	sheetOpen     bool                 // the compact layout lists every key (⋯)
 	gotoOpen      bool                 // ctrl+k's go-to box is up (goto.go)
-	tabs          []string             // Manage screens opened, by name (tabs.go)
-	trail         []int                // screens gone through, for alt+← (tabs.go)
-	retracing     bool                 // alt+← is going back: not a step to note
+	colsOpen      bool                 // C's column picker is up (colpick.go)
+	colsCur       int
+	tabs          []string // Manage screens opened, by name (tabs.go)
+	trail         []int    // screens gone through, for alt+← (tabs.go)
+	retracing     bool     // alt+← is going back: not a step to note
 	gotoIn        textinput.Model
 	gotoSel       int
 	gotoFind      []gotoEntry // people and rooms, as Users and Rooms last loaded them
@@ -334,6 +336,13 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if a.gotoOpen {
 			return a.gotoKey(m)
 		}
+		if a.colsOpen {
+			return a.colsKey(m)
+		}
+		if _, ok := a.cur().(colScreen); ok && m.String() == "C" && !a.cur().typing() {
+			a.colsOpen, a.colsCur = true, 0
+			return a, nil
+		}
 		if m.String() == "ctrl+g" && !(a.cur().name() == "Deploy" && a.cur().(*deployScreen).running) {
 			a.gotoOpen = false
 			return a, a.toggleMode()
@@ -497,6 +506,7 @@ func (a *App) frame() (out string) {
 		return ""
 	}
 	marked = marked[:0]
+	colPrefs = nil                // read again: a server's switch or C may have changed them
 	if a.compact() && !a.simple { // Simple has no menu to fold away
 		return a.compactView()
 	}
@@ -660,6 +670,10 @@ func (a *App) screenView(w, h int) string {
 	if la, ok := a.cur().(layoutAware); ok {
 		la.setCompact(a.compact())
 	}
+	if _, ok := a.cur().(colScreen); ok && a.colsOpen {
+		return a.colsView(w, h)
+	}
+	a.colsOpen = false // left the screen it was for
 	return a.cur().view(w, h)
 }
 
@@ -675,7 +689,12 @@ func (a *App) escListed() bool {
 
 func (a *App) footer(w int) string {
 	keys := slices.Clone(a.cur().keys())
-	if a.sideFocus {
+	if _, ok := a.cur().(colScreen); ok && !a.cur().typing() {
+		keys = append(keys, [2]string{"C", "columns"})
+	}
+	if a.colsOpen {
+		keys = [][2]string{{"↑↓", "choose"}, {"space", "show or hide"}, {"esc", "close"}}
+	} else if a.sideFocus {
 		keys = a.menuKeyHints()
 	} else if a.step > 0 && !a.escListed() && a.cur().name() != "Home" {
 		keys = append(keys, [2]string{"esc", "back"})
