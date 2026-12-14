@@ -221,6 +221,9 @@ func (f *form) Update(msg tea.Msg) tea.Cmd {
 	}
 	done := func() tea.Msg { return formDoneMsg{} }
 	if k, ok := msg.(tea.KeyPressMsg); ok {
+		if (c.kind == fText || c.kind == fArea) && c.locked == "" && k.String() == "alt+e" {
+			return editorCmd(c)
+		}
 		if c.kind == fText && c.locked == "" && (k.String() == "alt+up" || k.String() == "alt+down") {
 			c.recall(map[string]int{"alt+up": 1, "alt+down": -1}[k.String()])
 			return nil

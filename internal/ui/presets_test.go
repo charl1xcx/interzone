@@ -186,3 +186,22 @@ func TestFieldRecall(t *testing.T) {
 		t.Error("a confirm field was kept")
 	}
 }
+
+// alt+e opens the field in $EDITOR; what it saves comes back.
+func TestFieldEditor(t *testing.T) {
+	a := demoApp(t, 80, 24)
+	t.Setenv("VISUAL", "")
+	t.Setenv("EDITOR", "sed -i s/draft/final/")
+	f := newForm(areaField("notice", "Notice", "the draft text", ""))
+	if f.Update(tea.KeyPressMsg{Code: 'e', Mod: tea.ModAlt}) == nil {
+		t.Fatal("alt+e did nothing")
+	}
+	c, done, err := editorExec(f.current())
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.Update(done(c.Run()))
+	if got := f.value("notice"); got != "the final text" {
+		t.Errorf("got %q", got)
+	}
+}

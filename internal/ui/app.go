@@ -358,6 +358,9 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return a, s.update(msg)
 			}
 		}
+	case editedMsg:
+		a.edited(m)
+		return a, nil
 	case whatsNewMsg:
 		a.news = m.rel
 	case navMsg:

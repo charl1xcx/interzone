@@ -121,7 +121,9 @@ shows how long its last answers took, and the newest in milliseconds.
 **Past text**: a form's text fields keep what they held when it was
 sent, the last 10 each, per server; `alt+↑` in a field brings the last
 back and goes further back, `alt+↓` forward. Passwords and "Type … to
-confirm" fields aren't kept.
+confirm" fields aren't kept. `alt+e` in a text field or box opens it in
+`$VISUAL` or `$EDITOR` (vi when neither is set), for a long server notice
+or room topic; what's saved comes back into the field.
 
 **Your own keys**: a `keys.json` in the config folder
 (`~/.config/interzone`) moves keys, interzone's key first and yours
