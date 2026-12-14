@@ -174,7 +174,10 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 		return a, nil
 	case tea.MouseMotionMsg:
 		if a.dragging && b == tea.MouseLeft { // dragging the scrollbar's thumb
-			return a, a.barTo(m.Mouse().Y - a.dragY)
+			b := lastBar
+			size, _ := b.thumb(0)
+			b.scrollTo(((m.Mouse().Y-a.dragY)*(b.n-b.fit) + (b.h-size)/2) / max(1, b.h-size))
+			return a, nil
 		}
 		return a, nil
 	case tea.MouseWheelMsg:
@@ -205,6 +208,10 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 			sc.scrollCard(map[bool]int{true: -3, false: 3}[b == tea.MouseWheelUp])
 			return a, nil
 		}
+		if lastBar.n > 0 && (firstWith(ids, "row:") != "" || firstWith(ids, "sbar:") != "") { // over a list that scrolls: the view moves, not the cursor
+			lastBar.scrollTo(tops[lastBar.key].top + map[bool]int{true: -3, false: 3}[b == tea.MouseWheelUp])
+			return a, nil
+		}
 		k := tea.KeyPressMsg{Code: tea.KeyDown}
 		if b == tea.MouseWheelUp {
 			k.Code = tea.KeyUp
@@ -227,8 +234,13 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 		}
 		if k, ok := strings.CutPrefix(firstWith(ids, "sbar:"), "sbar:"); ok && b == tea.MouseLeft {
 			i, _ := strconv.Atoi(k)
-			a.dragging, a.dragY = true, m.Mouse().Y-i // the bar's top: a drag measures from it
-			return a, a.barTo(i)
+			size, at := lastBar.thumb(tops[lastBar.key].top)
+			grab := i - at // held where it was grabbed, as in other apps
+			if grab < 0 || grab >= size {
+				grab = size / 2 // off the thumb: it jumps there, centred
+			}
+			a.dragging, a.dragY = true, m.Mouse().Y-i+grab // the bar's top and the grab: the thumb's top is the mouse less dragY
+			return a.Update(tea.MouseMotionMsg{Button: tea.MouseLeft, X: m.Mouse().X, Y: m.Mouse().Y})
 		}
 		if b == tea.MouseLeft {
 			return a.tap(ids)
@@ -406,28 +418,4 @@ func (a *App) sideClick(id string) tea.Cmd {
 		}
 	}
 	return nil
-}
-
-// barTo moves the list the scrollbar is on to the row at line k of the
-// bar: the cursor goes there, and the list follows it.
-func (a *App) barTo(k int) tea.Cmd {
-	b := lastBar
-	if b.n == 0 || b.h < 2 {
-		return nil
-	}
-	to := max(0, min(b.n-1, (k*(b.n-1)+(b.h-1)/2)/(b.h-1)))
-	if rm, ok := a.cur().(rowMenu); ok && rm.pickRow(b.id(to)) {
-		lastBar.cursor = to
-		return nil
-	}
-	key := tea.KeyPressMsg{Code: tea.KeyDown}
-	if to < b.cursor {
-		key.Code = tea.KeyUp
-	}
-	var cmds []tea.Cmd
-	for range min(abs(to-b.cursor), 5000) { // the screen's own keys: they keep its state right
-		cmds = append(cmds, a.cur().update(key))
-	}
-	lastBar.cursor = to
-	return tea.Batch(cmds...)
 }

@@ -135,14 +135,21 @@ func colHeader(cols []col, sorted string) string {
 }
 
 // tops are each table's first row in view (keyed by its rows' id and
-// columns), kept between frames so the view moves only when the cursor
-// leaves it: a click selects a row where it is, without scrolling.
-var tops = map[string]int{}
+// columns) and its cursor then, kept between frames so the view moves only
+// when the cursor moves out of it: a click selects a row where it is, and
+// the wheel or the scrollbar scrolls the view without touching the cursor.
+var tops = map[string]viewAt{}
+
+type viewAt struct{ top, cursor int }
 
 func stickyTop(key string, cursor, n, fit int) int {
-	top := max(min(tops[key], cursor), cursor-fit+1)
+	v, seen := tops[key]
+	top := v.top
+	if !seen || v.cursor != cursor {
+		top = max(min(top, cursor), cursor-fit+1)
+	}
 	top = max(0, min(top, n-fit))
-	tops[key] = top
+	tops[key] = viewAt{top, cursor}
 	return top
 }
 
@@ -174,7 +181,8 @@ func tableView(cols []col, sorted string, n int, row func(int) []string, cursor,
 		tc[i] = table.Column{Title: mark("col:"+c.title, t), Width: c.w}
 	}
 	fit := max(1, h-2) // the header and its rule
-	start := stickyTop(id(0)+strings.Join(titles(cols), "|"), cursor, n, fit)
+	key := id(0) + strings.Join(titles(cols), "|")
+	start := stickyTop(key, cursor, n, fit)
 	bar := n > fit && fit >= 3 && w > 20 // more rows than fit: a scrollbar on the right
 	if bar {
 		w--
@@ -209,9 +217,8 @@ func tableView(cols []col, sorted string, n int, row func(int) []string, cursor,
 		lines[i] = markRow(id(start+i-2), lines[i], w)
 	}
 	if bar {
-		lastBar = scrollbar{n: n, cursor: cursor, h: len(lines) - 2, id: id}
-		thumb := max(1, lastBar.h*lastBar.h/n)
-		at := start * (lastBar.h - thumb) / max(1, n-fit)
+		lastBar = scrollbar{n: n, fit: fit, h: len(lines) - 2, key: key}
+		thumb, at := lastBar.thumb(start)
 		lines[0] = truncateANSI(lines[0], w) + " " // cut first: the header and rule can be wider than the rows
 		lines[1] = truncateANSI(lines[1], w) + sFaint.Render("─")
 		for i := 2; i < len(lines); i++ {
@@ -228,11 +235,23 @@ func tableView(cols []col, sorted string, n int, row func(int) []string, cursor,
 // scrollbar is the last list drawn with a bar: a click or drag on it
 // moves that list's cursor (mouse.go).
 type scrollbar struct {
-	n, cursor, h int
-	id           func(int) string
+	n, fit, h int    // rows, rows in view, the bar's lines
+	key       string // its view in tops
 }
 
 var lastBar scrollbar
+
+// thumb is the thumb's length and first line with the view at top.
+func (b scrollbar) thumb(top int) (size, at int) {
+	size = max(1, b.h*b.fit/b.n)
+	return size, (top*(b.h-size) + (b.n-b.fit)/2) / max(1, b.n-b.fit)
+}
+
+// scrollTo puts the view's first row at top, the cursor left where it is.
+func (b scrollbar) scrollTo(top int) {
+	v := tops[b.key]
+	tops[b.key] = viewAt{max(0, min(top, b.n-b.fit)), v.cursor}
+}
 
 // onPick keeps the picked row's tint through a cell's own colours: each
 // reset in it would end the row's background, so the tint follows it.

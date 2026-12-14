@@ -653,6 +653,7 @@ func (a *App) frame() (out string) {
 	if a.w == 0 {
 		return ""
 	}
+	lastBar = scrollbar{} // until a list on this frame draws one
 	marked = marked[:0]
 	colPrefs = nil                // read again: a server's switch or C may have changed them
 	if a.compact() && !a.simple { // Simple has no menu to fold away

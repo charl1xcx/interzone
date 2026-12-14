@@ -1099,14 +1099,25 @@ func TestScrollbarDrag(t *testing.T) {
 	if !ok {
 		t.Fatal("no scrollbar")
 	}
+	top := func() int { return tops[lastBar.key].top }
 	deliver(a, tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y + lastBar.h - 1})
-	if rs.cursor != len(rs.list)-1 {
-		t.Fatalf("click at the bottom: row %d of %d", rs.cursor, len(rs.list))
+	if top() != lastBar.n-lastBar.fit || rs.cursor != 0 {
+		t.Fatalf("click at the bottom: top %d, cursor %d", top(), rs.cursor)
 	}
-	deliver(a, tea.MouseMotionMsg{Button: tea.MouseLeft, X: x + 5, Y: y})
+	deliver(a, tea.MouseMotionMsg{Button: tea.MouseLeft, X: x + 5, Y: y - 3})
 	deliver(a, tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x + 5, Y: y})
-	if rs.cursor != 0 || a.dragging {
-		t.Errorf("dragged to the top: row %d, dragging %v", rs.cursor, a.dragging)
+	if top() != 0 || a.dragging || rs.cursor != 0 {
+		t.Errorf("dragged to the top: top %d, dragging %v, cursor %d", top(), a.dragging, rs.cursor)
+	}
+	rx, ry, _ := zoneAt(a, "row:")
+	deliver(a, tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: rx, Y: ry})
+	if top() != min(3, lastBar.n-lastBar.fit) || top() < 2 || rs.cursor != 0 {
+		t.Errorf("wheel: top %d, cursor %d", top(), rs.cursor)
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+	a.frame()
+	if top() != 1 {
+		t.Errorf("a key brings the cursor back into view: top %d", top())
 	}
 }
 
