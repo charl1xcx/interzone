@@ -52,6 +52,7 @@ type fedOpMsg struct {
 func (fedOpMsg) owner() string { return "Federations" }
 
 type fedScreen struct {
+	lapse    time.Time          // when T's time-lapse began
 	rowsMemo []deploy.FedServer // rows(), this frame
 	rowsAt   int                // the frame it's for
 	rowsFor  *deploy.Federation
@@ -134,7 +135,7 @@ func (s *fedScreen) keys() [][2]string {
 	keys = append(append(keys, [2]string{"r", "reload"}), s.live.replayKeys()...)
 	keys = append(keys, [2]string{"F", map[bool]string{true: "unfocus", false: "focus"}[s.focus]})
 	if fedPics[s.pic] == "map" {
-		keys = append(keys, [2]string{"x", map[bool]string{true: "arcs", false: "cables"}[s.cables]}, [2]string{"l", "location"})
+		keys = append(keys, [2]string{"x", map[bool]string{true: "arcs", false: "cables"}[s.cables]}, [2]string{"l", "location"}, [2]string{"T", "the week in 20 s"})
 		if s.cables {
 			keys = append(keys, [2]string{"K", "cut its cable"})
 		}
@@ -489,6 +490,8 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		s.focus = !s.focus
 	case "x":
 		s.cables = !s.cables
+	case "T":
+		s.lapse = time.Now()
 	case "K":
 		if r, ok := s.current(); ok && s.cables {
 			s.info = s.cutNext(r)
@@ -570,8 +573,15 @@ func (s *fedScreen) body(w, h int) string {
 	if s.fed.Self.IsValid() {
 		st.Self = append(st.Self, s.fed.Self)
 	}
+	at, lapsing := s.lapseAt(time.Now())
+	seen := map[string]time.Time{}
+	if lapsing {
+		seen, _, _ = loadCache[map[string]time.Time]("fed-seen")
+	}
 	for _, r := range rows {
-		st.PeerList = append(st.PeerList, deploy.Peer{ID: r.Name, Addr: r.Addr})
+		if !seen[r.Name].After(at) { // not yet met, at this point of the time-lapse
+			st.PeerList = append(st.PeerList, deploy.Peer{ID: r.Name, Addr: r.Addr})
+		}
 	}
 	rates, users := map[string]peerRate{}, map[string]float64{}
 	for name, n := range s.live.rpm(s.fedKey) {
@@ -582,6 +592,9 @@ func (s *fedScreen) body(w, h int) string {
 	}
 	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "servers it federates with", fx: mapEffects(), world: mapWorld("Federations"),
 		weight: users, sizeBy: "users", fail: map[string]bool{}, clock: s.live.clock(), cables: s.cables, home: s.place, zoom: mapZoom("Federations")}
+	if lapsing {
+		sc.clock = "⏵ " + at.Format("Mon 01-02 15:00") + " · " + plural(len(st.PeerList), "server")
+	}
 	for _, r := range rows {
 		sc.fail[r.Name] = r.Status(time.Now()) == "failing"
 	}

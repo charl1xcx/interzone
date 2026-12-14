@@ -298,3 +298,27 @@ func TestCableCut(t *testing.T) {
 		t.Error("the card doesn't show the way")
 	}
 }
+
+// T plays the week: a server first seen two days ago isn't on the map at
+// its start, and is by its end.
+func TestTimeLapse(t *testing.T) {
+	a := demoApp(t, 150, 48)
+	openFederations(a)
+	fs := a.cur().(*fedScreen)
+	late := fs.rows()[0].Name
+	saveCache("fed-seen", map[string]time.Time{late: time.Now().Add(-48 * time.Hour)})
+	a.Update(runes("T"))
+	frame := ansi.Strip(a.frame())
+	all := len(fs.rows())
+	if !strings.Contains(frame, "⏵") || !strings.Contains(frame, plural(all-1, "server")) {
+		t.Errorf("at the start, want %s on the clock:\n%s", plural(all-1, "server"), frame)
+	}
+	fs.lapse = time.Now().Add(-19 * time.Second)
+	if frame := ansi.Strip(a.frame()); !strings.Contains(frame, "· "+plural(all, "server")) {
+		t.Errorf("at the end, want all %d:\n%s", all, frame)
+	}
+	fs.lapse = time.Now().Add(-21 * time.Second)
+	if strings.Contains(ansi.Strip(a.frame()), "⏵") {
+		t.Error("the time-lapse didn't end")
+	}
+}

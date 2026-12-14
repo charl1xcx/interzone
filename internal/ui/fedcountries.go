@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
@@ -216,4 +217,16 @@ func (s *fedScreen) cutNext(r deploy.FedServer) string {
 	route, _ = s.routeOf(r)
 	now, _ := routeKm(route)
 	return fmt.Sprintf("✂ %s cut: the way to %s is %.0f km, was %.0f · K cuts the next", names[0], r.Name, now, was)
+}
+
+const lapseSecs, lapseSpan = 20, 7 * 24 * time.Hour
+
+// lapseAt is the time T's time-lapse shows now: the last week in 20
+// seconds, the servers met appearing as they were first seen.
+func (s *fedScreen) lapseAt(now time.Time) (time.Time, bool) {
+	gone := now.Sub(s.lapse).Seconds() / lapseSecs
+	if s.lapse.IsZero() || gone >= 1 {
+		return now, false
+	}
+	return now.Add(-lapseSpan + time.Duration(gone*float64(lapseSpan))), true
 }
