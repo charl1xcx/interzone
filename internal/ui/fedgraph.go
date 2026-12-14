@@ -32,6 +32,14 @@ import (
 // those of its country or software.
 func fedGraph(rows []deploy.FedServer, cursor int, self string, w, h int, life graphLife) []string {
 	p := newPlot(w, h)
+	fedCountry := fedCountry
+	if life.region != nil {
+		fedCountry = life.region
+	}
+	life.noun = cmp.Or(life.noun, "servers")
+	if life.label == nil {
+		life.label = func(r deploy.FedServer) string { return r.Name }
+	}
 	moving := !still()
 	now := time.Now()
 	cx, cy := float64(w), float64(2*h) // the middle, in dots
@@ -297,7 +305,7 @@ func fedGraph(rows []deploy.FedServer, cursor int, self string, w, h int, life g
 	for _, f := range names {
 		f()
 	}
-	sub := fmt.Sprintf("%d servers", len(rows))
+	sub := fmt.Sprintf("%d %s", len(rows), life.noun)
 	if total > 0 {
 		sub += fmt.Sprintf(" · %.0f/min", total)
 	}
@@ -338,7 +346,7 @@ func fedGraph(rows []deploy.FedServer, cursor int, self string, w, h int, life g
 	kinNamed := 0
 	for k, n := range order {
 		r := rows[n.i]
-		name, c := r.Name, cMuted
+		name, c := life.label(r), cMuted
 		if life.fresh[r.Name] {
 			name, c = "✦ "+name, cAmber // new today
 		}
@@ -349,12 +357,17 @@ func fedGraph(rows []deploy.FedServer, cursor int, self string, w, h int, life g
 			} else if c == cMuted {
 				c = cText
 			}
-			stats := fmt.Sprintf("%d users · %d rooms", r.Users, r.Rooms)
-			if rpm := life.rpm[r.Name]; rpm >= 1 {
-				stats += fmt.Sprintf(" · %.0f/min", rpm)
-			}
-			if cc := fedCountry(r); cc != "?" {
-				stats += " · " + cc
+			var stats string
+			if life.stats != nil {
+				stats = life.stats(r)
+			} else {
+				stats = fmt.Sprintf("%d users · %d rooms", r.Users, r.Rooms)
+				if rpm := life.rpm[r.Name]; rpm >= 1 {
+					stats += fmt.Sprintf(" · %.0f/min", rpm)
+				}
+				if cc := fedCountry(r); cc != "?" {
+					stats += " · " + cc
+				}
 			}
 			place(n, name, stats, c, cMuted)
 		case kin(r) && kinNamed < 4: // a few of its kind, not all
@@ -369,6 +382,9 @@ func fedGraph(rows []deploy.FedServer, cursor int, self string, w, h int, life g
 		sBad.Render("●") + sMuted.Render(" failing  big: users · near: rooms  ") + sWarn.Render("✦") + sMuted.Render(" new")
 	if len(group) > 0 {
 		legend += sFaint.Render("  ⠂⠂ same software")
+	}
+	if life.legend != "" {
+		legend = life.legend
 	}
 	return append(strings.Split(p.String(), "\n")[:h-1], truncateANSI(legend, w))
 }
@@ -397,6 +413,13 @@ type graphLife struct {
 	fresh map[string]bool
 	since float64
 	last  map[string]time.Time // each server's latest request
+
+	// For other skies than servers (Live's people); unset, Federations'.
+	noun   string                        // what the stars are, counted under the sun
+	region func(deploy.FedServer) string // its slice of the sky: its country
+	label  func(deploy.FedServer) string // its name as shown
+	stats  func(deploy.FedServer) string // its card's figures
+	legend string
 }
 
 const starSecs = 2.5 // a newcomer's flight in
@@ -404,11 +427,11 @@ const starSecs = 2.5 // a newcomer's flight in
 // c0 is a colour as plot takes it.
 func c0(c ac) color.Color { return c }
 
-// fedNewcomers are the servers first seen federating in the last day, by
-// a list of every server seen and when, kept per server; none the first
-// time, when every one is new to it.
-func fedNewcomers(servers []deploy.FedServer, now time.Time) map[string]bool {
-	seen, _, had := loadCache[map[string]time.Time]("fed-seen")
+// newcomers are the servers (or people) first seen in the last day, by a
+// list in cache of every one seen and when, kept per server; none the
+// first time, when every one is new to it.
+func newcomers(cache string, servers []deploy.FedServer, now time.Time) map[string]bool {
+	seen, _, had := loadCache[map[string]time.Time](cache)
 	if seen == nil {
 		seen = map[string]time.Time{}
 	}
@@ -426,7 +449,7 @@ func fedNewcomers(servers []deploy.FedServer, now time.Time) map[string]bool {
 		}
 	}
 	if changed {
-		saveCache("fed-seen", seen)
+		saveCache(cache, seen)
 	}
 	return out
 }

@@ -80,3 +80,18 @@ func TestRelief(t *testing.T) {
 		}
 	}
 }
+
+// g on Live goes map, graph, charts; the graph counts people under the sun.
+func TestLiveGraph(t *testing.T) {
+	a := demoApp(t, 150, 48)
+	a.Update(gotoMsg("Live"))
+	ls := a.cur().(*liveScreen)
+	a.Update(runes("g"))
+	if f := ansi.Strip(a.frame()); fedPics[ls.pic] != "graph" || !strings.Contains(f, "people") || !strings.Contains(f, "near: busy this hour") {
+		t.Fatalf("no graph (%s):\n%s", fedPics[ls.pic], f)
+	}
+	a.Update(runes("g"))
+	if fedPics[ls.pic] != "charts" {
+		t.Errorf("then %s", fedPics[ls.pic])
+	}
+}

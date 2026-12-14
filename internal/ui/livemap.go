@@ -30,9 +30,12 @@ type liveScreen struct {
 	hide    bool // names hidden
 	confirm bool // e pressed: y switches the access log
 	info    string
-	charts  bool // g: charts in place of the map
-	sortBy  int  // o: liveSorts
-	rev     bool // O: sortBy the other way round
+	pic     int             // g: the map, the graph or charts (fedPics)
+	shownAt time.Time       // when the picture last changed: the graph's intro
+	fresh   map[string]bool // people first seen today
+	freshOf int             // how many people fresh was worked out for
+	sortBy  int             // o: liveSorts
+	rev     bool            // O: sortBy the other way round
 }
 
 func newLiveScreen() *liveScreen { return &liveScreen{live: live{to: "Live"}} }
@@ -44,7 +47,7 @@ func (s *liveScreen) typing() bool     { return false }
 func (s *liveScreen) handlesEsc() bool { return s.confirm || s.live.replay != nil }
 func (s *liveScreen) leave(*config.Config) {
 	s.live.close()
-	saveViewPrefs(map[string]int{"live.charts": map[bool]int{true: 1}[s.charts], "live.sort": s.sortBy, "live.rev": map[bool]int{true: 1}[s.rev]})
+	saveViewPrefs(map[string]int{"live.pic": s.pic, "live.sort": s.sortBy, "live.rev": map[bool]int{true: 1}[s.rev]})
 }
 func (s *liveScreen) animating() bool { return s.cfg.Homeserver == "synapse" }
 
@@ -59,7 +62,7 @@ func (s *liveScreen) keys() [][2]string {
 	if s.hide {
 		names = "show names"
 	}
-	return append(append([][2]string{{"n", names}, {"g", map[bool]string{true: "map", false: "charts"}[s.charts]},
+	return append(append([][2]string{{"n", names}, {"g", fedPics[(s.pic+1)%len(fedPics)]},
 		{"o", "sort: " + liveSorts[(s.sortBy+1)%len(liveSorts)]}, {"e", "Synapse's access log"}},
 		s.live.replayKeys()...), fxKeys("Live")...)
 }
@@ -68,7 +71,7 @@ func (s *liveScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
 	if srv := config.Active(); srv != s.server {
 		p := viewPrefs()
-		s.server, s.charts, s.sortBy = srv, p["live.charts"] == 1, pref(p, "live.sort", len(liveSorts))
+		s.server, s.pic, s.sortBy = srv, pref(p, "live.pic", len(fedPics)), pref(p, "live.sort", len(liveSorts))
 		s.rev = p["live.rev"] == 1
 	}
 	return s.live.open(c, s.server)
@@ -204,7 +207,7 @@ func (s *liveScreen) update(msg tea.Msg) tea.Cmd {
 	case "e":
 		s.confirm, s.info = true, ""
 	case "g":
-		s.charts = !s.charts
+		s.pic, s.shownAt = (s.pic+1)%len(fedPics), time.Now()
 	case "o":
 		s.sortBy, s.rev = (s.sortBy+1)%len(liveSorts), false
 	case "O":
@@ -237,7 +240,7 @@ func (s *liveScreen) body(w, h int) string {
 	if mapFull == s.name() {
 		return join(s.picture(sc, users, w, h))
 	}
-	if mapBeside("Live", w >= 100 && (!sc.world || s.charts)) { // the world is wide: above the list, not beside it
+	if mapBeside("Live", w >= 100 && (!sc.world || s.pic != 0)) { // the world is wide: above the list, not beside it
 		sw := clampInt(w*36/100, 38, 56)
 		side := s.side(users, sw, h)
 		rows := s.picture(sc, users, w-sw-2, h)
@@ -301,7 +304,10 @@ func (s *liveScreen) allCols() []col {
 // picture is the map, or with g the charts: who's active, the last hour's
 // requests, and people by country and by requests.
 func (s *liveScreen) picture(sc mapScene, users []liveUser, w, h int) []string {
-	if !s.charts {
+	switch fedPics[s.pic] {
+	case "graph":
+		return s.graph(users, w, h)
+	case "map":
 		rows := swarmMap(sc, w, h-1)
 		wv := wave(s.live.series("", historyMins, time.Now()), w, sc.phase)
 		if wv == "" || len(rows) < 3 {
@@ -410,4 +416,52 @@ func (s *liveScreen) side(users []liveUser, w, h int) []string {
 		out = append(out, dot+" "+cells(cols, append([]string{name}, s.rowCells(u)[1:]...)...))
 	}
 	return append(out, tail...)
+}
+
+// graph is Federations' sky for the people using the server: nearer the
+// more requests they sent in the last hour, bigger the more a minute now,
+// each town its slice, and the people on the same network joined.
+func (s *liveScreen) graph(users []liveUser, w, h int) []string {
+	now := time.Now()
+	rows := make([]deploy.FedServer, len(users))
+	where := map[string][2]string{}
+	for i, u := range users {
+		town, isp := peerWhere(u.ip)
+		where[u.id] = [2]string{town, isp}
+		rows[i] = deploy.FedServer{Name: u.id, Addr: u.ip, Rooms: int(sum(s.live.series(u.id, historyMins, now))), Users: int(math.Round(u.rpm * 10)), Software: isp}
+	}
+	if len(users) != s.freshOf { // someone came: who's new today
+		s.fresh, s.freshOf = newcomers("live-seen", rows, now), len(users)
+	}
+	last := map[string]time.Time{}
+	hits, _ := s.live.shown()
+	for _, h := range hits {
+		for _, k := range s.userKey(h) {
+			if h.At.After(last[k]) {
+				last[k] = h.At
+			}
+		}
+	}
+	rpm := map[string]float64{}
+	for _, u := range users {
+		rpm[u.id] = u.rpm
+	}
+	return fedGraph(rows, -1, s.cfg.Domain, w, h, graphLife{phase: livePhase(), rpm: rpm, fresh: s.fresh, since: time.Since(s.shownAt).Seconds(), last: last,
+		noun:   "people",
+		region: func(r deploy.FedServer) string { return cmp.Or(where[r.Name][0], "?") },
+		label: func(r deploy.FedServer) string {
+			if s.hide {
+				return "someone"
+			}
+			return s.shown(r.Name)
+		},
+		stats: func(r deploy.FedServer) string {
+			out := fmt.Sprintf("%.0f/min · %d this hour", float64(r.Users)/10, r.Rooms)
+			if t := where[r.Name][0]; t != "" && t != "unknown" {
+				out += " · " + t
+			}
+			return out
+		},
+		legend: sMuted.Render("big: busy now · near: busy this hour  ") + sWarn.Render("✦") + sMuted.Render(" new today") + sFaint.Render("  ⠂⠂ same network"),
+	})
 }

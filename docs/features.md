@@ -584,7 +584,11 @@ The short list is in the [README](../README.md).
     address they last used, with a line to the server that shines and
     runs faster the more requests a minute they make, and the busiest
     named on the map (`n` hides the names, on the map and in the list).
-    `g` switches the map for **charts**: a ring of who's active this
+    `g` switches the map for Federations' **graph**, with people for
+    servers: nearer the more requests they made in the last hour, bigger
+    the more a minute now, each town its slice of the sky, the people on
+    the same network joined, the busiest with a card, someone new today
+    flying in as a shooting star. `g` again shows **charts**: a ring of who's active this
     minute against who's been idle this week, a line of the requests a
     minute over the last hour, and bars of where people are and of each
     one's busiest minute; each person in the list has a 15-minute

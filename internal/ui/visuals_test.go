@@ -370,6 +370,7 @@ func TestMapCharts(t *testing.T) {
 
 	openLive(a)
 	a.Update(runes("g"))
+	a.Update(runes("g")) // past the graph
 	if f := ansi.Strip(a.frame()); !strings.Contains(f, "where they are") || !strings.Contains(f, "active this minute") {
 		t.Fatalf("g didn't show Live's charts:\n%s", f)
 	}
@@ -1141,21 +1142,21 @@ func TestDrift(t *testing.T) {
 
 // The first list sees no newcomer; a server first seen later is new for
 // a day, and only that one.
-func TestFedNewcomers(t *testing.T) {
+func TestNewcomers(t *testing.T) {
 	demoApp(t, 80, 24)
 	now := time.Now()
 	a, b := deploy.FedServer{Name: "a.example"}, deploy.FedServer{Name: "b.example"}
-	if n := fedNewcomers([]deploy.FedServer{a}, now); len(n) != 0 {
+	if n := newcomers("fed-seen", []deploy.FedServer{a}, now); len(n) != 0 {
 		t.Fatalf("first list: %v", n)
 	}
-	if n := fedNewcomers([]deploy.FedServer{a}, now.Add(time.Hour)); len(n) != 0 {
+	if n := newcomers("fed-seen", []deploy.FedServer{a}, now.Add(time.Hour)); len(n) != 0 {
 		t.Fatalf("again: %v", n)
 	}
-	n := fedNewcomers([]deploy.FedServer{a, b}, now.Add(2*time.Hour))
+	n := newcomers("fed-seen", []deploy.FedServer{a, b}, now.Add(2*time.Hour))
 	if !n["b.example"] || n["a.example"] {
 		t.Errorf("b joins: %v", n)
 	}
-	if n := fedNewcomers([]deploy.FedServer{a, b}, now.Add(30*time.Hour)); len(n) != 0 {
+	if n := newcomers("fed-seen", []deploy.FedServer{a, b}, now.Add(30*time.Hour)); len(n) != 0 {
 		t.Errorf("a day on: %v", n)
 	}
 }

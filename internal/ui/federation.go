@@ -340,7 +340,7 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		if m.err == nil {
 			saveCache("federation", *m.fed)
 			s.fed, s.fedAt, s.byAddr = m.fed, time.Now(), nil
-			s.fresh = fedNewcomers(m.fed.Servers, time.Now())
+			s.fresh = newcomers("fed-seen", m.fed.Servers, time.Now())
 			s.cursor = min(s.cursor, max(0, len(s.rows())-1))
 		}
 		return nil

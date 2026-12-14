@@ -24,7 +24,7 @@ var tips = map[string]tip{
 	"Rooms":       {"g", "g shows the rooms as pictures · space marks several"},
 	"Spaces":      {"enter", "enter shows a space's rooms in Rooms"},
 	"Federations": {"g", "g shows the servers as a graph, then as charts"},
-	"Live":        {"g", "g shows charts of who's using it"},
+	"Live":        {"g", "g shows who's using it as a graph, then as charts"},
 	"Trends":      {"+", "+ and - plan for more people"},
 	"Audit":       {"/", "/ searches the changes · e saves them as CSV"},
 	"Logs":        {"v", "v shows more or fewer levels · L records more or fewer"},

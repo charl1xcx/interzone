@@ -197,11 +197,14 @@ func (s *fedScreen) useView(v map[string]string) {
 }
 
 func (s *liveScreen) viewState() map[string]string {
-	return map[string]string{"sort": liveSorts[s.sortBy], "reversed": strconv.FormatBool(s.rev), "charts": strconv.FormatBool(s.charts)}
+	return map[string]string{"sort": liveSorts[s.sortBy], "reversed": strconv.FormatBool(s.rev), "picture": fedPics[s.pic]}
 }
 
 func (s *liveScreen) useView(v map[string]string) {
-	s.sortBy, s.rev, s.charts = max(0, slices.Index(liveSorts, v["sort"])), v["reversed"] == "true", v["charts"] == "true"
+	s.sortBy, s.rev, s.pic = max(0, slices.Index(liveSorts, v["sort"])), v["reversed"] == "true", max(0, slices.Index(fedPics, v["picture"]))
+	if v["charts"] == "true" { // saved before the graph
+		s.pic = slices.Index(fedPics, "charts")
+	}
 }
 
 func (s *mediaScreen) viewState() map[string]string {

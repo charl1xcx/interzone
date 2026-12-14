@@ -1,7 +1,7 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
                                                                                                                         
   ▸ Setup                │                                                                                              
-                         │    Who's using example.org, live   ✦ g shows charts of who's using it                        
+                         │    Who's using example.org, live   ✦ g shows who's using it as a graph, then as charts       
   ▾ Manage example.org   │                                                                                              
     ⌂ Overview           │              ⠣⡀        ⢀⠔⠁   ⠈⠢⡀ ⡀⢠⢶⡄⣀⣤⣦⠎Caspian Sea          ⢎⠉                             
    ▾ COMMUNITY           │              ⠐⢅        ⢰  [▴]⠒⠒⡦⠬⠥⢾⣒⣥⠭Tabriz  ⡇⣠⠤⣆⢢⣄⣀         ⢨⠂ ⡠⠒⡄                         
@@ -33,4 +33,4 @@
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              
                                                                                                                         
- n hide names · g charts · o sort: name · e Synapse's access log · p replay the day · w world map · ? all keys          
+ n hide names · g graph · o sort: name · e Synapse's access log · p replay the day · w world map · ? all keys           
