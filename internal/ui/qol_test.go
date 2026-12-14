@@ -723,3 +723,32 @@ func TestHoverHelp(t *testing.T) {
 		t.Error("a key didn't clear it")
 	}
 }
+
+// The header has a dot for each other server checked; a click on them
+// opens alt+s.
+func TestOtherServersStrip(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("INTERZONE_HEALTH", "off")
+	_ = a.cfg.Save()
+	for _, n := range []string{"two", "three"} {
+		c := config.Default()
+		c.Domain = n + ".org"
+		_ = config.SetActive(n)
+		_ = c.Save()
+	}
+	_ = config.SetActive(config.DefaultProfile)
+	a.Update(serverHealthMsg{"two", deploy.Health{Up: true}})
+	a.Update(serverHealthMsg{"three", deploy.Health{}})
+	if got := ansi.Strip(a.otherDots()); got != "••" {
+		t.Fatalf("strip %q", got)
+	}
+	x, y, ok := zoneAt(a, "tip:others#")
+	if !ok {
+		t.Fatal("the strip isn't in the header")
+	}
+	a.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
+	if !a.gotoOpen || !a.gotoServers {
+		t.Error("a click didn't open the switcher")
+	}
+}

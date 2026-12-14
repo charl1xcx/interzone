@@ -70,7 +70,7 @@ func (a *App) onHealth(msg tea.Msg) tea.Cmd {
 		return tea.Batch(ring, tea.Tick(healthEvery, func(time.Time) tea.Msg { return healthTickMsg{m.gen} }))
 	case healthTickMsg:
 		if m.gen == a.healthGen {
-			return a.checkHealth()
+			return tea.Batch(a.checkHealth(), checkOthers())
 		}
 	}
 	return nil

@@ -15,6 +15,7 @@ var hoverTips = map[string]string{
 	"SHARING":        "screen-share: names, IPs and tokens are dotted out · alt+p turns it off",
 	"health":         "whether the server answers, and its certificate's days left · alt+s for every server",
 	"weather":        "the server as the sky: sun while it answers quickly, cloud when slow, rain while down",
+	"others":         "your other servers: green answers, red doesn't · alt+s switches",
 	"vitals":         "the host's CPU, memory and fullest disk, from the Dashboard's last read",
 }
 

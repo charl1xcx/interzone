@@ -221,7 +221,7 @@ func (a *App) Init() tea.Cmd {
 	if !plain && !calm() && !motionOff() {
 		a.bootAt = time.Now()
 	}
-	return tea.Batch(a.resume(), a.checkHealth(), a.animate(), tea.RequestBackgroundColor, sendIcon(), hueTick(), whatsNew())
+	return tea.Batch(a.resume(), a.checkHealth(), checkOthers(), a.animate(), tea.RequestBackgroundColor, sendIcon(), hueTick(), whatsNew())
 }
 
 func (a *App) cur() screen { return a.screens[a.step] }
@@ -851,6 +851,9 @@ func (a *App) header(w int) string {
 	}
 	if hb := a.healthBadge(false); hb != "" {
 		mode = hoverTip("health", hb) + "   " + mode
+	}
+	if od := a.otherDots(); od != "" {
+		mode = mark("tip:others", od) + "  " + mode // a click: alt+s
 	}
 	if sky := a.weather(time.Now()); sky != "" {
 		mode = hoverTip("weather", sky) + "  " + mode

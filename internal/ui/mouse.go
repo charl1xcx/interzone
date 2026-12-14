@@ -293,6 +293,8 @@ func firstWith(ids []string, prefix string) string {
 func (a *App) tap(ids []string) (tea.Model, tea.Cmd) {
 	for _, id := range ids {
 		switch id {
+		case "tip:others":
+			return a, a.openSwitcher()
 		case "app:menu":
 			a.menuOpen, a.sheetOpen, a.menuTop, a.menuKeys = !a.menuOpen, false, 0, false
 			return a, nil

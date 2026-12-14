@@ -6,6 +6,7 @@ import (
 	"os"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -29,6 +30,12 @@ func (a *App) openSwitcher() tea.Cmd {
 	a.openGoto()
 	a.gotoServers, a.gotoFind = true, nil
 	a.gotoIn.Placeholder = "a server"
+	return checkOthers()
+}
+
+// checkOthers checks whether the other servers answer, for alt+s and the
+// header's strip of their dots.
+func checkOthers() tea.Cmd {
 	if os.Getenv("INTERZONE_HEALTH") == "off" {
 		return nil
 	}
@@ -53,6 +60,22 @@ func (a *App) openSwitcher() tea.Cmd {
 		})
 	}
 	return tea.Batch(cmds...)
+}
+
+// otherDots is the header's strip: a dot for each other server checked,
+// green while it answers, red when it doesn't.
+func (a *App) otherDots() string {
+	var b strings.Builder
+	for _, p := range config.Profiles() {
+		switch h := a.serverHealth[p.Name]; {
+		case p.Name == config.Active() || h == nil:
+		case h.Up:
+			b.WriteString(sGood.Render("•"))
+		default:
+			b.WriteString(sBad.Render("•"))
+		}
+	}
+	return b.String()
 }
 
 // serverEntries are the go-to box's rows while it switches servers.
