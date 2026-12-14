@@ -9,6 +9,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/harmonica"
 	"github.com/charmbracelet/x/ansi"
+
+	"interzone/internal/deploy"
 )
 
 func TestAnimTicksOnlyWhereSomethingMoves(t *testing.T) {
@@ -124,5 +126,21 @@ func TestCalm(t *testing.T) {
 	a.animOn = false
 	if calm() || a.animate() == nil {
 		t.Error("ctrl+a again didn't move it")
+	}
+}
+
+// Deploy's stations: a stop a step, solid track as far as it's come, and
+// a car rolling into the step running.
+func TestStations(t *testing.T) {
+	s := &deployScreen{running: true, plan: []deploy.Step{deploy.StepAnsible, deploy.StepPlaybook, deploy.StepInstall},
+		states: map[deploy.Step]stepState{deploy.StepAnsible: done, deploy.StepPlaybook: active}}
+	defer func(f int) { animFrame = f }(animFrame)
+	animFrame = 0
+	if got := ansi.Strip(s.stations(21)); got != "●▸────────◉─────────○" {
+		t.Errorf("stations %q", got)
+	}
+	s.states[deploy.StepPlaybook], s.states[deploy.StepInstall] = done, failed
+	if got := ansi.Strip(s.stations(21)); got != "●━━━━━━━━━●━━━━━━━━━✗" {
+		t.Errorf("stations %q", got)
 	}
 }

@@ -962,6 +962,57 @@ func styleLogLine(l string, failed bool) string {
 	return sMuted.Render(l)
 }
 
+// stations are the steps as stops on a line w wide, the track solid as
+// far as it's come, and while a step runs a car rolls in towards it.
+func (s *deployScreen) stations(w int) string {
+	n := len(s.plan)
+	if n < 2 || w < 2*n {
+		return ""
+	}
+	at := func(i int) int { return i * (w - 1) / (n - 1) }
+	cells, styles := []rune(strings.Repeat("─", w)), make([]lipgloss.Style, w)
+	reached := 0 // the track's solid up to here
+	for i, st := range s.plan {
+		if v := s.states[st]; v != pending && v != active {
+			reached = at(i)
+		}
+	}
+	for x := range cells {
+		styles[x] = sFaint
+		if x < reached {
+			cells[x], styles[x] = '━', sGood
+		}
+	}
+	for i, st := range s.plan {
+		r, style := '○', sFaint
+		switch s.states[st] {
+		case done:
+			r, style = '●', sGood
+		case active:
+			r, style = '◉', sPink
+			if i > 0 && s.running { // the car, rolling in from the last stop
+				from, to := at(i-1)+1, at(i)
+				if to > from {
+					x := from + animFrame/2%(to-from)
+					cells[x], styles[x] = '▸', sPink
+				}
+			}
+		case skipped:
+			r = '–'
+		case failed:
+			r, style = '✗', sBad
+		case warned:
+			r, style = '!', sWarn
+		}
+		cells[at(i)], styles[at(i)] = r, style
+	}
+	var b strings.Builder
+	for x, r := range cells {
+		b.WriteString(styles[x].Render(string(r)))
+	}
+	return b.String()
+}
+
 func (s *deployScreen) view(w, h int) string {
 	if s.plan == nil {
 		return sMuted.Render("Waiting to start…")
@@ -1013,6 +1064,7 @@ func (s *deployScreen) view(w, h int) string {
 	}
 	stats := []string{
 		flowBar(float64(nDone)/float64(len(s.plan)), barW, s.running),
+		s.stations(barW),
 		"",
 		sMuted.Render("elapsed  ") + sTitle.Render(s.elapsed.Round(time.Second).String()),
 		sMuted.Render("tasks    ") + sTitle.Render(fmt.Sprint(s.tasks)),

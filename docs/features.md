@@ -254,6 +254,9 @@ The short list is in the [README](../README.md).
   stops them. Once you've deployed, it shows what
   changes in `vars.yml` since the last successful deploy (`x` switches to
   the whole file).
+- **A run's line of stations.** Under the progress bar, every step of a
+  run is a stop on a line, the track solid as far as it's come and a car
+  rolling in to the step running, ✗ where one failed.
 - **Checks after deploying.** The playbook's self-check runs at the end and
   lists which services answer and which don't.
 - **Checks images before installing.** The install asks the playbook which
