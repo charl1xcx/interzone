@@ -125,6 +125,9 @@ The short list is in the [README](../README.md).
   ring gliding out every 6 seconds, `3` brackets closing onto new and
   busy contacts with a ripple where they appear, `4` faint range rings, `5` rings as far as a reply takes about 50, 100
   and 200 ms (a guess from distance, at light's speed in fibre).
+  A link carrying a storm of requests throws sparks off its comets, and
+  a storm cloud rains over a country when sending to all its servers, or
+  two or more of them, fails.
   The beam leaves a phosphor afterglow, and what it lit stays lit a
   while. Besides those: the world map shades the half of the Earth where
   it's night now (dusk faintly amber, the day side a little brighter), and

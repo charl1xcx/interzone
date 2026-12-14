@@ -1,7 +1,7 @@
  ▀▀ ◈ Tools › Host                              
  interzone-mirror's IPFS swarm                  
-   ⡰⠁     ⠑⢄⡀⢠⠲⣵⣢⣞⡼⠁Caspian Sea        ⢎⠁       
-   ⡆⡀ [▴]⢶←⣾⣶⣮⣽⣵⡓⢿⣿⣆Rasht⣰⢲⠦⢦⣤⢠        ⡸⢀⡠⠔⢱ ⢀⣀ 
+   ⡰⠁  ⢀⢀⡀⠑⢄⡀⢠⠲⣵⣢⣞⡼⠁Caspian Sea        ⢎⠁       
+   ⡆⡀ [▴]⢾←⣾⣶⣮⣽⣵⡓⢿⣿⣆Rasht⣰⢲⠦⢦⣤⢠        ⡸⢀⡠⠔⢱ ⢀⣀ 
  ⠒⠉⠫⡜ DE ⠁⡠⠊ ⠈⣻⣟⣻⣿[●]⣶Tehran⡑⠋⠡Mashhad ⠈⠁  ⠈⠊⠁  
     ⠘⡆⠒⠐⠂⠊  ⠂⢀⠣⡜⢯⣾⣫⠿⢿◆you⢀⣄⠋⡳⢀⣁ ⡽             ⡔ 
     ⢪⣀⠔⢢    ⠰  ⢿⡻⢅⡭⣻⣎⡡⡱⣋⡀⢡⠂⠉⠶⡱⡂Birjand        ⠣ 

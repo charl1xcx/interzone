@@ -830,6 +830,15 @@ func swarmMap(sc mapScene, w, h int) []string {
 					}
 					x, y := along(tt)
 					c.dotf(x, y, layer, style)
+					if j == 0 && size >= 1.5 { // a storm of packets: sparks fly off the head
+						bx, by := along(math.Max(0, tt-0.02))
+						d := math.Max(0.1, math.Hypot(x-bx, y-by))
+						spark := c.style(mix(col, cText, 0.5), true)
+						for s := range 3 {
+							off := 2.5 * math.Sin(sc.phase*23+float64(i*7+s*13))
+							c.dotf(x-(y-by)/d*off-(x-bx)/d*float64(s), y+(x-bx)/d*off-(y-by)/d*float64(s), layer, spark)
+						}
+					}
 				}
 			}
 		}
@@ -837,6 +846,7 @@ func swarmMap(sc mapScene, w, h int) []string {
 		comets(n.rate.out, false, layerPulseOut, cPink)
 	}
 	if sc.big {
+		c.outageWeather(nodes, sc.phase)
 		c.beacon(self.x, self.y, math.Min(1, math.Max(0, math.Log10(math.Max(total, 1)/1e3))/3), sc.phase)
 	}
 

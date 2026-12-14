@@ -250,3 +250,17 @@ func TestPingRings(t *testing.T) {
 		}
 	}
 }
+
+// A storm gathers over a country whose servers all fail, none over one
+// that's well.
+func TestOutageWeather(t *testing.T) {
+	c := newMapCanvas(60, 20, false)
+	c.outageWeather([]*mapNode{
+		{key: "IR/Tehran", x: 40, y: 40, fail: true},
+		{key: "TR/Ankara", x: 80, y: 40},
+	}, 0)
+	got := strings.Join(c.render(), "\n")
+	if strings.Count(ansi.Strip(got), "☁") != 2 {
+		t.Errorf("want one cloud of two:\n%s", ansi.Strip(got))
+	}
+}

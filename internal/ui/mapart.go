@@ -5,6 +5,7 @@ import (
 	"hash/fnv"
 	"math"
 	"slices"
+	"strings"
 	"time"
 
 	"interzone/internal/geo"
@@ -149,5 +150,48 @@ func (c *mapCanvas) lightning(x0, y0, x1, y1, phase float64, seed string) {
 		}
 		c.line(px, py, x, y, 1, layerPulseOut, st)
 		px, py = x, y
+	}
+}
+
+// outageWeather puts a storm over each country where sending to its
+// servers fails: two or more, or all it has. A cloud, and rain falling
+// on them.
+func (c *mapCanvas) outageWeather(nodes []*mapNode, phase float64) {
+	type spot struct {
+		fail, all int
+		x, y      float64
+	}
+	by := map[string]*spot{}
+	for _, n := range nodes {
+		cc, _, _ := strings.Cut(n.key, "/")
+		if cc == "" || cc == "?" {
+			continue
+		}
+		s := by[cc]
+		if s == nil {
+			s = &spot{}
+			by[cc] = s
+		}
+		s.all++
+		if n.fail {
+			s.fail++
+			s.x, s.y = s.x+n.x, s.y+n.y
+		}
+	}
+	cloud, rain := c.style(mix(cMuted, cText, 0.3), true), c.style(mix(cPurple, cText, 0.4), false)
+	for _, s := range by {
+		if s.fail < 2 && s.fail < s.all || s.fail == 0 {
+			continue
+		}
+		x, y := s.x/float64(s.fail), s.y/float64(s.fail)
+		cx, cy := int(x)/2, int(y)/4-2
+		if cy < 0 {
+			continue
+		}
+		c.put(cx-1, cy, "☁☁", layerText, cloud)
+		for k := range 4 { // drops falling from the cloud, each its own pace
+			fall := math.Mod(phase*10+float64(k)*3.1, 7)
+			c.dotf(float64(cx*2-1+k), float64(cy*4+4)+fall, layerRipple, rain)
+		}
 	}
 }

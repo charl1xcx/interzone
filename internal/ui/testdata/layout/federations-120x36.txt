@@ -3,7 +3,7 @@
   ▸ Setup                │                                                                                              
                          │    Servers example.org federates with   ✦ g shows the servers as a graph, then as charts     
   ▾ Manage example.org   │                                                                                              
-    ⌂ Overview           │          ⠘⢕          ⡔⠁▴NL⠤⠤⠤⢧⣄⣀⡀⢴⢶⣄⢄⣠⣲⡴⠁Caspian Sea            ⢎⡉                           
+    ⌂ Overview           │          ⠘⢕          ⡔⠁▴NL⡤⠤⠤⢧⣄⣀⡀⢴⢶⣄⢄⣠⣲⡴⠁Caspian Sea            ⢎⡉                           
    ▾ COMMUNITY           │          ⠘⢚⠄        ⠨⡀  [▴]⠶⠶⢾⠶⠿⠾⣽⣵⣷⣭▴FI⡐⠂⠒⢄  ⢸⢀⠤⣰⡰⣄⣀⡀          ⢀⠇  ⡔⢆                       
     @ Users              │            ⠉⠒⢄⣠⣒⣢⣄⣤⣤⠴⢧⢲⠒DE⠒⠒⠒⡚⠒⠒⠤⠤⣿⡯⣝⣿⣿→[●]⣀⡦⡤⢼⡉⢤⣷⣤⣁⣗⠿⠴⣤⡤⠤⠤⠤⠤⠤⠤⠤⠼⠴⣖⣉⣀⣑⠤⠒⠑⠉⠢⡄                 
     # Rooms              │        ⢀⣀⠤⠴⠒⠊⠉⠉       ⢫⠑⠂⠤⠐⠂⠉     ⠈⠲⣇⢞⣽⠽⣯⠽⣿◆you⠉⠉ ⣣⡀⠁ ⠁ ⡇             ⠉⠉⠉⠒⠒⠳⢦⣄⣀              
@@ -11,8 +11,8 @@
     ⚐ Reports            │                       ⢪⣀⠤⠒⢢        ⠸⡧⠛⢥⠌⢩⡇⣉⢐⠅⢀⣁⡠⠛⢄⡈⡨⡭⢂Birjand           ⠐⢅           JP▸     
    ▾ NETWORK             │                         ⡠⠤⠒⠁         ⠈⣮⣧Ahvaz⣅ ⠅ ⡁⠻⢦⡃⡁ ⢩⣀⡀               ⢰⠉                  
   ▌ ⇄ Federations        │                         ⢨⠂           ⠐⠩⣴⣥⣗⣙⡷⡁⠈⢃⢊⡉ ⢁ ⠳⣍⠅⠢⡭⠃              ⡠⠊                   
-    ◉ Live map           │                      ⡤⠤⠊⠁          ⠠⣒⠔⢍⠉⠈⠈⣯⢅⠐Shiraz⠁ ⢹⢆⠙Zahedan       ⢀⠜                     
-    ◎ Seen from outside  │                     ⠐⠣⡀               ⠈⢆  ⠈⠶⢇⠊⠃ ⡹⢳⠷⡀⠁⠏⠁⢣⠉⠑⡆        ⡠⠢⠔⠃                      
+    ◉ Live map           │                      ⡤⠤⠊⠁          ⠠⣒⠔⢍⠉⠈⠈⣯⢅⠐Shiraz⠁ ⢹⢆☁☁⡀            ⢀⠜                     
+    ◎ Seen from outside  │                     ⠐⠣⡀               ⠈⢆  ⠈⠶⢇⠊⠃ ⡹⢳⠷⡀⠁⠏⠁⢫⡉⠕⡆        ⡠⠢⠔⠃                      
     ⇋ Reachability       │                       ⠑⡄       Persian Gulf ⠈⠛⠞⢽⠾⠟⢳⠳⢆⠇ ⠁▾AU⠃      ⠐⢥                         
    ▾ INSIGHTS            │                        ⠘⡄                ⠣⢺    ⢀⠔⡇ ⠛⠟⠷⠷⢦⢵⠦⠤⠒⠢⠒⠒⢢   ⠈⢢                        
     ▦ Dashboard          │    ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users              

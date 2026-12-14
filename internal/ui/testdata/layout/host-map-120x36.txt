@@ -9,8 +9,8 @@
     · Repositories       │     ⢩ ⠁⠹⠢⠤⢤⢛⠃⡖⢗⣰⠉           ⢸                          ↓ ▁▅█                  195 KB/s       
     · Mirrors            │     ⠐⠇⢐⡏⢀⢡Tabriz⣇           ⢸  ⢀⢀⡤⢤⠦⠤⣆                 ↑ ▃█▆                  2.9 MB/s       
     · Images             │     ⠈⠰⡡Urmia⠉⢠⢥⠑⡽⠶Rasht⠢⡀   ⢸⢔⡤⠏⠁⢈⠑⠑⠓⠱⠡⡳⠂⠒⢄            in all ↓ 6.0 GB  ↑ 40.0 GB            
-   ▾ TEST                │    ⠒⠂⠒⢇⠁⣈⣡⣐⣧⣄⡍⠁⡙⢡⢧⢂⣉⡒⠤⣀⣀⣈⣢⢤Sari⠥⠠⠃⠭⣡⠐⠅⢄⣓⠉⠁⠈⢑⢂⢀⣀        swarm gave 38.0 GB, got 1.0 GB        
-    · Test servers       │    [◂]⠿⣿←⠛⠟⠻⣛⣿⢿⡿⢷⣶⣧[●]⣥⢀⠁⣰⡁⢀⡱⠁⠁⠈Shahrud ⠁ ⠁Mashhad     disk 19.0 GB used, 80.0 GB free       
+   ▾ TEST                │    ⠒⢂⢒⣇⠁⣈⣡⣐⣧⣄⡍⠁⡙⢡⢧⢂⣉⡒⠤⣀⣀⣈⣢⢤Sari⠥⠠⠃⠭⣡⠐⠅⢄⣓⠉⠁⠈⢑⢂⢀⣀        swarm gave 38.0 GB, got 1.0 GB        
+    · Test servers       │    [◂]⠿⣿←⠛⠟⠻⣛⣿⢿⡿⢷⣶⣧[●]⣧⢀⠁⣰⡁⢀⡱⠁⠁⠈Shahrud ⠁ ⠁Mashhad     disk 19.0 GB used, 80.0 GB free       
    ▾ HOST                │    DE⠴⠊ ⢈⣏⠁⠋ ⠑⠓⠻⠲⣡⠭⠛⠛⣿◆you⠩⠑Semnan⠠⠁⡐⠁ ⠁ ⠁ ⠁ ⠁⢀⡇ ⡠⡀    published 0000-00-00 00:00:00 UTC     
   ▌ · Host for IPFS      │       ⠈⢀⡜⠋⠡⠠⠉⡴⡛⠄Hamadan⢳⠋ ⠁⢀⠁  ⠄ ⡈⠔⠓⠉⠁⠃ ⠁ ⠁ ⠁ ⡩  ⠈     ✓images ✓packages ✓git ✓programs      
                          │        ⢈⢢⢁⡀⠑Kermanshah⡁⠁⢫⠉⠂⠂⠒⠂⠃⠒⢕⠉⠂⠉⢈⠁ ⠁⠠⠅⠐⠡⠤⠝⠂                                              
