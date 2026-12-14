@@ -471,6 +471,14 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return a, a.jump(a.index("Deploy"))
 		}
+		if m.String() == "alt+p" && !a.cur().typing() {
+			sharing = !sharing
+			a.status = sMuted.Render("screen-share: off")
+			if sharing {
+				a.status = sMuted.Render("screen-share: names in IDs and emails, IP addresses and tokens hidden; alt+p shows them")
+			}
+			return a, nil
+		}
 		if m.String() == "alt+r" && !a.cur().typing() {
 			deploy.ReadOnly = !deploy.ReadOnly
 			a.status = sMuted.Render("read-only: off, changes are made again")
@@ -671,7 +679,7 @@ func (a *App) frame() (out string) {
 	frameNo++
 	drawing = frameNo
 	defer func() { drawing = 0 }()
-	defer func() { out = visualRTL(out) }()
+	defer func() { out = share(visualRTL(out)) }()
 	if plain {
 		defer func() { out = plainText.Replace(ansi.Strip(out)) }()
 	}
@@ -791,6 +799,9 @@ func (a *App) header(w int) string {
 	}
 	if deploy.ReadOnly {
 		mode = badge("READ-ONLY", cRed) + " " + mode
+	}
+	if sharing {
+		mode = badge("SHARING", cPink) + " " + mode
 	}
 	if hb := a.healthBadge(false); hb != "" {
 		mode = hb + "   " + mode
