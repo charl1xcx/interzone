@@ -70,6 +70,8 @@ type App struct {
 	pop           popup                // a right click's menu
 	undo          undoBar              // the change u undoes now (undobar.go)
 	beats         []time.Duration      // the header check's last answer times (health.go)
+	dragging      bool                 // the scrollbar's thumb is held (mouse.go)
+	dragY         int                  // and the bar's top line
 	recording     *[]recipeKey         // a recipe's keys, while one's recorded (recipes.go)
 	replaying     bool
 	gotoOpen      bool      // ctrl+k's go-to box is up (goto.go)

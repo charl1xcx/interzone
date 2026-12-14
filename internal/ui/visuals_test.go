@@ -1106,3 +1106,24 @@ func TestHoverGlow(t *testing.T) {
 		t.Error("still lit")
 	}
 }
+
+// A list longer than the screen has a scrollbar; clicking low on it and
+// dragging back up moves the list.
+func TestScrollbarDrag(t *testing.T) {
+	a := demoApp(t, 120, 16)
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	x, y, ok := zoneAt(a, "sbar:0")
+	if !ok {
+		t.Fatal("no scrollbar")
+	}
+	deliver(a, tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y + lastBar.h - 1})
+	if rs.cursor != len(rs.list)-1 {
+		t.Fatalf("click at the bottom: row %d of %d", rs.cursor, len(rs.list))
+	}
+	deliver(a, tea.MouseMotionMsg{Button: tea.MouseLeft, X: x + 5, Y: y})
+	deliver(a, tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x + 5, Y: y})
+	if rs.cursor != 0 || a.dragging {
+		t.Errorf("dragged to the top: row %d, dragging %v", rs.cursor, a.dragging)
+	}
+}

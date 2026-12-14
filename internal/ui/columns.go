@@ -3,6 +3,7 @@ package ui
 import (
 	"charm.land/bubbles/v2/table"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -174,6 +175,10 @@ func tableView(cols []col, sorted string, n int, row func(int) []string, cursor,
 	}
 	fit := max(1, h-2) // the header and its rule
 	start := stickyTop(id(0)+strings.Join(titles(cols), "|"), cursor, n, fit)
+	bar := n > fit && fit >= 3 && w > 20 // more rows than fit: a scrollbar on the right
+	if bar {
+		w--
+	}
 	view := make([]table.Row, 0, fit)
 	for i := start; i < min(n, start+fit); i++ {
 		cells := row(i)
@@ -203,8 +208,31 @@ func tableView(cols []col, sorted string, n int, row func(int) []string, cursor,
 	for i := 2; i < len(lines); i++ {
 		lines[i] = markRow(id(start+i-2), lines[i], w)
 	}
+	if bar {
+		lastBar = scrollbar{n: n, cursor: cursor, h: len(lines) - 2, id: id}
+		thumb := max(1, lastBar.h*lastBar.h/n)
+		at := start * (lastBar.h - thumb) / max(1, n-fit)
+		lines[0] += " "
+		lines[1] += sFaint.Render("─")
+		for i := 2; i < len(lines); i++ {
+			c := sFaint.Render("│")
+			if k := i - 2; k >= at && k < at+thumb {
+				c = sAccent.Render("┃")
+			}
+			lines[i] += mark("sbar:"+strconv.Itoa(i-2), c)
+		}
+	}
 	return strings.Join(lines, "\n")
 }
+
+// scrollbar is the last list drawn with a bar: a click or drag on it
+// moves that list's cursor (mouse.go).
+type scrollbar struct {
+	n, cursor, h int
+	id           func(int) string
+}
+
+var lastBar scrollbar
 
 // onPick keeps the picked row's tint through a cell's own colours: each
 // reset in it would end the row's background, so the tint follows it.

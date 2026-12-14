@@ -176,7 +176,13 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 	}
 	b := m.Mouse().Button
 	switch m.(type) {
+	case tea.MouseReleaseMsg:
+		a.dragging = false
+		return a, nil
 	case tea.MouseMotionMsg:
+		if a.dragging && b == tea.MouseLeft { // dragging the scrollbar's thumb
+			return a, a.barTo(m.Mouse().Y - a.dragY)
+		}
 		hoverID = ""
 		if len(ids) > 0 {
 			hoverID = ids[0] // the smallest: the row, not the pane it's in
@@ -229,6 +235,11 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 		if b == tea.MouseRight {
 			a.openPopup(ids, m.Mouse().X, m.Mouse().Y)
 			return a, nil
+		}
+		if k, ok := strings.CutPrefix(firstWith(ids, "sbar:"), "sbar:"); ok && b == tea.MouseLeft {
+			i, _ := strconv.Atoi(k)
+			a.dragging, a.dragY = true, m.Mouse().Y-i // the bar's top: a drag measures from it
+			return a, a.barTo(i)
 		}
 		if b == tea.MouseLeft {
 			return a.tap(ids)
@@ -400,4 +411,28 @@ func (a *App) sideClick(id string) tea.Cmd {
 		}
 	}
 	return nil
+}
+
+// barTo moves the list the scrollbar is on to the row at line k of the
+// bar: the cursor goes there, and the list follows it.
+func (a *App) barTo(k int) tea.Cmd {
+	b := lastBar
+	if b.n == 0 || b.h < 2 {
+		return nil
+	}
+	to := max(0, min(b.n-1, (k*(b.n-1)+(b.h-1)/2)/(b.h-1)))
+	if rm, ok := a.cur().(rowMenu); ok && rm.pickRow(b.id(to)) {
+		lastBar.cursor = to
+		return nil
+	}
+	key := tea.KeyPressMsg{Code: tea.KeyDown}
+	if to < b.cursor {
+		key.Code = tea.KeyUp
+	}
+	var cmds []tea.Cmd
+	for range min(abs(to-b.cursor), 5000) { // the screen's own keys: they keep its state right
+		cmds = append(cmds, a.cur().update(key))
+	}
+	lastBar.cursor = to
+	return tea.Batch(cmds...)
 }
