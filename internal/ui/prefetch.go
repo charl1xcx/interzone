@@ -27,12 +27,30 @@ const (
 var fetchedAt = map[string]map[string]time.Time{}
 
 // noteFetched marks a screen's list as just loaded.
-func noteFetched(screen string) {
+func noteFetched(screen string) { known(screen, time.Now()) }
+
+// known marks a screen's list as loaded at, when that's later than what
+// it had: a list saved by a run before counts from when it was saved, so
+// one under freshFor old isn't loaded again at start.
+func known(screen string, at time.Time) {
 	srv := config.Active()
 	if fetchedAt[srv] == nil {
 		fetchedAt[srv] = map[string]time.Time{}
 	}
-	fetchedAt[srv][screen] = time.Now()
+	if at.After(fetchedAt[srv][screen]) {
+		fetchedAt[srv][screen] = at
+	}
+}
+
+// waiting is whether a list loading ahead has nothing yet to show, not
+// even one saved by a run before: only those hold the boot screen.
+func (a *App) waiting() bool {
+	for n := range a.background {
+		if _, had := fetchedAt[config.Active()][n]; !had {
+			return true
+		}
+	}
+	return false
 }
 
 // fresh is whether the screen's list loaded within freshFor.

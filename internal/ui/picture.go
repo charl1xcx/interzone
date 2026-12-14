@@ -3,6 +3,7 @@ package ui
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
 	"fmt"
 	"image"
@@ -95,8 +96,11 @@ func (a *App) wantRest() tea.Cmd {
 		return nil
 	}
 	a.resting = id
-	return tea.Tick(400*time.Millisecond, func(time.Time) tea.Msg { return restMsg{id} })
+	return tea.Tick(150*time.Millisecond, func(time.Time) tea.Msg { return restMsg{id} })
 }
+
+// avatarName is where a picture is saved for the next run.
+func avatarName(id string) string { return fmt.Sprintf("avatar-%x", sha256.Sum256([]byte(id))) }
 
 func (a *App) wantsPicture(s pictured, id string) bool {
 	pid, _ := s.pictureOf()
@@ -124,10 +128,19 @@ func (a *App) onPicture(msg tea.Msg) tea.Cmd {
 		id, login := s.pictureOf()
 		pics.of[id] = &pic{} // asked: not again
 		c, srv := a.cfg.Clone(), config.Active()
+		saved, at, had := loadCache[[]byte](avatarName(id))
+		if had && time.Since(at) < freshFor {
+			return tea.Batch(details, func() tea.Msg { return picMsg{srv, id, saved} })
+		}
 		return tea.Batch(details, func() tea.Msg {
 			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 			defer cancel()
-			img, _ := deploy.Avatar(ctx, c, &login, id) // none shown when it fails
+			img, err := deploy.Avatar(ctx, c, &login, id) // none shown when it fails
+			if err != nil && had {
+				img = saved // the one from before, while the server's unreachable
+			} else if err == nil {
+				saveCacheOf(srv, avatarName(id), img)
+			}
 			return picMsg{srv, id, img}
 		})
 	case picMsg:

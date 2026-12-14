@@ -43,12 +43,15 @@ func loadCacheOf[T any](server, name string) (data T, taken time.Time, ok bool) 
 	return c.Data, c.Taken, true
 }
 
-func saveCache[T any](name string, data T) {
+func saveCache[T any](name string, data T) { saveCacheOf(config.Active(), name, data) }
+
+// saveCacheOf saves data under name for a server.
+func saveCacheOf[T any](server, name string, data T) {
 	b, err := json.Marshal(cached[T]{time.Now(), data})
 	if err != nil {
 		return
 	}
-	p := cachePath(name)
+	p := cachePathOf(server, name)
 	if os.MkdirAll(filepath.Dir(p), 0o700) == nil {
 		_ = os.WriteFile(p, b, 0o600)
 	}

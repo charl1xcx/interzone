@@ -58,7 +58,7 @@ const bootFor = 1200 * time.Millisecond
 // bootWaitMax), until a key.
 func (a *App) booting() bool {
 	since := time.Since(a.bootAt)
-	return !a.bootAt.IsZero() && (since < bootFor || len(a.background) > 0 && since < bootWaitMax)
+	return !a.bootAt.IsZero() && (since < bootFor || a.waiting() && since < bootWaitMax)
 }
 
 // bootView is the boot screen: the name, and what it's reading coming up

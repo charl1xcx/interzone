@@ -164,6 +164,10 @@ func (s *mediaScreen) enter(c *config.Config) tea.Cmd {
 		p := viewPrefs()
 		s.servers, s.sortBy = p["media.servers"] == 1, pref(p, "media.sort", len(mediaSorts))
 		s.rev = p["media.rev"] == 1
+		if use, at, ok := loadCache[deploy.MediaUse]("media"); ok {
+			s.use = &use // shown while the fresh one loads
+			known(s.name(), at)
+		}
 	}
 	if c.Homeserver != "synapse" || s.use != nil && fresh(s.name()) {
 		return nil
@@ -310,6 +314,7 @@ func (s *mediaScreen) update(msg tea.Msg) tea.Cmd {
 		if m.err == nil {
 			noteFetched(s.name())
 			s.use = m.use
+			saveCache("media", *m.use)
 			s.cursor = min(s.cursor, max(0, len(s.rows())-1))
 		}
 		return nil

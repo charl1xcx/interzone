@@ -161,8 +161,10 @@ func (s *fedScreen) enter(c *config.Config) tea.Cmd {
 	if s.fed == nil {
 		if f, at, ok := loadCache[deploy.Federation]("federation"); ok {
 			s.fed, s.fedAt = &f, at // shown while the fresh list loads
+			known(s.name(), at)
 		}
-	} else if fresh(s.name()) {
+	}
+	if s.fed != nil && fresh(s.name()) {
 		return poll
 	}
 	return tea.Batch(poll, s.reload())

@@ -221,7 +221,7 @@ func (a *App) wizard() []screen { return a.screens[1:a.index("Manage")] }
 func (a *App) Init() tea.Cmd {
 	a.lastKey = time.Now() // the drift waits for a quiet spell from the start
 	ahead := a.prefetch(prefetched)
-	if !plain && (!calm() && !motionOff() || len(a.background) > 0) {
+	if !plain && (!calm() && !motionOff() || a.waiting()) {
 		a.bootAt = time.Now()
 	}
 	return tea.Batch(ahead, prefetchTick(), a.resume(), a.checkHealth(), checkOthers(), a.animate(), tea.RequestBackgroundColor, sendIcon(), hueTick(), whatsNew())

@@ -228,9 +228,10 @@ func (s *roomsScreen) enter(c *config.Config) tea.Cmd {
 		p, n := viewPrefs(), strings.ToLower(s.name())
 		s.sortBy, s.shape, s.care = pref(p, n+".sort", len(roomSorts)), pref(p, n+".view", len(roomViews)), p[n+".care"] == 1
 		s.rev = p[n+".rev"] == 1
-		if rooms, _, ok := loadCache[[]deploy.Room]("rooms"); ok {
+		if rooms, at, ok := loadCache[[]deploy.Room]("rooms"); ok {
 			s.all, s.loaded = rooms, true // shown while the fresh list loads
 			s.sortRooms("")
+			known(s.name(), at)
 		}
 	}
 	if !deploy.HasAdminAPI(c) && !deploy.RoomAdmin(c) || s.loaded && fresh(s.name()) {
@@ -403,6 +404,7 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		if in := s.details[m.id]; in != nil && m.server == s.server {
 			s.saveToken(m.token)
 			took(in, m.d, m.err, m.id)
+			keepCard(m.id, m.d, m.err)
 		}
 		return nil
 	case roomOpMsg:

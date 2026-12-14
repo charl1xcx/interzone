@@ -394,7 +394,7 @@ func TestSpaces(t *testing.T) {
 // Rooms opens on the last list at once, and says the fresh one is coming.
 func TestRoomsFromCache(t *testing.T) {
 	a := demoApp(t, 140, 40)
-	saveCache("rooms", []deploy.Room{{ID: "!a:example.org", Name: "Kept from last time", Members: 3, MediaCount: -1, DataBytes: -1}})
+	saveOld(t, "rooms", []deploy.Room{{ID: "!a:example.org", Name: "Kept from last time", Members: 3, MediaCount: -1, DataBytes: -1}})
 	a.jump(a.index("Rooms"))
 	rs := a.cur().(*roomsScreen)
 	frame := ansi.Strip(a.frame())

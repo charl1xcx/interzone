@@ -62,6 +62,13 @@ func (s *usersScreen) loadDetails(id string) tea.Cmd {
 		s.details = map[string]*info[deploy.UserDetails]{}
 	}
 	old := s.details[id]
+	if old == nil {
+		var fresh bool
+		if old, fresh = savedCard[deploy.UserDetails](id); fresh {
+			s.details[id] = old
+			return nil
+		}
+	}
 	if old != nil && old.running {
 		return nil
 	}
@@ -86,6 +93,13 @@ func (s *roomsScreen) loadDetails(id string) tea.Cmd {
 		s.details = map[string]*info[deploy.RoomDetails]{}
 	}
 	old := s.details[id]
+	if old == nil {
+		var fresh bool
+		if old, fresh = savedCard[deploy.RoomDetails](id); fresh {
+			s.details[id] = old
+			return nil
+		}
+	}
 	if old != nil && old.running {
 		return nil
 	}
@@ -100,6 +114,41 @@ func (s *roomsScreen) loadDetails(id string) tea.Cmd {
 		d, err := deploy.ReadRoomDetails(ctx, &cfg, &login, id)
 		return roomDetailsMsg{to, srv, id, login.Token, d, err}
 	}
+}
+
+// savedDetails is a card's details as saved for the next run.
+type savedDetails[T any] struct {
+	At time.Time
+	D  T
+}
+
+func cardsName[T any]() string { var z T; return fmt.Sprintf("cards-%T", z) }
+
+// savedCard is a card read before, this run or an earlier one, and
+// whether it's under freshFor old, so not read again.
+func savedCard[T any](id string) (*info[T], bool) {
+	m, _, _ := loadCache[map[string]savedDetails[T]](cardsName[T]())
+	c, ok := m[id]
+	if !ok {
+		return nil, false
+	}
+	in := &info[T]{}
+	took(in, &c.D, nil, id)
+	return in, time.Since(c.At) < freshFor
+}
+
+// keepCard saves a card that came back, for it to show at once next time.
+// shortcut: every card read is kept, none dropped; cap it if the file grows past a few MB.
+func keepCard[T any](id string, d *T, err error) {
+	if err != nil || d == nil {
+		return
+	}
+	m, _, _ := loadCache[map[string]savedDetails[T]](cardsName[T]())
+	if m == nil {
+		m = map[string]savedDetails[T]{}
+	}
+	m[id] = savedDetails[T]{time.Now(), *d}
+	saveCache(cardsName[T](), m)
 }
 
 // took files what came back, with the room names and audit entries the

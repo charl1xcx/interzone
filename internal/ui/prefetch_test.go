@@ -1,6 +1,9 @@
 package ui
 
 import (
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -53,5 +56,42 @@ func TestPrefetch(t *testing.T) {
 	a.Update(prefetchTickMsg{})
 	if !a.background["Users"] {
 		t.Error("the minute's tick didn't reload a stale list")
+	}
+}
+
+// saveOld saves data as an hour ago: too old not to load again.
+func saveOld[T any](t *testing.T, name string, data T) {
+	b, _ := json.Marshal(cached[T]{time.Now().Add(-time.Hour), data})
+	_ = os.MkdirAll(filepath.Dir(cachePath(name)), 0o700)
+	if err := os.WriteFile(cachePath(name), b, 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Lists saved by a run before show at start: one under 5 minutes old isn't
+// loaded again, an older one is, behind, without holding the boot screen.
+// A card read before comes back from disk.
+func TestSavedLists(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	clear(fetchedAt)
+	a.cfg.APIOnly, a.cfg.AdminToken = true, "tok"
+	saveCache("userlist", deploy.UserList{Users: []deploy.MatrixUser{{ID: "@a:example.org"}}})
+	saveOld(t, "reports", []deploy.Report{{ID: 7}})
+	us := a.screens[a.index("Users")].(*usersScreen)
+	rs := a.screens[a.index("Reports")].(*reportsScreen)
+	us.server, rs.server = "before", "before" // as at start: nothing read yet
+	a.prefetch([]string{"Users", "Reports"})
+	if a.background["Users"] || us.list == nil || len(us.list.Users) != 1 {
+		t.Errorf("Users loaded again though saved a moment ago: %v", a.background)
+	}
+	if !a.background["Reports"] || len(rs.all) != 1 {
+		t.Errorf("Reports: loading %v, shown %d", a.background["Reports"], len(rs.all))
+	}
+	if a.waiting() {
+		t.Error("the boot screen waits though every list has one saved")
+	}
+	keepCard("@a:example.org", &deploy.UserDetails{Consent: "v1"}, nil)
+	if in, fresh := savedCard[deploy.UserDetails]("@a:example.org"); in == nil || in.d.Consent != "v1" || !fresh {
+		t.Errorf("card not saved: %v %v", in, fresh)
 	}
 }

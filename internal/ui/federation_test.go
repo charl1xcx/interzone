@@ -65,7 +65,7 @@ func TestFederationFilters(t *testing.T) {
 func TestFederationCache(t *testing.T) {
 	a := demoApp(t, 120, 36)
 	old := deploy.Federation{Servers: []deploy.FedServer{{Name: "old.example", Software: "Synapse"}}}
-	saveCache("federation", old)
+	saveOld(t, "federation", old)
 	var known *deploy.Federation
 	defer func(f func(context.Context, *config.Config, *deploy.AdminLogin, *deploy.Federation) (*deploy.Federation, error)) {
 		listFederation = f

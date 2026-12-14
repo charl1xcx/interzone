@@ -271,8 +271,9 @@ func (s *usersScreen) enter(c *config.Config) tea.Cmd {
 		s.open, s.picked, s.details = map[string]bool{}, nil, nil
 		p := viewPrefs()
 		s.sortBy, s.filter, s.rev = pref(p, "users.sort", len(userSorts)), pref(p, "users.filter", len(userFilters)), p["users.rev"] == 1
-		if list, _, ok := loadCache[deploy.UserList]("userlist"); ok {
+		if list, at, ok := loadCache[deploy.UserList]("userlist"); ok {
 			s.list = &list // shown while the fresh list loads
+			known(s.name(), at)
 		}
 	}
 	if s.list != nil && fresh(s.name()) {
@@ -560,6 +561,7 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 		if in := s.details[m.id]; in != nil && m.server == s.server {
 			s.saveToken(m.token)
 			took(in, m.d, m.err, m.id)
+			keepCard(m.id, m.d, m.err)
 		}
 		return nil
 	case spinner.TickMsg:

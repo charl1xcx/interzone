@@ -190,6 +190,12 @@ func (s *reportsScreen) enter(c *config.Config) tea.Cmd {
 	if srv := config.Active(); srv != s.server {
 		s.server, s.all, s.reports, s.loaded, s.cursor = srv, nil, nil, false, 0
 		s.find.in.SetValue("")
+		if all, at, ok := loadCache[[]deploy.Report]("reports"); ok {
+			s.all, s.loaded = all, true // shown while the fresh ones load
+			s.seen, _, _ = loadCache[int64]("reports-seen")
+			s.refilter()
+			known(s.name(), at)
+		}
 	}
 	if c.Homeserver != "synapse" || s.loaded && fresh(s.name()) {
 		return nil
@@ -243,6 +249,7 @@ func (s *reportsScreen) update(msg tea.Msg) tea.Cmd {
 		if m.err == nil {
 			noteFetched(s.name())
 			s.all, s.loaded = m.reports, true
+			saveCache("reports", s.all)
 			s.seen, _, _ = loadCache[int64]("reports-seen")
 			s.refilter()
 			s.queue = s.queue && len(s.reports) > 0
