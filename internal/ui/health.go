@@ -56,18 +56,28 @@ func (a *App) onHealth(msg tea.Msg) tea.Cmd {
 		if m.gen != a.healthGen {
 			return nil
 		}
+		var ring tea.Cmd
+		if a.ringsFor(m.h) {
+			ring = tea.Raw("\a")
+		}
 		a.health = m.h
 		healthNow = m.h
 		if m.h != nil && m.h.Up && m.h.Took > 0 {
 			a.beats = append(a.beats, m.h.Took)[max(0, len(a.beats)+1-beatsKept):]
 		}
-		return tea.Tick(healthEvery, func(time.Time) tea.Msg { return healthTickMsg{m.gen} })
+		return tea.Batch(ring, tea.Tick(healthEvery, func(time.Time) tea.Msg { return healthTickMsg{m.gen} }))
 	case healthTickMsg:
 		if m.gen == a.healthGen {
 			return a.checkHealth()
 		}
 	}
 	return nil
+}
+
+// ringsFor is whether h rings a loud bell: the server went down, or came
+// back.
+func (a *App) ringsFor(h *deploy.Health) bool {
+	return a.health != nil && h != nil && a.health.Up != h.Up && bellLoud()
 }
 
 // healthBadge is "● up · cert 63d" and the like; short drops the words.

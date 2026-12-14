@@ -68,8 +68,9 @@ typing in, with a one-line summary of each of the others. `ctrl+l`, or `◫`
 at the bottom of the menu, cycles auto, compact and wide and remembers the
 choice; `-layout` picks one for a single run.
 
-`ctrl+q` turns off the bell rung when a run ends while you're away (the
-desktop notice still comes), and on again; it's remembered.
+`ctrl+q` steps the bell rung when a run ends while you're away to loud,
+which also rings when the server goes down and when it comes back, then
+off (the desktop notice still comes), then on again; it's remembered.
 
 `ctrl+y`, or `◐` under it, switches the colours between interzone,
 Catppuccin, Nord, Gruvbox, Dracula, Solarized, Tokyo Night, Rosé Pine,

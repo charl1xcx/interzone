@@ -197,10 +197,33 @@ func quietFile() string { return filepath.Join(config.Dir(), "quiet") }
 
 func bellOn() bool { _, err := os.Stat(quietFile()); return err != nil }
 
-// toggleBell is ctrl+q: the bell off, or on again.
+// loudFile, there, rings the bell also when the server goes down or
+// comes back.
+func loudFile() string { return filepath.Join(config.Dir(), "loud") }
+
+func bellLoud() bool { _, err := os.Stat(loudFile()); return err == nil && bellOn() }
+
+// bellName is the bell's setting in a word.
+func bellName() string {
+	switch {
+	case bellLoud():
+		return "loud"
+	case bellOn():
+		return "on"
+	}
+	return "off"
+}
+
+// toggleBell is ctrl+q: the bell on (deploys done while away), loud (the
+// server going down and coming back too), off, on again.
 func toggleBell() string {
-	if bellOn() {
-		_ = os.MkdirAll(config.Dir(), 0o700)
+	_ = os.MkdirAll(config.Dir(), 0o700)
+	switch bellName() {
+	case "on":
+		_ = os.WriteFile(loudFile(), nil, 0o600)
+		return "bell: loud, also when the server goes down or comes back"
+	case "loud":
+		_ = os.Remove(loudFile())
 		_ = os.WriteFile(quietFile(), nil, 0o600)
 		return "bell: off (the desktop is still told)"
 	}

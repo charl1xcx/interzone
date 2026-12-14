@@ -363,7 +363,7 @@ func (a *App) sheetLines(inner int) ([]string, int) {
 	}
 	mine := len(lines)
 	lines = append(lines, "", sSection.Render("Anywhere"))
-	anywhere := [][2]string{{"ctrl+k", "go to a screen, action, person or room"}, {"ctrl+b", "the menu"}, {"esc", "back"}, {"ctrl+q", "bell: " + map[bool]string{true: "on", false: "off"}[bellOn()]}, {"ctrl+s", "save answers"},
+	anywhere := [][2]string{{"ctrl+k", "go to a screen, action, person or room"}, {"ctrl+b", "the menu"}, {"esc", "back"}, {"ctrl+q", "bell: " + bellName()}, {"ctrl+s", "save answers"},
 		{"ctrl+g", "simple or advanced mode"}, {"alt+s", "switch server"}, {"alt+←→ c", "back · forward · copy screen"},
 		{"alt+1…9", "go to a tab; ctrl+w closes it"},
 		{"ctrl+l", "layout: " + a.layoutName()}, {"ctrl+y ctrl+a", "theme: " + themeName + " · motion: " + map[bool]string{true: "calm", false: "on"}[calm()]}, {"q", "quit, when not typing (ctrl+c too)"}}

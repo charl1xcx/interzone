@@ -130,6 +130,7 @@ func TestTitleAndRunEnd(t *testing.T) {
 	if raw := fmt.Sprint(cmd()); !strings.Contains(raw, "\a") || !strings.Contains(raw, "]777;notify;interzone;") {
 		t.Errorf("rang %q", raw)
 	}
+	a.Update(tea.KeyPressMsg{Code: 'q', Mod: tea.ModCtrl}) // loud
 	a.Update(tea.KeyPressMsg{Code: 'q', Mod: tea.ModCtrl}) // the bell off: the desktop's still told
 	defer os.Remove(quietFile())
 	d.running = true
