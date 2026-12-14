@@ -62,6 +62,7 @@ type fedScreen struct {
 	narrow   bool
 	pic      int             // g cycles it: fedPics
 	focus    bool            // F: the selected server in focus on the map, the rest dimmed
+	cables   bool            // x: links along the undersea cables, not arcs
 	shown    time.Time       // when the screen was last entered: newcomers fly in from then
 	fresh    map[string]bool // servers first federated with in the last day: shooting stars on the graph
 
@@ -101,7 +102,7 @@ func (s *fedScreen) handlesEsc() bool {
 }
 func (s *fedScreen) leave(*config.Config) {
 	s.live.close()
-	saveViewPrefs(map[string]int{"fed.sort": s.sortBy, "fed.rev": map[bool]int{true: 1}[s.rev], "fed.status": s.status, "fed.graph": s.pic})
+	saveViewPrefs(map[string]int{"fed.sort": s.sortBy, "fed.rev": map[bool]int{true: 1}[s.rev], "fed.status": s.status, "fed.graph": s.pic, "fed.cables": map[bool]int{true: 1}[s.cables]})
 }
 func (s *fedScreen) animating() bool    { return s.fed != nil && !s.searching }
 func (s *fedScreen) setCompact(on bool) { s.narrow = on }
@@ -123,6 +124,9 @@ func (s *fedScreen) keys() [][2]string {
 	}
 	keys = append(append(keys, [2]string{"r", "reload"}), s.live.replayKeys()...)
 	keys = append(keys, [2]string{"F", map[bool]string{true: "unfocus", false: "focus"}[s.focus]})
+	if fedPics[s.pic] == "map" {
+		keys = append(keys, [2]string{"x", map[bool]string{true: "arcs", false: "cables"}[s.cables]})
+	}
 	return append(append(keys, fxKeys("Federations")...), viaKeys(s.cfg, s.name())...)
 }
 
@@ -134,7 +138,7 @@ func (s *fedScreen) enter(c *config.Config) tea.Cmd {
 		s.server, s.fed, s.cursor, s.country, s.software = srv, nil, 0, "", ""
 		p := viewPrefs()
 		s.sortBy, s.status, s.pic = pref(p, "fed.sort", len(fedSorts)), pref(p, "fed.status", len(fedStatuses)), pref(p, "fed.graph", len(fedPics))
-		s.rev = p["fed.rev"] == 1
+		s.rev, s.cables = p["fed.rev"] == 1, p["fed.cables"] == 1
 	}
 	if !deploy.HasAdminAPI(c) {
 		return nil
@@ -459,6 +463,8 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		s.pic, s.shown = (s.pic+1)%len(fedPics), time.Now() // the graph opens with its intro
 	case "F":
 		s.focus = !s.focus
+	case "x":
+		s.cables = !s.cables
 	case "ctrl+t":
 		note, ok := switchVia(s.cfg, s.name())
 		if ok {
@@ -536,7 +542,7 @@ func (s *fedScreen) body(w, h int) string {
 		users[r.Name] = float64(r.Users)
 	}
 	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "servers it federates with", fx: mapEffects(), world: mapWorld("Federations"),
-		weight: users, sizeBy: "users", fail: map[string]bool{}, clock: s.live.clock()}
+		weight: users, sizeBy: "users", fail: map[string]bool{}, clock: s.live.clock(), cables: s.cables}
 	for _, r := range rows {
 		sc.fail[r.Name] = r.Status(time.Now()) == "failing"
 	}

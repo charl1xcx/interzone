@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -84,5 +85,25 @@ func TestLiveGraph(t *testing.T) {
 	a.Update(runes("g"))
 	if fedPics[ls.pic] != "charts" {
 		t.Errorf("then %s", fedPics[ls.pic])
+	}
+}
+
+// From Tehran, a server in Mumbai is reached by the Gulf's cables, one in
+// Istanbul over land, and x draws them so.
+func TestCableRoute(t *testing.T) {
+	tehran := [2]float64{51.39, 35.69}
+	sea := cableRoute(tehran, [2]float64{72.88, 19.08})
+	if len(sea) < 4 || !slices.ContainsFunc(sea, func(p routePt) bool { return !p.land && p.p[0] > 56 && p.p[0] < 70 && p.p[1] < 27 }) {
+		t.Errorf("Mumbai not by sea: %v", sea)
+	}
+	land := cableRoute(tehran, [2]float64{28.98, 41.01})
+	if slices.ContainsFunc(land, func(p routePt) bool { return p.p[1] < 30 }) {
+		t.Errorf("Istanbul by sea: %v", land)
+	}
+	a := demoApp(t, 150, 48)
+	openFederations(a)
+	a.cur().update(runes("x"))
+	if got := ansi.Strip(a.frame()); !strings.Contains(got, "cables by Tele") || !strings.Contains(got, "x arcs") {
+		t.Errorf("x didn't switch to cables:\n%s", got)
 	}
 }

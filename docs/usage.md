@@ -139,8 +139,8 @@ and the Audit log show, their title line has a tip (`✦`) on the screen's
 most useful key; it's gone once that key is used, or after five visits.
 
 How each server's screens were last set to show it (Users' sort and
-filter, Rooms' sort, picture and "needing care", Federations' sort, status
-and graph, Media's tab, Trends' growth target) comes back the next time,
+filter, Rooms' sort, picture and "needing care", Federations' sort, status,
+graph and cables, Media's tab, Trends' growth target) comes back the next time,
 kept with that server's cached lists in interzone's config folder.
 interzone also starts where you left it: the screen you quit on, its tabs,
 its list's search and settings and the row you were on, for each server,

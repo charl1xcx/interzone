@@ -128,7 +128,14 @@ The short list is in the [README](../README.md).
   beacon beats out in rings, faster the busier it is; a link to a server
   that sending fails to flickers with lightning, and its marker smoulders
   like an ember. On Federations, `F` (or a click on the selected server again) holds it
-  in focus: its link bright, the rest dimmed. Live has a line under its
+  in focus: its link bright, the rest dimmed, and `x` draws the links
+  along the world's undersea cables instead of arcs: every cable faint,
+  and each server's likeliest way there lit, out of Iran over land
+  (Turkey, Armenia, Azerbaijan, Iraq, Turkmenistan, Afghanistan,
+  Pakistan, dashed, as those fibres are guessed) or from its Gulf
+  landings. No one can know the way traffic really takes; this is the
+  shortest over the cables (TeleGeography's map, built offline by
+  `scripts/geo/cables.py`). Live has a line under its
   map that flows with the last hour's requests. During a replay the map
   shows its time in the corner, and a click on the timeline goes there.
   Only `3` is on until they're switched, to keep the map calm. Everything that moves in interzone, these

@@ -93,6 +93,7 @@ type mapScene struct {
 	fail    map[string]bool    // by peer ID: sending to it fails (lightning, an ember)
 	focus   string             // a peer ID: its spot in focus, the rest dimmed
 	clock   string             // a replay's time, in the corner
+	cables  bool               // links follow the likeliest way over the cables, not an arc
 }
 
 type mapCell struct {
@@ -366,6 +367,8 @@ type mapNode struct {
 	lit    float64 // how brightly the sonar lights it, 0 to 1
 	fail   bool    // sending to one of its peers fails
 	focus  bool    // in focus (mapScene.focus)
+	lonLat [2]float64
+	known  bool // lonLat is where it is
 }
 
 // edgePoint is where the line from Iran's middle toward x, y leaves the
@@ -398,7 +401,8 @@ func (c *mapCanvas) edgePoint(x, y float64) (float64, float64, string) {
 
 // place puts a located address on the map: in Iran at its town, abroad on
 // the edge toward its country.
-func (c *mapCanvas) place(p geo.Place, label string) *mapNode {
+func (c *mapCanvas) place(p geo.Place, label string) (n *mapNode) {
+	defer func() { n.lonLat, n.known = [2]float64{p.Lon, p.Lat}, true }()
 	x, y := c.project(p.Lon, p.Lat)
 	if c.world && p.Country != "IR" { // abroad, at its country's middle
 		if label == "" {
@@ -446,10 +450,13 @@ var land struct {
 
 // landCanvas is a canvas with the land drawn, which doesn't move: it is
 // drawn once for a size and theme and copied for each frame.
-func landCanvas(w, h int, big, world bool) *mapCanvas {
-	key := fmt.Sprint(w, h, big, world, cFaint, cMuted, cPurple, cPink, cMint)
+func landCanvas(w, h int, big, world, cables bool) *mapCanvas {
+	key := fmt.Sprint(w, h, big, world, cables, cFaint, cMuted, cPurple, cPink, cMint, cAmber, cPanel)
 	if land.key != key {
 		land.key, land.c = key, drawLand(w, h, big, world)
+		if cables {
+			land.c.drawCables()
+		}
 	}
 	b := *land.c
 	b.cells, b.palette, b.styles = slices.Clone(b.cells), slices.Clone(b.palette), maps.Clone(b.styles)
@@ -582,7 +589,7 @@ func swarmMap(sc mapScene, w, h int) []string {
 		gw, gh := (mapLonMax-mapLonMin)*mapKx, mapLatMax-mapLatMin
 		w = min(w, int(math.Ceil(float64(4*h)*gw/gh/2)))
 	}
-	c := landCanvas(w, h, sc.big, sc.world && sc.big)
+	c := landCanvas(w, h, sc.big, sc.world && sc.big, sc.cables)
 	st := sc.st
 	breath := swing(sc.phase, 3) // 0 to 1 and back, every 3 seconds
 
@@ -602,7 +609,7 @@ func swarmMap(sc mapScene, w, h int) []string {
 	}
 	if self == nil {
 		x, y := c.project(iranLon, iranLat)
-		self = &mapNode{x: x, y: y, label: "you (place unknown)"}
+		self = &mapNode{x: x, y: y, label: "you (place unknown)", lonLat: [2]float64{iranLon, iranLat}, known: true}
 	}
 	groups := map[string]*mapNode{}
 	var nodes []*mapNode
@@ -726,26 +733,43 @@ func swarmMap(sc mapScene, w, h int) []string {
 		if n.fail {
 			style = c.style(mix(cRed, cFaint, 0.45), false)
 		}
+		// along is the point f of the way from this node to n: on the arc,
+		// or on the cables.
+		along, length := func(f float64) (float64, float64) { return c.arc(self.x, self.y, n.x, n.y, f) }, math.Max(1, math.Hypot(n.x-self.x, n.y-self.y))
+		var route *trace
+		if sc.cables && n.known && self.known {
+			route = c.trace(cableRoute(self.lonLat, n.lonLat))
+			along, length = route.point, math.Max(1, route.length)
+		}
 		switch {
 		case n.focus:
 			layer, style, thick = layerLive, c.style(cPink, true), max(2, thick)
+		case focusing && route != nil:
+			c.drawTrace(route, 1, layerLink, c.style(mix(cFaint, cPanel, 0.4), false))
+			continue
 		case focusing:
 			c.curve(self.x, self.y, n.x, n.y, layerLink, c.style(mix(cFaint, cPanel, 0.4), false))
 			continue // dimmed: no arrows nor comets
 		}
-		c.thickCurve(self.x, self.y, n.x, n.y, thick, layer, style)
-		if n.fail {
-			c.lightning(self.x, self.y, n.x, n.y, sc.phase, n.key)
+		if route != nil {
+			if layer == layerLink && !n.fail {
+				style = c.style(mix(cPurple, cText, 0.25), false) // brighter than the cables under it
+			}
+			c.drawTrace(route, thick, layer, style) // its own way: no arrows nor lightning, the comets show which way
+		} else {
+			c.thickCurve(self.x, self.y, n.x, n.y, thick, layer, style)
+			if n.fail {
+				c.lightning(self.x, self.y, n.x, n.y, sc.phase, n.key)
+			}
+			c.arrows(self.x, self.y, n.x, n.y, n.rate)
 		}
-		c.arrows(self.x, self.y, n.x, n.y, n.rate)
-		comets := func(rate float64, fromX, fromY, toX, toY float64, layer int, col ac) {
+		comets := func(rate float64, in bool, layer int, col ac) {
 			if rate <= 0 {
 				return
 			}
 			size := math.Max(0, math.Log10(rate/1e3)) // 0 at 1 kB/s, 3 at 1 MB/s
 			k := int(math.Min(4, 1+size))
 			tail := 2 + int(math.Min(8, size*2.5))
-			length := math.Max(1, math.Hypot(toX-fromX, toY-fromY))
 			speed := 18 + 8*size // dots a second
 			for i := range k {
 				t := cycle(sc.phase*speed/length+float64(i)/float64(k), 1)
@@ -755,13 +779,16 @@ func swarmMap(sc mapScene, w, h int) []string {
 						continue
 					}
 					style := c.style(mix(col, cFaint, float64(j)/float64(tail+1)), j == 0)
-					x, y := c.arc(fromX, fromY, toX, toY, tt)
+					if in {
+						tt = 1 - tt
+					}
+					x, y := along(tt)
 					c.dotf(x, y, layer, style)
 				}
 			}
 		}
-		comets(n.rate.in, n.x, n.y, self.x, self.y, layerPulseIn, cMint)
-		comets(n.rate.out, self.x, self.y, n.x, n.y, layerPulseOut, cPink)
+		comets(n.rate.in, true, layerPulseIn, cMint)
+		comets(n.rate.out, false, layerPulseOut, cPink)
 	}
 	if sc.big {
 		c.beacon(self.x, self.y, math.Min(1, math.Max(0, math.Log10(math.Max(total, 1)/1e3))/3), sc.phase)
@@ -906,7 +933,12 @@ func swarmMap(sc mapScene, w, h int) []string {
 			legend += "  " + key(cMuted, "•●◉", "more "+sc.sizeBy)
 		}
 	}
-	rows = append(rows, truncate(legend, w), truncate(sFaint.Render(geo.Credit+" · borders by Natural Earth"), w))
+	credit := geo.Credit + " · borders by Natural Earth"
+	if sc.cables {
+		legend += "  " + key(cPurple, "⠒", "cable") + "  " + key(cAmber, "⠂⠂", "over land, guessed")
+		credit += " · cables by TeleGeography, CC BY-NC-SA"
+	}
+	rows = append(rows, truncate(legend, w), truncate(sFaint.Render(credit), w))
 	for _, i := range []int{len(rows) - 2, len(rows) - 1} {
 		rows[i] += strings.Repeat(" ", max(0, w-ansi.StringWidth(rows[i])))
 	}
