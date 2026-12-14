@@ -193,6 +193,8 @@ func (a *App) gotoMatches() []gotoEntry {
 	es := a.gotoEntries()
 	if len(words) > 0 {
 		es = append(es, a.gotoFind...)
+	} else if !a.gotoServers && a.recording == nil {
+		es = withRecent(es, a.gotoFind)
 	}
 	var out []gotoEntry
 next:
@@ -235,6 +237,9 @@ func (a *App) gotoKey(m tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			return a, nil // a name first
 		}
 		a.gotoOpen = false
+		if !a.gotoServers {
+			noteVisit(e.label)
+		}
 		switch {
 		case e.recipe != "":
 			return a.runRecipeEntry(e)

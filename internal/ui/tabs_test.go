@@ -109,10 +109,10 @@ func TestGotoFindsPeopleAndRooms(t *testing.T) {
 		t.Fatalf("new person: mode %v", us.mode)
 	}
 	a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
-	// With nothing typed, the box lists screens, not everyone.
+	// With nothing typed, the box lists screens and what was gone to, not everyone.
 	a.Update(tea.KeyPressMsg{Code: 'k', Mod: tea.ModCtrl})
-	if strings.Contains(ansi.Strip(a.frame()), "Person ›") {
-		t.Error("people listed before typing")
+	if f := ansi.Strip(a.frame()); strings.Contains(f, "Person › Bob") || !strings.Contains(f, "Person › Alice") {
+		t.Errorf("before typing:\n%s", f)
 	}
 }
 
@@ -293,5 +293,34 @@ func TestRecipe(t *testing.T) {
 	pick("recipe clean")
 	if rs.cursor != 1 || rs.form == nil || !strings.Contains(ansi.Strip(a.frame()), "stopped at a form") {
 		t.Errorf("ran: row %d, form %v", rs.cursor, rs.form != nil)
+	}
+}
+
+// ctrl+k opens on what's gone to most, marked; typing searches as before.
+func TestGotoRemembers(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	pick := func(q string) {
+		a.Update(tea.KeyPressMsg{Code: 'k', Mod: tea.ModCtrl})
+		for _, r := range q {
+			a.Update(runes(string(r)))
+		}
+		a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	}
+	pick("spaces")
+	pick("spaces")
+	pick("reports")
+	a.openGoto()
+	ms := a.gotoMatches()
+	if len(ms) < 2 || !strings.HasSuffix(ms[0].label, "Spaces") || !strings.HasSuffix(ms[1].label, "Reports") || ms[0].dot == "" {
+		t.Fatalf("opens on %q, %q", ms[0].label, ms[1].label)
+	}
+	n := 0
+	for _, e := range ms {
+		if strings.HasSuffix(e.label, "Spaces") {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("Spaces listed %d times", n)
 	}
 }
