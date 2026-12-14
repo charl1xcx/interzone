@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"errors"
+	"interzone/internal/config"
 	"interzone/internal/deploy"
 	"strings"
 	"testing"
@@ -241,6 +243,18 @@ func TestSidebarNews(t *testing.T) {
 	rs.all = append(rs.all, deploy.Report{ID: 4})
 	if !dot("Reports") {
 		t.Error("no dot for a report after those seen")
+	}
+	// Rooms: a load that ends while Users shows dots it, until it's opened.
+	clear(arrived)
+	a.Update(roomsMsg{server: config.Active(), err: errors.New("x")})
+	if !dot("Rooms") {
+		t.Error("no dot for a load that ended elsewhere")
+	}
+	a.jump(a.index("Rooms"))
+	a.frame()
+	a.jump(a.index("Users"))
+	if dot("Rooms") {
+		t.Error("the dot stays once Rooms was seen")
 	}
 }
 

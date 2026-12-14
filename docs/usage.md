@@ -47,8 +47,10 @@ checks, server tests and IPFS hosting; and your servers. Each section and
 each group folds on its own: click its heading to open or close just that
 one, and going to a screen opens its section and group without closing
 the others; interzone remembers which are open. A pink dot at the right
-of an entry says there's something new there: reports waiting, or a
-server federated with for the first time today. When the menu is taller
+of an entry says there's something new there: reports not yet seen, a
+server federated with for the first time today, or a list that finished
+loading (or a change that ended) after you went elsewhere, so a slow
+load can be left to itself. When the menu is taller
 than the window, the mouse wheel scrolls it. `◂ fold` at its bottom folds
 the whole menu to a rail of icons, and terminals narrower than 100
 columns always get the rail.

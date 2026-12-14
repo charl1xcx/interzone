@@ -338,7 +338,15 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			a.offerUndo(r)
 		}
 		// A screen's result reaches it even when another one is showing by
-		// now, or the screen would wait for it forever.
+		// now, or the screen would wait for it forever; the menu dots it.
+		switch m.(type) {
+		case tickMsg, dashTickMsg, hostTickMsg, liveTickMsg, replayTickMsg, flashOffMsg, // ticking, or streaming:
+			logsFollowMsg, deployEventMsg, hostEventMsg, liveMsg, replayMsg: // nothing ended
+		default:
+			if m.owner() != a.cur().name() {
+				arrived[m.owner()] = true
+			}
+		}
 		for _, s := range a.screens {
 			if s.name() == m.owner() {
 				return a, s.update(msg)

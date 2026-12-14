@@ -211,6 +211,10 @@ func (a *App) section() sideSection {
 	return sideSetup
 }
 
+// arrived is the screens whose load or change ended while another one
+// showed: a dot until they're opened.
+var arrived = map[string]bool{}
+
 // newser is a screen that knows it has something new: Reports waiting,
 // servers met today.
 type newser interface{ news() bool }
@@ -351,6 +355,11 @@ func (a *App) menu() []menuSection {
 			it := menuItem{id: "side:manage:" + m.screen, icon: sMuted.Render(m.icon), label: m.label, on: m.screen == cur, group: m.group}
 			if n, ok := a.screens[a.index(m.screen)].(newser); ok && m.screen != cur {
 				it.news = n.news()
+			}
+			if m.screen == cur {
+				delete(arrived, cur) // seen
+			} else {
+				it.news = it.news || arrived[m.screen]
 			}
 			if it.on {
 				it.icon = sAccent.Render(m.icon)
