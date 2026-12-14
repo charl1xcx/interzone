@@ -187,32 +187,51 @@ func tableView(cols []col, sorted string, n int, row func(int) []string, cursor,
 	if bar {
 		w--
 	}
-	view := make([]table.Row, 0, fit)
+	// The rows are laid out here as bubbles' table would, cell by cell:
+	// its two lipgloss styles a cell measured each one over and over, a
+	// third of a frame on Users.
+	gap := strings.Repeat(" ", colGap)
+	rows := make([]string, 0, fit)
 	for i := start; i < min(n, start+fit); i++ {
 		cells := row(i)
-		r := make(table.Row, len(cols))
-		for j := range cols {
-			if c := cols[j].cell; c < len(cells) {
-				r[j] = cells[c]
+		var b strings.Builder
+		for _, c := range cols {
+			if c.w <= 0 {
+				continue
 			}
-			if cols[j].right {
-				r[j] = lipgloss.NewStyle().Width(cols[j].w).Align(lipgloss.Right).Render(r[j])
+			v := ""
+			if c.cell < len(cells) {
+				v = strings.ReplaceAll(cells[c.cell], "\n", "")
 			}
+			vw := ansi.StringWidth(v)
+			if c.right && vw < c.w {
+				v, vw = strings.Repeat(" ", c.w-vw)+v, c.w
+			}
+			if vw > c.w {
+				v = ansi.Truncate(v, c.w, "…")
+				vw = ansi.StringWidth(v)
+			}
+			v += strings.Repeat(" ", max(0, c.w-vw))
 			if i == cursor {
-				r[j] = onPick(r[j]) // its colours kept, on the tint
+				v = onPick(v) // its colours kept, on the tint
 			}
+			b.WriteString(v + gap)
 		}
-		view = append(view, r)
+		r := b.String()
+		if i == cursor {
+			r = lipgloss.NewStyle().Background(cPick).Foreground(cText).Bold(true).Render(r)
+		}
+		rows = append(rows, r)
 	}
-	pad := lipgloss.NewStyle().PaddingRight(colGap)
-	// Each of SetHeight and SetCursor draws every row again: as options, and
-	// the rows last, they're drawn twice, not three times.
-	t := table.New(table.WithColumns(tc), table.WithWidth(w), table.WithStyles(table.Styles{
-		Header:   pad.Foreground(cFaint).BorderStyle(lipgloss.NormalBorder()).BorderBottom(true).BorderForeground(cFaint),
-		Cell:     pad,
-		Selected: lipgloss.NewStyle().Background(cPick).Foreground(cText).Bold(true),
-	}), table.WithHeight(min(h, len(view)+2)), table.WithRows(view), func(m *table.Model) { m.SetCursor(cursor - start) })
-	lines := strings.Split(t.View(), "\n")
+	header := lipgloss.NewStyle().PaddingRight(colGap).Foreground(cFaint).BorderStyle(lipgloss.NormalBorder()).BorderBottom(true).BorderForeground(cFaint)
+	heads := make([]string, 0, len(tc))
+	for _, c := range tc {
+		if c.Width > 0 {
+			heads = append(heads, header.Render(lipgloss.NewStyle().Width(c.Width).MaxWidth(c.Width).Inline(true).Render(ansi.Truncate(c.Title, c.Width, "…"))))
+		}
+	}
+	body := lipgloss.NewStyle().Width(w).Height(len(rows)).Render(strings.Join(rows, "\n")) // as the table's viewport: each line padded to w
+	lines := append(strings.Split(lipgloss.JoinHorizontal(lipgloss.Top, heads...), "\n"), strings.Split(body, "\n")...)
 	for i := 2; i < len(lines); i++ {
 		lines[i] = markRow(id(start+i-2), lines[i], w)
 	}

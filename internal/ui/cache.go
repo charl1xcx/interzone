@@ -3,6 +3,7 @@ package ui
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"time"
@@ -82,11 +83,37 @@ func ago(t time.Time) string {
 // viewPrefs are how the screens were last set to show this server (sort
 // orders, filters, which picture), kept between runs.
 func viewPrefs() map[string]int {
-	m, _, _ := loadCache[map[string]int]("view")
-	if m == nil {
-		m = map[string]int{}
+	key := cachePath("view")
+	if prefsMemo.key != key {
+		m, _, _ := loadCache[map[string]int]("view")
+		prefsMemo.key, prefsMemo.m = key, m
 	}
-	return m
+	if prefsMemo.m == nil {
+		return map[string]int{}
+	}
+	return maps.Clone(prefsMemo.m)
+}
+
+// prefsMemo is the view settings as last read or saved: screens ask for
+// them every frame, and reading the file each time cost a frame 2%.
+var prefsMemo struct {
+	key string
+	m   map[string]int
+}
+
+// savedServers is config.Profiles, read again at most every 2 seconds:
+// the sidebar and header ask every frame, and it reads every server's file.
+func savedServers() []config.Profile {
+	if serversMemo.dir != config.Dir() || time.Since(serversMemo.at) > 2*time.Second {
+		serversMemo.dir, serversMemo.at, serversMemo.list = config.Dir(), time.Now(), config.Profiles()
+	}
+	return serversMemo.list
+}
+
+var serversMemo struct {
+	dir  string
+	at   time.Time
+	list []config.Profile
 }
 
 // saveViewPrefs keeps a screen's settings among the others'.
@@ -96,6 +123,7 @@ func saveViewPrefs(set map[string]int) {
 		m[k] = v
 	}
 	saveCache("view", m)
+	prefsMemo.key, prefsMemo.m = cachePath("view"), m
 }
 
 // pref is a saved setting n can hold, 0 if there's none or it's out of range.

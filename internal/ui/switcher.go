@@ -66,7 +66,7 @@ func checkOthers() tea.Cmd {
 // green while it answers, red when it doesn't.
 func (a *App) otherDots() string {
 	var b strings.Builder
-	for _, p := range config.Profiles() {
+	for _, p := range savedServers() {
 		switch h := a.serverHealth[p.Name]; {
 		case p.Name == config.Active() || h == nil:
 		case h.Up:

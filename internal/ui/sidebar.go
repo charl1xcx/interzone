@@ -410,7 +410,7 @@ func (a *App) menu() []menuSection {
 
 	servers := menuSection{sec: sideServers, icon: "▤", title: "Servers"}
 	if a.sideOpen[sideServers] {
-		profiles := config.Profiles()
+		profiles := savedServers()
 		if len(profiles) == 0 {
 			profiles = []config.Profile{{Name: config.DefaultProfile, Domain: a.cfg.Domain}}
 		}
