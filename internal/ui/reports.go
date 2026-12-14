@@ -412,7 +412,7 @@ func (s *reportsScreen) view(w, h int) string {
 		return foot
 	}
 	if len(s.all) == 0 {
-		out := sGood.Render("✓ Nobody has reported anything.")
+		out := emptyState(artQuiet, sGood.Render("✓ Nobody has reported anything."), h)
 		if foot != "" {
 			out += "\n\n" + foot
 		}

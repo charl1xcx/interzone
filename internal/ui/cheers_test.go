@@ -164,3 +164,15 @@ func TestLately(t *testing.T) {
 		t.Error("drawn with no room for it")
 	}
 }
+
+// An empty list draws a little picture over its line, unless the screen
+// is too short or --plain.
+func TestEmptyState(t *testing.T) {
+	line := "✓ Nobody has reported anything."
+	if got := ansi.Strip(emptyState(artQuiet, line, 20)); strings.Count(got, "\n") != len(artQuiet)+1 || !strings.HasSuffix(got, line) {
+		t.Errorf("drawn:\n%s", got)
+	}
+	if emptyState(artQuiet, line, 5) != line {
+		t.Error("drawn with no room")
+	}
+}

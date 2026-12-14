@@ -795,13 +795,13 @@ func (s *roomsScreen) view(w, h int) string {
 	case len(s.list) == 0 && s.search.Value() != "":
 		body = sMuted.Render("No room matches " + strings.TrimSpace(s.search.Value()) + ".")
 	case len(s.list) == 0 && s.care:
-		body = sGood.Render("✓ No room needs care.")
+		body = emptyState(artSparkle, sGood.Render("✓ No room needs care."), listH)
 	case len(s.list) == 0 && s.spaces:
-		body = sMuted.Render("There are no spaces on the server yet. A space gathers rooms under one name; create one in Element with + › New space.")
+		body = emptyState(artOrbit, sMuted.Width(min(w, 70)).Render("There are no spaces on the server yet. A space gathers rooms under one name; create one in Element with + › New space."), listH)
 	case len(s.list) == 0 && s.within != nil:
 		body = sMuted.Render(s.inSpace + " holds no rooms this server knows of.")
 	case len(s.list) == 0:
-		body = sMuted.Render("The server isn't in any rooms yet.")
+		body = emptyState(artDoor, sMuted.Render("The server isn't in any rooms yet."), listH)
 	case s.shape > 0:
 		s.cardH = 0
 		body = strings.Join(roomPicture(roomViews[s.shape], s.list, s.cursor, s.cfg.Domain, w, listH), "\n")

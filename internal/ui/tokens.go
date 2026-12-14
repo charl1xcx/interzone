@@ -330,7 +330,7 @@ func (s *tokensScreen) view(w, h int) string {
 	case s.qr && picked:
 		body = s.qrView(t, w, listH)
 	case len(s.list) == 0:
-		body = sMuted.Render("No tokens yet. ") + mark("key:n", keyChip("n")+sMuted.Render(" makes one."))
+		body = emptyState(artKey, sMuted.Render("No tokens yet. ")+mark("key:n", keyChip("n")+sMuted.Render(" makes one.")), listH)
 	case w >= 84 && !s.narrow:
 		lw := max(min(56, w*9/20), w-62) // the card needs no more than 60
 		card := ""
