@@ -296,7 +296,9 @@ The short list is in the [README](../README.md).
   by the time of day, and with nothing to tell says so in one quiet line.
   Under it, **this week** in a line: new people, rooms active, messages
   a day as a sparkline (once Trends has read them), changes made and
-  runs that failed, all from what interzone already read.
+  runs that failed, all from what interzone already read. When the
+  screen has room below the actions, **Lately** charts two weeks of
+  messages beside the last changes made.
   Milestones get one line in the status bar, once each and gone at the
   next key: the first deploy and the tenth, the first clean update, the
   100th and 1000th person, a year online. On the server's birthday (the

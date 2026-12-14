@@ -85,3 +85,41 @@ func failedRuns(since time.Time) int {
 	}
 	return n
 }
+
+// lately fills Overview's room below the actions: two weeks of messages
+// (from Trends) beside the last changes made (the audit log). "" with
+// neither, or under h lines to put it in.
+func lately(now time.Time, w, h int) string {
+	if h < 7 || w < 60 {
+		return ""
+	}
+	half := (w - 2) / 2
+	var left, right []string
+	if act, _, ok := loadCache[deploy.Activity]("activity"); ok {
+		day := now.UTC().Truncate(24 * time.Hour)
+		vals := make([]float64, 14)
+		for i := range vals {
+			vals[i] = float64(act.Days[day.AddDate(0, 0, i-13)])
+		}
+		if sum(vals) > 0 {
+			left = lineChart("Messages, two weeks", vals, half, min(6, h-1), cPurple)
+		}
+	}
+	if es, _ := deploy.ReadAudit(config.Active()); len(es) > 0 {
+		right = append(right, sSub.Render("Last changes"))
+		for _, e := range es[:min(len(es), min(6, h-1)-1)] {
+			mark := sGood.Render("✓ ")
+			if e.Err != "" {
+				mark = sBad.Render("✗ ")
+			}
+			right = append(right, mark+sFaint.Render(fmt.Sprintf("%-5s", strings.TrimSuffix(ago(e.At), " ago")))+truncate(e.What, max(8, half-8)))
+		}
+	}
+	switch {
+	case left == nil && right == nil:
+		return ""
+	case left == nil:
+		left, right = right, nil
+	}
+	return rule("Lately", w) + "\n" + strings.Join(beside(left, right, half), "\n")
+}

@@ -575,10 +575,16 @@ func (s *manageScreen) view(w, h int) string {
 	if d := s.since.week; d != "" {
 		c = strings.TrimPrefix(c+"\n"+truncateANSI(d, w), "\n")
 	}
+	listH := h
 	if c != "" {
-		return c + "\n\n" + s.listView(w, max(6, h-lipgloss.Height(c)-2))
+		c += "\n\n"
+		listH = max(6, h-lipgloss.Height(c))
 	}
-	return s.listView(w, h)
+	list := s.listView(w, listH)
+	if l := lately(time.Now(), min(w, maxFormWidth), h-lipgloss.Height(c+list)-1); l != "" {
+		list += "\n\n" + l // the room below the actions, when there is some
+	}
+	return c + list
 }
 
 // listView is the actions, as the menu lists them.

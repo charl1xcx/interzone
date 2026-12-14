@@ -142,3 +142,25 @@ func TestBirthday(t *testing.T) {
 		t.Error("a season in January")
 	}
 }
+
+// Overview's room below the actions shows two weeks of messages and the
+// last changes, when there's room and something to show.
+func TestLately(t *testing.T) {
+	demoApp(t, 120, 36)
+	now := time.Now()
+	if lately(now, 90, 12) != "" {
+		t.Error("something from nothing")
+	}
+	saveCache("activity", deploy.Activity{Days: map[time.Time]int{now.UTC().Truncate(24 * time.Hour): 50}})
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	b, _ := json.Marshal(deploy.AuditEntry{At: now, Server: config.Active(), What: "blocked room !x"})
+	if os.MkdirAll(filepath.Dir(deploy.AuditFile()), 0o700) != nil || os.WriteFile(deploy.AuditFile(), append(b, '\n'), 0o600) != nil {
+		t.Fatal("no audit file")
+	}
+	if l := ansi.Strip(lately(now, 90, 12)); !strings.Contains(l, "Messages, two weeks") || !strings.Contains(l, "blocked room !x") {
+		t.Errorf("lately:\n%s", l)
+	}
+	if lately(now, 90, 4) != "" {
+		t.Error("drawn with no room for it")
+	}
+}
