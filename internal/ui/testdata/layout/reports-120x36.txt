@@ -9,26 +9,26 @@
     # Rooms              │    ──────────────────────────────────────────────────────────────────────────────────────    
     ◇ Spaces             │    2h ago       Lounge             spam links                @spammer:example.org            
   ▌ ⚐ Reports            │    2d ago       Matrix HQ                                    @troll:matrix.org               
-   ▸ NETWORK             │                                                                                              
-   ▸ INSIGHTS            │    Report ─────────────────────────────────────────────────────────────────                  
-   ▸ SAFETY              │    Room      Lounge  !kQx:example.org                                                        
-   ▸ SERVER              │    Sent by   @spammer:example.org                                                            
-                         │    Reported  @bob:example.org  2h ago                                                        
-  ▸ Tools                │    Reason    spam links                                                                      
-                         │    Message                                                                                   
-  ▾ Servers              │      Free crypto for everyone who clicks https://example.com/claim before                    
-    ● example.org        │      midnight!                                                                               
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
+   ▾ NETWORK             │                                                                                              
+    ⇄ Federations        │    Report ─────────────────────────────────────────────────────────────────                  
+    ◉ Live map           │    Room      Lounge  !kQx:example.org                                                        
+    ◎ Seen from outside  │    Sent by   @spammer:example.org                                                            
+    ⇋ Reachability       │    Reported  @bob:example.org  2h ago                                                        
+   ▾ INSIGHTS            │    Reason    spam links                                                                      
+    ▦ Dashboard          │    Message                                                                                   
+    ∿ Trends             │      Free crypto for everyone who clicks https://example.com/claim before                    
+    ☷ Audit log         │      midnight!                                                                               
+    ≣ Logs               │                                                                                              
+   ▾ SAFETY              │                                                                                              
+    ◷ Backups            │                                                                                              
+    ↺ Restore            │                                                                                              
+    ↶ Roll back          │                                                                                              
+    ⚑ Alerts             │                                                                                              
+   ▾ SERVER              │                                                                                              
+    ↻ What's new         │                                                                                              
+    ▧ Media              │                                                                                              
+    ✎ Fine-tune          │                                                                                              
+    ▼ more               │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              

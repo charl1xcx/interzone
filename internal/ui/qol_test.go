@@ -482,15 +482,16 @@ func TestReportQueue(t *testing.T) {
 	}
 }
 
-// Going to a screen in another group of the menu folds the one left.
-func TestMenuFoldsGroupLeft(t *testing.T) {
+// Going to a screen in another group of the menu opens that group and
+// leaves the one left open.
+func TestMenuKeepsGroupLeft(t *testing.T) {
 	a := demoApp(t, 140, 40)
 	a.jump(a.index("Users"))
-	if a.groupShut["community"] || !a.groupShut["insights"] {
+	if a.groupShut["community"] {
 		t.Fatalf("on Users: %v", a.groupShut)
 	}
 	a.jump(a.index("Trends"))
-	if !a.groupShut["community"] || a.groupShut["insights"] {
+	if a.groupShut["community"] || a.groupShut["insights"] {
 		t.Errorf("on Trends: %v", a.groupShut)
 	}
 }

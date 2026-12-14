@@ -9,26 +9,26 @@
     # Rooms              │                                                                                              
     ◇ Spaces             │     /  search    f  everyone    o  by last seen                                              
     ⚐ Reports            │                                                                                              
-   ▸ NETWORK             │    name                         last seen    ╭──────────────────────────────────────────╮    
-   ▸ INSIGHTS            │    ────────────────────────────────────────  │ ⇄  Telegram  bridge                      │    
-   ▸ SAFETY              │    ●  AL Alice Liddell  admin   2h ago       │                                          │    
-   ▸ SERVER              │    ●  BO Bob                    3d ago       │ Accounts   3  1 active this month        │    
-                         │    ●  CA Carol                  45d ago      │ Bot        @telegrambot:example.org      │    
-  ▸ Tools                │    ○  EV eve  new               never        │ Media      4.0 MB                        │    
-                         │    ⊘  DA dave                   gone         │                                          │    
-  ▾ Servers              │    ▾ ⇄  Telegram  3 accounts                 │ Puppets stand in for people on the other │    
-    ● example.org        │       ●  TB Telegram br…  bot   1h ago       │ the bridge creates and manages them.     │    
-                         │       ○  NT Nikolai (Telegram)  never        ╰──────────────────────────────────────────╯    
-                         │       ○  PT Pavel (Telegram)    never                                                        
-                         │    ▸ ⇄  WhatsApp  1 account                                                                  
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
+   ▾ NETWORK             │    name                         last seen    ╭──────────────────────────────────────────╮    
+    ⇄ Federations        │    ────────────────────────────────────────  │ ⇄  Telegram  bridge                      │    
+    ◉ Live map           │    ●  AL Alice Liddell  admin   2h ago       │                                          │    
+    ◎ Seen from outside  │    ●  BO Bob                    3d ago       │ Accounts   3  1 active this month        │    
+    ⇋ Reachability       │    ●  CA Carol                  45d ago      │ Bot        @telegrambot:example.org      │    
+   ▾ INSIGHTS            │    ○  EV eve  new               never        │ Media      4.0 MB                        │    
+    ▦ Dashboard          │    ⊘  DA dave                   gone         │                                          │    
+    ∿ Trends             │    ▾ ⇄  Telegram  3 accounts                 │ Puppets stand in for people on the other │    
+    ☷ Audit log         │       ●  TB Telegram br…  bot   1h ago       │ the bridge creates and manages them.     │    
+    ≣ Logs               │       ○  NT Nikolai (Telegram)  never        ╰──────────────────────────────────────────╯    
+   ▾ SAFETY              │       ○  PT Pavel (Telegram)    never                                                        
+    ◷ Backups            │    ▸ ⇄  WhatsApp  1 account                                                                  
+    ↺ Restore            │                                                                                              
+    ↶ Roll back          │                                                                                              
+    ⚑ Alerts             │                                                                                              
+   ▾ SERVER              │                                                                                              
+    ↻ What's new         │                                                                                              
+    ▧ Media              │                                                                                              
+    ✎ Fine-tune          │                                                                                              
+    ▼ more               │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              

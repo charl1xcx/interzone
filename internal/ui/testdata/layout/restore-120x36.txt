@@ -1,34 +1,34 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
                                                                                                                         
-  ▸ Setup                │                                                                                              
-                         │    Restore a database backup                                                                 
-  ▾ Manage example.org   │                                                                                              
-    ⌂ Overview           │    ~/.local/share/interzone/backups                                                          
-   ▸ COMMUNITY           │                                                                                              
-   ▸ NETWORK             │    made                                                size  file                            
-   ▸ INSIGHTS            │    ──────────────────────────────────────────────────────────────────────────────────────    
-   ▾ SAFETY              │    0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz               
-    ◷ Backups            │    0000-00-00 00:00                                398.0 MB  0000-00-00.sql.gz               
+    ▲ more               │                                                                                              
+    ⚐ Reports            │    Restore a database backup                                                                 
+   ▾ NETWORK             │                                                                                              
+    ⇄ Federations        │    ~/.local/share/interzone/backups                                                          
+    ◉ Live map           │                                                                                              
+    ◎ Seen from outside  │    made                                                size  file                            
+    ⇋ Reachability       │    ──────────────────────────────────────────────────────────────────────────────────────    
+   ▾ INSIGHTS            │    0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz               
+    ▦ Dashboard          │    0000-00-00 00:00                                398.0 MB  0000-00-00.sql.gz               
+    ∿ Trends             │                                                                                              
+    ☷ Audit log         │                                                                                              
+    ≣ Logs               │                                                                                              
+   ▾ SAFETY              │                                                                                              
+    ◷ Backups            │                                                                                              
   ▌ ↺ Restore            │                                                                                              
     ↶ Roll back          │                                                                                              
     ⚑ Alerts             │                                                                                              
-   ▸ SERVER              │                                                                                              
+   ▾ SERVER              │                                                                                              
+    ↻ What's new         │                                                                                              
+    ▧ Media              │                                                                                              
+    ✎ Fine-tune          │                                                                                              
+    ⚒ Maintenance        │                                                                                              
+    ≠ Drift check        │                                                                                              
+    ⇢ Move server        │                                                                                              
+    ▤ Servers            │                                                                                              
                          │                                                                                              
   ▸ Tools                │                                                                                              
                          │                                                                                              
-  ▾ Servers              │                                                                                              
-    ● example.org        │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
+    ▼ more               │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              

@@ -1,18 +1,26 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
                                                                                                                         
-  ▸ Setup                │                                                                                              
-                         │    Maintenance                                                                               
-  ▾ Manage example.org   │                                                                                              
-    ⌂ Overview           │    ▌  Task                                                                                   
-   ▸ COMMUNITY           │    ▌   ○ Services    ○ Disk space    ◉ Vacuum    ○ Upgrade    ○ Compress    ○ Tags           
-   ▸ NETWORK             │    ▌   ○ Uninstall                                                                           
-   ▸ INSIGHTS            │    ▌  Give the disk space of deleted rows back (Postgres VACUUM). Do it after deleting       
-   ▸ SAFETY              │    ▌  a lot, e.g. after compressing Synapse's state.                                         
+    ▲ more               │                                                                                              
+   ▾ NETWORK             │    Maintenance                                                                               
+    ⇄ Federations        │                                                                                              
+    ◉ Live map           │    ▌  Task                                                                                   
+    ◎ Seen from outside  │    ▌   ○ Services    ○ Disk space    ◉ Vacuum    ○ Upgrade    ○ Compress    ○ Tags           
+    ⇋ Reachability       │    ▌   ○ Uninstall                                                                           
+   ▾ INSIGHTS            │    ▌  Give the disk space of deleted rows back (Postgres VACUUM). Do it after deleting       
+    ▦ Dashboard          │    ▌  a lot, e.g. after compressing Synapse's state.                                         
+    ∿ Trends             │                                                                                              
+    ☷ Audit log         │       Kind of vacuum                                                                         
+    ≣ Logs               │        ◉ Complete (FULL, ANALYZE; services stop)    ○ Full (services stop)                   
+   ▾ SAFETY              │        ○ Plain (services keep running)    ○ Plain + ANALYZE (services keep running)          
+    ◷ Backups            │        ○ ANALYZE only (fastest)                                                              
+    ↺ Restore            │                                                                                              
+    ↶ Roll back          │                                                                                              
+    ⚑ Alerts             │                                                                                              
    ▾ SERVER              │                                                                                              
-    ↻ What's new         │       Kind of vacuum                                                                         
-    ▧ Media              │        ◉ Complete (FULL, ANALYZE; services stop)    ○ Full (services stop)                   
-    ✎ Fine-tune          │        ○ Plain (services keep running)    ○ Plain + ANALYZE (services keep running)          
-  ▌ ⚒ Maintenance        │        ○ ANALYZE only (fastest)                                                              
+    ↻ What's new         │                                                                                              
+    ▧ Media              │                                                                                              
+    ✎ Fine-tune          │                                                                                              
+  ▌ ⚒ Maintenance        │                                                                                              
     ≠ Drift check        │                                                                                              
     ⇢ Move server        │                                                                                              
     ▤ Servers            │                                                                                              
@@ -21,14 +29,6 @@
                          │                                                                                              
   ▾ Servers              │                                                                                              
     ● example.org        │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              

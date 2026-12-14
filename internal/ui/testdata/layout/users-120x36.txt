@@ -9,26 +9,26 @@
     # Rooms              │                                                                                              
     ◇ Spaces             │     /  search    f  everyone    o  by last seen                                              
     ⚐ Reports            │                                                                                              
-   ▸ NETWORK             │    name                         last seen    ╭──────────────────────────────────────────╮    
-   ▸ INSIGHTS            │    ────────────────────────────────────────  │ ●  Alice Liddell   admin                 │    
-   ▸ SAFETY              │    ●  AL Alice Liddell  admin   2h ago       │    @alice:example.org                    │    
-   ▸ SERVER              │    ●  BO Bob                    3d ago       │                                          │    
-                         │    ●  CA Carol                  45d ago      │ Last seen  2h ago  0000-00-00 00:00      │    
-  ▸ Tools                │    ○  EV eve  new               never        │ Joined     0000-00-00  1y ago            │    
-                         │    ⊘  DA dave                   gone         │ Sessions   3 devices                     │    
-  ▾ Servers              │    ▸ ⇄  Telegram  3 accounts                 │ Rooms      27                            │    
-    ● example.org        │    ▸ ⇄  WhatsApp  1 account                  │ Media      380 MB  142 files             │    
-                         │                                              │ Email      alice@example.org             │    
-                         │                                              │ Picture    set                           │    
-                         │                                              │                                          │    
-                         │                                              │  p  new password    a  remove admin      │    
-                         │                                              │  s  sign out everywhere    d  deactivate │    
-                         │                                              │                                          │    
-                         │                                              │ More comes once the cursor rests here.   │    
-                         │                                              ╰──────────────────────────────────────────╯    
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
+   ▾ NETWORK             │    name                         last seen    ╭──────────────────────────────────────────╮    
+    ⇄ Federations        │    ────────────────────────────────────────  │ ●  Alice Liddell   admin                 │    
+    ◉ Live map           │    ●  AL Alice Liddell  admin   2h ago       │    @alice:example.org                    │    
+    ◎ Seen from outside  │    ●  BO Bob                    3d ago       │                                          │    
+    ⇋ Reachability       │    ●  CA Carol                  45d ago      │ Last seen  2h ago  0000-00-00 00:00      │    
+   ▾ INSIGHTS            │    ○  EV eve  new               never        │ Joined     0000-00-00  1y ago            │    
+    ▦ Dashboard          │    ⊘  DA dave                   gone         │ Sessions   3 devices                     │    
+    ∿ Trends             │    ▸ ⇄  Telegram  3 accounts                 │ Rooms      27                            │    
+    ☷ Audit log         │    ▸ ⇄  WhatsApp  1 account                  │ Media      380 MB  142 files             │    
+    ≣ Logs               │                                              │ Email      alice@example.org             │    
+   ▾ SAFETY              │                                              │ Picture    set                           │    
+    ◷ Backups            │                                              │                                          │    
+    ↺ Restore            │                                              │  p  new password    a  remove admin      │    
+    ↶ Roll back          │                                              │  s  sign out everywhere    d  deactivate │    
+    ⚑ Alerts             │                                              │                                          │    
+   ▾ SERVER              │                                              │ More comes once the cursor rests here.   │    
+    ↻ What's new         │                                              ╰──────────────────────────────────────────╯    
+    ▧ Media              │                                                                                              
+    ✎ Fine-tune          │                                                                                              
+    ▼ more               │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              

@@ -243,7 +243,7 @@ func (a *App) jump(n int) tea.Cmd {
 	} else if !a.forwarding {
 		a.ahead = nil // a new way taken
 	}
-	was, sec0 := a.section(), a.groupHere()
+	was := a.section()
 	slog.Info("screen", "from", a.cur().name(), "to", a.screens[n].name())
 	a.step = n
 	a.noteTab()
@@ -253,13 +253,6 @@ func (a *App) jump(n int) tea.Cmd {
 	}
 	if g := a.groupHere(); a.groupShut[g] {
 		a.toggleGroup(g)
-	}
-	if g := a.groupHere(); g != "" && a.section() == sideManage && sec0 != g {
-		for _, m := range manageMenu { // the groups left behind fold: the menu shows where you are
-			if m.group != "" && m.group != g {
-				a.groupShut[m.group] = true
-			}
-		}
 	}
 	a.sideWheeled = false
 	// A repaint: a line the terminal drew wider than measured (some emoji)

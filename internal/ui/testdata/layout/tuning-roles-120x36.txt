@@ -1,16 +1,24 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
                                                                                                                         
-  ▸ Setup                │                                                                                              
-                         │    Fine-tune the playbook's roles                                                            
-  ▾ Manage example.org   │                                                                                              
-    ⌂ Overview           │    3 roles, 5 settings  ·  1 changed                                                         
-   ▸ COMMUNITY           │    / to search every role's settings                                                         
-   ▸ NETWORK             │                                                                                              
-   ▸ INSIGHTS            │    role                          what it is            settings                              
-   ▸ SAFETY              │    ──────────────────────────────────────────────────────────────────────────────────────    
-   ▾ SERVER              │    ● matrix-synapse              Synapse               3 settings    1 changed  in use       
-    ↻ What's new         │      matrix-element-web          Element               1 setting     in use                  
-    ▧ Media              │      ntfy                        ntfy                  1 setting                             
+    ▲ more               │                                                                                              
+   ▾ NETWORK             │    Fine-tune the playbook's roles                                                            
+    ⇄ Federations        │                                                                                              
+    ◉ Live map           │    3 roles, 5 settings  ·  1 changed                                                         
+    ◎ Seen from outside  │    / to search every role's settings                                                         
+    ⇋ Reachability       │                                                                                              
+   ▾ INSIGHTS            │    role                          what it is            settings                              
+    ▦ Dashboard          │    ──────────────────────────────────────────────────────────────────────────────────────    
+    ∿ Trends             │    ● matrix-synapse              Synapse               3 settings    1 changed  in use       
+    ☷ Audit log         │      matrix-element-web          Element               1 setting     in use                  
+    ≣ Logs               │      ntfy                        ntfy                  1 setting                             
+   ▾ SAFETY              │                                                                                              
+    ◷ Backups            │                                                                                              
+    ↺ Restore            │                                                                                              
+    ↶ Roll back          │                                                                                              
+    ⚑ Alerts             │                                                                                              
+   ▾ SERVER              │                                                                                              
+    ↻ What's new         │                                                                                              
+    ▧ Media              │                                                                                              
   ▌ ✎ Fine-tune          │                                                                                              
     ⚒ Maintenance        │                                                                                              
     ≠ Drift check        │                                                                                              
@@ -21,14 +29,6 @@
                          │                                                                                              
   ▾ Servers              │                                                                                              
     ● example.org        │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              

@@ -1,34 +1,34 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
                                                                                                                         
-  ▸ Setup                │                                                                                              
-                         │    Media on example.org                                                                      
-  ▾ Manage example.org   │                                                                                              
-    ⌂ Overview           │    Uploaded here  12.0 GB in 4512 files · 5.0 GB unopened 90 days                            
-   ▸ COMMUNITY           │    Cached copies  31.0 GB in 90210 files · 22.0 GB unopened 90 days                          
-   ▸ NETWORK             │                                                                                              
-   ▸ INSIGHTS            │    ▸ Uploaders (3)     Cached from (2)    p  clear cached   o  delete old uploads            
-   ▸ SAFETY              │     /  search                                                                                
+    ▲ more               │                                                                                              
+   ▾ NETWORK             │    Media on example.org                                                                      
+    ⇄ Federations        │                                                                                              
+    ◉ Live map           │    Uploaded here  12.0 GB in 4512 files · 5.0 GB unopened 90 days                            
+    ◎ Seen from outside  │    Cached copies  31.0 GB in 90210 files · 22.0 GB unopened 90 days                          
+    ⇋ Reachability       │                                                                                              
+   ▾ INSIGHTS            │    ▸ Uploaders (3)     Cached from (2)    p  clear cached   o  delete old uploads            
+    ▦ Dashboard          │     /  search                                                                                
+    ∿ Trends             │                                                                                              
+    ☷ Audit log         │    uploader                                                   size    files  share           
+    ≣ Logs               │    ──────────────────────────────────────────────────────────────────────────────────────    
+   ▾ SAFETY              │    @alice:example.org                                       6.0 GB     1203  ▰▰▰▰▰▰▰▰▰▰      
+    ◷ Backups            │    @telegram_88:example.org                                 4.0 GB     2890  ▰▰▰▰▰▰▰▱▱▱      
+    ↺ Restore            │    @bob:example.org                                         2.0 GB      419  ▰▰▰▱▱▱▱▱▱▱      
+    ↶ Roll back          │                                                                                              
+    ⚑ Alerts             │    @alice:example.org last uploaded 0000-00-00 · q quarantines their files, x deletes th…    
    ▾ SERVER              │                                                                                              
-    ↻ What's new         │    uploader                                                   size    files  share           
-  ▌ ▧ Media              │    ──────────────────────────────────────────────────────────────────────────────────────    
-    ✎ Fine-tune          │    @alice:example.org                                       6.0 GB     1203  ▰▰▰▰▰▰▰▰▰▰      
-    ⚒ Maintenance        │    @telegram_88:example.org                                 4.0 GB     2890  ▰▰▰▰▰▰▰▱▱▱      
-    ≠ Drift check        │    @bob:example.org                                         2.0 GB      419  ▰▰▰▱▱▱▱▱▱▱      
+    ↻ What's new         │                                                                                              
+  ▌ ▧ Media              │                                                                                              
+    ✎ Fine-tune          │                                                                                              
+    ⚒ Maintenance        │                                                                                              
+    ≠ Drift check        │                                                                                              
     ⇢ Move server        │                                                                                              
-    ▤ Servers            │    @alice:example.org last uploaded 0000-00-00 · q quarantines their files, x deletes th…    
+    ▤ Servers            │                                                                                              
                          │                                                                                              
   ▸ Tools                │                                                                                              
                          │                                                                                              
   ▾ Servers              │                                                                                              
     ● example.org        │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              

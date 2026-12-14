@@ -10,25 +10,25 @@
     ◇ Spaces             │    ●  q7KzR2mWx…  interzone     14 used    │    the token interzone made for sign-up    │    
     ⚐ Reports            │    ●  book-club               4/10 used    │                                            │    
   ▌ ⚿ Sign-up tokens     │    ⊘  family2025               5/5 used    │ Used       14  no limit                    │    
-   ▸ NETWORK             │    ⊘  old-link                   2 used    │ Last used  3h ago                          │    
-   ▸ INSIGHTS            │                                            │ Made       0000-00-00  40d ago             │    
-   ▸ SAFETY              │                                            │ Expires    never                           │    
-   ▸ SERVER              │                                            │                                            │    
-                         │                                            │  x  revoke    n  new token                 │    
-  ▸ Tools                │                                            ╰────────────────────────────────────────────╯    
-                         │                                                                                              
-  ▾ Servers              │                                                                                              
-    ● example.org        │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
-                         │                                                                                              
+   ▾ NETWORK             │    ⊘  old-link                   2 used    │ Last used  3h ago                          │    
+    ⇄ Federations        │                                            │ Made       0000-00-00  40d ago             │    
+    ◉ Live map           │                                            │ Expires    never                           │    
+    ◎ Seen from outside  │                                            │                                            │    
+    ⇋ Reachability       │                                            │  x  revoke    n  new token                 │    
+   ▾ INSIGHTS            │                                            ╰────────────────────────────────────────────╯    
+    ▦ Dashboard          │                                                                                              
+    ∿ Trends             │                                                                                              
+    ☷ Audit log         │                                                                                              
+    ≣ Logs               │                                                                                              
+   ▾ SAFETY              │                                                                                              
+    ◷ Backups            │                                                                                              
+    ↺ Restore            │                                                                                              
+    ↶ Roll back          │                                                                                              
+    ⚑ Alerts             │                                                                                              
+   ▾ SERVER              │                                                                                              
+    ↻ What's new         │                                                                                              
+    ▧ Media              │                                                                                              
+    ▼ more               │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              
