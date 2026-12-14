@@ -422,7 +422,7 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 	case "1", "2", "3", "4", "w", "m", "f":
 		mapKey("Federations", k.String())
 	case "g":
-		s.pic = (s.pic + 1) % len(fedPics)
+		s.pic, s.shown = (s.pic+1)%len(fedPics), time.Now() // the graph opens with its intro
 	case "F":
 		s.focus = !s.focus
 	case "ctrl+t":
@@ -536,7 +536,7 @@ func (s *fedScreen) body(w, h int) string {
 func (s *fedScreen) picture(sc mapScene, rows []deploy.FedServer, w, h int) []string {
 	switch fedPics[s.pic] {
 	case "graph":
-		return fedGraph(rows, s.cursor, s.cfg.Domain, w, h, graphLife{phase: livePhase(), rpm: s.live.rpm(s.fedKey), fresh: s.fresh, since: time.Since(s.shown).Seconds()})
+		return fedGraph(rows, s.cursor, s.cfg.Domain, w, h, graphLife{phase: livePhase(), rpm: s.live.rpm(s.fedKey), fresh: s.fresh, since: time.Since(s.shown).Seconds(), last: s.lastHits()})
 	case "charts":
 		return s.charts(rows, w, h)
 	}
@@ -745,4 +745,17 @@ func (s *fedScreen) footer() string {
 		return sFaint.Render("Live traffic: " + s.live.err.Error())
 	}
 	return ""
+}
+
+// lastHits is when each server's latest request came, for the graph's flare.
+func (s *fedScreen) lastHits() map[string]time.Time {
+	out := map[string]time.Time{}
+	for _, h := range s.live.hits {
+		for _, k := range s.fedKey(h) {
+			if h.At.After(out[k]) {
+				out[k] = h.At
+			}
+		}
+	}
+	return out
 }

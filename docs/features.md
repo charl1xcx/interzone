@@ -550,14 +550,23 @@ The short list is in the [README](../README.md).
     certificate and the federation API, stopping at the first step that
     fails, and says in plain words what that means and whose side it's on
     (SRV records aren't looked up).
-    `g` swaps the map for a **graph**, a night sky: this server in the
-    middle, the others nearer and joined by a denser line the more rooms
-    they share, amber while Synapse backs off and red when sending fails;
-    a click on one picks it. They turn slowly round their orbits, the
-    inner ones quicker; the servers running the same software are joined
-    in faint constellations; those sending requests twinkle, quicker the
-    more; and a server first federated with in the last day flies in as a
-    shooting star and is marked ✦. `g` again shows **charts**: a ring of how sending to
+    `g` swaps the map for a **graph**, a night sky with this server the
+    sun in the middle, its corona beating quicker the busier it is, and
+    the count of servers and requests a minute under it. Each country has
+    its slice of the sky, named at its edge. A server sits nearer the more
+    rooms it shares, is bigger the more of its people are in them, and
+    warmer the nearer; its line in is denser the more rooms, dashed and
+    flickering amber while Synapse backs off (an amber ring round it), and
+    broken and red when sending fails (a red pulse round it). Requests
+    flow in along the lines as sparks, and a server flares as one
+    arrives. The busiest have a card (users, rooms, requests a minute,
+    country); a crowded sky keeps to those. A click on one picks it: its
+    line glows, and the servers of its country or software light up. A
+    ring round the edge shares the sky out by software, and the servers on
+    the same one are joined in faint constellations. The sky opens
+    spreading out from the sun, turns slowly, servers leaving short
+    trails, over a faint drifting nebula; a server first federated with in
+    the last day flies in as a shooting star and is marked ✦. `g` again shows **charts**: a ring of how sending to
     them is going (working, backing off, failing), a line of the requests
     a minute from other servers over the last hour, and bars of the
     servers by country and by software; `g` once more is the map. Each
