@@ -72,6 +72,7 @@ type App struct {
 	beats         []time.Duration      // the header check's last answer times (health.go)
 	dragging      bool                 // the scrollbar's thumb is held (mouse.go)
 	lastKey       time.Time            // the header's colours drift once it's a while ago (anim.go)
+	noting        string               // the person or room the ctrl+k box writes a note on (marks.go)
 	dragY         int                  // and the bar's top line
 	recording     *[]recipeKey         // a recipe's keys, while one's recorded (recipes.go)
 	replaying     bool
@@ -434,6 +435,9 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if a.colsOpen {
 			return a.colsKey(m)
+		}
+		if ok, cmd := a.markKey(m.String()); ok {
+			return a, cmd
 		}
 		if a.views.open {
 			return a.viewsKey(m)

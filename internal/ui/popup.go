@@ -51,6 +51,10 @@ func (a *App) openPopup(ids []string, x, y int) {
 		if _, ok := a.cur().(idCopier); ok {
 			items = append(items, [2]string{"y", "copy its ID"})
 		}
+		if id, _, _ := a.onItem(); id != "" {
+			pin := map[bool]string{true: "unpin", false: "pin to Overview"}[marksHere()[id].Pin]
+			items = append(items, [2]string{"*", pin}, [2]string{"N", "a note only you see"})
+		}
 		if len(items) > 0 {
 			a.pop = popup{open: true, x: x, y: y, items: items}
 		}

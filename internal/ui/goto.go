@@ -84,11 +84,14 @@ func (a *App) openGoto() {
 	in.Placeholder = "a screen, an action, a person or a room, e.g. backup"
 	inputStyles(&in, lipgloss.NewStyle(), lipgloss.NewStyle().Foreground(cText), lipgloss.NewStyle().Foreground(cFaint))
 	in.Focus()
-	a.gotoIn, a.gotoSel, a.gotoOpen, a.gotoFind, a.gotoServers = in, 0, true, a.findables(), false
+	a.gotoIn, a.gotoSel, a.gotoOpen, a.gotoFind, a.gotoServers, a.noting = in, 0, true, a.findables(), false, ""
 	a.menuOpen, a.sheetOpen, a.sideFocus = false, false, false
 }
 
 func (a *App) gotoTitle() string {
+	if a.noting != "" {
+		return "Note on " + a.noting
+	}
 	if a.gotoServers {
 		return "Switch server"
 	}
@@ -189,12 +192,15 @@ func (a *App) findables() []gotoEntry {
 // gotoMatches are the entries holding every word typed, in any order;
 // people and rooms only once something is typed, so they don't bury the rest.
 func (a *App) gotoMatches() []gotoEntry {
+	if a.noting != "" {
+		return nil
+	}
 	words := strings.Fields(strings.ToLower(a.gotoIn.Value()))
 	es := a.gotoEntries()
 	if len(words) > 0 {
 		es = append(es, a.gotoFind...)
 	} else if !a.gotoServers && a.recording == nil {
-		es = withRecent(es, a.gotoFind)
+		es = append(pinnedEntries(), withRecent(es, a.gotoFind)...)
 	}
 	var out []gotoEntry
 next:
@@ -218,9 +224,14 @@ func (a *App) gotoKey(m tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 		return a, nil
 	}
+	if a.noting != "" && m.String() == "enter" {
+		a.gotoOpen = false
+		a.saveNote()
+		return a, nil
+	}
 	switch m.String() {
 	case "esc", "ctrl+k", "alt+s", "ctrl+c":
-		a.gotoOpen = false
+		a.gotoOpen, a.noting = false, ""
 		return a, nil
 	case "up", "ctrl+p", "shift+tab":
 		a.gotoSel = max(0, a.gotoSel-1)
@@ -280,7 +291,10 @@ func (a *App) gotoView(w, h int) string {
 	a.gotoIn.SetWidth(max(10, min(w, maxFormWidth)-4))
 	lines := []string{a.gotoIn.View(), ""}
 	ms := a.gotoMatches()
-	if len(ms) == 0 {
+	switch {
+	case a.noting != "":
+		lines = append(lines, sMuted.Render("  enter keeps it, on this machine only"))
+	case len(ms) == 0:
 		lines = append(lines, sMuted.Render("  nothing called that"))
 	}
 	room := max(1, h-len(lines))

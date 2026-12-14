@@ -102,6 +102,12 @@ has a light and a dark variant that follows the terminal's background.
 The header checks the server every minute; beside "up", a sparkline
 shows how long its last answers took, and the newest in milliseconds.
 
+**Pins and notes**: in Users and Rooms, `*` pins the person or room under
+the cursor (starred in the list, listed atop Overview and `ctrl+k`, a
+click there opens it) and `N` writes a note only you see on it, shown
+on its card; an empty note removes it. Both are kept per server in
+`marks.json` beside the config, and never sent anywhere.
+
 **Recipes**: `ctrl+k` › "record a recipe", then press the keys of
 something you do often (go to Rooms, block the selected room, delete its
 history…); `ctrl+k` again, type a name and pick "save as". The recipe is

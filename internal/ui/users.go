@@ -1161,6 +1161,9 @@ func (s *usersScreen) rowCells(r userRow, cols []col, on bool) []string {
 		media = sMuted.Render(humanBytes(u.MediaBytes))
 	}
 	tick := "  "
+	if marksHere()[u.ID].Pin {
+		tick = sWarn.Render("★") + " "
+	}
 	if s.lit[u.ID] && !on {
 		tick, nameStyle = sPink.Render("•")+" ", sPink
 	}
@@ -1225,7 +1228,8 @@ func (s *usersScreen) card(r userRow, w, h int) string {
 			lines = append(lines, "   "+t)
 		}
 	}
-	lines = append(lines, "   "+sMuted.Render(truncate(u.ID, inner-3)), "")
+	lines = append(lines, "   "+sMuted.Render(truncate(u.ID, inner-3)))
+	lines = append(append(lines, noteLines(u.ID, inner)...), "")
 	kv := func(k, v string) {
 		lines = append(lines, sMuted.Render(fmt.Sprintf("%-11s", k))+v)
 	}

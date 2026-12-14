@@ -324,3 +324,39 @@ func TestGotoRemembers(t *testing.T) {
 		t.Errorf("Spaces listed %d times", n)
 	}
 }
+
+// * pins the person under the cursor, N notes on them: the row is
+// starred, the card shows the note, Overview and ctrl+k lead with the pin.
+func TestPinsAndNotes(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	openUsers(a)
+	us := a.cur().(*usersScreen)
+	r, _ := us.current()
+	id := r.u.ID
+	a.Update(runes("*"))
+	if !marksHere()[id].Pin || !strings.Contains(ansi.Strip(a.frame()), "★") {
+		t.Fatal("not pinned")
+	}
+	a.Update(runes("N"))
+	for _, c := range "warned twice" {
+		a.Update(runes(string(c)))
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if a.gotoOpen || !strings.Contains(ansi.Strip(a.frame()), "✎ warned twice") {
+		t.Fatalf("no note on the card:\n%s", ansi.Strip(a.frame()))
+	}
+	a.jump(a.index("Manage"))
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "★ Pinned "+userName(r.u)) {
+		t.Errorf("Overview:\n%s", f)
+	}
+	a.openGoto()
+	if ms := a.gotoMatches(); len(ms) == 0 || ms[0].user != id {
+		t.Errorf("ctrl+k leads with %+v", ms[0])
+	}
+	a.gotoOpen = false
+	openUsers(a)
+	a.Update(runes("*"))
+	if _, ok := marksHere()[id]; !ok || marksHere()[id].Pin {
+		t.Error("unpinning dropped the note or kept the pin")
+	}
+}

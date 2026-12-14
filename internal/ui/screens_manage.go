@@ -575,6 +575,9 @@ func (s *manageScreen) view(w, h int) string {
 	if d := s.since.week; d != "" {
 		c = strings.TrimPrefix(c+"\n"+truncateANSI(d, w), "\n")
 	}
+	if p := pinsLine(w); p != "" {
+		c = strings.TrimPrefix(c+"\n"+p, "\n")
+	}
 	listH := h
 	if c != "" {
 		c += "\n\n"

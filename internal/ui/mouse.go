@@ -286,6 +286,12 @@ func (a *App) tap(ids []string) (tea.Model, tea.Cmd) {
 				return a, a.jump(a.index(a.tabs[i]))
 			}
 		}
+		if pin, ok := strings.CutPrefix(id, "pin:"); ok && !a.gotoOpen && !a.menuOpen && !a.sheetOpen {
+			if marksHere()[pin].Room {
+				return a, a.showRoom(pin)
+			}
+			return a, a.showPerson(pin)
+		}
 		if n, ok := strings.CutPrefix(id, "goto:"); ok && a.gotoOpen {
 			a.gotoSel, _ = strconv.Atoi(n)
 			return a.gotoKey(tea.KeyPressMsg{Code: tea.KeyEnter})

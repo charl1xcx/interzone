@@ -976,6 +976,9 @@ func (s *roomsScreen) rowCells(r deploy.Room, cols []col, on bool) []string {
 		size = sMuted.Render(humanBytes(r.Bytes()))
 	}
 	tick := "  "
+	if marksHere()[r.ID].Pin {
+		tick = sWarn.Render("★") + " "
+	}
 	if s.lit[r.ID] && !on {
 		tick, name = sPink.Render("•")+" ", sPink
 	}
@@ -1071,7 +1074,7 @@ func (s *roomsScreen) card(r deploy.Room, w, h int) string {
 	if r.Alias != "" && r.Name != "" {
 		lines = append(lines, "   "+sMuted.Render(truncate(r.Alias, inner-3)))
 	}
-	lines = append(lines, "")
+	lines = append(append(lines, noteLines(r.ID, inner)...), "")
 	kv := func(k, v string) { lines = append(lines, sMuted.Render(fmt.Sprintf("%-11s", k))+v) }
 	here := sMuted.Render(fmt.Sprintf("  %d from here", r.Local))
 	if r.Local < 0 {

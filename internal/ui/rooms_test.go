@@ -440,7 +440,7 @@ func TestRightClickMenu(t *testing.T) {
 	for _, it := range a.pop.items {
 		keys = append(keys, it[0])
 	}
-	if strings.Join(keys, " ") != "b e h x i space y" {
+	if strings.Join(keys, " ") != "b e h x i space y * N" {
 		t.Errorf("menu %v", keys)
 	}
 	if f := ansi.Strip(a.frame()); !strings.Contains(f, "delete old history") || !strings.Contains(f, "copy its ID") {
