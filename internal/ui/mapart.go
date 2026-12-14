@@ -15,10 +15,9 @@ import (
 
 // ── The maps' finer touches ────────────────────────────────────────
 //
-// Night falls on the world map where it's night now; a light runs along
-// the coasts; this server's beacon beats faster the busier it is; a link
-// to a server that fails flickers with lightning; one server can hold the
-// focus, the rest dimmed; and left alone, the map tours the busiest.
+// Night falls on the world map where it's night now; this server's beacon
+// beats faster the busier it is; a link to a server that fails flickers
+// with lightning; and one server can hold the focus, the rest dimmed.
 // Whatever moves is still on the first frame, under --plain and with
 // INTERZONE_MOTION=off (still()).
 
@@ -179,19 +178,6 @@ func (c *mapCanvas) lightning(x0, y0, x1, y1, phase float64, seed string) {
 		px, py = x, y
 	}
 }
-
-// touring is on while the map, left alone, fills the pane and shows the
-// busiest places in turn (anim.go starts it, a key ends it); tourWas is
-// mapFull before.
-var (
-	touring bool
-	tourWas string
-)
-
-const (
-	tourAfter = time.Minute // of no keys
-	tourEach  = 6.0         // seconds a server
-)
 
 // wave is one line of a flowing wave as tall, at each point, as the
 // requests a minute were then: the last hour, oldest left, in the theme's

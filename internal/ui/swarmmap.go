@@ -365,7 +365,7 @@ type mapNode struct {
 	topAt  float64 // and that one's rate
 	lit    float64 // how brightly the sonar lights it, 0 to 1
 	fail   bool    // sending to one of its peers fails
-	focus  bool    // in focus (mapScene.focus, or the tour's)
+	focus  bool    // in focus (mapScene.focus)
 }
 
 // edgePoint is where the line from Iran's middle toward x, y leaves the
@@ -627,9 +627,6 @@ func swarmMap(sc mapScene, w, h int) []string {
 		n.focus = n.focus || p.ID == sc.focus && sc.focus != ""
 	}
 	sort.SliceStable(nodes, func(i, j int) bool { return nodes[i].peers > nodes[j].peers })
-	if touring && sc.focus == "" && len(nodes) > 0 && !still() { // the busiest few in turn
-		nodes[int(sc.phase/tourEach)%min(5, len(nodes))].focus = true
-	}
 	focusing := slices.ContainsFunc(nodes, func(n *mapNode) bool { return n.focus })
 	now := time.Now()
 	// One marker a cell: a spot that lands on a taken cell moves to the

@@ -5,7 +5,6 @@ import (
 	"testing"
 	"time"
 
-	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -35,8 +34,8 @@ func TestWave(t *testing.T) {
 }
 
 // F puts the selected server in focus, and a click on it again takes it
-// out; a key ends the idle tour and gives the map back as it was.
-func TestFocusAndTour(t *testing.T) {
+// out.
+func TestFocus(t *testing.T) {
 	a := demoApp(t, 140, 40)
 	openFederations(a)
 	fs := a.cur().(*fedScreen)
@@ -46,12 +45,6 @@ func TestFocusAndTour(t *testing.T) {
 	}
 	if cmd, ok := fs.click("row:" + itoa(fs.cursor)); !ok || fs.focus {
 		t.Errorf("a click on the selected one kept the focus (%v)", cmd)
-	}
-	touring, tourWas, mapFull = true, "", "Federations"
-	t.Cleanup(func() { touring, mapFull = false, "" })
-	a.Update(tea.KeyPressMsg{Code: 'j', Text: "j"})
-	if touring || mapFull != "" || fs.cursor != 0 {
-		t.Errorf("after a key: touring %v, full %q, cursor %d", touring, mapFull, fs.cursor)
 	}
 }
 

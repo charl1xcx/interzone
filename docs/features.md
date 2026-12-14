@@ -128,10 +128,7 @@ The short list is in the [README](../README.md).
   servers on the night side glow warmer; links bow like flight paths (gently, close up); this server's
   beacon beats out in rings, faster the busier it is; a link to a server
   that sending fails to flickers with lightning, and its marker smoulders
-  like an ember. Left alone for a minute, Live and Federations show the
-  map on the whole terminal and focus the busiest places in turn, with a
-  small card by each; the first key puts it back and does nothing else.
-  On Federations, `F` (or a click on the selected server again) holds it
+  like an ember. On Federations, `F` (or a click on the selected server again) holds it
   in focus: its link bright, the rest dimmed. Live has a line under its
   map that flows with the last hour's requests. During a replay the map
   shows its time in the corner, and a click on the timeline goes there.

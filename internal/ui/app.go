@@ -244,9 +244,6 @@ func (a *App) jump(n int) tea.Cmd {
 		a.ahead = nil // a new way taken
 	}
 	was := a.section()
-	if touring {
-		touring, mapFull = false, tourWas
-	}
 	slog.Info("screen", "from", a.cur().name(), "to", a.screens[n].name())
 	a.step = n
 	a.noteTab()
@@ -272,10 +269,6 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 	if _, ok := msg.(tea.KeyPressMsg); ok {
 		a.lastKey = time.Now()
-		if touring { // the key wakes it: the map as it was, and nothing else done
-			touring, mapFull = false, tourWas
-			return a, nil
-		}
 	}
 	if _, ok := msg.(animTickMsg); ok {
 		animFrame++
