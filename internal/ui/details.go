@@ -9,6 +9,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
 	"interzone/internal/config"
@@ -224,6 +225,42 @@ func (l *lines) messages(m deploy.Messages, inner int) {
 	l.kv(fmt.Sprintf("%d days", n), sAccent.Render(sparkline(vals, n)))
 }
 
+// personTimeline is someone's time here as a line from when they joined
+// to now: their sessions last used, uploads, reports against them and
+// their last message, each where it fell; a line of dates and a key under.
+func personTimeline(from, to time.Time, d *deploy.UserDetails, n int) []string {
+	cells := []rune(strings.Repeat("─", n))
+	styles := make([]lipgloss.Style, n)
+	for i := range styles {
+		styles[i] = sFaint
+	}
+	put := func(at time.Time, r rune, st lipgloss.Style) {
+		if at.IsZero() || at.Before(from) || to.Sub(from) <= 0 {
+			return
+		}
+		i := min(n-1, int(float64(n-1)*float64(at.Sub(from))/float64(to.Sub(from))))
+		cells[i], styles[i] = r, st
+	}
+	for _, x := range d.Uploads {
+		put(x.At, '▲', sAccent)
+	}
+	for _, x := range d.Sessions {
+		put(x.LastSeen, '●', sGood)
+	}
+	for _, x := range d.Reported {
+		put(x.At, '⚑', sBad)
+	}
+	put(d.Messages.Last, '✉', sWarn)
+	cells[0], styles[0] = '◆', sTitle
+	var b strings.Builder
+	for i, r := range cells {
+		b.WriteString(styles[i].Render(string(r)))
+	}
+	start, end := from.Local().Format("2006-01-02"), "now"
+	dates := start + strings.Repeat(" ", max(1, n-len(start)-len(end))) + end
+	return []string{b.String(), sFaint.Render(dates), sFaint.Render("◆ joined  ● a session last used  ▲ an upload  ⚑ reported  ✉ last message")}
+}
+
 // auditLines are interzone's changes to it.
 func (l *lines) auditLines(es []deploy.AuditEntry) {
 	l.head("Changed from interzone")
@@ -262,6 +299,9 @@ func (s *usersScreen) userDetails(u *deploy.MatrixUser, inner int) lines {
 	d := in.d
 	l.head("Activity")
 	l.messages(d.Messages, inner)
+	if !u.Created.IsZero() {
+		l.add(personTimeline(u.Created, time.Now(), d, max(10, min(120, inner)))...)
+	}
 
 	l.head(fmt.Sprintf("Sessions · %d", len(d.Sessions)))
 	if len(d.Sessions) == 0 {

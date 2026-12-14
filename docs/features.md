@@ -438,7 +438,9 @@ The short list is in the [README](../README.md).
     bottom with **all there is about them**, read once the cursor rests
     on them (`i` reads it again) and kept for the run; `pgup`/`pgdn` and
     `shift+↑↓` scroll it, as does the mouse wheel over it. Their activity (messages in the last 30 days and
-    year, the last one, a bar a day), every session with its address and
+    year, the last one, a bar a day, and a timeline from the day they
+    joined to now with their sessions last used, uploads, reports of
+    their messages and their last message on it), every session with its address and
     app, every address they connected from, their rooms (with admin and
     mod marked, and direct chats counted), latest uploads, how they sign
     in (SSO), guest, erased and suspended, the privacy policy accepted, a

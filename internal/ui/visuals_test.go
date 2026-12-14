@@ -782,10 +782,23 @@ func TestDetailCards(t *testing.T) {
 		a.Update(tea.KeyPressMsg{Code: tea.KeyPgDown})
 	}
 	for _, want := range []string{"Sessions · 1", "Element  203.0.113.5", "Connected from · 1", "Rooms · 2, 1 direct", "admin", "suspended",
-		"Messages are read from the database"} {
+		"Messages are read from the database", "◆ joined"} {
 		if !strings.Contains(f, want) {
 			t.Errorf("no %q:\n%s", want, f)
 		}
+	}
+}
+
+// A person's timeline puts each thing where it fell between joining and
+// now.
+func TestPersonTimeline(t *testing.T) {
+	from := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	to := from.Add(100 * time.Hour)
+	d := &deploy.UserDetails{Uploads: []deploy.Upload{{At: from.Add(50 * time.Hour)}}, Sessions: []deploy.Session{{LastSeen: to}},
+		Reported: []deploy.Report{{At: from.Add(-time.Hour)}}} // before they joined: left out
+	line := []rune(ansi.Strip(personTimeline(from, to, d, 11)[0]))
+	if string(line) != "◆────▲────●" {
+		t.Errorf("timeline %q", string(line))
 	}
 }
 
