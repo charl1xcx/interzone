@@ -156,7 +156,7 @@ func (s *hostScreen) peerRows(st *deploy.HostStats, w, h int) []string {
 
 // peerWhere names where an address is, and its network if in Iran.
 func peerWhere(a netip.Addr) (string, string) {
-	p, ok := geo.Locate(a)
+	p, ok := locate(a)
 	switch {
 	case !ok && (a.IsPrivate() || a.IsLoopback()):
 		return "local network", ""

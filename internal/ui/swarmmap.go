@@ -928,7 +928,7 @@ func markerFor(w, heaviest float64) string {
 	return "◉"
 }
 
-var regionMasks = map[string][]bool{}
+var regionMasks = map[string][]int32{} // each region's fill dots, by map size
 
 // shade tints the countries (on the world map) or Iran's provinces that
 // have spots in them, deeper the more peers they hold.
@@ -954,15 +954,17 @@ func (c *mapCanvas) shade(nodes []*mapNode) {
 					shapes = append(shapes, s)
 				}
 			}
-			m = landMask(c, shapes)
+			for i, on := range landMask(c, shapes) {
+				if x, y := i%dw, i/dw; on && x%2 == 0 && y%4 == 0 { // the fill's own dots, recoloured: no more of them
+					m = append(m, int32(i))
+				}
+			}
 			regionMasks[key] = m
 		}
 		t := 0.3 + 0.4*math.Log1p(float64(k))/math.Log1p(float64(most))
 		st := c.style(mix(cFaint, cMint, t), false)
-		for i, on := range m {
-			if x, y := i%dw, i/dw; on && x%2 == 0 && y%4 == 0 { // the fill's own dots, recoloured: no more of them
-				c.dot(x, y, layerFill, st)
-			}
+		for _, i := range m {
+			c.dot(int(i)%dw, int(i)/dw, layerFill, st)
 		}
 	}
 }

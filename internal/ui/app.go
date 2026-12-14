@@ -301,7 +301,7 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return a.mouse(m)
 	case tea.FocusMsg:
 		a.away = false
-		return a, nil
+		return a, a.animate() // it stopped while away
 	case tea.BlurMsg:
 		a.away = true
 		return a, nil
@@ -639,6 +639,9 @@ var mouseOn = true
 func SetNoMouse() { mouseOn = false }
 
 func (a *App) frame() (out string) {
+	frameNo++
+	drawing = frameNo
+	defer func() { drawing = 0 }()
 	defer func() { out = visualRTL(out) }()
 	if plain {
 		defer func() { out = plainText.Replace(ansi.Strip(out)) }()
@@ -948,3 +951,7 @@ func (a *App) switchServer(m switchServerMsg) tea.Cmd {
 	}
 	return cmd
 }
+
+// drawing is the frame being drawn, 0 between frames: what's worked out
+// for a frame can be kept until it's drawn, and no longer.
+var drawing, frameNo int

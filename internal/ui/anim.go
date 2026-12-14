@@ -34,7 +34,7 @@ type animator interface{ animating() bool }
 func (a *App) animate() tea.Cmd {
 	an, ok := a.cur().(animator)
 	moving := ok && an.animating() || a.changeTicks()
-	if a.animOn || plain || !moving || os.Getenv("INTERZONE_MOTION") == "off" {
+	if a.animOn || plain || !moving || a.away || os.Getenv("INTERZONE_MOTION") == "off" { // away: nobody's looking
 		return nil
 	}
 	a.animOn = true
@@ -153,8 +153,10 @@ type hueMsg struct{}
 
 var hueDrift int // steps drifted so far
 
-func hueTick() tea.Cmd {
-	return tea.Tick(hueEvery, func(time.Time) tea.Msg { return hueMsg{} })
+func hueTick() tea.Cmd { return hueTickIn(hueEvery) }
+
+func hueTickIn(d time.Duration) tea.Cmd {
+	return tea.Tick(d, func(time.Time) tea.Msg { return hueMsg{} })
 }
 
 // onHue moves the colours a step when it's been quiet, and ticks on.
@@ -162,9 +164,18 @@ func (a *App) onHue() tea.Cmd {
 	if plain || os.Getenv("INTERZONE_MOTION") == "off" {
 		return nil // and no more ticks
 	}
-	if !a.lastKey.IsZero() && time.Since(a.lastKey) > hueAfter {
-		hueDrift++
+	// Each tick redraws the screen: tick quickly only while it drifts, and
+	// not while the terminal isn't looked at.
+	idle := time.Since(a.lastKey)
+	switch {
+	case a.away:
+		return hueTickIn(5 * time.Second)
+	case a.lastKey.IsZero():
+		return hueTickIn(hueAfter)
+	case idle < hueAfter:
+		return hueTickIn(hueAfter - idle)
 	}
+	hueDrift++
 	return hueTick()
 }
 

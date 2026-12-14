@@ -52,15 +52,18 @@ type fedOpMsg struct {
 func (fedOpMsg) owner() string { return "Federations" }
 
 type fedScreen struct {
-	cfg    *config.Config
-	server string
-	fed    *deploy.Federation
-	cursor int
-	narrow bool
-	pic    int             // g cycles it: fedPics
-	focus  bool            // F: the selected server in focus on the map, the rest dimmed
-	shown  time.Time       // when the screen was last entered: newcomers fly in from then
-	fresh  map[string]bool // servers first federated with in the last day: shooting stars on the graph
+	rowsMemo []deploy.FedServer // rows(), this frame
+	rowsAt   int                // the frame it's for
+	rowsFor  *deploy.Federation
+	cfg      *config.Config
+	server   string
+	fed      *deploy.Federation
+	cursor   int
+	narrow   bool
+	pic      int             // g cycles it: fedPics
+	focus    bool            // F: the selected server in focus on the map, the rest dimmed
+	shown    time.Time       // when the screen was last entered: newcomers fly in from then
+	fresh    map[string]bool // servers first federated with in the last day: shooting stars on the graph
 
 	search    textinput.Model
 	searching bool
@@ -201,17 +204,48 @@ func (s *fedScreen) retryable() bool {
 
 // country is where a server's name points, "?" if nowhere known.
 func fedCountry(r deploy.FedServer) string {
-	if p, ok := geo.Locate(r.Addr); ok {
+	if p, ok := locate(r.Addr); ok {
 		return p.Country
 	}
 	return "?"
 }
 
-// rows are the servers the search and filters leave, sorted.
+// locate is geo.Locate, remembered: sorting and drawing ask for the same
+// addresses many times a frame.
+func locate(a netip.Addr) (geo.Place, bool) {
+	if p, ok := located[a]; ok {
+		return p.Place, p.ok
+	}
+	if len(located) > 20000 {
+		clear(located)
+	}
+	p, ok := geo.Locate(a)
+	located[a] = struct {
+		geo.Place
+		ok bool
+	}{p, ok}
+	return p, ok
+}
+
+var located = map[netip.Addr]struct {
+	geo.Place
+	ok bool
+}{}
+
+// rows are the servers the search and filters leave, sorted; worked out
+// once a frame, as a frame asks for them several times.
 func (s *fedScreen) rows() []deploy.FedServer {
 	if s.fed == nil {
 		return nil
 	}
+	if drawing != 0 && s.rowsAt == drawing && s.rowsFor == s.fed {
+		return s.rowsMemo
+	}
+	s.rowsMemo, s.rowsAt, s.rowsFor = s.sortedRows(), drawing, s.fed
+	return s.rowsMemo
+}
+
+func (s *fedScreen) sortedRows() []deploy.FedServer {
 	q, now := strings.ToLower(strings.TrimSpace(s.search.Value())), time.Now()
 	var out []deploy.FedServer
 	for _, r := range s.fed.Servers {
