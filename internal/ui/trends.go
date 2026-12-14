@@ -119,6 +119,9 @@ func (s *trendsScreen) update(msg tea.Msg) tea.Cmd {
 		s.actErr, s.stErr = m.actErr, m.stErr
 		if m.actErr == nil {
 			s.act = m.act
+			if m.act != nil {
+				saveCache("activity", *m.act) // Overview's week
+			}
 		}
 		if m.stErr == nil {
 			s.st = m.st

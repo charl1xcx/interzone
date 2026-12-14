@@ -37,6 +37,7 @@ type sinceState struct {
 	raid    int      // accounts made in the last day, when that's a burst
 	picking bool     // Z's list is open
 	sel     int
+	week    string // the week, in a line (digest.go)
 }
 
 type sinceMsg struct {
@@ -58,6 +59,7 @@ func (st *sinceState) open(c *config.Config) tea.Cmd {
 	st.prev, _, _ = loadCache[time.Time]("lastseen")
 	saveCache("lastseen", time.Now())
 	st.news = logNews(st.prev)
+	st.week = digest(time.Now())
 	if s, _, ok := loadCache[deploy.ServerStatus]("status"); ok {
 		st.disk = s.DiskFull()
 	}
@@ -122,6 +124,7 @@ func (st *sinceState) take(m sinceMsg, c *config.Config) {
 		_ = c.Save()
 	}
 	st.fresh = nil
+	defer func() { st.week = digest(time.Now()) }() // with the new people
 	if m.users != nil {
 		saveCache("userlist", *m.users) // Users opens with it
 		var names []string

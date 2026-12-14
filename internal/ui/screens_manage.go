@@ -558,7 +558,11 @@ func (s *manageScreen) view(w, h int) string {
 	case modeAddress, modeKeepLess:
 		return s.addressView(w, h)
 	}
-	if c := s.since.card(w); c != "" {
+	c := s.since.card(w)
+	if d := s.since.week; d != "" {
+		c = strings.TrimPrefix(c+"\n"+truncateANSI(d, w), "\n")
+	}
+	if c != "" {
 		return c + "\n\n" + s.listView(w, max(6, h-lipgloss.Height(c)-2))
 	}
 	return s.listView(w, h)

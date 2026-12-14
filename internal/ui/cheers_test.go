@@ -80,3 +80,19 @@ func TestUndoBar(t *testing.T) {
 		t.Error("another key kept the offer")
 	}
 }
+
+// Overview's week comes from what Users, Rooms and Trends last read.
+func TestDigest(t *testing.T) {
+	demoApp(t, 120, 36)
+	now := time.Now()
+	saveCache("userlist", deploy.UserList{Users: []deploy.MatrixUser{{ID: "@a:x", Created: now.Add(-time.Hour)}, {ID: "@b:x", Created: now.Add(-30 * 24 * time.Hour)}}})
+	saveCache("rooms", []deploy.Room{{ID: "!a", Active: now.Add(-time.Hour)}, {ID: "!b"}})
+	day := now.UTC().Truncate(24 * time.Hour)
+	saveCache("activity", deploy.Activity{Days: map[time.Time]int{day: 40, day.AddDate(0, 0, -1): 20, day.AddDate(0, 0, -9): 99}})
+	d := ansi.Strip(digest(now))
+	for _, want := range []string{"This week", "1 new person", "1 room active", "60 messages"} {
+		if !strings.Contains(d, want) {
+			t.Errorf("no %q in %q", want, d)
+		}
+	}
+}
