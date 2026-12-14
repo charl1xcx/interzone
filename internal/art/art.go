@@ -1,5 +1,5 @@
 // Package art is interzone's pictures: its icon, and the photo Welcome
-// draws in coloured ASCII.
+// draws in half blocks, faded into the terminal.
 package art
 
 import (
@@ -45,7 +45,7 @@ func Icon(size int) []byte {
 func IconImage(w, h int) *image.RGBA { return Scale(icon(), w, h) }
 
 // Welcome is the photo, w×h.
-func Welcome(w, h int) image.Image { return Scale(welcome(), w, h) }
+func Welcome(w, h int) *image.RGBA { return Scale(welcome(), w, h) }
 
 // WelcomeAspect is the photo's width over its height.
 func WelcomeAspect() float64 {

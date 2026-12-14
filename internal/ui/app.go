@@ -314,6 +314,7 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return a, nil
 	case tea.BackgroundColorMsg:
 		darkBackground = m.IsDark() // the theme's colours pick their shade as they're drawn
+		termBG = m.Color            // Welcome's photo fades into it
 		return a, nil
 	case tea.PasteMsg:
 		// Pasted text goes where text is typed, never to keys: a pasted

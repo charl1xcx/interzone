@@ -2,7 +2,8 @@ package ui
 
 import (
 	"fmt"
-	"slices"
+	"image/color"
+	"math"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -13,11 +14,9 @@ import (
 
 // ── Welcome's picture ──────────────────────────────────────────────
 //
-// The photo in coloured ASCII: a character a cell by how bright that part
-// is, in that part's colour, as big as the room it's given.
-
-// asciiRamp goes from the least ink to the most.
-const asciiRamp = " .:-=+*#%@"
+// The photo in half blocks, two pixels a cell (▀: the top one the
+// character's colour, the bottom one its background), faded at the edges
+// into the terminal's own background, as big as the room it's given.
 
 // asciiCache is the art by size and background: the screen asks for more
 // than one size a frame, and drawing one takes milliseconds.
@@ -25,50 +24,54 @@ var asciiCache = map[string]string{}
 
 var brandCache string // the header's icon, drawn once
 
+// termBG is the terminal's background as it reported it, nil until then.
+var termBG color.Color
+
 // welcomeArt draws the photo at most w wide and h tall; "" when that's
 // too small to make out.
 func welcomeArt(w, h int) string {
-	// A cell is about twice as tall as wide.
+	// A cell is about twice as tall as wide: two pixels a cell are square.
 	rows := min(h, int(float64(w)/art.WelcomeAspect()/2))
 	cols := int(float64(rows) * art.WelcomeAspect() * 2)
 	if rows < 12 || plain {
 		return ""
 	}
-	key := fmt.Sprint(cols, rows, darkBackground)
+	var bg [3]float64 // what the edges fade into
+	if termBG != nil {
+		r, g, b, _ := termBG.RGBA()
+		bg = [3]float64{float64(r >> 8), float64(g >> 8), float64(b >> 8)}
+	} else if !darkBackground {
+		bg = [3]float64{255, 255, 255}
+	}
+	key := fmt.Sprint(cols, rows, bg)
 	if art, ok := asciiCache[key]; ok {
 		return art
 	}
-	img := art.Welcome(cols, rows)
-	ramp := []rune(asciiRamp)
-	lum := func(x, y int) (float64, [3]uint32) {
-		r, g, b, _ := img.At(x, y).RGBA()
-		return (0.2126*float64(r>>8) + 0.7152*float64(g>>8) + 0.0722*float64(b>>8)) / 255, [3]uint32{r >> 8, g >> 8, b >> 8}
-	}
-	// Stretched from the darkest to (nearly) the brightest, all of the
-	// photo drawn.
-	var all []float64
-	for y := range rows {
-		for x := range cols {
-			l, _ := lum(x, y)
-			all = append(all, l)
+	img := art.Welcome(cols, 2*rows)
+	// px is a pixel faded by how far it is from the middle, and how much.
+	px := func(x, y int) (c [3]int, a float64) {
+		dx, dy := (float64(x)+0.5)/float64(cols)*2-1, (float64(y)+0.5)/float64(2*rows)*2-1
+		a = min(1, max(0, (1-math.Hypot(dx, dy))/0.6))
+		a = a * a * (3 - 2*a)
+		p := img.RGBAAt(x, y)
+		for i, v := range [3]uint8{p.R, p.G, p.B} {
+			c[i] = int(bg[i] + (float64(v)-bg[i])*a)
 		}
+		return c, a
 	}
-	slices.Sort(all)
-	lo, hi := all[0], all[len(all)*98/100]
 	var lines []string
 	for y := range rows {
 		var b strings.Builder
 		for x := range cols {
-			l, c := lum(x, y)
-			r, g, bl := c[0], c[1], c[2]
-			lum := min(1, max(0, (l-lo)/max(0.01, hi-lo)))
-			if !darkBackground {
-				lum = 1 - lum // ink is dark on a light screen
+			t, ta := px(x, 2*y)
+			u, ua := px(x, 2*y+1)
+			if ta == 0 && ua == 0 {
+				b.WriteString("\x1b[39;49m ") // faded out: the terminal's own background
+				continue
 			}
-			ch := ramp[min(len(ramp)-1, int(lum*float64(len(ramp))))]
-			fmt.Fprintf(&b, "\x1b[38;2;%d;%d;%dm%c", r, g, bl, ch)
+			fmt.Fprintf(&b, "\x1b[38;2;%d;%d;%dm\x1b[48;2;%d;%d;%dm▀", t[0], t[1], t[2], u[0], u[1], u[2])
 		}
-		b.WriteString("\x1b[39m")
+		b.WriteString("\x1b[39;49m")
 		lines = append(lines, b.String())
 	}
 	// The faded rows at the top and bottom left blank take no room.
