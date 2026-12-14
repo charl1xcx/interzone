@@ -82,6 +82,7 @@ type App struct {
 	dragY         int          // and the bar's top line
 	globeX        int          // where a drag turning the globe was, -1 none yet
 	split         bool         // |: the last screen beside this one
+	bootAt        time.Time    // when it started, for the boot screen; zero once a key's pressed
 	recording     *[]recipeKey // a recipe's keys, while one's recorded (recipes.go)
 	replaying     bool
 	gotoOpen      bool      // ctrl+k's go-to box is up (goto.go)
@@ -214,6 +215,9 @@ func (a *App) wizard() []screen { return a.screens[1:a.index("Manage")] }
 
 func (a *App) Init() tea.Cmd {
 	a.lastKey = time.Now() // the drift waits for a quiet spell from the start
+	if !plain && !calm() && !motionOff() {
+		a.bootAt = time.Now()
+	}
 	return tea.Batch(a.resume(), a.checkHealth(), a.animate(), tea.RequestBackgroundColor, sendIcon(), hueTick())
 }
 
@@ -415,6 +419,7 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return a, tea.Batch(cmd, func() tea.Msg { return startDeployMsg{m.opts} })
 	case tea.KeyPressMsg:
+		a.bootAt = time.Time{} // a key: straight in
 		a.noteRecipe(m)
 		a.status = ""
 		if !a.cur().typing() && !a.gotoOpen {
@@ -663,6 +668,9 @@ func (a *App) frame() (out string) {
 	}
 	if a.w == 0 {
 		return ""
+	}
+	if a.booting() {
+		return a.bootView()
 	}
 	lastBar = scrollbar{} // until a list on this frame draws one
 	marked = marked[:0]

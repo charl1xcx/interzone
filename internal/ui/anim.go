@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"cmp"
+	"fmt"
 	"math"
 	"os"
 	"path/filepath"
@@ -36,8 +38,8 @@ type animator interface{ animating() bool }
 // is on its way already.
 func (a *App) animate() tea.Cmd {
 	an, ok := a.cur().(animator)
-	moving := ok && an.animating() || a.changeTicks()
-	if a.animOn || plain || !moving || a.away || calm() || os.Getenv("INTERZONE_MOTION") == "off" { // away: nobody's looking
+	moving := ok && an.animating() || a.changeTicks() || a.booting()
+	if a.animOn || plain || !moving || a.away || calm() || motionOff() { // away: nobody's looking
 		return nil
 	}
 	a.animOn = true
@@ -45,6 +47,34 @@ func (a *App) animate() tea.Cmd {
 }
 
 func (s *welcomeScreen) animating() bool { return true }
+
+func motionOff() bool { return os.Getenv("INTERZONE_MOTION") == "off" }
+
+const bootFor = 1200 * time.Millisecond
+
+// booting is whether the boot screen shows: the first moments after the
+// start, until a key.
+func (a *App) booting() bool { return !a.bootAt.IsZero() && time.Since(a.bootAt) < bootFor }
+
+// bootView is the boot screen: the name, and what it's reading coming up
+// a line at a time, as an old machine's start.
+func (a *App) bootView() string {
+	health := sMuted.Render("asking…")
+	if h := a.health; h != nil && h.Up {
+		health = sGood.Render("✓ up") + sFaint.Render(fmt.Sprintf(" %dms", h.Took.Milliseconds()))
+	} else if h != nil {
+		health = sBad.Render("✗ down")
+	}
+	server := cmp.Or(a.cfg.Domain, "no server yet")
+	rows := [][2]string{{"config", sGood.Render("✓ ") + sMuted.Render(tildePath(config.Dir()))}, {"server", sTitle.Render(server)},
+		{"health", health}, {"menu", sGood.Render("✓ ") + sMuted.Render(plural(len(a.screens), "screen"))}}
+	shown := min(len(rows), 1+int(time.Since(a.bootAt)/(bootFor/6)))
+	lines := []string{brandMark() + " " + brandName(), sFaint.Render("matrix, deployed anywhere"), ""}
+	for _, r := range rows[:shown] {
+		lines = append(lines, sPink.Render("▸ ")+sMuted.Render(fmt.Sprintf("%-8s", r[0]))+r[1])
+	}
+	return lipgloss.Place(a.w, a.h, lipgloss.Center, lipgloss.Center, lipgloss.JoinVertical(lipgloss.Left, lines...))
+}
 
 // calmFile, there, stops everything moving: ctrl+a.
 func calmFile() string { return filepath.Join(config.Dir(), "calm") }

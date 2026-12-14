@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/harmonica"
@@ -142,5 +143,29 @@ func TestStations(t *testing.T) {
 	s.states[deploy.StepPlaybook], s.states[deploy.StepInstall] = done, failed
 	if got := ansi.Strip(s.stations(21)); got != "●━━━━━━━━━●━━━━━━━━━✗" {
 		t.Errorf("stations %q", got)
+	}
+}
+
+// Started for real, the boot screen shows a moment, its lines coming up,
+// and a key goes straight in.
+func TestBoot(t *testing.T) {
+	a := demoApp(t, 100, 30)
+	a.Init()
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "▸ config") || strings.Contains(f, "▸ menu") {
+		t.Fatalf("no boot screen, or all of it at once:\n%s", f)
+	}
+	a.bootAt = time.Now().Add(-bootFor * 5 / 6)
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "▸ menu") {
+		t.Errorf("the lines didn't come:\n%s", f)
+	}
+	a.Update(runes("j"))
+	if f := ansi.Strip(a.frame()); strings.Contains(f, "▸ config") {
+		t.Error("a key didn't go in")
+	}
+	b := demoApp(t, 100, 30)
+	t.Setenv("INTERZONE_MOTION", "off")
+	b.Init()
+	if b.booting() {
+		t.Error("boots with motion off")
 	}
 }
