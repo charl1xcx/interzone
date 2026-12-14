@@ -406,3 +406,21 @@ func TestRoomsFromCache(t *testing.T) {
 		t.Errorf("after loading: syncing %v, %v", rs.syncing, rs.list)
 	}
 }
+
+// A letter that does nothing shows the keys; one that does something doesn't.
+func TestDeadKeyShowsKeys(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	openRooms(a)
+	a.Update(tea.KeyPressMsg{Code: 'o', Text: "o"})
+	if a.sheetOpen {
+		t.Fatal("o sorts, yet the keys opened")
+	}
+	a.Update(tea.KeyPressMsg{Code: 'z', Text: "z"})
+	if !a.sheetOpen || !strings.Contains(ansi.Strip(a.frame()), "z does nothing here") {
+		t.Fatalf("z: sheet %v", a.sheetOpen)
+	}
+	a.Update(tea.KeyPressMsg{Code: 'z', Text: "z"})
+	if a.sheetOpen {
+		t.Error("any key closes it")
+	}
+}

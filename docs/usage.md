@@ -93,7 +93,7 @@ has a light and a dark variant that follows the terminal's background.
 | `y` | on a list, copy the selected row's ID: a person, room, report's event, server, token or log entry |
 | `.` | repeat the last change on the row now selected: the same keys, dialog and all (say `d` `enter` to deactivate, then `↓` `.` `↓` `.`). One confirmed by typing (a word, a reason) is repeated up to its dialog, for you to type again |
 | `ctrl+e` | open the running action's full log, from its drawer, or go back to the screen whose change (deactivating, deleting rooms, purging media …) is still running |
-| `?` | every key of the screen you're on, and the ones that work anywhere (not while typing) |
+| `?` | every key of the screen you're on, and the ones that work anywhere (not while typing). A letter that does nothing on a screen shows them too |
 | `esc` | back |
 
 The terminal's title says the server and how it is (`interzone ·

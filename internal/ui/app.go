@@ -66,6 +66,7 @@ type App struct {
 	layout        string               // auto, compact or wide (layout.go)
 	menuOpen      bool                 // the compact layout shows the menu
 	sheetOpen     bool                 // the compact layout lists every key (⋯)
+	sheetWhy      string               // opened by this key, which does nothing here
 	gotoOpen      bool                 // ctrl+k's go-to box is up (goto.go)
 	colsOpen      bool                 // C's column picker is up (colpick.go)
 	views         viewsPick            // V's saved views (views.go)
@@ -438,8 +439,9 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return a, cmd
 			}
 		}
+		closing := a.sheetOpen
 		if a.sheetOpen {
-			a.sheetOpen = false
+			a.sheetOpen, a.sheetWhy = false, ""
 			if m.String() == "esc" || m.String() == "q" {
 				return a, nil
 			}
@@ -450,7 +452,7 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch m.String() {
 		case "?":
 			if !a.cur().typing() {
-				a.sheetOpen = true
+				a.sheetOpen, a.sheetWhy = true, ""
 				return a, nil
 			}
 		case "ctrl+c":
@@ -522,6 +524,15 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				_ = a.cfg.Save()
 				return a, tea.Quit
 			}
+		}
+		// A letter that does nothing here shows the keys that do something.
+		if len(m.String()) == 1 && !a.cur().typing() && !closing {
+			before := a.frame()
+			cmd := a.cur().update(msg)
+			if cmd == nil && a.frame() == before {
+				a.sheetOpen, a.sheetWhy = true, m.String()
+			}
+			return a, cmd
 		}
 	}
 	return a, a.cur().update(msg)
@@ -640,6 +651,9 @@ func (a *App) frame() (out string) {
 		title, content = sTitle.Render(a.gotoTitle())+sMuted.Render("  enter goes · esc closes"), a.gotoView(inner, contentH)
 	} else if a.sheetOpen {
 		title, content = sTitle.Render("Keys")+sMuted.Render("  any key closes this"), a.sheetView(inner, contentH)
+		if a.sheetWhy != "" {
+			title = sKey.Render(a.sheetWhy) + sMuted.Render(" does nothing here; these do  ·  any key closes this")
+		}
 	} else {
 		content = a.screenView(inner, contentH)
 	}
