@@ -477,6 +477,9 @@ func (a *App) menuLines(inner int) (lines []string, here int) {
 				continue
 			}
 			label := truncate(it.label, inner-4)
+			if it.news { // room for " •", or the line wraps and the dot alone is the click target
+				label = truncate(it.label, inner-6)
+			}
 			line := "  " + it.icon + " " + sMuted.Render(label)
 			switch {
 			case a.focused(it.id):

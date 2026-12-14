@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
 	"interzone/internal/config"
@@ -132,5 +133,22 @@ func TestSidebarWheel(t *testing.T) {
 	a.jump(a.index("Users"))
 	if !strings.Contains(ansi.Strip(a.frame()), "@ Users") {
 		t.Error("going to Users didn't bring the sidebar back to it")
+	}
+}
+
+// A screen's news dot sits on its row, inside the sidebar, however long
+// the name: past the edge it wrapped, and only the dot took clicks.
+func TestNewsDotFits(t *testing.T) {
+	a := demoApp(t, 171, 39)
+	a.jump(a.index("Manage"))
+	for _, m := range manageMenu {
+		arrived[m.screen] = true
+	}
+	t.Cleanup(func() { clear(arrived) })
+	lines, _ := a.menuLines(sidebarW - 4)
+	for _, l := range lines {
+		if w := lipgloss.Width(l); w > sidebarW-4 {
+			t.Errorf("%d wide, past %d: %q", w, sidebarW-4, ansi.Strip(l))
+		}
 	}
 }
