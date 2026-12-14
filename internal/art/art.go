@@ -1,5 +1,4 @@
-// Package art is interzone's pictures: its icon, and the photo Welcome
-// draws in detailed coloured ASCII.
+// Package art is interzone's pictures: its icon, for the desktop entry.
 package art
 
 import (
@@ -15,12 +14,8 @@ import (
 //go:embed icon.png
 var iconPNG []byte
 
-//go:embed welcome.png
-var welcomePNG []byte
-
 var (
-	icon    = sync.OnceValue(func() image.Image { return decode(iconPNG) })
-	welcome = sync.OnceValue(func() image.Image { return decode(welcomePNG) })
+	icon = sync.OnceValue(func() image.Image { return decode(iconPNG) })
 )
 
 func decode(b []byte) image.Image {
@@ -39,18 +34,6 @@ func Icon(size int) []byte {
 	var out bytes.Buffer
 	_ = png.Encode(&out, Scale(icon(), size, size))
 	return out.Bytes()
-}
-
-// IconImage is the icon, w×h.
-func IconImage(w, h int) *image.RGBA { return Scale(icon(), w, h) }
-
-// Welcome is the photo, w×h.
-func Welcome(w, h int) *image.RGBA { return Scale(welcome(), w, h) }
-
-// WelcomeAspect is the photo's width over its height.
-func WelcomeAspect() float64 {
-	b := welcome().Bounds()
-	return float64(b.Dx()) / float64(b.Dy())
 }
 
 // Scale resizes img to w×h, averaging what each pixel covers.

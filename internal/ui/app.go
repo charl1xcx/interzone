@@ -235,7 +235,7 @@ func (a *App) Init() tea.Cmd {
 	if !plain && (!calm() && !motionOff() || a.waiting()) {
 		a.bootAt = time.Now()
 	}
-	return tea.Batch(ahead, prefetchTick(), a.resume(), a.checkHealth(), checkOthers(), a.animate(), tea.RequestBackgroundColor, sendIcon(), hueTick(), whatsNew())
+	return tea.Batch(ahead, prefetchTick(), a.resume(), a.checkHealth(), checkOthers(), a.animate(), tea.RequestBackgroundColor, hueTick(), whatsNew())
 }
 
 func (a *App) cur() screen { return a.screens[a.step] }
@@ -374,7 +374,6 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return a, a.onRefreshTick()
 	case tea.BackgroundColorMsg:
 		darkBackground = m.IsDark() // the theme's colours pick their shade as they're drawn
-		termBG = m.Color            // Welcome's photo fades into it
 		return a, nil
 	case tea.PasteMsg:
 		// Pasted text goes where text is typed, never to keys: a pasted

@@ -1,23 +1,18 @@
- ▀▀ interzone                                 
+ ◢◤ interzone                                 
                                               
                                               
                                               
-                     .''.                     
-                  `;i~?_<>l".                 
-                .|-jvffrYvt-!,.               
-               .`|Ccn1_1XOYn(?l`              
-               .:|Cnj{I:]QdqQx?I.             
-               '|cX{nr-;]xmBbY|_`             
-              .'/Uj!!>Ii[xvzJ0j|`             
-              ./zw|~_~<<,l_cQw||.             
-             .;{um|trf|-+)YqhU)|.             
-             .:_|YZz}1(|nL&oZv+,              
-              'I+]f|1{}(|xxf}>,.              
-               ."l+[[l;ii!I"`.                
-                 ."l|`'`'..                   
                                               
-     ▀█▀ █▄ █ ▀█▀ █▀▀ █▀█ ▀▀█ █▀█ █▄ █ █▀▀    
-      █  █ ▀█  █  ██▄ █▀▄ ▄▀  █▄█ █ ▀█ ██▄    
+                                              
+                                              
+                                              
+                                              
+  ⠘⠗        ⣤                                 
+ ⠛⢻⣷ ⠈⣿⠞⢻⣷ ⠛⣿⠛⠛⢀⣾⣋⣻⣦⠈⢻⣿⠛⠻ ⠟⢛⣿⠃⢠⣾⠋⢻⣦⠘⣿⠞⢻⡇⢠⣾⣋⣻⣦ 
+ ⣀⣸⣿⣀⢀⣿⡀⢸⣿  ⣿⣀⣀⠘⣿⣍⣉⣉⢀⣸⣿⣀  ⣴⣟⣁⡄⠘⣿⣀⣸⡿⢀⣿⡀⢸⣇⠸⣿⣉⣉⣉ 
+ ⠉⠉⠉⠉⠈⠉⠁ ⠉⠁ ⠈⠉⠁  ⠉⠉⠉⠈⠉⠉⠉  ⠉⠉⠉⠁ ⠈⠉⠉ ⠈⠉⠁⠈⠉ ⠈⠉⠉⠉ 
+                                              
+                                              
                                               
  Your own Matrix server, set up with matrix-  
    docker-ansible-deploy, without editing a   
@@ -36,5 +31,10 @@
    ○  Change the setup                        
       Walk through the wizard again with your 
       saved answers.                          
+                                              
+                                              
+                                              
+                                              
+                                              
                                               
        ≡ menu           continue ›        ⋯  

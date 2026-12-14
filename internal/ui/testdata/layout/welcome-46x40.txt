@@ -1,40 +1,40 @@
- ▀▀ interzone                                 
+ ◢◤ interzone                                 
                                               
                                               
                                               
-                 .`^"::::,,"`'.               
-               '";!<~_?]_+_~>l:^'             
-             .'|-?}tt|f|jujt([<l:^'           
-            .'||)xJLxjtfxcZJUf{?~!;^.         
-           .'^|jcvun|-~-{vC0Uznf)}+l".        
-           .`,|vJvt1?~>!i-|OQLJUYx1_I^.       
-           '`<|dUxczu1!;;:1\%&#kZXf[<;'       
-           .^!|Q|[nvzv1II~+1C$B#pCx)-i^       
-          .'^!rL|>??~-+I+jvYXCOOQLXr1>^       
-         .'`l/LC{<ll<~;l>i_rnxtuJZUj-I`       
-         .'//Lp||-><[Il[<:;l<+tXCZJ(|^'       
-         .,/nzQZ|}()}_-_ili~[rCwq0Xr|"'       
-        ."i}tvLw|fxzurx1__[(vQ*kOQu||^.       
-        .,>-{rLZM|[{|jrt|fvJmMawLX|-I^.       
-         `;>?)fzYYn|][1|juXQmmqQcx1i:`        
-         .`;>+_(t))t|))1|ftrrxj([~I,'         
-           `:li+[}}-_++~__~~_~>l:^.           
-            .`:l>-[]i"",Il!l:^`'..            
-              .`,;i||'`""^''.                 
-                ..''.                         
                                               
-     ▀█▀ █▄ █ ▀█▀ █▀▀ █▀█ ▀▀█ █▀█ █▄ █ █▀▀    
-      █  █ ▀█  █  ██▄ █▀▄ ▄▀  █▄█ █ ▀█ ██▄    
+                                              
+                                              
+  ⠘⠗        ⣤                                 
+ ⠛⢻⣷ ⠈⣿⠞⢻⣷ ⠛⣿⠛⠛⢀⣾⣋⣻⣦⠈⢻⣿⠛⠻ ⠟⢛⣿⠃⢠⣾⠋⢻⣦⠘⣿⠞⢻⡇⢠⣾⣋⣻⣦ 
+ ⣀⣸⣿⣀⢀⣿⡀⢸⣿  ⣿⣀⣀⠘⣿⣍⣉⣉⢀⣸⣿⣀  ⣴⣟⣁⡄⠘⣿⣀⣸⡿⢀⣿⡀⢸⣇⠸⣿⣉⣉⣉ 
+ ⠉⠉⠉⠉⠈⠉⠁ ⠉⠁ ⠈⠉⠁  ⠉⠉⠉⠈⠉⠉⠉  ⠉⠉⠉⠁ ⠈⠉⠉ ⠈⠉⠁⠈⠉ ⠈⠉⠉⠉ 
+                                              
+                                              
                                               
  Your own Matrix server, set up with matrix-  
    docker-ansible-deploy, without editing a   
               single YAML file.               
                                               
                                               
+ ◆  Pick any homeserver                       
+    Synapse, Continuwuity, Tuwunel, Conduit   
+    or Dendrite.                              
+                                              
+ ⊕  Opt into anything                         
+    63 bridges, bots, clients and services    
+    from the playbook.                        
+                                              
+ ⇅  Works in a blackout                       
+    Git, container, Docker, OS package and    
+    PyPI mirrors inside the country.          
+                                              
+                                              
  ✓ Picked up your previous answers.           
                                               
                                               
  Press enter to begin ›                       
+                                              
                                               
                                               
        ≡ menu             begin ›         ⋯  

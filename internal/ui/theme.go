@@ -324,9 +324,8 @@ var plainText = strings.NewReplacer(
 	"▦", " ", "✎", " ", "⚿", " ", "⚑", " ", "◷", " ", "⌂", " ", "⇢", " ", "↻", " ", "↺", " ", "↶", " ", "⚒", " ", "◫", " ", "◐", " ", "▤", " ", "◆", " ", "◇", " ", "◈", " ", "◎", " ", "◔", " ", "▣", " ", "⏻", " ", "⌫", " ", "⊕", " ", "≡", " ", "≈", " ", "⇲", " ", "⇪", " ", "⇡", " ", "⇄", " ", "↯", " ", "⇩", " ", "∿", " ", "☷", " ", "✦", "Tip:",
 )
 
-const logo = `
- ▀█▀ █▄ █ ▀█▀ █▀▀ █▀█ ▀▀█ █▀█ █▄ █ █▀▀
-  █  █ ▀█  █  ██▄ █▀▄ ▄▀  █▄█ █ ▀█ ██▄`
+// brandMark is the mark before "interzone" in the header and boot.
+func brandMark() string { return gradient("◢◤") }
 
 func truncate(s string, w int) string {
 	if w <= 1 {

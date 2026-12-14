@@ -2,7 +2,6 @@ package ui
 
 import (
 	"fmt"
-	"math"
 	"os"
 	"strconv"
 	"strings"
@@ -23,6 +22,8 @@ type welcomeScreen struct {
 	installed bool // a previous run set up this server
 	domain    string
 	choice    int // 0: manage, 1: change the setup
+	opened    bool
+	from      int // animFrame when the title's burst began (noe.go)
 }
 
 func (s *welcomeScreen) name() string  { return "Welcome" }
@@ -31,7 +32,7 @@ func (s *welcomeScreen) enter(c *config.Config) tea.Cmd {
 	s.installed, s.domain = c.Installed(), c.Domain
 	return nil
 }
-func (s *welcomeScreen) leave(*config.Config) {}
+func (s *welcomeScreen) leave(*config.Config) { s.opened = false } // the burst again next time
 func (s *welcomeScreen) typing() bool         { return false }
 func (s *welcomeScreen) keys() [][2]string {
 	if s.installed {
@@ -43,6 +44,9 @@ func (s *welcomeScreen) update(msg tea.Msg) tea.Cmd {
 	k, ok := msg.(tea.KeyPressMsg)
 	if !ok {
 		return nil
+	}
+	if s.opened && animFrame-s.from < noeLen() { // a key cuts the burst short
+		s.from = animFrame - noeLen()
 	}
 	switch k.String() {
 	case "up", "k", "down", "j", "tab", "shift+tab":
@@ -72,8 +76,15 @@ func (s *welcomeScreen) view(w, h int) string {
 	feature := func(icon, title, text string) string {
 		return sPink.Render(icon) + "  " + sTitle.Render(title) + "\n   " + wrap(sMuted, "   ", text)
 	}
-	brand := gradientLinesAt(strings.TrimPrefix(logo, "\n"), math.Floor(animT()/33)+cycle(animT(), 33))
-	if lipgloss.Width(brand) > w || plain {
+	if !s.opened {
+		s.opened, s.from = true, animFrame
+	}
+	shot := noeTitleCard()
+	if !still() && !calm() {
+		shot = noeAt(animFrame - s.from)
+	}
+	brand := strings.Join(noeView(shot, min(w, 84), max(3, min(8, h/5))), "\n")
+	if plain || w < 30 {
 		brand = brandMark() + " " + gradient("interzone")
 	}
 	head := lipgloss.JoinVertical(lipgloss.Center,
@@ -133,22 +144,6 @@ func (s *welcomeScreen) view(w, h int) string {
 	block := full
 	if lipgloss.Height(block) > h { // short or narrow: the choices matter more
 		block = short
-	}
-	// The photo beside the text or above it, whichever draws it biggest,
-	// giving up the feature tiles for it if that helps.
-	best := 0
-	for _, text := range []string{full, short} {
-		if lipgloss.Height(text) > h {
-			continue
-		}
-		beside := welcomeArt(w-lipgloss.Width(text)-6, h)
-		above := welcomeArt(w, h-lipgloss.Height(text)-2)
-		if n := lipgloss.Height(beside); beside != "" && n > best {
-			best, block = n, lipgloss.JoinHorizontal(lipgloss.Center, beside, "      ", text)
-		}
-		if n := lipgloss.Height(above); above != "" && n > best {
-			best, block = n, lipgloss.JoinVertical(lipgloss.Center, above, "", text)
-		}
 	}
 	return lipgloss.Place(w, h, lipgloss.Center, lipgloss.Center, block)
 }

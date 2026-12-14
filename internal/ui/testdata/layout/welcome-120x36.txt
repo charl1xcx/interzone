@@ -1,35 +1,35 @@
- ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
+ ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
                                                                                                                         
   ▸ Setup                │                                                                                              
                          │                                                                                              
   ▸ Manage example.org   │                                                                                              
                          │                                                                                              
-  ▸ Tools                │                                             ....                                             
-                         │                                         .^;!>+~>iI,'                                         
-  ▾ Servers              │                                        '|}txttfcr|?i:`                                       
-    ● example.org        │                                       .||cvn|}tXmUx(?>,.                                     
-                         │                                      .'|XXx(+lI10m0Cv1>,                                     
-                         │                                      .`|QunXu~:ljZ@*0x[i'                                    
-                         │                                      .^)J?_?]<>(vYQQQXf>`                                    
-                         │                                     .`/LC-l<>l~;_{[cL0}|.                                    
-                         │                                     '/nQO|{)_-<;i?XZZC||.                                    
-                         │                                    .:-tUkCtrrj[}xCdkQv_"                                     
-                         │                                     ^i]tYUn}])tvCpamX}l`                                     
-                         │                                      ^<~}){{[]}11|)]<:'                                      
-                         │                                       ',!+]?::Ill:^'.                                        
-                         │                                         ',;|''`'.                                            
+  ▸ Tools                │                                                                                              
+                         │               ██                                                                             
+  ▾ Servers              │             ▄▄▄▄   ▄▄▄▄▄▄  ▄██▄▄▄   ▄▄▄▄  ▄▄▄ ▄▄▄ ▄▄▄▄▄▄   ▄▄▄   ▄▄▄▄▄    ▄▄▄▄               
+    ● example.org        │               ██   ▀██▀▀█▄  ██▀   ▄██  ██  ██▀▀▀▀ ▀ ▄██  ▄█▀ ▀█▄ ██▀▀██ ▄█▀ ▀██              
+                         │               ██    █   ██  ██    ██▀▀▀▀▀  ██      ▄█▀   ██   ██ ██  ██ ██▀▀▀▀▀              
+                         │             ▄▄██▄▄ ███  ██   ██▄█  ▀█▄▄▄█ ▄██▄▄   ███▄██  ▀█▄█▀ ▄██▄ ██▄ ▀█▄▄▄█              
                          │                                                                                              
-                         │                             ▀█▀ █▄ █ ▀█▀ █▀▀ █▀█ ▀▀█ █▀█ █▄ █ █▀▀                            
-                         │                              █  █ ▀█  █  ██▄ █▀▄ ▄▀  █▄█ █ ▀█ ██▄                            
-                         │                                                                                              
-                         │              Your own Matrix server, set up with matrix-docker-ansible-deploy,               
-                         │                             without editing a single YAML file.                              
+                         │          Your own Matrix server, set up with matrix-docker-ansible-deploy,                   
+                         │                         without editing a single YAML file.                                  
                          │                                                                                              
                          │                                                                                              
-                         │              ✓ Picked up your previous answers.                                              
+                         │     ╭─────────────────────────╮ ╭─────────────────────────╮ ╭──────────────────────────╮     
+                         │     │ ◆  Pick any homeserver  │ │ ⊕  Opt into anything    │ │ ⇅  Works in a blackout   │     
+                         │     │                         │ │                         │ │                          │     
+                         │     │ Synapse, Continuwuity,  │ │ 63 bridges, bots,       │ │ Git, container, Docker,  │     
+                         │     │ Tuwunel, Conduit or     │ │ clients and services    │ │ OS package and PyPI      │     
+                         │     │ Dendrite.               │ │ from the playbook.      │ │ mirrors inside the       │     
+                         │     │                         │ │                         │ │ country.                 │     
+                         │     ╰─────────────────────────╯ ╰─────────────────────────╯ ╰──────────────────────────╯     
                          │                                                                                              
                          │                                                                                              
-  ◫ auto (wide)  ctrl+l  │              Press enter to begin ›                                                          
+                         │     ✓ Picked up your previous answers.                                                       
+                         │                                                                                              
+                         │                                                                                              
+                         │     Press enter to begin ›                                                                   
+  ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              
                                                                                                                         

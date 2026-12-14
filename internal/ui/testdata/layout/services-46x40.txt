@@ -1,4 +1,4 @@
- ▀▀ ◆ Manage                                  
+ ◢◤ ◆ Manage                                  
  Which service's logs?                        
                                               
  service                                      

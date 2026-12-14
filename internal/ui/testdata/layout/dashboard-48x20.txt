@@ -1,4 +1,4 @@
- ▀▀ ◆ Manage › Dashboard                        
+ ◢◤ ◆ Manage › Dashboard                        
  How example.org is doing                       
  ● example.org (vps1)                           
    Debian GNU/Linux 12 (bookworm)               

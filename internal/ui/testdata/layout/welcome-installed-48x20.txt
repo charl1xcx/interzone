@@ -1,7 +1,8 @@
- ▀▀ interzone                                   
+ ◢◤ interzone                                   
                                                 
-      ▀█▀ █▄ █ ▀█▀ █▀▀ █▀█ ▀▀█ █▀█ █▄ █ █▀▀     
-       █  █ ▀█  █  ██▄ █▀▄ ▄▀  █▄█ █ ▀█ ██▄     
+       ⠘⠃       ⣤                               
+      ⠉⢹⡇ ⢹⡟⠛⣿ ⠙⣿⠉⠁⢰⣟⣉⣷⡄⢹⣿⠋⠻⠘⢋⣽⠟ ⣾⠋⠹⣦⢸⣿⠋⣿ ⣾⣋⣹⣧  
+      ⣤⣼⣧⣄⣸⣧ ⣿⡄ ⢿⣤⡄⠘⢧⣤⣤⠄⣼⣿⣤ ⢠⣾⣧⣴ ⠻⣄⣼⠟⢸⣿ ⣿⡄⠻⣦⣤⣤  
                                                 
   Your own Matrix server, set up with matrix-   
     docker-ansible-deploy, without editing a    
@@ -16,5 +17,4 @@
  │    Update, check, users, backups,          │ 
  │    dashboard, rollback, logs…              │ 
  ╰────────────────────────────────────────────╯ 
-                                                
        ≡ menu             continue ›        ⋯  

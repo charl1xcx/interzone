@@ -1,4 +1,4 @@
- ▀▀ ◆ Manage › Tokens                           
+ ◢◤ ◆ Manage › Tokens                           
  Sign-up tokens on example.org                  
  ● Sign-up is open to anyone with an active     
  token.                                         

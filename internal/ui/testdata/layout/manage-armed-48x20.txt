@@ -1,4 +1,4 @@
- ▀▀ ◆ Manage                                    
+ ◢◤ ◆ Manage                                    
  Manage example.org                             
  Keep it running ────────────────────────────── 
    ↻  Update the server                    u    
