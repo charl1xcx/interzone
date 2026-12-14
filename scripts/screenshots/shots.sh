@@ -8,7 +8,7 @@
 #   scripts/screenshots/shots.sh start [COLSxROWS]   build interzone and run it on a demo
 #                                                    server in tmux session "shot" (120x36)
 #   scripts/screenshots/shots.sh grab NAME [WIDTH]   save the session's screen as NAME.png
-#                                                    (1400 px wide; phone shots: WIDTH 0)
+#                                                    (1920 px wide; phone shots: WIDTH 0)
 #   scripts/screenshots/shots.sh phone A B C         join three phone shots into phone.png
 #   scripts/screenshots/shots.sh users               draw users.png, dashboard.png and host-map.png
 #                                                    from the layout tests' sample data (no server needed)
@@ -17,8 +17,8 @@
 #                                                    (gallery/, 1600x900); the guides' live shots are taken by hand
 #   scripts/screenshots/shots.sh stop
 #   scripts/screenshots/shots.sh demo                run the demo in this terminal, moving
-#   scripts/screenshots/shots.sh gifs                record scripts/screenshots/tapes/*.tape with
-#                                                    VHS (needs vhs and ttyd) as GIFs in WORK-gifs
+#   scripts/screenshots/shots.sh gifs [TAPE…]        record scripts/screenshots/tapes/*.tape (or those
+#                                                    named) with VHS (needs vhs and ttyd) into docs/screenshots
 #
 # Drive the session between grabs with tmux send-keys or tmux attach -t shot.
 # The demo lives in a temporary directory with its own config, and its
@@ -77,18 +77,24 @@ demo() {
 	exec env -u XDG_CONFIG_HOME XDG_CONFIG_HOME=rel XDG_DATA_HOME='~/.local/share' INTERZONE_HEALTH=off COLORTERM=truecolor ./iz 2>iz.err
 }
 
-# gifs records each tape in scripts/screenshots/tapes as NAME.gif in
-# $work-gifs (not $work, which demo starts afresh).
+# gifs records each tape in scripts/screenshots/tapes (or those named)
+# as NAME.gif in $work-gifs (not $work, which demo starts afresh), and
+# copies them to docs/screenshots. Most play the layout tests' sample
+# data, through internal/ui's test binary (demorun_test.go).
 gifs() {
 	mkdir -p "$work-gifs"
-	for t in "$repo"/scripts/screenshots/tapes/*.tape; do
-		(cd "$work-gifs" && IZ_REPO="$repo" SHOTS_DIR="$work" vhs "$t")
+	(cd "$repo" && go test -c -o "$work-gifs/demo" ./internal/ui)
+	tapes=("$@")
+	[ ${#tapes[@]} -gt 0 ] || tapes=("$repo"/scripts/screenshots/tapes/*.tape)
+	for t in "${tapes[@]}"; do
+		[ -f "$t" ] || t=$repo/scripts/screenshots/tapes/$t.tape
+		(cd "$work-gifs" && IZ_REPO="$repo" IZ_DEMO="$work-gifs/demo" SHOTS_DIR="$work" vhs "$t")
+		cp "$work-gifs/$(basename "$t" .tape).gif" "$out/"
 	done
-	ls "$work-gifs"/*.gif
 }
 
 grab() {
-	name=$1 width=${2:-1400}
+	name=$1 width=${2:-1920}
 	tmux capture-pane -t shot -e -p >"$work/raw/$name.ans"
 	if [ "$width" = 0 ]; then
 		python3 "$repo/scripts/screenshots/render.py" "$work/raw/$name.ans" "$work/raw/$name.png" >/dev/null
@@ -107,7 +113,7 @@ users() {
 	mkdir -p "$work/raw"
 	(cd "$repo" && INTERZONE_SHOT="$work/raw" go test ./internal/ui -run '^TestShot$' -count=1 >/dev/null)
 	for n in users dashboard host-map; do
-		python3 "$repo/scripts/screenshots/render.py" "$work/raw/$n.ans" "$out/$n.png" 1400
+		python3 "$repo/scripts/screenshots/render.py" "$work/raw/$n.ans" "$out/$n.png" 1920
 	done
 }
 
@@ -183,8 +189,19 @@ toHomeserver() {
 	waitfor "› Bridge hub"
 }
 
+# skipBoot goes past the boot screen, which waits for lists the demo's
+# server never sends, with a key that does nothing on Manage.
+skipBoot() {
+	for _ in $(seq 100); do
+		shows "Keep it running" && return
+		shows "any key goes in" && { tmux send-keys -t shot F12; return; }
+		sleep 0.1
+	done
+}
+
 all() {
 	start 120x36
+	skipBoot
 	waitfor "Keep it running"
 	sleep 0.5 # the first keys after start can get lost
 	grab manage
@@ -218,6 +235,7 @@ all() {
 	users
 
 	start 46x40
+	skipBoot
 	waitfor "Keep it running"
 	sleep 0.5
 	grab p-manage 0

@@ -45,10 +45,10 @@ Ctrl+W
 Sleep 2s
 
 Ctrl+G
-Wait+Screen /simple mode/
+Wait+Screen /Add someone/
 Sleep 3.5s
 Ctrl+G
-Wait+Screen /advanced mode/
+Wait+Screen /ctrl\+b menu/
 Sleep 2.5s
 
 Hide
