@@ -122,7 +122,40 @@ func (a *App) bootView() string {
 		}
 		lines = append(lines, "", sFaint.Render("any key goes in now; the rest load behind"))
 	}
-	return lipgloss.Place(a.w, a.h, lipgloss.Center, lipgloss.Center, lipgloss.JoinVertical(lipgloss.Left, lines...))
+	out := lipgloss.Place(a.w, a.h, lipgloss.Center, lipgloss.Center, lipgloss.JoinVertical(lipgloss.Left, lines...))
+	if since := time.Since(a.bootAt); since < crtFor && !plain && !motionOff() && !calm() {
+		out = strings.Join(crtOn(strings.Split(out, "\n"), a.w, float64(since)/float64(crtFor)), "\n")
+	}
+	return out
+}
+
+// crtFor is how long the boot screen takes to come on, as an old tube's.
+const crtFor = 350 * time.Millisecond
+
+// crtOn is the screen lines, w wide, a fraction f of the way through
+// coming on: a bright line grows out from the middle, then opens up and
+// down into the picture.
+func crtOn(lines []string, w int, f float64) []string {
+	out := make([]string, len(lines))
+	mid := len(lines) / 2
+	beam := lipgloss.NewStyle().Foreground(cText).Bold(true)
+	if f < 0.3 {
+		n := int(float64(w) * f / 0.3)
+		out[mid] = strings.Repeat(" ", (w-n)/2) + beam.Render(strings.Repeat("━", n))
+		return out
+	}
+	half := int((f - 0.3) / 0.7 * float64(len(lines)) / 2)
+	for i := range lines {
+		switch d := i - mid; {
+		case d == -half-1: // the edges glow
+			out[i] = sAccent.Render(strings.Repeat("▁", w))
+		case d == half+1:
+			out[i] = sAccent.Render(strings.Repeat("▔", w))
+		case d >= -half && d <= half:
+			out[i] = lines[i]
+		}
+	}
+	return out
 }
 
 // loadingAhead is whether the boot screen has lists to wait for.

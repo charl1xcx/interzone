@@ -151,6 +151,10 @@ func TestStations(t *testing.T) {
 func TestBoot(t *testing.T) {
 	a := demoApp(t, 100, 30)
 	a.Init()
+	if f := ansi.Strip(a.frame()); strings.Contains(f, "▸ config") {
+		t.Fatalf("the tube didn't come on first:\n%s", f)
+	}
+	a.bootAt = time.Now().Add(-crtFor)
 	if f := ansi.Strip(a.frame()); !strings.Contains(f, "▸ config") || strings.Contains(f, "▸ menu") {
 		t.Fatalf("no boot screen, or all of it at once:\n%s", f)
 	}
@@ -188,5 +192,21 @@ func TestRunETA(t *testing.T) {
 	s.elapsed = 9 * time.Minute
 	if got := ansi.Strip(s.eta()); !strings.Contains(got, "longer than usual") {
 		t.Errorf("eta %q", got)
+	}
+}
+
+// The boot screen comes on as a tube does: a line from the middle, then
+// the picture opening out from it, and all of it by the end.
+func TestCRTOn(t *testing.T) {
+	lines := []string{"a", "b", "c", "d", "e", "f", "g", "h", "i"}
+	start := crtOn(lines, 20, 0.15)
+	if !strings.Contains(start[4], "━") || strings.Join(start[:4], "")+strings.Join(start[5:], "") != "" {
+		t.Errorf("start: %q", start)
+	}
+	if mid := strings.Join(crtOn(lines, 20, 0.65), ""); !strings.Contains(mid, "e") || strings.Contains(mid, "a") {
+		t.Errorf("halfway shows the middle and not the top: %q", mid)
+	}
+	if end := crtOn(lines, 20, 0.999); end[0] != "a" && end[1] != "b" {
+		t.Errorf("the end isn't the whole picture: %q", end)
 	}
 }
