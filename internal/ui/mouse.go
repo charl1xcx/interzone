@@ -40,6 +40,30 @@ type formHolder interface{ activeForm() *form }
 // than once in a frame (a key in the footer and in a dialog).
 var marked []string
 
+// drawnOnce is a part of the frame drawn again only when its key changes;
+// the click targets it marked are marked again in the same order.
+type drawnOnce struct {
+	key   string
+	at    int // len(marked) when it was drawn: its targets' numbers
+	out   string
+	marks []string
+}
+
+func (d *drawnOnce) draw(key string, f func() string) string {
+	key += "\x00" + strconv.Itoa(themeGen)
+	if d.key == key && d.at == len(marked) && d.out != "" {
+		marked = append(marked, d.marks...)
+		return d.out
+	}
+	at := len(marked)
+	out := f()
+	d.key, d.at, d.out, d.marks = key, at, out, slices.Clone(marked[at:])
+	return out
+}
+
+// themeGen counts the themes applied: a drawnOnce from another's colours is stale.
+var themeGen int
+
 func mark(id, s string) string {
 	if s == "" {
 		return s

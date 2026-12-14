@@ -72,7 +72,7 @@ func (s *welcomeScreen) view(w, h int) string {
 	feature := func(icon, title, text string) string {
 		return sPink.Render(icon) + "  " + sTitle.Render(title) + "\n   " + wrap(sMuted, "   ", text)
 	}
-	brand := gradientLinesAt(strings.TrimPrefix(logo, "\n"), math.Floor(float64(animFrame)/33)+cycle(float64(animFrame), 33))
+	brand := gradientLinesAt(strings.TrimPrefix(logo, "\n"), math.Floor(animT()/33)+cycle(animT(), 33))
 	if lipgloss.Width(brand) > w || plain {
 		brand = brandMark() + " " + gradient("interzone")
 	}

@@ -4,6 +4,7 @@ package ui
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"regexp"
 	"slices"
@@ -90,6 +91,8 @@ type App struct {
 	saidOpen      bool            // alt+m's messages are up (msglog.go)
 	hover         string          // what the mouse rests on is (hover.go)
 	lastView      tea.View        // the frame drawn last, for a move that changes nothing
+	footerMemo    drawnOnce       // the key hints, drawn again as they change
+	sideMemo      drawnOnce       // the menu's box around its lines
 	sameView      bool            // the next View is lastView again
 	drawnAt       time.Time       // when lastView was drawn
 	redrawSet     bool            // a redrawMsg is on its way
@@ -1067,35 +1070,37 @@ func (a *App) footer(w int) string {
 		keys = append([][2]string{k}, keys...)
 	}
 	keys = append(keys, [2]string{"ctrl+c", "quit"})
-	join := func(sep string) string {
-		var parts []string
-		for _, k := range keys {
-			parts = append(parts, hint(k[0], k[1]))
+	return a.footerMemo.draw(fmt.Sprint(keys, w, a.statusText()), func() string {
+		join := func(sep string) string {
+			var parts []string
+			for _, k := range keys {
+				parts = append(parts, hint(k[0], k[1]))
+			}
+			return " " + strings.Join(parts, sFaint.Render(sep))
 		}
-		return " " + strings.Join(parts, sFaint.Render(sep))
-	}
-	line := join("   ·   ")
-	if lipgloss.Width(line) > w {
-		line = join(" · ")
-	}
-	// Still too wide: leave out the hints everyone knows, quit and then
-	// the arrows, before the screen's own keys get cut off.
-	for _, drop := range []string{"ctrl+c", "↑↓"} {
-		if lipgloss.Width(line) <= w {
-			break
+		line := join("   ·   ")
+		if lipgloss.Width(line) > w {
+			line = join(" · ")
 		}
-		keys = slices.DeleteFunc(keys, func(k [2]string) bool { return k[0] == drop })
-		line = join(" · ")
-	}
-	// Still: the screen's last keys give way, before "? all keys".
-	for lipgloss.Width(line) > w && len(keys) > 2 && keys[len(keys)-1][0] == "?" {
-		keys = slices.Delete(keys, len(keys)-2, len(keys)-1)
-		line = join(" · ")
-	}
-	if st := a.statusText(); st != "" {
-		line = " " + st
-	}
-	return truncateANSI(line, w)
+		// Still too wide: leave out the hints everyone knows, quit and then
+		// the arrows, before the screen's own keys get cut off.
+		for _, drop := range []string{"ctrl+c", "↑↓"} {
+			if lipgloss.Width(line) <= w {
+				break
+			}
+			keys = slices.DeleteFunc(keys, func(k [2]string) bool { return k[0] == drop })
+			line = join(" · ")
+		}
+		// Still: the screen's last keys give way, before "? all keys".
+		for lipgloss.Width(line) > w && len(keys) > 2 && keys[len(keys)-1][0] == "?" {
+			keys = slices.Delete(keys, len(keys)-2, len(keys)-1)
+			line = join(" · ")
+		}
+		if st := a.statusText(); st != "" {
+			line = " " + st
+		}
+		return truncateANSI(line, w)
+	})
 }
 
 // hint is a footer key hint; a one-key hint is clickable as a whole.

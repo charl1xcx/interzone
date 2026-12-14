@@ -137,6 +137,7 @@ var (
 func init() { applyTheme(themes[0]) }
 
 func applyTheme(t theme) {
+	themeGen++
 	themeName = t.name
 	cPurple, cMint, cPink, cAmber, cRed = t.accent, t.good, t.pink, t.amber, t.red
 	cText, cMuted, cFaint, cOnAccent = t.text, t.muted, t.faint, t.onAccent

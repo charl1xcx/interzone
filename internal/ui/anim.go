@@ -30,7 +30,14 @@ var animFrame int
 
 type animTickMsg struct{}
 
-const animEvery = 100 * time.Millisecond
+// animEvery is 25 frames a second, so the maps and bars glide. Only a
+// screen that moves ticks, while the window has focus: Federations' map
+// takes about a fifth of a core, a still screen none.
+const animEvery = 40 * time.Millisecond
+
+// animT is the motion clock in tenths of a second, what a frame was at 10
+// fps: the spinners and sweeps keep their pace whatever the frame rate.
+func animT() float64 { return float64(animFrame) * animEvery.Seconds() * 10 }
 
 // animator is a screen that moves while animating says so.
 type animator interface{ animating() bool }
@@ -79,7 +86,7 @@ func (a *App) bootView() string {
 		lines = append(lines, sPink.Render("▸ ")+sMuted.Render(fmt.Sprintf("%-8s", r[0]))+r[1])
 	}
 	if shown == len(rows) && a.loadingAhead() {
-		spin := []string{"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"}[animFrame%10]
+		spin := []string{"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"}[int(animT())%10]
 		lines = append(lines, "")
 		for _, n := range prefetched {
 			name := sMuted.Render(fmt.Sprintf("%-12s", strings.ToLower(n)))
@@ -138,7 +145,7 @@ func flowBar(frac float64, w int, running bool) string {
 	stops := gradientStops()
 	hi := -100.0
 	if running && n > 0 {
-		hi = cycle(float64(animFrame), float64(n+12))*float64(n+12) - 6 // starts off the bar, so frame 0 is plain
+		hi = cycle(animT(), float64(n+12))*float64(n+12) - 6 // starts off the bar, so frame 0 is plain
 	}
 	white, _ := colorful.Hex("#FFFFFF")
 	var b strings.Builder

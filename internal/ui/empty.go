@@ -63,7 +63,7 @@ func skeleton(w, h int) string {
 		return ""
 	}
 	rows := min(h, 8)
-	band := animFrame / 2 % (rows + 4) // off the bottom for a moment between passes
+	band := int(animT()) / 2 % (rows + 4) // off the bottom for a moment between passes
 	var out []string
 	for i := range rows {
 		st := lipgloss.NewStyle().Foreground(cFaint)

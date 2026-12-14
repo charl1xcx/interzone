@@ -357,7 +357,7 @@ func (s *tokensScreen) view(w, h int) string {
 // qrView is Q's invite, the printable card's on screen: the code installs
 // an app from the mirror, then the server's name and the token sign up.
 func (s *tokensScreen) qrView(t deploy.RegToken, w, h int) string {
-	code, err := qrTerm(appsPage, s.cfg.Domain, s.style, float64(animFrame)*0.004, h)
+	code, err := qrTerm(appsPage, s.cfg.Domain, s.style, animT()*0.004, h)
 	if err != nil {
 		return sBad.Render("✗ " + err.Error())
 	}

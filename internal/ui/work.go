@@ -75,7 +75,7 @@ func (a *App) changeLine(w int) string {
 	glyph := "…"
 	if !plain {
 		f := spinner.MiniDot.Frames
-		glyph = f[animFrame%len(f)]
+		glyph = f[int(animT())%len(f)]
 	}
 	head := sAccent.Render(glyph) + " " + sAccent.Render(screen+" is making a change") +
 		sMuted.Render(fmt.Sprintf("  %d:%02d  ·  ctrl+e to see it", int(d.Minutes()), int(d.Seconds())%60))

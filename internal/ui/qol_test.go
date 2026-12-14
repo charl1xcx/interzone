@@ -841,3 +841,21 @@ func TestUserRowsMemo(t *testing.T) {
 		t.Errorf("a search didn't change the rows: %d", len(r))
 	}
 }
+
+// The key hints and the menu, drawn once and kept, still answer clicks:
+// their targets are marked again on the frames that reuse them.
+func TestDrawnOnceKeepsClicks(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	a.frame()
+	kx, ky, ok1 := zoneAt(a, "key:?")
+	sx, sy, ok2 := zoneAt(a, "side:")
+	if !ok1 || !ok2 {
+		t.Fatalf("no targets drawn: key %v, menu %v", ok1, ok2)
+	}
+	if x, y, ok := zoneAt(a, "key:?"); !ok || x != kx || y != ky {
+		t.Errorf("? from the kept footer: %d,%d %v, was %d,%d", x, y, ok, kx, ky)
+	}
+	if x, y, ok := zoneAt(a, "side:"); !ok || x != sx || y != sy {
+		t.Errorf("the kept menu: %d,%d %v, was %d,%d", x, y, ok, sx, sy)
+	}
+}

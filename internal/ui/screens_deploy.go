@@ -995,7 +995,7 @@ func (s *deployScreen) stations(w int) string {
 			if i > 0 && s.running { // the car, rolling in from the last stop
 				from, to := at(i-1)+1, at(i)
 				if to > from {
-					x := from + animFrame/2%(to-from)
+					x := from + int(animT())/2%(to-from)
 					cells[x], styles[x] = '▸', sPink
 				}
 			}

@@ -285,7 +285,7 @@ func (a *App) sidebar(h int) string {
 	}
 	body += "\n" + a.menuLink("app:layout", "◫", a.layoutName(), "  ctrl+l") + "\n" + a.menuLink("app:theme", "◐", themeName, "  ctrl+y") +
 		"\n" + a.menuLink("side:fold", "◂", "fold", "") + sFaint.Render("   ctrl+b menu")
-	return a.rail().Padding(0, 1).Width(sidebarW).Height(h + 2).Render(body)
+	return a.sideMemo.draw(body+strconv.Itoa(h), func() string { return a.rail().Padding(0, 1).Width(sidebarW).Height(h + 2).Render(body) })
 }
 
 // menuItem is one entry of the menu: its zone id, an icon already
