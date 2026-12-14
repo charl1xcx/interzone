@@ -71,6 +71,19 @@ func (s *trendsScreen) enter(c *config.Config) tea.Cmd {
 	if srv := config.Active(); srv != s.server {
 		s.server, s.act, s.st, s.top, s.punch, s.punchErr = srv, nil, nil, 0, nil, nil
 		s.grow = viewPrefs()["trends.grow"] // 0: twice the people, once they're counted
+		if act, at, ok := loadCache[deploy.Activity]("activity"); ok {
+			s.act = &act // shown while the fresh figures load
+			known(s.name(), at)
+		}
+		if st, _, ok := loadCache[deploy.ServerStatus]("trends-status"); ok {
+			s.st = &st
+		}
+		if hours, at, ok := loadCache[map[time.Time]int]("punch"); ok && time.Since(at) < 24*time.Hour {
+			s.punch = hours // a week of logs: read again daily, or on r
+		}
+	}
+	if s.act != nil && fresh(s.name()) {
+		return nil
 	}
 	return s.reload()
 }
@@ -125,6 +138,12 @@ func (s *trendsScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		if m.stErr == nil {
 			s.st = m.st
+			if m.st != nil {
+				saveCache("trends-status", *m.st)
+			}
+		}
+		if m.actErr == nil && m.stErr == nil {
+			noteFetched(s.name())
 		}
 		return nil
 	case punchMsg:

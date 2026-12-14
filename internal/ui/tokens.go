@@ -97,8 +97,12 @@ func (s *tokensScreen) enter(c *config.Config) tea.Cmd {
 	s.form, s.confirm, s.info = nil, false, ""
 	if srv := config.Active(); srv != s.server {
 		s.server, s.list, s.loaded, s.cursor = srv, nil, false, 0
+		if list, at, ok := loadCache[[]deploy.RegToken]("tokens"); ok {
+			s.list, s.loaded = list, true // shown while the fresh list loads
+			known(s.name(), at)
+		}
 	}
-	if !deploy.UsesMAS(c) {
+	if !deploy.UsesMAS(c) || s.loaded && fresh(s.name()) {
 		return nil
 	}
 	return s.reload()
@@ -177,6 +181,8 @@ func (s *tokensScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		s.busy, s.err = false, m.err
 		if m.err == nil {
+			noteFetched(s.name())
+			saveCache("tokens", m.list)
 			s.list, s.loaded = m.list, true
 			s.cursor = min(s.cursor, max(0, len(s.list)-1))
 			if i := slices.IndexFunc(s.list, func(t deploy.RegToken) bool { return t.Token == s.qrFor }); i >= 0 {

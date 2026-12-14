@@ -95,3 +95,26 @@ func TestSavedLists(t *testing.T) {
 		t.Errorf("card not saved: %v %v", in, fresh)
 	}
 }
+
+// Sign-up tokens, Trends and Seen from outside open on what they read last
+// time, and don't read it again within 5 minutes.
+func TestSavedScreens(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	clear(fetchedAt)
+	a.cfg.Homeserver, a.cfg.AdminToken, a.cfg.Components["mas"] = "synapse", "tok", true
+	saveCache("tokens", []deploy.RegToken{{Token: "abc"}})
+	saveCache("activity", deploy.Activity{})
+	saveCache("outside", []deploy.Finding{{Name: "DNS"}})
+	ts := a.screens[a.index("Tokens")].(*tokensScreen)
+	if cmd := ts.enter(a.cfg); cmd != nil || len(ts.list) != 1 {
+		t.Errorf("Tokens: read again %v, shown %d", cmd != nil, len(ts.list))
+	}
+	tr := a.screens[a.index("Trends")].(*trendsScreen)
+	if cmd := tr.enter(a.cfg); cmd != nil || tr.act == nil {
+		t.Errorf("Trends: read again %v, shown %v", cmd != nil, tr.act != nil)
+	}
+	os := a.screens[a.index("Outside")].(*outsideScreen)
+	if cmd := os.enter(a.cfg); cmd != nil || len(os.checks) != 1 {
+		t.Errorf("Outside: checked again %v, shown %d", cmd != nil, len(os.checks))
+	}
+}

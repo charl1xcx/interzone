@@ -43,6 +43,7 @@ func waitOutside(ch chan outsideMsg) tea.Cmd {
 
 type outsideScreen struct {
 	cfg      *config.Config
+	server   string // whose checks these are
 	checks   []deploy.Finding
 	stage    string // running now; "" when done
 	since    time.Time
@@ -70,6 +71,12 @@ func (s *outsideScreen) keys() [][2]string {
 
 func (s *outsideScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
+	if srv := config.Active(); srv != s.server && !s.checking {
+		s.server, s.checks, s.at = srv, nil, time.Time{}
+		if f, at, ok := loadCache[[]deploy.Finding]("outside"); ok {
+			s.checks, s.at = f, at // shown while they're checked again
+		}
+	}
 	if s.checking || !s.at.IsZero() && time.Since(s.at) < 5*time.Minute {
 		return nil // fresh enough: r runs them again
 	}
@@ -80,7 +87,7 @@ func (s *outsideScreen) run() tea.Cmd {
 	if s.checking || s.cfg.Domain == "" {
 		return nil
 	}
-	s.checking, s.checks, s.top = true, nil, 0
+	s.checking, s.top = true, 0 // the last checks stay until the first new ones come
 	s.gen++
 	cfg, gen := *s.cfg.Clone(), s.gen
 	ctx, stop := context.WithTimeout(context.Background(), 60*time.Second)
@@ -112,6 +119,7 @@ func (s *outsideScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		if m.next == "" {
 			s.checking, s.at = false, time.Now()
+			saveCache("outside", s.checks)
 			s.stop()
 			return nil
 		}
