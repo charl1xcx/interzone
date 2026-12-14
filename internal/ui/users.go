@@ -822,10 +822,7 @@ func (s *usersScreen) view(w, h int) string {
 		return head + "\n\n" + s.form.View(w, h-4)
 	case usersBulk:
 		ids := s.bulkIDs()
-		names := strings.Join(ids[:min(5, len(ids))], ", ")
-		if len(ids) > 5 {
-			names += fmt.Sprintf(" and %d more", len(ids)-5)
-		}
+		names := fiveNames(ids)
 		which := map[string]string{"gone a year": "not seen for a year", "gone 6 months": "not seen for 6 months", "new in a day": "who signed up in the last day"}[userFilters[s.filter]]
 		head := confirmView(w, sWarn.Render(fmt.Sprintf("Deactivate the %s %s?", fmt.Sprintf("%d %s", len(ids), noun(len(ids), "person", "people")), which)),
 			sSub.Render(names), sSub.Render("Admins are left out. They're signed out and can't sign in until reactivated, one by one."))

@@ -752,3 +752,25 @@ func TestOtherServersStrip(t *testing.T) {
 		t.Error("a click didn't open the switcher")
 	}
 }
+
+// A bulk confirmation names who and what it's about, not only how many.
+func TestConfirmNames(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	openReports(a)
+	rs := a.cur().(*reportsScreen)
+	rs.all = append(rs.all, deploy.Report{ID: 10, Room: "!kQx:example.org", RoomName: "Lounge", Sender: "@eve:example.org"})
+	rs.refilter()
+	for range rs.reports { // mark them all
+		a.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
+	}
+	a.Update(runes("d"))
+	f := ansi.Strip(a.frame())
+	if !strings.Contains(f, "Deactivate 2 people?") || !strings.Contains(f, "@spammer:example.org, @eve:example.org") && !strings.Contains(f, "@eve:example.org, @spammer:example.org") {
+		t.Errorf("no names:\n%s", f)
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	a.Update(runes("b"))
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "Lounge, Matrix HQ") && !strings.Contains(f, "Matrix HQ, Lounge") {
+		t.Errorf("no room names:\n%s", f)
+	}
+}

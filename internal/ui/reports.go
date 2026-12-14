@@ -117,6 +117,15 @@ func (s *reportsScreen) rooms() []deploy.Report {
 	return out
 }
 
+// fiveNames lists names for a confirmation: up to five, then how many more.
+func fiveNames(names []string) string {
+	out := strings.Join(names[:min(5, len(names))], ", ")
+	if len(names) > 5 {
+		out += fmt.Sprintf(" and %d more", len(names)-5)
+	}
+	return out
+}
+
 // some says what a batch is about: the one, or how many.
 func some(names []string, many string) string {
 	if len(names) == 1 {
@@ -508,14 +517,18 @@ func (s *reportsScreen) footer(w int) string {
 		}
 		return out
 	case s.confirm == "redact" && len(s.picked) > 0:
-		return confirmView(w, sWarn.Render("Delete everything "+some(s.senders(), "people")+" sent in the rooms reported?"),
-			sSub.Render("Their messages are redacted for everyone, on other servers too. This can't be undone."), "", confirmKeys("y", "delete them"))
+		return confirmView(w, sWarn.Render("Delete everything "+some(s.senders(), "people")+" sent in the rooms reported?"), sSub.Render(fiveNames(s.senders())),
+			sSub.Render("Their messages are redacted for everyone, on other servers too. This can't be undone."), confirmKeys("y", "delete them"))
 	case s.confirm == "deactivate" && len(s.picked) > 0:
-		return confirmView(w, sWarn.Render("Deactivate "+some(s.senders(), "people")+"?"),
-			sSub.Render("They're signed out and can't sign in again; Users can reactivate them."), "", confirmKeys("y", "deactivate"))
+		return confirmView(w, sWarn.Render("Deactivate "+some(s.senders(), "people")+"?"), sSub.Render(fiveNames(s.senders())),
+			sSub.Render("They're signed out and can't sign in again; Users can reactivate them."), confirmKeys("y", "deactivate"))
 	case s.confirm == "block" && len(s.picked) > 0:
-		return confirmView(w, sWarn.Render("Block "+plural(len(s.rooms()), "room")+"?"),
-			sSub.Render("Nobody on this server can join them; those in them stay until you delete them in Rooms."), "", confirmKeys("y", "block"))
+		var rooms []string
+		for _, r := range s.rooms() {
+			rooms = append(rooms, roomLabel(r))
+		}
+		return confirmView(w, sWarn.Render("Block "+plural(len(rooms), "room")+"?"), sSub.Render(fiveNames(rooms)),
+			sSub.Render("Nobody on this server can join them; those in them stay until you delete them in Rooms."), confirmKeys("y", "block"))
 	case s.confirm == "redact":
 		return confirmView(w, sWarn.Render("Delete everything "+r.Sender+" sent in "+roomLabel(r)+"?"),
 			sSub.Render("Their messages are redacted for everyone, on other servers too. This can't be undone."), "", confirmKeys("y", "delete them"))

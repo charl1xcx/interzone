@@ -133,14 +133,10 @@ func (s *roomsScreen) pickedRooms() []deploy.Room {
 // roomNames is a few rooms' names, and how many more.
 func roomNames(rs []deploy.Room) string {
 	var names []string
-	for _, r := range rs[:min(5, len(rs))] {
+	for _, r := range rs {
 		names = append(names, r.Title())
 	}
-	out := strings.Join(names, ", ")
-	if len(rs) > 5 {
-		out += fmt.Sprintf(" and %d more", len(rs)-5)
-	}
-	return out
+	return fiveNames(names)
 }
 func (s *roomsScreen) leave(*config.Config) {
 	p := strings.ToLower(s.name())
