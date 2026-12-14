@@ -73,8 +73,13 @@ type App struct {
 	dragging      bool                 // the scrollbar's thumb is held (mouse.go)
 	lastKey       time.Time            // the header's colours drift once it's a while ago (anim.go)
 	noting        string               // the person or room the ctrl+k box writes a note on (marks.go)
-	dragY         int                  // and the bar's top line
-	recording     *[]recipeKey         // a recipe's keys, while one's recorded (recipes.go)
+	copyAt        struct {             // Y's last copy, so the next press takes the next form (qol.go)
+		id string
+		n  int
+		at time.Time
+	}
+	dragY         int          // and the bar's top line
+	recording     *[]recipeKey // a recipe's keys, while one's recorded (recipes.go)
 	replaying     bool
 	gotoOpen      bool      // ctrl+k's go-to box is up (goto.go)
 	colsOpen      bool      // C's column picker is up (colpick.go)
@@ -485,6 +490,11 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if m.String() == "y" && !a.sheetOpen && !a.inMenu() {
 			if cmd, ok := a.copyID(); ok {
+				return a, cmd
+			}
+		}
+		if m.String() == "Y" && !a.sheetOpen && !a.inMenu() {
+			if cmd, ok := a.copyAs(); ok {
 				return a, cmd
 			}
 		}

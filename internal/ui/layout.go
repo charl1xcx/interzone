@@ -347,7 +347,7 @@ func (a *App) sheetLines(inner int) ([]string, int) {
 			[2]string{"E", "export the list to CSV and JSON"}, [2]string{"V", "saved views of the list"})
 	}
 	if _, ok := a.cur().(idCopier); ok {
-		keys = append(slices.Clone(keys), [2]string{"y", "copy the selected row's ID"}, [2]string{".", "repeat the last change on this row"})
+		keys = append(slices.Clone(keys), [2]string{"y", "copy the selected row's ID"}, [2]string{"Y", "copy it as a link, Markdown or CSV"}, [2]string{".", "repeat the last change on this row"})
 	}
 	if mk, ok := a.cur().(interface{ moreKeys() [][2]string }); ok && !a.compact() { // a phone taps them
 		keys = append(slices.Clone(keys), mk.moreKeys()...)

@@ -94,6 +94,7 @@ has a light and a dark variant that follows the terminal's background.
 | `alt+←` / `alt+→` | back to the screen you were on before, as you left it, and on back through the ones before / forward again to the one you went back from |
 | `alt+c` | copy the screen as plain text, to paste into a bug report or a chat |
 | `y` | on a list, copy the selected row's ID: a person, room, report's event, server, token or log entry |
+| `Y` | copy the selected row in another form, each press the next: a matrix.to link and a Markdown link for a person or room, then the row as CSV under its header |
 | `.` | repeat the last change on the row now selected: the same keys, dialog and all (say `d` `enter` to deactivate, then `↓` `.` `↓` `.`). One confirmed by typing (a word, a reason) is repeated up to its dialog, for you to type again |
 | `ctrl+e` | open the running action's full log, from its drawer, or go back to the screen whose change (deactivating, deleting rooms, purging media …) is still running |
 | `?` | every key of the screen you're on, and the ones that work anywhere (not while typing). A letter that does nothing on a screen shows them too |

@@ -1,10 +1,12 @@
 package ui
 
 import (
+	"encoding/csv"
 	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -223,4 +225,54 @@ func (a *App) show(m showMsg) tea.Cmd {
 		return a.sideClick("side:manage:" + m.screen) // as the menu would, so a server not installed stops it
 	}
 	return a.jump(i)
+}
+
+// copyAs is Y on a list: the selected row in another form each press, a
+// matrix.to link, a Markdown link, then the row as CSV under its header.
+func (a *App) copyAs() (tea.Cmd, bool) {
+	c, ok := a.cur().(idCopier)
+	if !ok || a.cur().typing() || handlesEsc(a.cur()) {
+		return nil, false
+	}
+	id := c.selectedID()
+	if id == "" {
+		return nil, true
+	}
+	type form struct{ name, text string }
+	var forms []form
+	name, row := id, []string(nil)
+	if e, ok := a.cur().(exportable); ok {
+		for _, r := range e.exportRows() {
+			cells := make([]string, len(r))
+			for i := range r {
+				cells[i] = strings.TrimSpace(ansi.Strip(r[i]))
+			}
+			if slices.Contains(cells, id) {
+				name, row = cells[0], cells
+				break
+			}
+		}
+	}
+	if strings.ContainsAny(id[:1], "@!#") {
+		link := "https://matrix.to/#/" + id
+		forms = append(forms, form{"matrix.to link", link}, form{"Markdown link", "[" + name + "](" + link + ")"})
+	}
+	if row != nil {
+		var b strings.Builder
+		w := csv.NewWriter(&b)
+		_ = w.Write(titles(a.cur().(exportable).allCols()))
+		_ = w.Write(row)
+		w.Flush()
+		forms = append(forms, form{"CSV row", strings.TrimSpace(b.String())})
+	}
+	if len(forms) == 0 {
+		return a.copyID()
+	}
+	if a.copyAt.id != id || time.Since(a.copyAt.at) > 10*time.Second {
+		a.copyAt.n = 0
+	}
+	f := forms[a.copyAt.n%len(forms)]
+	a.copyAt.id, a.copyAt.n, a.copyAt.at = id, a.copyAt.n+1, time.Now()
+	a.status = sGood.Render("✓ copied as "+f.name) + sMuted.Render(" · Y again: "+forms[a.copyAt.n%len(forms)].name)
+	return tea.SetClipboard(f.text), true
 }

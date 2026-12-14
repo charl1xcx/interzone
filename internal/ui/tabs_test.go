@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"interzone/internal/config"
 	"os"
 	"path/filepath"
@@ -360,3 +361,27 @@ func TestPinsAndNotes(t *testing.T) {
 		t.Error("unpinning dropped the note or kept the pin")
 	}
 }
+
+// Y copies the row as a matrix.to link, then Markdown, then CSV.
+func TestCopyAs(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	openUsers(a)
+	us := a.cur().(*usersScreen)
+	r, _ := us.current()
+	want := []string{"https://matrix.to/#/" + r.u.ID, "[" + userName(r.u) + "](https://matrix.to/#/" + r.u.ID + ")", "name,"}
+	for i, w := range want {
+		cmd, ok := a.copyAs()
+		if !ok || cmd == nil {
+			t.Fatalf("press %d copied nothing", i)
+		}
+		got := fmt.Sprint(cmd())
+		if !strings.Contains(got, w) {
+			t.Errorf("press %d: %q, want %q", i, got, w)
+		}
+	}
+	if !strings.Contains(fmt.Sprint(must(a.copyAs())), "matrix.to") {
+		t.Error("didn't come round again")
+	}
+}
+
+func must(c tea.Cmd, _ bool) tea.Msg { return c() }
