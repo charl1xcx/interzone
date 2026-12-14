@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▾ Setup                ││                                                                                            │
-│   ● Server             ││   Fill in the details                                                                      │
-│   ● Homeserver         ││                                                                                            │
-│   ● Components         ││   ◆ Your admin account ──────────────────── │ ⇄ show as plain text  ctrl+o                 │
-│ ▌ ◉ Settings           ││                                             │ ◆ Advanced ───────────────────────────────   │
-│   ○ Review             ││   ▌  Admin username                         │                                              │
-│   ○ Deploy             ││   ▌  › admin                                │    Other                                     │
-│                        ││   ▌  Created automatically after install.   │    │                                         │
-│ ▸ Manage example.org   ││                                             │    │                                         │
-│                        ││      Admin password                         │    │                                         │
-│ ▸ Tools                ││      › ••••••••••••••••••••                 │                                              │
-│                        ││                                             │                                              │
-│ ▾ Servers              ││                                             │                                              │
-│   ● example.org        ││   ◆ Coturn TURN server ──────────────────── │                                              │
-│                        ││                                             │                                              │
-│                        ││      Public IP address(es)                  │                                              │
-│                        ││      › comma, separated, values             │                                              │
-│                        ││                                             │                                              │
-│                        ││                                             │                                              │
-│                        ││   ◆ Addresses ───────────────────────────── │                                              │
-│                        ││                                             │                                              │
-│                        ││      Element Web                            │                                              │
-│                        ││      › element.example.org                  │                                              │
-│                        ││                                             │                                              │
-│                        ││      Cinny                                  │                                              │
-│                        ││      › cinny.example.org                    │                                              │
-│                        ││                                             │                                              │
-│                        ││                                             │                                              │
-│                        ││                                             │                                              │
-│ ◫ auto (wide)  ctrl+l  ││                                             │                                              │
-│ ◐ interzone  ctrl+y    ││                                             │                                              │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+  ▾ Setup                │                                                                                              
+    ● Server             │    Fill in the details                                                                       
+    ● Homeserver         │                                                                                              
+    ● Components         │    ◆ Your admin account ──────────────────── │ ⇄ show as plain text  ctrl+o                  
+  ▌ ◉ Settings           │                                              │ ◆ Advanced ───────────────────────────────    
+    ○ Review             │    ▌  Admin username                         │                                               
+    ○ Deploy             │    ▌  › admin                                │    Other                                      
+                         │    ▌  Created automatically after install.   │    │                                          
+  ▸ Manage example.org   │                                              │    │                                          
+                         │       Admin password                         │    │                                          
+  ▸ Tools                │       › ••••••••••••••••••••                 │                                               
+                         │                                              │                                               
+  ▾ Servers              │                                              │                                               
+    ● example.org        │    ◆ Coturn TURN server ──────────────────── │                                               
+                         │                                              │                                               
+                         │       Public IP address(es)                  │                                               
+                         │       › comma, separated, values             │                                               
+                         │                                              │                                               
+                         │                                              │                                               
+                         │    ◆ Addresses ───────────────────────────── │                                               
+                         │                                              │                                               
+                         │       Element Web                            │                                               
+                         │       › element.example.org                  │                                               
+                         │                                              │                                               
+                         │       Cinny                                  │                                               
+                         │       › cinny.example.org                    │                                               
+                         │                                              │                                               
+                         │                                              │                                               
+                         │                                              │                                               
+  ◫ auto (wide)  ctrl+l  │                                              │                                               
+  ◐ interzone  ctrl+y    │                                              │                                               
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  tab/↑↓ move   ·   space toggle   ·   ctrl+r reveal secrets   ·   enter next   ·   esc back   ·   ctrl+c quit           

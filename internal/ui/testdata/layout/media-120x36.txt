@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ▲ more               ││                                                                                            │
-│  ▾ Network             ││   Media on example.org                                                                     │
-│   ⇄ Federations        ││                                                                                            │
-│   ◉ Live map           ││   Uploaded here  12.0 GB in 4512 files · 5.0 GB unopened 90 days                           │
-│   ◎ Seen from outside  ││   Cached copies  31.0 GB in 90210 files · 22.0 GB unopened 90 days                         │
-│   ⇋ Reachability       ││                                                                                            │
-│  ▾ Insights            ││   ▸ Uploaders (3)     Cached from (2)    p  clear cached   o  delete old uploads           │
-│   ▦ Dashboard          ││    /  search                                                                               │
-│   ∿ Trends             ││                                                                                            │
-│   ☷ Audit log         ││   uploader                                                   size    files  share          │
-│   ≣ Logs               ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│  ▾ Safety              ││   @alice:example.org                                       6.0 GB     1203  ▰▰▰▰▰▰▰▰▰▰     │
-│   ◷ Backups            ││   @telegram_88:example.org                                 4.0 GB     2890  ▰▰▰▰▰▰▰▱▱▱     │
-│   ↺ Restore            ││   @bob:example.org                                         2.0 GB      419  ▰▰▰▱▱▱▱▱▱▱     │
-│   ↶ Roll back          ││                                                                                            │
-│   ⚑ Alerts             ││   @alice:example.org last uploaded 0000-00-00 · q quarantines their files, x deletes th…   │
-│  ▾ Server              ││                                                                                            │
-│   ↻ What's new         ││                                                                                            │
-│ ▌ ▧ Media              ││                                                                                            │
-│   ✎ Fine-tune          ││                                                                                            │
-│   ⚒ Maintenance        ││                                                                                            │
-│   ≠ Drift check        ││                                                                                            │
-│   ⇢ Move server        ││                                                                                            │
-│   ▤ Servers            ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Tools                ││                                                                                            │
-│                        ││                                                                                            │
-│ ▾ Servers              ││                                                                                            │
-│   ● example.org        ││                                                                                            │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
-│ ◐ interzone  ctrl+y    ││                                                                                            │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+    ▲ more               │                                                                                              
+   ▾ Network             │    Media on example.org                                                                      
+    ⇄ Federations        │                                                                                              
+    ◉ Live map           │    Uploaded here  12.0 GB in 4512 files · 5.0 GB unopened 90 days                            
+    ◎ Seen from outside  │    Cached copies  31.0 GB in 90210 files · 22.0 GB unopened 90 days                          
+    ⇋ Reachability       │                                                                                              
+   ▾ Insights            │    ▸ Uploaders (3)     Cached from (2)    p  clear cached   o  delete old uploads            
+    ▦ Dashboard          │     /  search                                                                                
+    ∿ Trends             │                                                                                              
+    ☷ Audit log         │    uploader                                                   size    files  share           
+    ≣ Logs               │    ──────────────────────────────────────────────────────────────────────────────────────    
+   ▾ Safety              │    @alice:example.org                                       6.0 GB     1203  ▰▰▰▰▰▰▰▰▰▰      
+    ◷ Backups            │    @telegram_88:example.org                                 4.0 GB     2890  ▰▰▰▰▰▰▰▱▱▱      
+    ↺ Restore            │    @bob:example.org                                         2.0 GB      419  ▰▰▰▱▱▱▱▱▱▱      
+    ↶ Roll back          │                                                                                              
+    ⚑ Alerts             │    @alice:example.org last uploaded 0000-00-00 · q quarantines their files, x deletes th…    
+   ▾ Server              │                                                                                              
+    ↻ What's new         │                                                                                              
+  ▌ ▧ Media              │                                                                                              
+    ✎ Fine-tune          │                                                                                              
+    ⚒ Maintenance        │                                                                                              
+    ≠ Drift check        │                                                                                              
+    ⇢ Move server        │                                                                                              
+    ▤ Servers            │                                                                                              
+                         │                                                                                              
+  ▸ Tools                │                                                                                              
+                         │                                                                                              
+  ▾ Servers              │                                                                                              
+    ● example.org        │                                                                                              
+  ◫ auto (wide)  ctrl+l  │                                                                                              
+  ◐ interzone  ctrl+y    │                                                                                              
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  / search · tab servers · q quarantine their files · x delete their files · space mark · s sort: files · ? all keys     

@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▸ Setup                ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Manage example.org   ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Tools                ││                                                                                            │
-│                        ││                                           .:::::                                           │
-│ ▾ Servers              ││                                       .-=-*%%%%#++=:                                       │
-│   ● example.org        ││                                     -+#%@@@@@@@@@@%#*-                                     │
-│                        ││                                    .+%@@@%%%%%#**#@@#=.                                    │
-│                        ││                                    .*@@*+#@@@@@@#+#%%%-                                    │
-│                        ││                                   .=@@%*.:+%@#+-:*%%@%*.                                   │
-│                        ││                                   :=#%%%*##%%*=-:*%@%#*-                                   │
-│                        ││                                   .:*%%%%@%@@%@@==%%#=:.                                   │
-│                        ││                                      +@###**##%+ :#@+                                      │
-│                        ││                                    .. *@%#*+***+#%@@=                                      │
-│                        ││                                      :*%@@@@%**@@%%#=                                      │
-│                        ││                                        .-*+.   -*=-.                                       │
-│                        ││                                                                                            │
-│                        ││                            ▀█▀ █▄ █ ▀█▀ █▀▀ █▀█ ▀▀█ █▀█ █▄ █ █▀▀                           │
-│                        ││                             █  █ ▀█  █  ██▄ █▀▄ ▄▀  █▄█ █ ▀█ ██▄                           │
-│                        ││                                                                                            │
-│                        ││             Your own Matrix server, set up with matrix-docker-ansible-deploy,              │
-│                        ││                            without editing a single YAML file.                             │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││             ✓ Picked up your previous answers.                                             │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││             Press enter to begin ›                                                         │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
-│ ◐ interzone  ctrl+y    ││                                                                                            │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+  ▸ Setup                │                                                                                              
+                         │                                                                                              
+  ▸ Manage example.org   │                                                                                              
+                         │                                                                                              
+  ▸ Tools                │                                                                                              
+                         │                                            .:::::                                            
+  ▾ Servers              │                                        .-=-*%%%%#++=:                                        
+    ● example.org        │                                      -+#%@@@@@@@@@@%#*-                                      
+                         │                                     .+%@@@%%%%%#**#@@#=.                                     
+                         │                                     .*@@*+#@@@@@@#+#%%%-                                     
+                         │                                    .=@@%*.:+%@#+-:*%%@%*.                                    
+                         │                                    :=#%%%*##%%*=-:*%@%#*-                                    
+                         │                                    .:*%%%%@%@@%@@==%%#=:.                                    
+                         │                                       +@###**##%+ :#@+                                       
+                         │                                     .. *@%#*+***+#%@@=                                       
+                         │                                       :*%@@@@%**@@%%#=                                       
+                         │                                         .-*+.   -*=-.                                        
+                         │                                                                                              
+                         │                             ▀█▀ █▄ █ ▀█▀ █▀▀ █▀█ ▀▀█ █▀█ █▄ █ █▀▀                            
+                         │                              █  █ ▀█  █  ██▄ █▀▄ ▄▀  █▄█ █ ▀█ ██▄                            
+                         │                                                                                              
+                         │              Your own Matrix server, set up with matrix-docker-ansible-deploy,               
+                         │                             without editing a single YAML file.                              
+                         │                                                                                              
+                         │                                                                                              
+                         │              ✓ Picked up your previous answers.                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │              Press enter to begin ›                                                          
+  ◫ auto (wide)  ctrl+l  │                                                                                              
+  ◐ interzone  ctrl+y    │                                                                                              
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  enter begin   ·   i import a setup   ·   s servers   ·   m mirrors   ·   ? all keys   ·   ctrl+c quit                  

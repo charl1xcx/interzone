@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▸ Setup                ││                                                                                            │
-│                        ││   Servers example.org federates with   ✦ g shows the servers as a graph, then as charts    │
-│ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││             ⢆⡀⢠⠤⠢⠤⠤⠤⠤⠤⠬⠽⣒⠶⣈⠜⣕⡲⠓⢲⡤⡀⠈⢱⠁⡡⠥⠕⠛⣀⡀    ⣀⢤⢔⠢⡤⢀⢄⡠⠣⠤⠒⠔⠒⠁⠁⠁⠁⠁⠑⠑⠊⠒⠒⠒⠒⠒⠤⠤⠤⠤⢤             │
-│  ▾ Community           ││                ⠓⠥⠓⠉⠓⠣⡁⠁⠁⠁⠁⠁⠫⣀⣀⢀⠖⠣⢄⡀⠈⢉⣀⣀⡠⠤⠤⣀⣀⣤⠔⢻⠧⣇•FI⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⢁⠕⠓⠓⢫⡵⠋⠉⠉             │
-│   @ Users              ││                      ⠈⡱⠁⠁⠁⠁⠁⠁⠉⠊⣁⡯⠟⠓⠉⠁      NL◉◉]⣿⣷⣷⣕⣕⣧⢧⠁⠁⠁⠁⣁⡡⠥⠥⠥⠥⠥⠥⣁⡁⣁⠏⡄ ⠈                 │
-│   # Rooms              ││                       ⠑⢅⡁⠁⠁⠁⢁●US           ⢘⠝DE⡌⠊⠋⡟[●]⣮⢷⡥⠓⠉⠁⠁⠁⠁⠁⠁⠁⢫⠉⠏⠱•JP                  │
-│   ◇ Spaces             ││                         ⠊⢇⢱⠉⠁⠈⢂           ⡔⠁⠁⠁⠁⠉⠉⠉⠙⢷⡥⠝◆you⡣⠥⢥⣥⣁⠁⢁⡡⠕⠅                       │
-│   ⚐ Reports            ││                           ⠉⠓⠺⠄ ⣈⡁         ⢇⠁⠁⠁⠁⠁⢁⢅⠁⠙⢌⢗⡋⠁  ⠸⡕⠁ ⠉⠿⣷⢅⡀⠂                       │
-│  ▾ Network             ││                               ⢩⠃⠉⠉⠒⢆      ⠈⠓⠓⠉⢓⠅⠁⠁⠁⠁⢁⠝     ⠈   ⢵ ⡠⡟⠪⡀                      │
-│ ▌ ⇄ Federations        ││                               ⢪⠁⠁⠁⠁⠁⠉⠑⡆        ⢣⠁⠁⠁⠱⡁          ⠈⠃⠩⠁⠁⠘⢇⠽⠖⠐ ⠄                │
-│   ◉ Live map           ││                                ⠑⡅⠁⠁⠁⢁⡝         ⢪⠁⠁⠁⡕⠃⣶            ⣀⠔⠒⠉⢣⠣⡀                  │
-│   ◎ Seen from outside  ││                                 ⡇⠁⢁⡱⠁          ⠈⢇⣁⠕⠁ ⠁            ⣇⣁⠥⢅⡁•AU                 │
-│   ⇋ Reachability       ││                                ⢸⢁⠕⠃                                   ⠈⠓⠁   ⡀⠆             │
-│  ▾ Insights            ││                                ⠣⣇                        ⠐                                 │
-│   ▦ Dashboard          ││   ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users             │
-│   ∿ Trends             ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
-│   ☷ Audit log         ││                                                                                            │
-│   ≣ Logs               ││   7 servers of 7    /  search                                                              │
-│  ▾ Safety              ││    s  status any   c  country any                                                          │
-│   ◷ Backups            ││    v  software any   o  by users   g  map                                                  │
-│   ↺ Restore            ││    1  sweep   2  sonar   3  blips   4  grid   w  Iran map                                  │
-│   ↶ Roll back          ││                                                                                            │
-│   ⚑ Alerts             ││   name                     users   rooms  req/min  software            where  15 min       │
-│  ▾ Server              ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ↻ What's new         ││   ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁     │
-│   ▧ Media              ││                                                                                            │
-│   ✎ Fine-tune          ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
-│   ▼ more               ││   │ ●  matrix.example.de                                                               │   │
-│ ◫ auto (wide)  ctrl+l  ││   │ Sending   works                                                                    │   │
-│ ◐ interzone  ctrl+y    ││   │ Shares    12 rooms, 340 users of theirs                                            │   │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+  ▸ Setup                │                                                                                              
+                         │    Servers example.org federates with   ✦ g shows the servers as a graph, then as charts     
+  ▾ Manage example.org   │                                                                                              
+    ⌂ Overview           │              ⢆⡀⢠⠤⠢⠤⠤⠤⠤⠤⠬⠽⣒⠶⣈⠜⣕⡲⠓⢲⡤⡀⠈⢱⠁⡡⠥⠕⠛⣀⡀    ⣀⢤⢔⠢⡤⢀⢄⡠⠣⠤⠒⠔⠒⠁⠁⠁⠁⠁⠑⠑⠊⠒⠒⠒⠒⠒⠤⠤⠤⠤⢤              
+   ▾ Community           │                 ⠓⠥⠓⠉⠓⠣⡁⠁⠁⠁⠁⠁⠫⣀⣀⢀⠖⠣⢄⡀⠈⢉⣀⣀⡠⠤⠤⣀⣀⣤⠔⢻⠧⣇•FI⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⢁⠕⠓⠓⢫⡵⠋⠉⠉              
+    @ Users              │                       ⠈⡱⠁⠁⠁⠁⠁⠁⠉⠊⣁⡯⠟⠓⠉⠁      NL◉◉]⣿⣷⣷⣕⣕⣧⢧⠁⠁⠁⠁⣁⡡⠥⠥⠥⠥⠥⠥⣁⡁⣁⠏⡄ ⠈                  
+    # Rooms              │                        ⠑⢅⡁⠁⠁⠁⢁●US           ⢘⠝DE⡌⠊⠋⡟[●]⣮⢷⡥⠓⠉⠁⠁⠁⠁⠁⠁⠁⢫⠉⠏⠱•JP                   
+    ◇ Spaces             │                          ⠊⢇⢱⠉⠁⠈⢂           ⡔⠁⠁⠁⠁⠉⠉⠉⠙⢷⡥⠝◆you⡣⠥⢥⣥⣁⠁⢁⡡⠕⠅                        
+    ⚐ Reports            │                            ⠉⠓⠺⠄ ⣈⡁         ⢇⠁⠁⠁⠁⠁⢁⢅⠁⠙⢌⢗⡋⠁  ⠸⡕⠁ ⠉⠿⣷⢅⡀⠂                        
+   ▾ Network             │                                ⢩⠃⠉⠉⠒⢆      ⠈⠓⠓⠉⢓⠅⠁⠁⠁⠁⢁⠝     ⠈   ⢵ ⡠⡟⠪⡀                       
+  ▌ ⇄ Federations        │                                ⢪⠁⠁⠁⠁⠁⠉⠑⡆        ⢣⠁⠁⠁⠱⡁          ⠈⠃⠩⠁⠁⠘⢇⠽⠖⠐ ⠄                 
+    ◉ Live map           │                                 ⠑⡅⠁⠁⠁⢁⡝         ⢪⠁⠁⠁⡕⠃⣶            ⣀⠔⠒⠉⢣⠣⡀                   
+    ◎ Seen from outside  │                                  ⡇⠁⢁⡱⠁          ⠈⢇⣁⠕⠁ ⠁            ⣇⣁⠥⢅⡁•AU                  
+    ⇋ Reachability       │                                 ⢸⢁⠕⠃                                   ⠈⠓⠁   ⡀⠆              
+   ▾ Insights            │                                 ⠣⣇                        ⠐                                  
+    ▦ Dashboard          │    ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users              
+    ∿ Trends             │    IP locations by DB-IP.com · borders by Natural Earth                                      
+    ☷ Audit log         │                                                                                              
+    ≣ Logs               │    7 servers of 7    /  search                                                               
+   ▾ Safety              │     s  status any   c  country any                                                           
+    ◷ Backups            │     v  software any   o  by users   g  map                                                   
+    ↺ Restore            │     1  sweep   2  sonar   3  blips   4  grid   w  Iran map                                   
+    ↶ Roll back          │                                                                                              
+    ⚑ Alerts             │    name                     users   rooms  req/min  software            where  15 min        
+   ▾ Server              │    ──────────────────────────────────────────────────────────────────────────────────────    
+    ↻ What's new         │    ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁      
+    ▧ Media              │                                                                                              
+    ✎ Fine-tune          │    ╭────────────────────────────────────────────────────────────────────────────────────╮    
+    ▼ more               │    │ ●  matrix.example.de                                                               │    
+  ◫ auto (wide)  ctrl+l  │    │ Sending   works                                                                    │    
+  ◐ interzone  ctrl+y    │    │ Shares    12 rooms, 340 users of theirs                                            │    
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  / search · s status · c country · v software · o sort · g graph · d diagnose · r reload · p replay the day · ? all keys

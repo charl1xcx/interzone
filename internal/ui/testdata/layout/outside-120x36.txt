@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▸ Setup                ││                                                                                            │
-│                        ││   example.org seen from outside                                                            │
-│ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││   ! 2 warnings  checked just now from this computer                                        │
-│  ▾ Community           ││                                                                                            │
-│   @ Users              ││     ✓  Synapse      matrix.example.org  203.0.113.7                                        │
-│   # Rooms              ││     ✓  1 ports get through  (v for details)                                                │
-│   ◇ Spaces             ││     ✓  1 federation checks passed  (v for details)                                         │
-│   ⚐ Reports            ││     ✓  1 certificates good  (v for details)                                                │
-│  ▾ Network             ││     !  element.example…  11 days left, until 0000-00-00 (R11): it should have been         │
-│   ⇄ Federations        ││                          renewed by now                                                    │
-│   ◉ Live map           ││     ✓  1 hostnames not seen blocked  (v for details)                                       │
-│ ▌ ◎ Seen from outside  ││     !  matrix.example.…  blocked in IR: 12 of 20 tests blocked, since 0000-00-00. Change   │
-│   ⇋ Reachability       ││                          the address in Manage to give apps a new one.                     │
-│  ▾ Insights            ││                                                                                            │
-│   ▦ Dashboard          ││                                                                                            │
-│   ∿ Trends             ││                                                                                            │
-│   ☷ Audit log         ││                                                                                            │
-│   ≣ Logs               ││                                                                                            │
-│  ▾ Safety              ││                                                                                            │
-│   ◷ Backups            ││                                                                                            │
-│   ↺ Restore            ││                                                                                            │
-│   ↶ Roll back          ││                                                                                            │
-│   ⚑ Alerts             ││                                                                                            │
-│  ▾ Server              ││                                                                                            │
-│   ↻ What's new         ││                                                                                            │
-│   ▧ Media              ││                                                                                            │
-│   ✎ Fine-tune          ││                                                                                            │
-│   ▼ more               ││                                                                                            │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
-│ ◐ interzone  ctrl+y    ││                                                                                            │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+  ▸ Setup                │                                                                                              
+                         │    example.org seen from outside                                                             
+  ▾ Manage example.org   │                                                                                              
+    ⌂ Overview           │    ! 2 warnings  checked just now from this computer                                         
+   ▾ Community           │                                                                                              
+    @ Users              │      ✓  Synapse      matrix.example.org  203.0.113.7                                         
+    # Rooms              │      ✓  1 ports get through  (v for details)                                                 
+    ◇ Spaces             │      ✓  1 federation checks passed  (v for details)                                          
+    ⚐ Reports            │      ✓  1 certificates good  (v for details)                                                 
+   ▾ Network             │      !  element.example…  11 days left, until 0000-00-00 (R11): it should have been          
+    ⇄ Federations        │                           renewed by now                                                     
+    ◉ Live map           │      ✓  1 hostnames not seen blocked  (v for details)                                        
+  ▌ ◎ Seen from outside  │      !  matrix.example.…  blocked in IR: 12 of 20 tests blocked, since 0000-00-00. Change    
+    ⇋ Reachability       │                           the address in Manage to give apps a new one.                      
+   ▾ Insights            │                                                                                              
+    ▦ Dashboard          │                                                                                              
+    ∿ Trends             │                                                                                              
+    ☷ Audit log         │                                                                                              
+    ≣ Logs               │                                                                                              
+   ▾ Safety              │                                                                                              
+    ◷ Backups            │                                                                                              
+    ↺ Restore            │                                                                                              
+    ↶ Roll back          │                                                                                              
+    ⚑ Alerts             │                                                                                              
+   ▾ Server              │                                                                                              
+    ↻ What's new         │                                                                                              
+    ▧ Media              │                                                                                              
+    ✎ Fine-tune          │                                                                                              
+    ▼ more               │                                                                                              
+  ◫ auto (wide)  ctrl+l  │                                                                                              
+  ◐ interzone  ctrl+y    │                                                                                              
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  ↑↓ scroll   ·   r check again   ·   v all checks   ·   esc back   ·   ? all keys   ·   ctrl+c quit                     

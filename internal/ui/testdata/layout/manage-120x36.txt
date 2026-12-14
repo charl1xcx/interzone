@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                     ● up · cert 63d    ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▸ Setup                ││                                                                                            │
-│                        ││   Manage example.org   ✦ ctrl+k finds any screen, person or room · alt+s switches server   │
-│ ▾ Manage example.org   ││                                                                                            │
-│ ▌ ⌂ Overview           ││   Keep it running ──────────────────────────────────────────────────────────────────────   │
-│  ▾ Community           ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
-│   @ Users              ││   │ ↻  Update the server                                                            u  │   │
-│   # Rooms              ││   │    Pull the latest playbook and roles, then re-run the install with your saved     │   │
-│   ◇ Spaces             ││   │    answers. Also applies any changes you made in the setup.                        │   │
-│   ⚐ Reports            ││   │     W  runs it at the quiet hour, 04:00                                            │   │
-│  ▾ Network             ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
-│   ⇄ Federations        ││     ✓  Check services                                                               c      │
-│   ◉ Live map           ││     ↯  Restart all services                                                         r      │
-│   ◎ Seen from outside  ││     ±  What's new                                                                   n      │
-│   ⇋ Reachability       ││     ▣  Check container images                                                       i      │
-│  ▾ Insights            ││     ⚑  Alerts                                                                       A      │
-│   ▦ Dashboard          ││     ⏻  Start, stop or reinstall services                                            p      │
-│   ∿ Trends             ││     ⇪  Update interzone                                                             U      │
-│   ☷ Audit log         ││                                                                                            │
-│   ≣ Logs               ││   People ───────────────────────────────────────────────────────────────────────────────   │
-│  ▾ Safety              ││     +  Add a user                                                                   a      │
-│   ◷ Backups            ││     ✉  Invite card                                                                  I      │
-│   ↺ Restore            ││     @  Manage users                                                                 m      │
-│   ↶ Roll back          ││     #  Manage rooms                                                                 R      │
-│   ⚑ Alerts             ││     ⇄  Federations                                                                  F      │
-│  ▾ Server              ││     ◉  Live map                                                                     L      │
-│   ↻ What's new         ││     ⚐  Reports                                                                      !      │
-│   ▧ Media              ││                                                                                            │
-│   ✎ Fine-tune          ││   Data ─────────────────────────────────────────────────────────────────────────────────   │
-│   ▼ more               ││     ▧  Media                                                                        M      │
-│ ◫ auto (wide)  ctrl+l  ││     ⇩  Back up the database                                                         b      │
-│ ◐ interzone  ctrl+y    ││     ▼ more below                                                                           │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+  ▸ Setup                │                                                                                              
+                         │    Manage example.org   ✦ ctrl+k finds any screen, person or room · alt+s switches server    
+  ▾ Manage example.org   │                                                                                              
+  ▌ ⌂ Overview           │    Keep it running ──────────────────────────────────────────────────────────────────────    
+   ▾ Community           │    ╭────────────────────────────────────────────────────────────────────────────────────╮    
+    @ Users              │    │ ↻  Update the server                                                            u  │    
+    # Rooms              │    │    Pull the latest playbook and roles, then re-run the install with your saved     │    
+    ◇ Spaces             │    │    answers. Also applies any changes you made in the setup.                        │    
+    ⚐ Reports            │    │     W  runs it at the quiet hour, 04:00                                            │    
+   ▾ Network             │    ╰────────────────────────────────────────────────────────────────────────────────────╯    
+    ⇄ Federations        │      ✓  Check services                                                               c       
+    ◉ Live map           │      ↯  Restart all services                                                         r       
+    ◎ Seen from outside  │      ±  What's new                                                                   n       
+    ⇋ Reachability       │      ▣  Check container images                                                       i       
+   ▾ Insights            │      ⚑  Alerts                                                                       A       
+    ▦ Dashboard          │      ⏻  Start, stop or reinstall services                                            p       
+    ∿ Trends             │      ⇪  Update interzone                                                             U       
+    ☷ Audit log         │                                                                                              
+    ≣ Logs               │    People ───────────────────────────────────────────────────────────────────────────────    
+   ▾ Safety              │      +  Add a user                                                                   a       
+    ◷ Backups            │      ✉  Invite card                                                                  I       
+    ↺ Restore            │      @  Manage users                                                                 m       
+    ↶ Roll back          │      #  Manage rooms                                                                 R       
+    ⚑ Alerts             │      ⇄  Federations                                                                  F       
+   ▾ Server              │      ◉  Live map                                                                     L       
+    ↻ What's new         │      ⚐  Reports                                                                      !       
+    ▧ Media              │                                                                                              
+    ✎ Fine-tune          │    Data ─────────────────────────────────────────────────────────────────────────────────    
+    ▼ more               │      ▧  Media                                                                        M       
+  ◫ auto (wide)  ctrl+l  │      ⇩  Back up the database                                                         b       
+  ◐ interzone  ctrl+y    │      ▼ more below                                                                            
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  ↑↓ select   ·   enter run   ·   a–z shortcuts   ·   esc back   ·   ? all keys   ·   ctrl+c quit                        

@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▸ Setup                ││                                                                                            │
-│                        ││   Reports on example.org   ✦ / searches the reports                                        │
-│ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││    /  search   2 reports, newest first                                                     │
-│  ▾ Community           ││                                                                                            │
-│   @ Users              ││   when       room                 reason                    sent by                        │
-│   # Rooms              ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ◇ Spaces             ││   2h ago       Lounge             spam links                @spammer:example.org           │
-│ ▌ ⚐ Reports            ││   2d ago       Matrix HQ                                    @troll:matrix.org              │
-│  ▾ Network             ││                                                                                            │
-│   ⇄ Federations        ││   Report ─────────────────────────────────────────────────────────────────                 │
-│   ◉ Live map           ││   Room      Lounge  !kQx:example.org                                                       │
-│   ◎ Seen from outside  ││   Sent by   @spammer:example.org                                                           │
-│   ⇋ Reachability       ││   Reported  @bob:example.org  2h ago                                                       │
-│  ▾ Insights            ││   Reason    spam links                                                                     │
-│   ▦ Dashboard          ││   Message                                                                                  │
-│   ∿ Trends             ││     Free crypto for everyone who clicks https://example.com/claim before                   │
-│   ☷ Audit log         ││     midnight!                                                                              │
-│   ≣ Logs               ││                                                                                            │
-│  ▾ Safety              ││                                                                                            │
-│   ◷ Backups            ││                                                                                            │
-│   ↺ Restore            ││                                                                                            │
-│   ↶ Roll back          ││                                                                                            │
-│   ⚑ Alerts             ││                                                                                            │
-│  ▾ Server              ││                                                                                            │
-│   ↻ What's new         ││                                                                                            │
-│   ▧ Media              ││                                                                                            │
-│   ✎ Fine-tune          ││                                                                                            │
-│   ▼ more               ││                                                                                            │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
-│ ◐ interzone  ctrl+y    ││                                                                                            │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+  ▸ Setup                │                                                                                              
+                         │    Reports on example.org   ✦ / searches the reports                                         
+  ▾ Manage example.org   │                                                                                              
+    ⌂ Overview           │     /  search   2 reports, newest first                                                      
+   ▾ Community           │                                                                                              
+    @ Users              │    when       room                 reason                    sent by                         
+    # Rooms              │    ──────────────────────────────────────────────────────────────────────────────────────    
+    ◇ Spaces             │    2h ago       Lounge             spam links                @spammer:example.org            
+  ▌ ⚐ Reports            │    2d ago       Matrix HQ                                    @troll:matrix.org               
+   ▾ Network             │                                                                                              
+    ⇄ Federations        │    Report ─────────────────────────────────────────────────────────────────                  
+    ◉ Live map           │    Room      Lounge  !kQx:example.org                                                        
+    ◎ Seen from outside  │    Sent by   @spammer:example.org                                                            
+    ⇋ Reachability       │    Reported  @bob:example.org  2h ago                                                        
+   ▾ Insights            │    Reason    spam links                                                                      
+    ▦ Dashboard          │    Message                                                                                   
+    ∿ Trends             │      Free crypto for everyone who clicks https://example.com/claim before                    
+    ☷ Audit log         │      midnight!                                                                               
+    ≣ Logs               │                                                                                              
+   ▾ Safety              │                                                                                              
+    ◷ Backups            │                                                                                              
+    ↺ Restore            │                                                                                              
+    ↶ Roll back          │                                                                                              
+    ⚑ Alerts             │                                                                                              
+   ▾ Server              │                                                                                              
+    ↻ What's new         │                                                                                              
+    ▧ Media              │                                                                                              
+    ✎ Fine-tune          │                                                                                              
+    ▼ more               │                                                                                              
+  ◫ auto (wide)  ctrl+l  │                                                                                              
+  ◐ interzone  ctrl+y    │                                                                                              
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  / search · enter one by one · x dismiss · m delete their messages here · d deactivate sender · ? all keys              

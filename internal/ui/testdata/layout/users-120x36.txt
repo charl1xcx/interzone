@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▸ Setup                ││                                                                                            │
-│                        ││   Users on example.org   ✦ space marks people, to act on several at once                   │
-│ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││   ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭────────────╮   │
-│  ▾ Community           ││   │ 4       │ │ 2       │ │ 1       │ │ 1       │ │ 31      │ │ 396 MB  │ │ 4          │   │
-│ ▌ @ Users              ││   │ people  │ │ active  │ │ admin   │ │ new     │ │ rooms   │ │ media   │ │ bridged    │   │
-│   # Rooms              ││   ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰────────────╯   │
-│   ◇ Spaces             ││    /  search    f  everyone    o  by last seen                                             │
-│   ⚐ Reports            ││                                                                                            │
-│  ▾ Network             ││   name                         last seen    ╭──────────────────────────────────────────╮   │
-│   ⇄ Federations        ││   ────────────────────────────────────────  │ ●  Alice Liddell   admin                 │   │
-│   ◉ Live map           ││   ●  Alice Liddell  admin      2h ago       │    @alice:example.org                    │   │
-│   ◎ Seen from outside  ││   ●  Bob                       3d ago       │                                          │   │
-│   ⇋ Reachability       ││   ●  Carol                     45d ago      │ Last seen  2h ago  0000-00-00 00:00      │   │
-│  ▾ Insights            ││   ○  eve  new                  never        │ Joined     0000-00-00  1y ago            │   │
-│   ▦ Dashboard          ││   ⊘  dave                      gone         │ Sessions   3 devices                     │   │
-│   ∿ Trends             ││   ▸ ⇄  Telegram  3 accounts                 │ Rooms      27                            │   │
-│   ☷ Audit log         ││   ▸ ⇄  WhatsApp  1 account                  │ Media      380 MB  142 files             │   │
-│   ≣ Logs               ││                                             │ Email      alice@example.org             │   │
-│  ▾ Safety              ││                                             │ Picture    set                           │   │
-│   ◷ Backups            ││                                             │                                          │   │
-│   ↺ Restore            ││                                             │  p  new password    a  remove admin      │   │
-│   ↶ Roll back          ││                                             │  s  sign out everywhere    d  deactivate │   │
-│   ⚑ Alerts             ││                                             │                                          │   │
-│  ▾ Server              ││                                             │ More comes once the cursor rests here.   │   │
-│   ↻ What's new         ││                                             ╰──────────────────────────────────────────╯   │
-│   ▧ Media              ││                                                                                            │
-│   ✎ Fine-tune          ││                                                                                            │
-│   ▼ more               ││                                                                                            │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
-│ ◐ interzone  ctrl+y    ││                                                                                            │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+  ▸ Setup                │                                                                                              
+                         │    Users on example.org   ✦ space marks people, to act on several at once                    
+  ▾ Manage example.org   │                                                                                              
+    ⌂ Overview           │    ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭────────────╮    
+   ▾ Community           │    │ 4       │ │ 2       │ │ 1       │ │ 1       │ │ 31      │ │ 396 MB  │ │ 4          │    
+  ▌ @ Users              │    │ people  │ │ active  │ │ admin   │ │ new     │ │ rooms   │ │ media   │ │ bridged    │    
+    # Rooms              │    ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰────────────╯    
+    ◇ Spaces             │     /  search    f  everyone    o  by last seen                                              
+    ⚐ Reports            │                                                                                              
+   ▾ Network             │    name                         last seen    ╭──────────────────────────────────────────╮    
+    ⇄ Federations        │    ────────────────────────────────────────  │ ●  Alice Liddell   admin                 │    
+    ◉ Live map           │    ●  Alice Liddell  admin      2h ago       │    @alice:example.org                    │    
+    ◎ Seen from outside  │    ●  Bob                       3d ago       │                                          │    
+    ⇋ Reachability       │    ●  Carol                     45d ago      │ Last seen  2h ago  0000-00-00 00:00      │    
+   ▾ Insights            │    ○  eve  new                  never        │ Joined     0000-00-00  1y ago            │    
+    ▦ Dashboard          │    ⊘  dave                      gone         │ Sessions   3 devices                     │    
+    ∿ Trends             │    ▸ ⇄  Telegram  3 accounts                 │ Rooms      27                            │    
+    ☷ Audit log         │    ▸ ⇄  WhatsApp  1 account                  │ Media      380 MB  142 files             │    
+    ≣ Logs               │                                              │ Email      alice@example.org             │    
+   ▾ Safety              │                                              │ Picture    set                           │    
+    ◷ Backups            │                                              │                                          │    
+    ↺ Restore            │                                              │  p  new password    a  remove admin      │    
+    ↶ Roll back          │                                              │  s  sign out everywhere    d  deactivate │    
+    ⚑ Alerts             │                                              │                                          │    
+   ▾ Server              │                                              │ More comes once the cursor rests here.   │    
+    ↻ What's new         │                                              ╰──────────────────────────────────────────╯    
+    ▧ Media              │                                                                                              
+    ✎ Fine-tune          │                                                                                              
+    ▼ more               │                                                                                              
+  ◫ auto (wide)  ctrl+l  │                                                                                              
+  ◐ interzone  ctrl+y    │                                                                                              
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  / search · f filter · o sort · n new · space mark · p password · a admin · d deactivate · s sign out · ? all keys      

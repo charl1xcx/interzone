@@ -1,50 +1,50 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                                                                                    ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▸ Setup                ││                                                                                                                                                        │
-│                        ││   Users on example.org   ✦ space marks people, to act on several at once                                                                               │
-│ ▾ Manage example.org   ││                                                                                                                                                        │
-│   ⌂ Overview           ││   ╭──────────────────╮ ╭──────────────────╮ ╭──────────────────╮ ╭──────────────────╮ ╭──────────────────╮ ╭──────────────────╮ ╭──────────────────╮   │
-│  ▾ Community           ││   │ 4                │ │ 2                │ │ 1                │ │ 1                │ │ 31               │ │ 396 MB           │ │ 4                │   │
-│ ▌ @ Users              ││   │ people           │ │ active (30 days) │ │ admin            │ │ new (30 days)    │ │ rooms            │ │ media            │ │ bridged          │   │
-│   # Rooms              ││   ╰──────────────────╯ ╰──────────────────╯ ╰──────────────────╯ ╰──────────────────╯ ╰──────────────────╯ ╰──────────────────╯ ╰──────────────────╯   │
-│   ◇ Spaces             ││    /  search    f  everyone    o  by last seen                                                                                                         │
-│   ⚐ Reports            ││                                                                                                                                                        │
-│  ▾ Network             ││   name                                   last seen  joined         media  rooms  devices    ╭──────────────────────────────────────────────────────╮   │
-│   ⇄ Federations        ││   ────────────────────────────────────────────────────────────────────────────────────────  │ ●  Alice Liddell   admin                             │   │
-│   ◉ Live map           ││   ●  Alice Liddell  admin                2h ago     0000-00-00    380 MB     27        3    │    @alice:example.org                                │   │
-│   ◎ Seen from outside  ││   ●  Bob                                 3d ago     0000-00-00   12.0 MB     11        1    │                                                      │   │
-│   ⇋ Reachability       ││   ●  Carol                               45d ago    0000-00-00         –      4        1    │ Last seen  2h ago  0000-00-00 00:00                  │   │
-│  ▾ Insights            ││   ○  eve  new                            never      0000-00-00         –      0        0    │ Joined     0000-00-00  1y ago                        │   │
-│   ▦ Dashboard          ││   ⊘  dave                                gone       0000-00-00         –      0        0    │ Sessions   3 devices                                 │   │
-│   ∿ Trends             ││   ▸ ⇄  Telegram  3 accounts                                                                 │ Rooms      27                                        │   │
-│   ☷ Audit log         ││   ▸ ⇄  WhatsApp  1 account                                                                  │ Media      380 MB  142 files                         │   │
-│   ≣ Logs               ││                                                                                             │ Email      alice@example.org                         │   │
-│  ▾ Safety              ││                                                                                             │ Picture    set                                       │   │
-│   ◷ Backups            ││                                                                                             │                                                      │   │
-│   ↺ Restore            ││                                                                                             │  p  new password    a  remove admin                  │   │
-│   ↶ Roll back          ││                                                                                             │  s  sign out everywhere    d  deactivate             │   │
-│   ⚑ Alerts             ││                                                                                             │                                                      │   │
-│  ▾ Server              ││                                                                                             │ More comes once the cursor rests here.               │   │
-│   ↻ What's new         ││                                                                                             ╰──────────────────────────────────────────────────────╯   │
-│   ▧ Media              ││                                                                                                                                                        │
-│   ✎ Fine-tune          ││                                                                                                                                                        │
-│   ⚒ Maintenance        ││                                                                                                                                                        │
-│   ≠ Drift check        ││                                                                                                                                                        │
-│   ⇢ Move server        ││                                                                                                                                                        │
-│   ▤ Servers            ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│ ▸ Tools                ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│ ▾ Servers              ││                                                                                                                                                        │
-│   ● example.org        ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│                        ││                                                                                                                                                        │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                                                                                        │
-│ ◐ interzone  ctrl+y    ││                                                                                                                                                        │
-│ ◂ fold   ctrl+b menu   ││                                                                                                                                                        │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                                                                                    
+  ▸ Setup                │                                                                                                                                                          
+                         │    Users on example.org   ✦ space marks people, to act on several at once                                                                                
+  ▾ Manage example.org   │                                                                                                                                                          
+    ⌂ Overview           │    ╭──────────────────╮ ╭──────────────────╮ ╭──────────────────╮ ╭──────────────────╮ ╭──────────────────╮ ╭──────────────────╮ ╭──────────────────╮    
+   ▾ Community           │    │ 4                │ │ 2                │ │ 1                │ │ 1                │ │ 31               │ │ 396 MB           │ │ 4                │    
+  ▌ @ Users              │    │ people           │ │ active (30 days) │ │ admin            │ │ new (30 days)    │ │ rooms            │ │ media            │ │ bridged          │    
+    # Rooms              │    ╰──────────────────╯ ╰──────────────────╯ ╰──────────────────╯ ╰──────────────────╯ ╰──────────────────╯ ╰──────────────────╯ ╰──────────────────╯    
+    ◇ Spaces             │     /  search    f  everyone    o  by last seen                                                                                                          
+    ⚐ Reports            │                                                                                                                                                          
+   ▾ Network             │    name                                   last seen  joined         media  rooms  devices    ╭──────────────────────────────────────────────────────╮    
+    ⇄ Federations        │    ────────────────────────────────────────────────────────────────────────────────────────  │ ●  Alice Liddell   admin                             │    
+    ◉ Live map           │    ●  Alice Liddell  admin                2h ago     0000-00-00    380 MB     27        3    │    @alice:example.org                                │    
+    ◎ Seen from outside  │    ●  Bob                                 3d ago     0000-00-00   12.0 MB     11        1    │                                                      │    
+    ⇋ Reachability       │    ●  Carol                               45d ago    0000-00-00         –      4        1    │ Last seen  2h ago  0000-00-00 00:00                  │    
+   ▾ Insights            │    ○  eve  new                            never      0000-00-00         –      0        0    │ Joined     0000-00-00  1y ago                        │    
+    ▦ Dashboard          │    ⊘  dave                                gone       0000-00-00         –      0        0    │ Sessions   3 devices                                 │    
+    ∿ Trends             │    ▸ ⇄  Telegram  3 accounts                                                                 │ Rooms      27                                        │    
+    ☷ Audit log         │    ▸ ⇄  WhatsApp  1 account                                                                  │ Media      380 MB  142 files                         │    
+    ≣ Logs               │                                                                                              │ Email      alice@example.org                         │    
+   ▾ Safety              │                                                                                              │ Picture    set                                       │    
+    ◷ Backups            │                                                                                              │                                                      │    
+    ↺ Restore            │                                                                                              │  p  new password    a  remove admin                  │    
+    ↶ Roll back          │                                                                                              │  s  sign out everywhere    d  deactivate             │    
+    ⚑ Alerts             │                                                                                              │                                                      │    
+   ▾ Server              │                                                                                              │ More comes once the cursor rests here.               │    
+    ↻ What's new         │                                                                                              ╰──────────────────────────────────────────────────────╯    
+    ▧ Media              │                                                                                                                                                          
+    ✎ Fine-tune          │                                                                                                                                                          
+    ⚒ Maintenance        │                                                                                                                                                          
+    ≠ Drift check        │                                                                                                                                                          
+    ⇢ Move server        │                                                                                                                                                          
+    ▤ Servers            │                                                                                                                                                          
+                         │                                                                                                                                                          
+  ▸ Tools                │                                                                                                                                                          
+                         │                                                                                                                                                          
+  ▾ Servers              │                                                                                                                                                          
+    ● example.org        │                                                                                                                                                          
+                         │                                                                                                                                                          
+                         │                                                                                                                                                          
+                         │                                                                                                                                                          
+                         │                                                                                                                                                          
+                         │                                                                                                                                                          
+                         │                                                                                                                                                          
+  ◫ auto (wide)  ctrl+l  │                                                                                                                                                          
+  ◐ interzone  ctrl+y    │                                                                                                                                                          
+  ◂ fold   ctrl+b menu   │                                                                                                                                                          
+                                                                                                                                                                                    
  / search · f filter · o sort · n new · space mark · p password · a admin · d deactivate · s sign out · e rename · i read again · m server notice · k admin API · ? all keys        

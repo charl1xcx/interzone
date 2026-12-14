@@ -704,10 +704,7 @@ func (a *App) frame() (out string) {
 	if drawer != "" { // at the panel's foot
 		content += strings.Repeat("\n", contentH-lipgloss.Height(content)+1) + drawer
 	}
-	panel := sPanelFocus // the purple border is where the keys go
-	if a.sideFocus {
-		panel = sPanel
-	}
+	panel := sPanel.BorderStyle(lipgloss.HiddenBorder()) // space, not a box: the sidebar's rule parts them
 	body := panel.Padding(padY, padX).Width(w).Height(max(3, bodyH) + 2).Render(title + "\n\n" + content)
 	if !a.simple {
 		body = lipgloss.JoinHorizontal(lipgloss.Top, a.sidebar(max(3, bodyH)), body)

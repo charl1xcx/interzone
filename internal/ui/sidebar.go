@@ -238,7 +238,7 @@ func (a *App) sidebar(h int) string {
 		} else {
 			lines = append(lines, "", "", mark("side:fold", sFaint.Render(" ›")))
 		}
-		return sPanel.Padding(0).Width(sidebarRailW).Height(h + 2).Render(strings.Join(lines, "\n"))
+		return a.rail().Padding(0).Width(sidebarRailW).Height(h + 2).Render(strings.Join(lines, "\n"))
 	}
 
 	lines, here := a.menuLines(sidebarW - 4)
@@ -266,11 +266,7 @@ func (a *App) sidebar(h int) string {
 	}
 	body += "\n" + a.menuLink("app:layout", "◫", a.layoutName(), "  ctrl+l") + "\n" + a.menuLink("app:theme", "◐", themeName, "  ctrl+y") +
 		"\n" + a.menuLink("side:fold", "◂", "fold", "") + sFaint.Render("   ctrl+b menu")
-	panel := sPanel
-	if a.sideFocus {
-		panel = sPanelFocus
-	}
-	return panel.Padding(0, 1).Width(sidebarW).Height(h + 2).Render(body)
+	return a.rail().Padding(0, 1).Width(sidebarW).Height(h + 2).Render(body)
 }
 
 // menuItem is one entry of the menu: its zone id, an icon already
@@ -569,4 +565,16 @@ func (a *App) deployLabel() string {
 		return t[2]
 	}
 	return t[1]
+}
+
+// rail frames the sidebar with one rule on its right, in the accent while
+// the keys go to it; the same size as a box, so nothing moves.
+func (a *App) rail() lipgloss.Style {
+	b := lipgloss.HiddenBorder()
+	b.Right = "│"
+	c := cFaint
+	if a.sideFocus {
+		c = cPurple
+	}
+	return lipgloss.NewStyle().Border(b).BorderForeground(c)
 }

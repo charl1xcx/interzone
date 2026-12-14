@@ -1,40 +1,40 @@
  ▀▀ Is example.org working?                   
-╭────────────────────────────────────────────╮
-│                                            │
-│ Is example.org working?                    │
-│                                            │
-│ Mostly working, but something needs a      │
-│ look.                                      │
-│                                            │
-│   ✓  Its name leads to it.                 │
-│   ✓  The internet gets through to it.      │
-│   !  A security certificate has a problem. │
-│   ✓  Apps like Element can find it.        │
-│   ✓  Other Matrix servers can talk to it.  │
-│                                            │
-│ ┃ > Check again                            │
-│ ┃   Show me the details                    │
-│                                            │
-│ What needs a look                          │
-│   !  element.example.org: 11 days left: it │
-│      should have been renewed by now       │
-│                                            │
-│                                            │
-│                                            │
-│                                            │
-│                                            │
-│                                            │
-│                                            │
-│                                            │
-│                                            │
-│                                            │
-│                                            │
-│                                            │
-│                                            │
-│                                            │
-│                                            │
-│                                            │
-│                                            │
-│                                            │
-╰────────────────────────────────────────────╯
+                                              
+                                              
+  Is example.org working?                     
+                                              
+  Mostly working, but something needs a       
+  look.                                       
+                                              
+    ✓  Its name leads to it.                  
+    ✓  The internet gets through to it.       
+    !  A security certificate has a problem.  
+    ✓  Apps like Element can find it.         
+    ✓  Other Matrix servers can talk to it.   
+                                              
+  ┃ > Check again                             
+  ┃   Show me the details                     
+                                              
+  What needs a look                           
+    !  element.example.org: 11 days left: it  
+       should have been renewed by now        
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
  enter next · esc back · ? all keys           

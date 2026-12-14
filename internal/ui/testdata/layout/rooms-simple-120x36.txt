@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│                                                                                                                      │
-│   Rooms on example.org                                                                                               │
-│                                                                                                                      │
-│   There are 3 rooms on example.org. One of them is closed to new people.                                             │
-│                                                                                                                      │
-│   ┃ What would you like to do?                                                                                       │
-│   ┃ > Stop people joining a room                                                                                     │
-│   ┃   Let people join a room again                                                                                   │
-│   ┃   Delete a room                                                                                                  │
-│   ┃   Look again                                                                                                     │
-│                                                                                                                      │
-│   Biggest first                                                                                                      │
-│     Family · 12 people                                                                                               │
-│     Book club · 7 people                                                                                             │
-│     Matrix HQ · 1 person  closed                                                                                     │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+                                                                                                                        
+    Rooms on example.org                                                                                                
+                                                                                                                        
+    There are 3 rooms on example.org. One of them is closed to new people.                                              
+                                                                                                                        
+    ┃ What would you like to do?                                                                                        
+    ┃ > Stop people joining a room                                                                                      
+    ┃   Let people join a room again                                                                                    
+    ┃   Delete a room                                                                                                   
+    ┃   Look again                                                                                                      
+                                                                                                                        
+    Biggest first                                                                                                       
+      Family · 12 people                                                                                                
+      Book club · 7 people                                                                                              
+      Matrix HQ · 1 person  closed                                                                                      
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
  ↑↓ choose   ·   enter next   ·   esc back   ·   ? all keys   ·   ctrl+c quit                                           

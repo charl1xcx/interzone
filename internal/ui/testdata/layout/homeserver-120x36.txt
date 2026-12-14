@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▾ Setup                ││                                                                                            │
-│   ● Server             ││   Choose your homeserver                                                                   │
-│ ▌ ◉ Homeserver         ││                                                                                            │
-│   ○ Components         ││   Start from a preset                                                                      │
-│   ○ Settings           ││     Minimal chat      Synapse · 4 components                                               │
-│   ○ Review             ││     Friends & family  Synapse · 6 components                                               │
-│   ○ Deploy             ││     Bridge hub        Synapse · 11 components                                              │
-│                        ││     Public community  Synapse · 8 components                                               │
-│ ▸ Manage example.org   ││     Lightweight       Tuwunel · 3 components                                               │
-│                        ││                                                                                            │
-│ ▸ Tools                ││   Or only the homeserver, and pick the components yourself                                 │
-│                        ││                                                                                            │
-│ ▾ Servers              ││   ╭──────────────────────────────────────────────────────────────────────────────────╮     │
-│   ● example.org        ││   │  ◉  Synapse   the reference server · recommended                                 │     │
-│                        ││   │                                                                                  │     │
-│                        ││   │     Most complete and best supported implementation. Every component in this     │     │
-│                        ││   │     tool works with it.                                                          │     │
-│                        ││   ╰──────────────────────────────────────────────────────────────────────────────────╯     │
-│                        ││      ○  Continuwuity   lightweight Rust server                                             │
-│                        ││      ○  Tuwunel   lightweight Rust server                                                  │
-│                        ││      ○  Conduit   minimal Rust server                                                      │
-│                        ││      ○  Dendrite   second-gen Go server                                                    │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
-│ ◐ interzone  ctrl+y    ││                                                                                            │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+  ▾ Setup                │                                                                                              
+    ● Server             │    Choose your homeserver                                                                    
+  ▌ ◉ Homeserver         │                                                                                              
+    ○ Components         │    Start from a preset                                                                       
+    ○ Settings           │      Minimal chat      Synapse · 4 components                                                
+    ○ Review             │      Friends & family  Synapse · 6 components                                                
+    ○ Deploy             │      Bridge hub        Synapse · 11 components                                               
+                         │      Public community  Synapse · 8 components                                                
+  ▸ Manage example.org   │      Lightweight       Tuwunel · 3 components                                                
+                         │                                                                                              
+  ▸ Tools                │    Or only the homeserver, and pick the components yourself                                  
+                         │                                                                                              
+  ▾ Servers              │    ╭──────────────────────────────────────────────────────────────────────────────────╮      
+    ● example.org        │    │  ◉  Synapse   the reference server · recommended                                 │      
+                         │    │                                                                                  │      
+                         │    │     Most complete and best supported implementation. Every component in this     │      
+                         │    │     tool works with it.                                                          │      
+                         │    ╰──────────────────────────────────────────────────────────────────────────────────╯      
+                         │       ○  Continuwuity   lightweight Rust server                                              
+                         │       ○  Tuwunel   lightweight Rust server                                                   
+                         │       ○  Conduit   minimal Rust server                                                       
+                         │       ○  Dendrite   second-gen Go server                                                     
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+  ◫ auto (wide)  ctrl+l  │                                                                                              
+  ◐ interzone  ctrl+y    │                                                                                              
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  ↑↓ select   ·   enter choose   ·   s save as preset   ·   esc back   ·   ? all keys   ·   ctrl+c quit                  

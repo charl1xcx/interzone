@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▸ Setup                ││                                                                                            │
-│                        ││   1 Rooms  │  2 Spaces                                                                     │
-│ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││   Spaces on example.org   ✦ enter shows a space's rooms in Rooms                           │
-│  ▾ Community           ││                                                                                            │
-│   @ Users              ││    /  search   2 spaces · 2.0 MB on disk    o  by size    g  view list                     │
-│   # Rooms              ││                                                                                            │
-│ ▌ ◇ Spaces             ││   name                   rooms      size    ╭──────────────────────────────────────────╮   │
-│   ⚐ Reports            ││   ────────────────────────────────────────  │ #  Readers                               │   │
-│  ▾ Network             ││   #  Readers                 2    2.0 MB    │                                          │   │
-│   ⇄ Federations        ││   #  Empty space             0         ?    │ Holds      2 rooms, enter shows them     │   │
-│   ◉ Live map           ││                                             │ Members    31  29 from here              │   │
-│   ◎ Seen from outside  ││                                             │ Size       2.0 MB on disk                │   │
-│   ⇋ Reachability       ││                                             │ History    2.0 MB in the database        │   │
-│  ▾ Insights            ││                                             │            public                        │   │
-│   ▦ Dashboard          ││                                             │ ID         !club:example.org             │   │
-│   ∿ Trends             ││                                             │                                          │   │
-│   ☷ Audit log         ││                                             │  b  block    h  old history    x  delete │   │
-│   ≣ Logs               ││                                             │                                          │   │
-│  ▾ Safety              ││                                             │ More comes once the cursor rests here.   │   │
-│   ◷ Backups            ││                                             ╰──────────────────────────────────────────╯   │
-│   ↺ Restore            ││                                                                                            │
-│   ↶ Roll back          ││                                                                                            │
-│   ⚑ Alerts             ││                                                                                            │
-│  ▾ Server              ││                                                                                            │
-│   ↻ What's new         ││                                                                                            │
-│   ▧ Media              ││                                                                                            │
-│   ✎ Fine-tune          ││                                                                                            │
-│   ▼ more               ││                                                                                            │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
-│ ◐ interzone  ctrl+y    ││                                                                                            │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+  ▸ Setup                │                                                                                              
+                         │    1 Rooms  │  2 Spaces                                                                      
+  ▾ Manage example.org   │                                                                                              
+    ⌂ Overview           │    Spaces on example.org   ✦ enter shows a space's rooms in Rooms                            
+   ▾ Community           │                                                                                              
+    @ Users              │     /  search   2 spaces · 2.0 MB on disk    o  by size    g  view list                      
+    # Rooms              │                                                                                              
+  ▌ ◇ Spaces             │    name                   rooms      size    ╭──────────────────────────────────────────╮    
+    ⚐ Reports            │    ────────────────────────────────────────  │ #  Readers                               │    
+   ▾ Network             │    #  Readers                 2    2.0 MB    │                                          │    
+    ⇄ Federations        │    #  Empty space             0         ?    │ Holds      2 rooms, enter shows them     │    
+    ◉ Live map           │                                              │ Members    31  29 from here              │    
+    ◎ Seen from outside  │                                              │ Size       2.0 MB on disk                │    
+    ⇋ Reachability       │                                              │ History    2.0 MB in the database        │    
+   ▾ Insights            │                                              │            public                        │    
+    ▦ Dashboard          │                                              │ ID         !club:example.org             │    
+    ∿ Trends             │                                              │                                          │    
+    ☷ Audit log         │                                              │  b  block    h  old history    x  delete │    
+    ≣ Logs               │                                              │                                          │    
+   ▾ Safety              │                                              │ More comes once the cursor rests here.   │    
+    ◷ Backups            │                                              ╰──────────────────────────────────────────╯    
+    ↺ Restore            │                                                                                              
+    ↶ Roll back          │                                                                                              
+    ⚑ Alerts             │                                                                                              
+   ▾ Server              │                                                                                              
+    ↻ What's new         │                                                                                              
+    ▧ Media              │                                                                                              
+    ✎ Fine-tune          │                                                                                              
+    ▼ more               │                                                                                              
+  ◫ auto (wide)  ctrl+l  │                                                                                              
+  ◐ interzone  ctrl+y    │                                                                                              
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  / search · enter its rooms · b block · e rename · h delete old history · x delete room · i read again · ? all keys     

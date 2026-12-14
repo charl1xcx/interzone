@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▸ Setup                ││                                                                                            │
-│                        ││   Sign-up tokens on example.org                                                            │
-│ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││   ● Sign-up is open to anyone with an active token.                                        │
-│  ▾ Community           ││                                                                                            │
-│   @ Users              ││   token                           used    ╭────────────────────────────────────────────╮   │
-│   # Rooms              ││   ──────────────────────────────────────  │ ●  q7KzR2mWx9PtL4vNb8Hc                    │   │
-│   ◇ Spaces             ││   ●  q7KzR2mWx…  interzone     14 used    │    the token interzone made for sign-up    │   │
-│   ⚐ Reports            ││   ●  book-club               4/10 used    │                                            │   │
-│ ▌ ⚿ Sign-up tokens     ││   ⊘  family2025               5/5 used    │ Used       14  no limit                    │   │
-│  ▾ Network             ││   ⊘  old-link                   2 used    │ Last used  3h ago                          │   │
-│   ⇄ Federations        ││                                           │ Made       0000-00-00  40d ago             │   │
-│   ◉ Live map           ││                                           │ Expires    never                           │   │
-│   ◎ Seen from outside  ││                                           │                                            │   │
-│   ⇋ Reachability       ││                                           │  x  revoke    n  new token                 │   │
-│  ▾ Insights            ││                                           ╰────────────────────────────────────────────╯   │
-│   ▦ Dashboard          ││                                                                                            │
-│   ∿ Trends             ││                                                                                            │
-│   ☷ Audit log         ││                                                                                            │
-│   ≣ Logs               ││                                                                                            │
-│  ▾ Safety              ││                                                                                            │
-│   ◷ Backups            ││                                                                                            │
-│   ↺ Restore            ││                                                                                            │
-│   ↶ Roll back          ││                                                                                            │
-│   ⚑ Alerts             ││                                                                                            │
-│  ▾ Server              ││                                                                                            │
-│   ↻ What's new         ││                                                                                            │
-│   ▧ Media              ││                                                                                            │
-│   ▼ more               ││                                                                                            │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
-│ ◐ interzone  ctrl+y    ││                                                                                            │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+  ▸ Setup                │                                                                                              
+                         │    Sign-up tokens on example.org                                                             
+  ▾ Manage example.org   │                                                                                              
+    ⌂ Overview           │    ● Sign-up is open to anyone with an active token.                                         
+   ▾ Community           │                                                                                              
+    @ Users              │    token                           used    ╭────────────────────────────────────────────╮    
+    # Rooms              │    ──────────────────────────────────────  │ ●  q7KzR2mWx9PtL4vNb8Hc                    │    
+    ◇ Spaces             │    ●  q7KzR2mWx…  interzone     14 used    │    the token interzone made for sign-up    │    
+    ⚐ Reports            │    ●  book-club               4/10 used    │                                            │    
+  ▌ ⚿ Sign-up tokens     │    ⊘  family2025               5/5 used    │ Used       14  no limit                    │    
+   ▾ Network             │    ⊘  old-link                   2 used    │ Last used  3h ago                          │    
+    ⇄ Federations        │                                            │ Made       0000-00-00  40d ago             │    
+    ◉ Live map           │                                            │ Expires    never                           │    
+    ◎ Seen from outside  │                                            │                                            │    
+    ⇋ Reachability       │                                            │  x  revoke    n  new token                 │    
+   ▾ Insights            │                                            ╰────────────────────────────────────────────╯    
+    ▦ Dashboard          │                                                                                              
+    ∿ Trends             │                                                                                              
+    ☷ Audit log         │                                                                                              
+    ≣ Logs               │                                                                                              
+   ▾ Safety              │                                                                                              
+    ◷ Backups            │                                                                                              
+    ↺ Restore            │                                                                                              
+    ↶ Roll back          │                                                                                              
+    ⚑ Alerts             │                                                                                              
+   ▾ Server              │                                                                                              
+    ↻ What's new         │                                                                                              
+    ▧ Media              │                                                                                              
+    ▼ more               │                                                                                              
+  ◫ auto (wide)  ctrl+l  │                                                                                              
+  ◐ interzone  ctrl+y    │                                                                                              
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  ↑↓ select · n new · i invite one person · x revoke · Q QR invite · r reload · esc back · ? all keys · ctrl+c quit      

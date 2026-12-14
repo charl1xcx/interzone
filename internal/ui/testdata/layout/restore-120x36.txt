@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ▲ more               ││                                                                                            │
-│   ⚐ Reports            ││   Restore a database backup                                                                │
-│  ▾ Network             ││                                                                                            │
-│   ⇄ Federations        ││   ~/.local/share/interzone/backups                                                         │
-│   ◉ Live map           ││                                                                                            │
-│   ◎ Seen from outside  ││   made                                                size  file                           │
-│   ⇋ Reachability       ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│  ▾ Insights            ││   0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz              │
-│   ▦ Dashboard          ││   0000-00-00 00:00                                398.0 MB  0000-00-00.sql.gz              │
-│   ∿ Trends             ││                                                                                            │
-│   ☷ Audit log         ││                                                                                            │
-│   ≣ Logs               ││                                                                                            │
-│  ▾ Safety              ││                                                                                            │
-│   ◷ Backups            ││                                                                                            │
-│ ▌ ↺ Restore            ││                                                                                            │
-│   ↶ Roll back          ││                                                                                            │
-│   ⚑ Alerts             ││                                                                                            │
-│  ▾ Server              ││                                                                                            │
-│   ↻ What's new         ││                                                                                            │
-│   ▧ Media              ││                                                                                            │
-│   ✎ Fine-tune          ││                                                                                            │
-│   ⚒ Maintenance        ││                                                                                            │
-│   ≠ Drift check        ││                                                                                            │
-│   ⇢ Move server        ││                                                                                            │
-│   ▤ Servers            ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Tools                ││                                                                                            │
-│                        ││                                                                                            │
-│   ▼ more               ││                                                                                            │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
-│ ◐ interzone  ctrl+y    ││                                                                                            │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+    ▲ more               │                                                                                              
+    ⚐ Reports            │    Restore a database backup                                                                 
+   ▾ Network             │                                                                                              
+    ⇄ Federations        │    ~/.local/share/interzone/backups                                                          
+    ◉ Live map           │                                                                                              
+    ◎ Seen from outside  │    made                                                size  file                            
+    ⇋ Reachability       │    ──────────────────────────────────────────────────────────────────────────────────────    
+   ▾ Insights            │    0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz               
+    ▦ Dashboard          │    0000-00-00 00:00                                398.0 MB  0000-00-00.sql.gz               
+    ∿ Trends             │                                                                                              
+    ☷ Audit log         │                                                                                              
+    ≣ Logs               │                                                                                              
+   ▾ Safety              │                                                                                              
+    ◷ Backups            │                                                                                              
+  ▌ ↺ Restore            │                                                                                              
+    ↶ Roll back          │                                                                                              
+    ⚑ Alerts             │                                                                                              
+   ▾ Server              │                                                                                              
+    ↻ What's new         │                                                                                              
+    ▧ Media              │                                                                                              
+    ✎ Fine-tune          │                                                                                              
+    ⚒ Maintenance        │                                                                                              
+    ≠ Drift check        │                                                                                              
+    ⇢ Move server        │                                                                                              
+    ▤ Servers            │                                                                                              
+                         │                                                                                              
+  ▸ Tools                │                                                                                              
+                         │                                                                                              
+    ▼ more               │                                                                                              
+  ◫ auto (wide)  ctrl+l  │                                                                                              
+  ◐ interzone  ctrl+y    │                                                                                              
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  ↑↓ select · enter restore this · d download the server's backups · esc back · ? all keys · ctrl+c quit                 

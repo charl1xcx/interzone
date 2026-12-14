@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▾ Setup                ││                                                                                            │
-│   ● Server             ││   Everything look right?                                                                   │
-│   ● Homeserver         ││                                                                                            │
-│   ● Components         ││   ╭──────────────────────────────────────────────────────────────────────╮                 │
-│   ● Settings           ││   │ ◎  Domain        example.org                                         │                 │
-│ ▌ ◉ Review             ││   │ ◆  Homeserver    Synapse                                             │                 │
-│   ○ Deploy             ││   │ ⌂  Install on    this machine                                        │                 │
-│                        ││   │ ▦  Components    4                                                   │                 │
-│ ▸ Manage example.org   ││   │ ≈  Needs about   1.4 GB RAM, 7 GB disk                               │                 │
-│                        ││   │ ◈  Certificates  Let's Encrypt                                       │                 │
-│ ▸ Tools                ││   │ ⇩  Images from   mechatok.g0th.ir/                                   │                 │
-│                        ││   ╰──────────────────────────────────────────────────────────────────────╯                 │
-│ ▾ Servers              ││                                                                                            │
-│   ● example.org        ││   ╭──────────────────────────────────────────────────────────────────────╮                 │
-│                        ││   │ ✓ Ready to deploy.                                                   │                 │
-│                        ││   ╰──────────────────────────────────────────────────────────────────────╯                 │
-│                        ││                                                                                            │
-│                        ││   Pre-deploy checks  ⠋ checking the server… 0s  c stop                                     │
-│                        ││                                                                                            │
-│                        ││     ○  Synapse      matrix.example.org                                                     │
-│                        ││     ○  Element Web  element.example.org                                                    │
-│                        ││     ○  Cinny        cinny.example.org                                                      │
-│                        ││                                                                                            │
-│                        ││   Ports a firewall in front must let in ──────────────────────────────────                 │
-│                        ││     Web (HTTPS, certificates)  80, 443/tcp; 443/udp                                        │
-│                        ││     Federation                 8448/tcp; 8448/udp                                          │
-│                        ││     Coturn (TURN for calls)    3478, 5349/tcp; 3478, 5349, 49152-49172/udp                 │
-│                        ││                                                                                            │
-│                        ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
-│ ◫ auto (wide)  ctrl+l  ││   │ vars.yml preview                                                                   │   │
-│ ◐ interzone  ctrl+y    ││     ▼ 44 more · ↑↓ scroll                                                                  │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+  ▾ Setup                │                                                                                              
+    ● Server             │    Everything look right?                                                                    
+    ● Homeserver         │                                                                                              
+    ● Components         │    ╭──────────────────────────────────────────────────────────────────────╮                  
+    ● Settings           │    │ ◎  Domain        example.org                                         │                  
+  ▌ ◉ Review             │    │ ◆  Homeserver    Synapse                                             │                  
+    ○ Deploy             │    │ ⌂  Install on    this machine                                        │                  
+                         │    │ ▦  Components    4                                                   │                  
+  ▸ Manage example.org   │    │ ≈  Needs about   1.4 GB RAM, 7 GB disk                               │                  
+                         │    │ ◈  Certificates  Let's Encrypt                                       │                  
+  ▸ Tools                │    │ ⇩  Images from   mechatok.g0th.ir/                                   │                  
+                         │    ╰──────────────────────────────────────────────────────────────────────╯                  
+  ▾ Servers              │                                                                                              
+    ● example.org        │    ╭──────────────────────────────────────────────────────────────────────╮                  
+                         │    │ ✓ Ready to deploy.                                                   │                  
+                         │    ╰──────────────────────────────────────────────────────────────────────╯                  
+                         │                                                                                              
+                         │    Pre-deploy checks  ⠋ checking the server… 0s  c stop                                      
+                         │                                                                                              
+                         │      ○  Synapse      matrix.example.org                                                      
+                         │      ○  Element Web  element.example.org                                                     
+                         │      ○  Cinny        cinny.example.org                                                       
+                         │                                                                                              
+                         │    Ports a firewall in front must let in ──────────────────────────────────                  
+                         │      Web (HTTPS, certificates)  80, 443/tcp; 443/udp                                         
+                         │      Federation                 8448/tcp; 8448/udp                                           
+                         │      Coturn (TURN for calls)    3478, 5349/tcp; 3478, 5349, 49152-49172/udp                  
+                         │                                                                                              
+                         │    ╭────────────────────────────────────────────────────────────────────────────────────╮    
+  ◫ auto (wide)  ctrl+l  │    │ vars.yml preview                                                                   │    
+  ◐ interzone  ctrl+y    │      ▼ 44 more · ↑↓ scroll                                                                   
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  enter deploy · c stop checking · v details · z DNS records · ↑↓ scroll · s save files only · esc back · ? all keys     

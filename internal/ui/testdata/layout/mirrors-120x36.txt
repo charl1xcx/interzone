@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▸ Setup                ││                                                                                            │
-│                        ││   Is everything there to download?                                                         │
-│ ▸ Manage example.org   ││                                                                                            │
-│                        ││   ╭──────────────────────────╮ ╭──────────────────────────╮ ╭──────────────────────────╮   │
-│ ▾ Tools                ││   │ 1  Repositories          │ │ 2  Mirrors               │ │ 3  Images                │   │
-│  ▾ Mirrors             ││   │ 2/3  1 missing           │ │ 3/3  all there           │ │ –  not checked           │   │
-│ ▌ ✗ Repositories       ││   │ ████████████████░░░░░░░░ │ │ ████████████████████████ │ │ ░░░░░░░░░░░░░░░░░░░░░░░░ │   │
-│   ✓ Mirrors            ││   ╰──────────────────────────╯ ╰──────────────────────────╯ ╰──────────────────────────╯   │
-│   · Images             ││   checked just now · r checks again                                                        │
-│  ▾ Test                ││   The playbook, and the roles it pins at their versions from                               │
-│   · Test servers       ││   https://itsjustadream.g0th.ir/                                                           │
-│  ▾ Host                ││                                                                                            │
-│   · Host for IPFS      ││   ✗ cinny            has no v4.12.8-0 yet; the … https://itsjustadre…ible-role-cinny.git   │
-│                        ││   ✓ playbook         HEAD 1a2b3c4d5e             https://itsjustadre…cker-ansible-deploy   │
-│ ▾ Servers              ││   ✓ auxiliary        v2.0.0-0                    https://itsjustadre…nsible-role-aux.git   │
-│   ● example.org        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│                        ││                                                                                            │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
-│ ◐ interzone  ctrl+y    ││                                                                                            │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+  ▸ Setup                │                                                                                              
+                         │    Is everything there to download?                                                          
+  ▸ Manage example.org   │                                                                                              
+                         │    ╭──────────────────────────╮ ╭──────────────────────────╮ ╭──────────────────────────╮    
+  ▾ Tools                │    │ 1  Repositories          │ │ 2  Mirrors               │ │ 3  Images                │    
+   ▾ Mirrors             │    │ 2/3  1 missing           │ │ 3/3  all there           │ │ –  not checked           │    
+  ▌ ✗ Repositories       │    │ ████████████████░░░░░░░░ │ │ ████████████████████████ │ │ ░░░░░░░░░░░░░░░░░░░░░░░░ │    
+    ✓ Mirrors            │    ╰──────────────────────────╯ ╰──────────────────────────╯ ╰──────────────────────────╯    
+    · Images             │    checked just now · r checks again                                                         
+   ▾ Test                │    The playbook, and the roles it pins at their versions from                                
+    · Test servers       │    https://itsjustadream.g0th.ir/                                                            
+   ▾ Host                │                                                                                              
+    · Host for IPFS      │    ✗ cinny            has no v4.12.8-0 yet; the … https://itsjustadre…ible-role-cinny.git    
+                         │    ✓ playbook         HEAD 1a2b3c4d5e             https://itsjustadre…cker-ansible-deploy    
+  ▾ Servers              │    ✓ auxiliary        v2.0.0-0                    https://itsjustadre…nsible-role-aux.git    
+    ● example.org        │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+  ◫ auto (wide)  ctrl+l  │                                                                                              
+  ◐ interzone  ctrl+y    │                                                                                              
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  ←→ repos · mirrors · images   ·   r check again   ·   ↑↓ scroll   ·   esc back   ·   ? all keys   ·   ctrl+c quit      

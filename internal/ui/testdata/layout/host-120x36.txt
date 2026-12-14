@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▸ Setup                ││                                                                                            │
-│                        ││   Host interzone's files over IPFS                                                         │
-│ ▸ Manage example.org   ││                                                                                            │
-│                        ││   Help servers set up and update during a blackout: the machine keeps the newest signed    │
-│ ▾ Tools                ││   copy of what interzone downloads and shares it with interzone's IPFS swarm. It listens   │
-│  ▾ Mirrors             ││   on TCP port 4001 (open it in the firewall), and the swarm's members can see that it      │
-│   · Repositories       ││   holds Matrix software.                                                                   │
-│   · Mirrors            ││                                                                                            │
-│   · Images             ││   ▌  ●  Host the container images (about 12 GB)  on                                        │
-│  ▾ Test                ││   ▌  Host any mix of parts. All four let other servers set up from scratch through         │
-│   · Test servers       ││   ▌  yours; new publishes replace the old one every hour.                                  │
-│  ▾ Host                ││                                                                                            │
-│ ▌ ✓ Host for IPFS      ││      ●  Host the OS, Docker and Python packages (about 3.7 GB)  on                         │
-│                        ││     ▼ more below                                                                           │
-│ ▾ Servers              ││                                                                                            │
-│   ● example.org        ││   ✓ hosting. It keeps going without interzone; enter sets it up again.                     │
-│                        ││     installing IPFS v0.43.1 (from https://infamous.g0th.ir/.ipfs)                          │
-│                        ││     the server is downloading about 15.7 GB in the background and shares it as it          │
-│                        ││   arrives                                                                                  │
-│                        ││                                                                                            │
-│                        ││   ◆ Hosting on this machine ────────────────────────────────────────────────────────────   │
-│                        ││     Status      ● sharing · 3 peers · images, packages, git, programs                      │
-│                        ││     Copy        ███████░░░░░░░░░░░░░░  32% · 6.0 GB of 19.0 GB                             │
-│                        ││     Parts       … packages 3.0 GB  … images 15.0 GB  ✓ git 200 MB  ✓ programs 300 MB       │
-│                        ││     Download    ▁▄▇▆█                 9.5 MB/s · 6.0 GB in all                             │
-│                        ││     Upload      ▁▁▃█▆                 195 KB/s · 300 MB in all                             │
-│                        ││     Swarm       gave 290 MB (1200 blocks) · got 6.0 GB (25000 blocks)                      │
-│                        ││     Disk        6.0 GB used · 80.0 GB free                                                 │
-│                        ││     Updates     updating now · the publish of 0000-00-00 00:00:00 UTC                      │
-│ ◫ auto (wide)  ctrl+l  ││     Last        fetching bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi       │
-│ ◐ interzone  ctrl+y    ││                                                                                            │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+  ▸ Setup                │                                                                                              
+                         │    Host interzone's files over IPFS                                                          
+  ▸ Manage example.org   │                                                                                              
+                         │    Help servers set up and update during a blackout: the machine keeps the newest signed     
+  ▾ Tools                │    copy of what interzone downloads and shares it with interzone's IPFS swarm. It listens    
+   ▾ Mirrors             │    on TCP port 4001 (open it in the firewall), and the swarm's members can see that it       
+    · Repositories       │    holds Matrix software.                                                                    
+    · Mirrors            │                                                                                              
+    · Images             │    ▌  ●  Host the container images (about 12 GB)  on                                         
+   ▾ Test                │    ▌  Host any mix of parts. All four let other servers set up from scratch through          
+    · Test servers       │    ▌  yours; new publishes replace the old one every hour.                                   
+   ▾ Host                │                                                                                              
+  ▌ ✓ Host for IPFS      │       ●  Host the OS, Docker and Python packages (about 3.7 GB)  on                          
+                         │      ▼ more below                                                                            
+  ▾ Servers              │                                                                                              
+    ● example.org        │    ✓ hosting. It keeps going without interzone; enter sets it up again.                      
+                         │      installing IPFS v0.43.1 (from https://infamous.g0th.ir/.ipfs)                           
+                         │      the server is downloading about 15.7 GB in the background and shares it as it           
+                         │    arrives                                                                                   
+                         │                                                                                              
+                         │    ◆ Hosting on this machine ────────────────────────────────────────────────────────────    
+                         │      Status      ● sharing · 3 peers · images, packages, git, programs                       
+                         │      Copy        ███████░░░░░░░░░░░░░░  32% · 6.0 GB of 19.0 GB                              
+                         │      Parts       … packages 3.0 GB  … images 15.0 GB  ✓ git 200 MB  ✓ programs 300 MB        
+                         │      Download    ▁▄▇▆█                 9.5 MB/s · 6.0 GB in all                              
+                         │      Upload      ▁▁▃█▆                 195 KB/s · 300 MB in all                              
+                         │      Swarm       gave 290 MB (1200 blocks) · got 6.0 GB (25000 blocks)                       
+                         │      Disk        6.0 GB used · 80.0 GB free                                                  
+                         │      Updates     updating now · the publish of 0000-00-00 00:00:00 UTC                       
+  ◫ auto (wide)  ctrl+l  │      Last        fetching bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi        
+  ◐ interzone  ctrl+y    │                                                                                              
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  enter start hosting   ·   ↑↓ move   ·   ctrl+x stop sharing   ·   ctrl+d remove   ·   esc back   ·   ctrl+c quit       

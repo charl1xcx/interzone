@@ -1,20 +1,20 @@
  ▀▀ Help                                        
-╭──────────────────────────────────────────────╮
-│ Help                                         │
-│                                              │
-│   Getting around                             │
-│                                              │
-│   • The arrow keys choose, enter opens or    │
-│   picks, and esc goes back a step.           │
-│   • You can also click with the mouse.       │
-│   • ctrl+g shows everything interzone can    │
-│   do, and switches back.                     │
-│   • ctrl+c closes interzone. Your server     │
-│   keeps running.                             │
-│                                              │
-│   What the tiles do                          │
-│                                              │
-│   • People: add someone, give someone a      │
-│   new password, or remove someone.           │
-╰──────────────────────────────────────────────╯
+                                                
+  Help                                          
+                                                
+    Getting around                              
+                                                
+    • The arrow keys choose, enter opens or     
+    picks, and esc goes back a step.            
+    • You can also click with the mouse.        
+    • ctrl+g shows everything interzone can     
+    do, and switches back.                      
+    • ctrl+c closes interzone. Your server      
+    keeps running.                              
+                                                
+    What the tiles do                           
+                                                
+    • People: add someone, give someone a       
+    new password, or remove someone.            
+                                                
  esc back   ·   ? all keys   ·   ctrl+c quit    

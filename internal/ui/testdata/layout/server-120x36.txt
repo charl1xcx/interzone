@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▾ Setup                ││                                                                                            │
-│ ▌ ◉ Server             ││   Tell me about your server                                                                │
-│   ○ Homeserver         ││                                                                                            │
-│   ○ Components         ││   ▌  Base domain *                                                                         │
-│   ○ Settings           ││   ▌  › example.org                                                                         │
-│   ○ Review             ││   ▌  User IDs look like @alice:<domain>. Point matrix.<domain> at your server.             │
-│   ○ Deploy             ││                                                                                            │
-│                        ││      Install where?                                                                        │
-│ ▸ Manage example.org   ││       ◉ This machine    ○ A remote server over SSH                                         │
-│                        ││                                                                                            │
-│ ▸ Tools                ││      sudo password                                                                         │
-│                        ││      ›                                                                                     │
-│ ▾ Servers              ││                                                                                            │
-│   ● example.org        ││                                                                                            │
-│                        ││   ◆ Downloads ──────────────────────────────────────────────────────────────────────────   │
-│                        ││                                                                                            │
-│                        ││      Network situation                                                                     │
-│                        ││       ◉ Normal internet    ○ Blackout: in-country mirrors only                             │
-│                        ││       ○ IPFS: from interzone's swarm                                                       │
-│                        ││                                                                                            │
-│                        ││      Playbook git repository                                                               │
-│                        ││      › https://itsjustadream.g0th.ir/spantaleev/matrix-docker-ansible-deploy               │
-│                        ││                                                                                            │
-│                        ││      Git mirror for Ansible roles                                                          │
-│                        ││      › https://itsjustadream.g0th.ir/                                                      │
-│                        ││                                                                                            │
-│                        ││      ●  Pull container images from a mirror  on                                            │
-│                        ││     ▼ more below                                                                           │
-│                        ││                                                                                            │
-│ ◫ auto (wide)  ctrl+l  ││   Press ctrl+t to test that every download source is reachable from here.                  │
-│ ◐ interzone  ctrl+y    ││                                                                                            │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+  ▾ Setup                │                                                                                              
+  ▌ ◉ Server             │    Tell me about your server                                                                 
+    ○ Homeserver         │                                                                                              
+    ○ Components         │    ▌  Base domain *                                                                          
+    ○ Settings           │    ▌  › example.org                                                                          
+    ○ Review             │    ▌  User IDs look like @alice:<domain>. Point matrix.<domain> at your server.              
+    ○ Deploy             │                                                                                              
+                         │       Install where?                                                                         
+  ▸ Manage example.org   │        ◉ This machine    ○ A remote server over SSH                                          
+                         │                                                                                              
+  ▸ Tools                │       sudo password                                                                          
+                         │       ›                                                                                      
+  ▾ Servers              │                                                                                              
+    ● example.org        │                                                                                              
+                         │    ◆ Downloads ──────────────────────────────────────────────────────────────────────────    
+                         │                                                                                              
+                         │       Network situation                                                                      
+                         │        ◉ Normal internet    ○ Blackout: in-country mirrors only                              
+                         │        ○ IPFS: from interzone's swarm                                                        
+                         │                                                                                              
+                         │       Playbook git repository                                                                
+                         │       › https://itsjustadream.g0th.ir/spantaleev/matrix-docker-ansible-deploy                
+                         │                                                                                              
+                         │       Git mirror for Ansible roles                                                           
+                         │       › https://itsjustadream.g0th.ir/                                                       
+                         │                                                                                              
+                         │       ●  Pull container images from a mirror  on                                             
+                         │      ▼ more below                                                                            
+                         │                                                                                              
+  ◫ auto (wide)  ctrl+l  │    Press ctrl+t to test that every download source is reachable from here.                   
+  ◐ interzone  ctrl+y    │                                                                                              
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  ↑↓ move · ←→ choose · space toggle · ctrl+t test sources · ctrl+r reveal · enter next · esc back · ctrl+c quit         

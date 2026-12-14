@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│                                                                                                                      │
-│   People on example.org                                                                                              │
-│                                                                                                                      │
-│   2 people use example.org.                                                                                          │
-│                                                                                                                      │
-│   ✓ @bob:example.org can now sign in                                                                                 │
-│   ╭────────────────────────────────────────────────────────────╮                                                     │
-│   │  Xq4-pTe9-wv2K-m7Ra                                        │                                                     │
-│   │  Give this password to @bob:example.org in person or by a  │                                                     │
-│   │  private message. It's shown only now; they can change it  │                                                     │
-│   │  in their app.                                             │                                                     │
-│   ╰────────────────────────────────────────────────────────────╯                                                     │
-│                                                                                                                      │
-│   ┃ What would you like to do?                                                                                       │
-│   ┃ > Add someone                                                                                                    │
-│   ┃   Give someone a new password                                                                                    │
-│   ┃   Remove someone                                                                                                 │
-│                                                                                                                      │
-│   Everyone                                                                                                           │
-│     Anna (@anna:example.org)  looks after the server                                                                 │
-│     @bob:example.org                                                                                                 │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+                                                                                                                        
+    People on example.org                                                                                               
+                                                                                                                        
+    2 people use example.org.                                                                                           
+                                                                                                                        
+    ✓ @bob:example.org can now sign in                                                                                  
+    ╭────────────────────────────────────────────────────────────╮                                                      
+    │  Xq4-pTe9-wv2K-m7Ra                                        │                                                      
+    │  Give this password to @bob:example.org in person or by a  │                                                      
+    │  private message. It's shown only now; they can change it  │                                                      
+    │  in their app.                                             │                                                      
+    ╰────────────────────────────────────────────────────────────╯                                                      
+                                                                                                                        
+    ┃ What would you like to do?                                                                                        
+    ┃ > Add someone                                                                                                     
+    ┃   Give someone a new password                                                                                     
+    ┃   Remove someone                                                                                                  
+                                                                                                                        
+    Everyone                                                                                                            
+      Anna (@anna:example.org)  looks after the server                                                                  
+      @bob:example.org                                                                                                  
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
  ↑↓ choose   ·   enter next   ·   esc back   ·   ? all keys   ·   ctrl+c quit                                           

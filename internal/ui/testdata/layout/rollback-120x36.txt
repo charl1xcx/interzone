@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ▲ more               ││                                                                                            │
-│  ▾ Network             ││   Roll back to an earlier deploy                                                           │
-│   ⇄ Federations        ││                                                                                            │
-│   ◉ Live map           ││   when              commit      playbook change                homeserver   components     │
-│   ◎ Seen from outside  ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ⇋ Reachability       ││   0000-00-00 00:00  4f1c2a9e0b  latest  Upgrade Synapse (v1.…  synapse               9     │
-│  ▾ Insights            ││   0000-00-00 00:00  a03d77e1c2  Merge pull request #4120 fro…  synapse               8     │
-│   ▦ Dashboard          ││                                                                                            │
-│   ∿ Trends             ││                                                                                            │
-│   ☷ Audit log         ││                                                                                            │
-│   ≣ Logs               ││                                                                                            │
-│  ▾ Safety              ││                                                                                            │
-│   ◷ Backups            ││                                                                                            │
-│   ↺ Restore            ││                                                                                            │
-│ ▌ ↶ Roll back          ││                                                                                            │
-│   ⚑ Alerts             ││                                                                                            │
-│  ▾ Server              ││                                                                                            │
-│   ↻ What's new         ││                                                                                            │
-│   ▧ Media              ││                                                                                            │
-│   ✎ Fine-tune          ││                                                                                            │
-│   ⚒ Maintenance        ││                                                                                            │
-│   ≠ Drift check        ││                                                                                            │
-│   ⇢ Move server        ││                                                                                            │
-│   ▤ Servers            ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Tools                ││                                                                                            │
-│                        ││                                                                                            │
-│ ▾ Servers              ││                                                                                            │
-│   ● example.org        ││                                                                                            │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
-│ ◐ interzone  ctrl+y    ││                                                                                            │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+    ▲ more               │                                                                                              
+   ▾ Network             │    Roll back to an earlier deploy                                                            
+    ⇄ Federations        │                                                                                              
+    ◉ Live map           │    when              commit      playbook change                homeserver   components      
+    ◎ Seen from outside  │    ──────────────────────────────────────────────────────────────────────────────────────    
+    ⇋ Reachability       │    0000-00-00 00:00  4f1c2a9e0b  latest  Upgrade Synapse (v1.…  synapse               9      
+   ▾ Insights            │    0000-00-00 00:00  a03d77e1c2  Merge pull request #4120 fro…  synapse               8      
+    ▦ Dashboard          │                                                                                              
+    ∿ Trends             │                                                                                              
+    ☷ Audit log         │                                                                                              
+    ≣ Logs               │                                                                                              
+   ▾ Safety              │                                                                                              
+    ◷ Backups            │                                                                                              
+    ↺ Restore            │                                                                                              
+  ▌ ↶ Roll back          │                                                                                              
+    ⚑ Alerts             │                                                                                              
+   ▾ Server              │                                                                                              
+    ↻ What's new         │                                                                                              
+    ▧ Media              │                                                                                              
+    ✎ Fine-tune          │                                                                                              
+    ⚒ Maintenance        │                                                                                              
+    ≠ Drift check        │                                                                                              
+    ⇢ Move server        │                                                                                              
+    ▤ Servers            │                                                                                              
+                         │                                                                                              
+  ▸ Tools                │                                                                                              
+                         │                                                                                              
+  ▾ Servers              │                                                                                              
+    ● example.org        │                                                                                              
+  ◫ auto (wide)  ctrl+l  │                                                                                              
+  ◐ interzone  ctrl+y    │                                                                                              
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  ↑↓ select   ·   enter roll back to this   ·   esc back   ·   ? all keys   ·   ctrl+c quit                              

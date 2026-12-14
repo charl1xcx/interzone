@@ -1,36 +1,36 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
-╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ▲ more               ││                                                                                            │
-│  ▾ Network             ││   Fine-tune the playbook's roles                                                           │
-│   ⇄ Federations        ││                                                                                            │
-│   ◉ Live map           ││   3 roles, 5 settings  ·  1 changed                                                        │
-│   ◎ Seen from outside  ││   / to search every role's settings                                                        │
-│   ⇋ Reachability       ││                                                                                            │
-│  ▾ Insights            ││   role                          what it is            settings                             │
-│   ▦ Dashboard          ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ∿ Trends             ││   ● matrix-synapse              Synapse               3 settings    1 changed  in use      │
-│   ☷ Audit log         ││     matrix-element-web          Element               1 setting     in use                 │
-│   ≣ Logs               ││     ntfy                        ntfy                  1 setting                            │
-│  ▾ Safety              ││                                                                                            │
-│   ◷ Backups            ││                                                                                            │
-│   ↺ Restore            ││                                                                                            │
-│   ↶ Roll back          ││                                                                                            │
-│   ⚑ Alerts             ││                                                                                            │
-│  ▾ Server              ││                                                                                            │
-│   ↻ What's new         ││                                                                                            │
-│   ▧ Media              ││                                                                                            │
-│ ▌ ✎ Fine-tune          ││                                                                                            │
-│   ⚒ Maintenance        ││                                                                                            │
-│   ≠ Drift check        ││                                                                                            │
-│   ⇢ Move server        ││                                                                                            │
-│   ▤ Servers            ││                                                                                            │
-│                        ││                                                                                            │
-│ ▸ Tools                ││                                                                                            │
-│                        ││                                                                                            │
-│ ▾ Servers              ││                                                                                            │
-│   ● example.org        ││                                                                                            │
-│ ◫ auto (wide)  ctrl+l  ││                                                                                            │
-│ ◐ interzone  ctrl+y    ││                                                                                            │
-│ ◂ fold   ctrl+b menu   ││                                                                                            │
-╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                                                                                        
+    ▲ more               │                                                                                              
+   ▾ Network             │    Fine-tune the playbook's roles                                                            
+    ⇄ Federations        │                                                                                              
+    ◉ Live map           │    3 roles, 5 settings  ·  1 changed                                                         
+    ◎ Seen from outside  │    / to search every role's settings                                                         
+    ⇋ Reachability       │                                                                                              
+   ▾ Insights            │    role                          what it is            settings                              
+    ▦ Dashboard          │    ──────────────────────────────────────────────────────────────────────────────────────    
+    ∿ Trends             │    ● matrix-synapse              Synapse               3 settings    1 changed  in use       
+    ☷ Audit log         │      matrix-element-web          Element               1 setting     in use                  
+    ≣ Logs               │      ntfy                        ntfy                  1 setting                             
+   ▾ Safety              │                                                                                              
+    ◷ Backups            │                                                                                              
+    ↺ Restore            │                                                                                              
+    ↶ Roll back          │                                                                                              
+    ⚑ Alerts             │                                                                                              
+   ▾ Server              │                                                                                              
+    ↻ What's new         │                                                                                              
+    ▧ Media              │                                                                                              
+  ▌ ✎ Fine-tune          │                                                                                              
+    ⚒ Maintenance        │                                                                                              
+    ≠ Drift check        │                                                                                              
+    ⇢ Move server        │                                                                                              
+    ▤ Servers            │                                                                                              
+                         │                                                                                              
+  ▸ Tools                │                                                                                              
+                         │                                                                                              
+  ▾ Servers              │                                                                                              
+    ● example.org        │                                                                                              
+  ◫ auto (wide)  ctrl+l  │                                                                                              
+  ◐ interzone  ctrl+y    │                                                                                              
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
  ↑↓ move · enter open · / search all settings · c changed only · esc back · ? all keys · ctrl+c quit                    
