@@ -233,7 +233,7 @@ func (s *roomsScreen) enter(c *config.Config) tea.Cmd {
 			s.sortRooms("")
 		}
 	}
-	if !deploy.HasAdminAPI(c) && !deploy.RoomAdmin(c) {
+	if !deploy.HasAdminAPI(c) && !deploy.RoomAdmin(c) || s.loaded && fresh(s.name()) {
 		return nil
 	}
 	return s.reload()
@@ -387,6 +387,7 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		s.busy, s.syncing, s.err = false, false, m.err
 		s.saveToken(m.token)
 		if m.err == nil {
+			noteFetched(s.name())
 			s.lit = changed(s.all, m.list, func(r deploy.Room) string { return r.ID })
 			s.all, s.loaded, s.db = m.list, true, m.db
 			saveCache("rooms", s.all) // for ctrl+k

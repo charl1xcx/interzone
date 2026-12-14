@@ -89,6 +89,8 @@ type App struct {
 	colsOpen      bool            // C's column picker is up (colpick.go)
 	saidOpen      bool            // alt+m's messages are up (msglog.go)
 	hover         string          // what the mouse rests on is (hover.go)
+	background    map[string]bool // screens loading ahead, results not back yet (prefetch.go)
+	fetchLater    []string        // to load ahead once Users has signed in
 	news          *deploy.Release // this version's notes, up on its first start (whatsnew.go)
 	views         viewsPick       // V's saved views (views.go)
 	colsCur       int
@@ -218,10 +220,11 @@ func (a *App) wizard() []screen { return a.screens[1:a.index("Manage")] }
 
 func (a *App) Init() tea.Cmd {
 	a.lastKey = time.Now() // the drift waits for a quiet spell from the start
-	if !plain && !calm() && !motionOff() {
+	ahead := a.prefetch(prefetched)
+	if !plain && (!calm() && !motionOff() || len(a.background) > 0) {
 		a.bootAt = time.Now()
 	}
-	return tea.Batch(a.resume(), a.checkHealth(), checkOthers(), a.animate(), tea.RequestBackgroundColor, sendIcon(), hueTick(), whatsNew())
+	return tea.Batch(ahead, prefetchTick(), a.resume(), a.checkHealth(), checkOthers(), a.animate(), tea.RequestBackgroundColor, sendIcon(), hueTick(), whatsNew())
 }
 
 func (a *App) cur() screen { return a.screens[a.step] }
@@ -345,22 +348,28 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		// A screen's result reaches it even when another one is showing by
 		// now, or the screen would wait for it forever; the menu dots it.
+		var next tea.Cmd
 		switch m.(type) {
 		case tickMsg, dashTickMsg, hostTickMsg, liveTickMsg, replayTickMsg, flashOffMsg, // ticking, or streaming:
 			logsFollowMsg, deployEventMsg, hostEventMsg, liveMsg, replayMsg: // nothing ended
 		default:
-			if m.owner() != a.cur().name() {
+			if a.background[m.owner()] {
+				next = a.fetched(m.owner()) // loaded ahead: no dot, nobody left it
+			} else if m.owner() != a.cur().name() {
 				arrived[m.owner()] = true
 			}
 		}
 		for _, s := range a.screens {
 			if s.name() == m.owner() {
-				return a, s.update(msg)
+				return a, tea.Batch(s.update(msg), next)
 			}
 		}
+		return a, tea.Batch(a.cur().update(msg), next)
 	case editedMsg:
 		a.edited(m)
 		return a, nil
+	case prefetchTickMsg:
+		return a, tea.Batch(a.prefetch(prefetched), prefetchTick())
 	case whatsNewMsg:
 		a.news = m.rel
 	case navMsg:

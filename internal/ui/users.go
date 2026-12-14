@@ -275,6 +275,9 @@ func (s *usersScreen) enter(c *config.Config) tea.Cmd {
 			s.list = &list // shown while the fresh list loads
 		}
 	}
+	if s.list != nil && fresh(s.name()) {
+		return nil // loaded a moment ago (prefetch.go)
+	}
 	return s.reload()
 }
 
@@ -525,6 +528,7 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		s.err = m.err
 		if m.err == nil {
+			noteFetched(s.name())
 			saveCache("userlist", *m.list)
 			if s.list != nil {
 				s.lit = changed(s.list.Users, m.list.Users, func(u deploy.MatrixUser) string { return u.ID })

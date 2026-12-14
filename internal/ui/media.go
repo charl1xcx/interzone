@@ -165,7 +165,7 @@ func (s *mediaScreen) enter(c *config.Config) tea.Cmd {
 		s.servers, s.sortBy = p["media.servers"] == 1, pref(p, "media.sort", len(mediaSorts))
 		s.rev = p["media.rev"] == 1
 	}
-	if c.Homeserver != "synapse" {
+	if c.Homeserver != "synapse" || s.use != nil && fresh(s.name()) {
 		return nil
 	}
 	return s.reload()
@@ -308,6 +308,7 @@ func (s *mediaScreen) update(msg tea.Msg) tea.Cmd {
 		s.busy, s.err = false, m.err
 		s.saveToken(m.token)
 		if m.err == nil {
+			noteFetched(s.name())
 			s.use = m.use
 			s.cursor = min(s.cursor, max(0, len(s.rows())-1))
 		}

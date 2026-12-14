@@ -118,6 +118,16 @@ has a light and a dark variant that follows the terminal's background.
 The header checks the server every minute; beside "up", a sparkline
 shows how long its last answers took, and the newest in milliseconds.
 
+**Loaded ahead**: on an installed server, interzone loads Users, Rooms,
+Spaces, Federations, Media and Reports as it starts. The boot screen waits
+for them, at most two minutes, with a line each (any key goes in at
+once and they go on loading behind). A list loaded in the last five
+minutes shows at once when its screen opens, without loading again;
+older ones are reloaded in the background every minute or so, and `r`
+on the screen reloads it at once. With no admin session saved yet,
+Users goes first and the rest wait for its sign-in, so the server sees
+one new session, not six.
+
 **Past text**: a form's text fields keep what they held when it was
 sent, the last 10 each, per server; `alt+↑` in a field brings the last
 back and goes further back, `alt+↓` forward. Passwords and "Type … to

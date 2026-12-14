@@ -41,6 +41,7 @@ func demoApp(t *testing.T, w, h int) *App {
 	t.Helper()
 	t.Setenv("HOME", "/home/demo")
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	clear(fetchedAt) // each test loads its lists afresh (prefetch.go)
 	t.Setenv("XDG_DATA_HOME", "/home/demo/.local/share")
 	t.Setenv("INTERZONE_SERVER", "")
 	fxState.loaded, worldMaps = false, nil // read again, from the new config directory

@@ -162,7 +162,7 @@ func (s *fedScreen) enter(c *config.Config) tea.Cmd {
 		if f, at, ok := loadCache[deploy.Federation]("federation"); ok {
 			s.fed, s.fedAt = &f, at // shown while the fresh list loads
 		}
-	} else if time.Since(s.fedAt) < 10*time.Minute {
+	} else if fresh(s.name()) {
 		return poll
 	}
 	return tea.Batch(poll, s.reload())
@@ -390,6 +390,7 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		s.busy, s.err = false, m.err
 		s.saveToken(m.token)
 		if m.err == nil {
+			noteFetched(s.name())
 			saveCache("federation", *m.fed)
 			s.fed, s.fedAt, s.byAddr = m.fed, time.Now(), nil
 			s.fresh = newcomers("fed-seen", m.fed.Servers, time.Now())

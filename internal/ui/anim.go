@@ -6,6 +6,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -53,8 +54,12 @@ func motionOff() bool { return os.Getenv("INTERZONE_MOTION") == "off" }
 const bootFor = 1200 * time.Millisecond
 
 // booting is whether the boot screen shows: the first moments after the
-// start, until a key.
-func (a *App) booting() bool { return !a.bootAt.IsZero() && time.Since(a.bootAt) < bootFor }
+// start, and while the lists loaded ahead are on their way (up to
+// bootWaitMax), until a key.
+func (a *App) booting() bool {
+	since := time.Since(a.bootAt)
+	return !a.bootAt.IsZero() && (since < bootFor || len(a.background) > 0 && since < bootWaitMax)
+}
 
 // bootView is the boot screen: the name, and what it's reading coming up
 // a line at a time, as an old machine's start.
@@ -73,7 +78,39 @@ func (a *App) bootView() string {
 	for _, r := range rows[:shown] {
 		lines = append(lines, sPink.Render("▸ ")+sMuted.Render(fmt.Sprintf("%-8s", r[0]))+r[1])
 	}
+	if shown == len(rows) && a.loadingAhead() {
+		spin := []string{"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"}[animFrame%10]
+		lines = append(lines, "")
+		for _, n := range prefetched {
+			name := sMuted.Render(fmt.Sprintf("%-12s", strings.ToLower(n)))
+			switch {
+			case manageHidden(a.cfg, n):
+			case a.background[n]:
+				lines = append(lines, sPink.Render("  "+spin+" ")+name+sFaint.Render("loading…"))
+			case slices.Contains(a.fetchLater, n):
+				lines = append(lines, sFaint.Render("  · ")+name+sFaint.Render("after users signs in"))
+			case fresh(n):
+				lines = append(lines, sGood.Render("  ✓ ")+name)
+			default:
+				lines = append(lines, sWarn.Render("  ! ")+name+sFaint.Render("didn't load; it tries again when opened"))
+			}
+		}
+		lines = append(lines, "", sFaint.Render("any key goes in now; the rest load behind"))
+	}
 	return lipgloss.Place(a.w, a.h, lipgloss.Center, lipgloss.Center, lipgloss.JoinVertical(lipgloss.Left, lines...))
+}
+
+// loadingAhead is whether the boot screen has lists to wait for.
+func (a *App) loadingAhead() bool {
+	if len(a.background) > 0 || len(a.fetchLater) > 0 {
+		return true
+	}
+	for _, n := range prefetched {
+		if fresh(n) {
+			return true // all back: still listed, ticked, for the moment the screen shows
+		}
+	}
+	return false
 }
 
 // calmFile, there, stops everything moving: ctrl+a.
