@@ -511,3 +511,28 @@ func TestRoomPulse(t *testing.T) {
 		t.Errorf("no week column:\n%s", f)
 	}
 }
+
+// Room search takes letters in order, like fzf, and marks the ones found.
+func TestFuzzyRooms(t *testing.T) {
+	for _, c := range []struct {
+		q, s string
+		at   []int
+	}{{"hq", "Matrix HQ", []int{7, 8}}, {"mhq", "Matrix HQ", []int{0, 7, 8}}, {"mxh", "Matrix HQ", []int{0, 5, 7}}, {"qh", "Matrix HQ", nil}, {"é", "Café", []int{3}}} {
+		if got := fuzzy(c.q, c.s); !slices.Equal(got, c.at) {
+			t.Errorf("fuzzy(%q, %q) = %v, want %v", c.q, c.s, got, c.at)
+		}
+	}
+	a := demoApp(t, 120, 36)
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	rs.update(runes("/"))
+	for _, r := range "mxhq" {
+		rs.update(runes(string(r)))
+	}
+	if len(rs.list) != 1 || rs.list[0].Name != "Matrix HQ" {
+		t.Fatalf("mxhq: %d rooms", len(rs.list))
+	}
+	if v := rs.rowCells(rs.list[0], []col{{w: 30}}, false)[0]; !strings.Contains(v, sPink.Bold(true).Underline(true).Render("x")) { // off the cursor: its bar is one colour
+		t.Error("the matched letters aren't marked")
+	}
+}

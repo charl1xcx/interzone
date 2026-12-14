@@ -467,7 +467,8 @@ The short list is in the [README](../README.md).
     accounts and deactivating them. It can't set passwords, make admins,
     sign people out or ban rooms from there.
   - **Rooms** (Synapse): every room the server knows of, biggest first
-    (`/` searches their names, aliases and IDs),
+    (`/` searches their names, aliases and IDs; the letters typed may be
+    spread out, `mxhq` finds Matrix HQ, and the ones found are lit),
     with its members (and how many are from this server), size, alias,
     creator, when it was created, and all it takes on the server's disk:
     its history (its share of the database, each table with rooms in it

@@ -684,7 +684,7 @@ func (s *roomsScreen) sortRooms(keep string) {
 	now, q := time.Now(), strings.ToLower(strings.TrimSpace(s.search.Value()))
 	s.list = slices.DeleteFunc(slices.Clone(s.all), func(r deploy.Room) bool {
 		return !s.shows(r) || s.care && len(r.Problems(now)) == 0 ||
-			q != "" && !strings.Contains(strings.ToLower(r.Name+" "+r.Alias+" "+r.ID), q)
+			q != "" && !strings.Contains(strings.ToLower(r.Name+" "+r.Alias+" "+r.ID), q) && fuzzy(q, r.Title()) == nil
 	})
 	s.cursor = min(s.cursor, max(0, len(s.list)-1))
 	for i, r := range s.list {
@@ -995,7 +995,12 @@ func (s *roomsScreen) rowCells(r deploy.Room, cols []col, on bool) []string {
 		}
 		return sMuted.Render(v)
 	}
-	return []string{roomDot(r) + tick + name.Render(truncate(r.Title(), max(1, cols[0].w-3))), sMuted.Render(fmt.Sprint(len(r.Children))),
+	title := truncate(r.Title(), max(1, cols[0].w-3))
+	cell := name.Render(title)
+	if at := fuzzy(strings.TrimSpace(s.search.Value()), title); at != nil { // the letters the search found
+		cell = highlight(title, at, name, sPink.Bold(true).Underline(true))
+	}
+	return []string{roomDot(r) + tick + cell, sMuted.Render(fmt.Sprint(len(r.Children))),
 		sMuted.Render(fmt.Sprint(r.Members)), size, sMuted.Render(roomMedia(r, true)), date(r.Created), date(r.Active),
 		sMuted.Render(fmt.Sprint(r.Local)), servers, sMuted.Render(fmt.Sprint(r.Events)), files,
 		sMuted.Render(roomKind(r)), orDash(r.Creator), orDash(r.Alias), sMuted.Render(r.ID), roomPulse(r)}

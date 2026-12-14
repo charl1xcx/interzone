@@ -1,7 +1,10 @@
 package ui
 
 import (
+	"slices"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
@@ -101,4 +104,49 @@ func filter[T any](b *searchBox, list []T, fields func(T) []string) []T {
 		}
 	}
 	return out
+}
+
+// fuzzy is where q's letters fall in s, in order, case aside: as one run
+// where s has q whole, else each at its first chance, like fzf. nil when
+// s hasn't them all.
+func fuzzy(q, s string) []int {
+	qr, sr := []rune(strings.ToLower(q)), []rune(s)
+	if len(qr) == 0 {
+		return nil
+	}
+	low := make([]rune, len(sr))
+	for i, r := range sr {
+		low[i] = unicode.ToLower(r)
+	}
+	if i := strings.Index(string(low), string(qr)); i >= 0 {
+		at := utf8.RuneCountInString(string(low)[:i])
+		out := make([]int, len(qr))
+		for j := range out {
+			out[j] = at + j
+		}
+		return out
+	}
+	var out []int
+	for i := 0; i < len(low) && len(out) < len(qr); i++ {
+		if low[i] == qr[len(out)] {
+			out = append(out, i)
+		}
+	}
+	if len(out) < len(qr) {
+		return nil
+	}
+	return out
+}
+
+// highlight draws s in base, the runes at at in hi.
+func highlight(s string, at []int, base, hi lipgloss.Style) string {
+	var b strings.Builder
+	for i, r := range []rune(s) {
+		if slices.Contains(at, i) {
+			b.WriteString(hi.Render(string(r)))
+		} else {
+			b.WriteString(base.Render(string(r)))
+		}
+	}
+	return b.String()
 }
