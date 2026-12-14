@@ -88,6 +88,7 @@ type App struct {
 	gotoOpen      bool            // ctrl+k's go-to box is up (goto.go)
 	colsOpen      bool            // C's column picker is up (colpick.go)
 	saidOpen      bool            // alt+m's messages are up (msglog.go)
+	hover         string          // what the mouse rests on is (hover.go)
 	news          *deploy.Release // this version's notes, up on its first start (whatsnew.go)
 	views         viewsPick       // V's saved views (views.go)
 	colsCur       int
@@ -444,7 +445,7 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return a.Update(r)
 			}
 		}
-		a.bootAt = time.Time{} // a key: straight in
+		a.bootAt, a.hover = time.Time{}, "" // a key: straight in
 		a.noteRecipe(m)
 		a.status = ""
 		if !a.cur().typing() && !a.gotoOpen {
@@ -708,7 +709,7 @@ func (a *App) View() tea.View {
 		v.WindowTitle = a.windowTitle()
 	}
 	if mouseOn {
-		v.MouseMode = tea.MouseModeCellMotion
+		v.MouseMode = tea.MouseModeAllMotion // hover help (hover.go) needs moves without a button
 	}
 	return v
 }
@@ -836,26 +837,26 @@ func (a *App) header(w int) string {
 		tag = "  " + s
 	}
 	brand := brandMark() + " " + brandName() + tag
-	mode := badge("ONLINE", cMint)
+	mode := hoverTip("ONLINE", badge("ONLINE", cMint))
 	if a.cfg.Sources.Blackout {
-		mode = badge("BLACKOUT-READY", cAmber)
+		mode = hoverTip("BLACKOUT-READY", badge("BLACKOUT-READY", cAmber))
 	} else if a.cfg.Sources.IPFS {
-		mode = badge("IPFS", cPurple)
+		mode = hoverTip("IPFS", badge("IPFS", cPurple))
 	}
 	if deploy.ReadOnly {
-		mode = badge("READ-ONLY", cRed) + " " + mode
+		mode = hoverTip("READ-ONLY", badge("READ-ONLY", cRed)) + " " + mode
 	}
 	if sharing {
-		mode = badge("SHARING", cPink) + " " + mode
+		mode = hoverTip("SHARING", badge("SHARING", cPink)) + " " + mode
 	}
 	if hb := a.healthBadge(false); hb != "" {
-		mode = hb + "   " + mode
+		mode = hoverTip("health", hb) + "   " + mode
 	}
 	if sky := a.weather(time.Now()); sky != "" {
-		mode = sky + "  " + mode
+		mode = hoverTip("weather", sky) + "  " + mode
 	}
 	if v := vitalSigns(time.Now()); v != "" && lipgloss.Width(brand+v+mode)+6 <= w { // only where it fits
-		mode = v + "   " + mode
+		mode = hoverTip("vitals", v) + "   " + mode
 	}
 	gap := w - lipgloss.Width(brand) - lipgloss.Width(mode) - 2
 	return " " + brand + strings.Repeat(" ", max(1, gap)) + mode

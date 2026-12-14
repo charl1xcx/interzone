@@ -186,6 +186,9 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 			}
 			a.globeX = m.Mouse().X
 		}
+		if b == tea.MouseNone {
+			a.hover = a.hoverText(ids)
+		}
 		return a, nil
 	case tea.MouseWheelMsg:
 		if b != tea.MouseWheelUp && b != tea.MouseWheelDown {

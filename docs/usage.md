@@ -154,6 +154,10 @@ Right after a change that can be put back (an admin made, a room
 blocked, a token revoked, a rename…), the status line offers it: `u`, as
 the next key, undoes it.
 
+Resting the mouse on a badge in the header (READ-ONLY, the server's
+health, the weather, the host's vitals), a key or a column's title says
+what it is in the status line.
+
 On Users, Rooms and Reports, a click with shift (or ctrl, in terminals
 that keep shift-click for selecting text) marks every row from the
 selected one to the one clicked, as `space` on each would.

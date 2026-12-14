@@ -694,3 +694,32 @@ func TestWhatsNew(t *testing.T) {
 		t.Error("shown again")
 	}
 }
+
+// The mouse resting on a header badge or a column's title explains it in
+// the status line; a key clears it.
+func TestHoverHelp(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	deploy.ReadOnly = true
+	defer func() { deploy.ReadOnly = false }()
+	x, y, ok := zoneAt(a, "tip:READ-ONLY#")
+	if !ok {
+		t.Fatal("no READ-ONLY zone")
+	}
+	a.Update(tea.MouseMotionMsg{Button: tea.MouseNone, X: x + 1, Y: y})
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "interzone changes nothing on the server") {
+		t.Fatalf("no tip:\n%s", f)
+	}
+	openFederations(a)
+	x, y, ok = zoneAt(a, "col:")
+	if !ok {
+		t.Fatal("no column titles")
+	}
+	a.Update(tea.MouseMotionMsg{Button: tea.MouseNone, X: x, Y: y})
+	if !strings.HasPrefix(a.hover, "click sorts by ") {
+		t.Errorf("column hover: %q", a.hover)
+	}
+	a.Update(runes("j"))
+	if a.hover != "" {
+		t.Error("a key didn't clear it")
+	}
+}
