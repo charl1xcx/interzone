@@ -61,7 +61,8 @@ type roomsScreen struct {
 	within   []string // Rooms: only these, a space's rooms
 	inSpace  string   // that space's name
 	syncing  bool
-	wasTopic string // the topic e's form started with     // the list shown is the last run's, the fresh one coming
+	wasTopic string          // the topic e's form started with
+	lit      map[string]bool // rooms new or changed at the last reading (flash.go)     // the list shown is the last run's, the fresh one coming
 	cfg      *config.Config
 	server   string
 	all      []deploy.Room
@@ -390,11 +391,16 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		s.busy, s.syncing, s.err = false, false, m.err
 		s.saveToken(m.token)
 		if m.err == nil {
+			s.lit = changed(s.all, m.list, func(r deploy.Room) string { return r.ID })
 			s.all, s.loaded, s.db = m.list, true, m.db
 			saveCache("rooms", s.all) // for ctrl+k
 			s.cursor = min(s.cursor, max(0, len(s.list)-1))
 			s.sortRooms("")
+			return flashOff(s.name(), s.lit)
 		}
+		return nil
+	case flashOffMsg:
+		s.lit = nil
 		return nil
 	case roomDetailsMsg:
 		if in := s.details[m.id]; in != nil && m.server == s.server {
@@ -965,6 +971,9 @@ func (s *roomsScreen) rowCells(r deploy.Room, cols []col, on bool) []string {
 		size = sMuted.Render(humanBytes(r.Bytes()))
 	}
 	tick := "  "
+	if s.lit[r.ID] && !on {
+		tick, name = sPink.Render("•")+" ", sPink
+	}
 	if s.picked[r.ID] {
 		tick, name = sAccent.Render("✓")+" ", sAccent
 	}

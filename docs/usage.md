@@ -96,6 +96,9 @@ has a light and a dark variant that follows the terminal's background.
 | `?` | every key of the screen you're on, and the ones that work anywhere (not while typing). A letter that does nothing on a screen shows them too |
 | `esc` | back |
 
+When Users, Rooms or Spaces read their list again, the rows that are new
+or changed are lit pink for three seconds.
+
 Right after a change that can be put back (an admin made, a room
 blocked, a token revoked, a rename…), the status line offers it: `u`, as
 the next key, undoes it.

@@ -85,6 +85,7 @@ type usersScreen struct {
 	server string // whose users are listed
 	login  deploy.AdminLogin
 	list   *deploy.UserList
+	lit    map[string]bool // people new or changed at the last reading (flash.go)
 	cursor int
 	mode   userMode
 	form   *form
@@ -523,9 +524,16 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 		s.err = m.err
 		if m.err == nil {
 			saveCache("userlist", *m.list)
+			if s.list != nil {
+				s.lit = changed(s.list.Users, m.list.Users, func(u deploy.MatrixUser) string { return u.ID })
+			}
 			s.list = m.list
 			s.cursor = min(s.cursor, max(0, len(s.rows())-1))
+			return flashOff(s.name(), s.lit)
 		}
+		return nil
+	case flashOffMsg:
+		s.lit = nil
 		return nil
 	case userOpMsg:
 		s.busy = false
@@ -1116,6 +1124,9 @@ func (s *usersScreen) rowCells(r userRow, cols []col, on bool) []string {
 		media = sMuted.Render(humanBytes(u.MediaBytes))
 	}
 	tick := "  "
+	if s.lit[u.ID] && !on {
+		tick, nameStyle = sPink.Render("•")+" ", sPink
+	}
 	if s.picked[u.ID] {
 		tick, nameStyle = sAccent.Render("✓")+" ", sAccent
 	}

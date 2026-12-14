@@ -479,3 +479,19 @@ func TestRename(t *testing.T) {
 		t.Errorf("Users' e: mode %v", us.mode)
 	}
 }
+
+// Read again, the rooms that changed are lit, then not.
+func TestFlashChanged(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	list := slices.Clone(rs.all)
+	list[1].Members++
+	if cmd := rs.update(roomsMsg{to: "Rooms", server: rs.server, gen: rs.gen, list: list}); cmd == nil || len(rs.lit) != 1 || !rs.lit[list[1].ID] {
+		t.Fatalf("lit %v", rs.lit)
+	}
+	rs.update(flashOffMsg{"Rooms"})
+	if rs.lit != nil {
+		t.Error("still lit")
+	}
+}
