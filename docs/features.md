@@ -138,8 +138,7 @@ The short list is in the [README](../README.md).
   Pakistan, dashed, as those fibres are guessed) or from its Gulf
   landings. No one can know the way traffic really takes; this is the
   shortest over the cables (TeleGeography's map, built offline by
-  `scripts/geo/cables.py`). Live has a line under its
-  map that flows with the last hour's requests. During a replay the map
+  `scripts/geo/cables.py`). During a replay the map
   shows its time in the corner, and a click on the timeline goes there.
   Only `3` is on until they're switched, to keep the map calm. Everything that moves in interzone, these
   included, moves on Harmonica springs: it starts and comes to rest

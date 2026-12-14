@@ -328,12 +328,7 @@ func (s *liveScreen) picture(sc mapScene, users []liveUser, w, h int) []string {
 	case "graph":
 		return s.graph(users, w, h)
 	case "map":
-		rows := swarmMap(sc, w, h-1)
-		wv := wave(s.live.series("", historyMins, time.Now()), w, sc.phase)
-		if wv == "" || len(rows) < 3 {
-			return swarmMap(sc, w, h)
-		}
-		return slices.Insert(rows, len(rows)-2, wv) // the traffic's wave, above the legend
+		return swarmMap(sc, w, h)
 	}
 	now := time.Now()
 	active, idle := 0, 0

@@ -24,18 +24,6 @@ func TestDaylight(t *testing.T) {
 	}
 }
 
-// The wave is as wide as asked and moves with the phase.
-func TestWave(t *testing.T) {
-	s := []float64{1, 5, 20, 3}
-	a, b := wave(s, 30, 0), wave(s, 30, 0.7)
-	if ansi.StringWidth(a) != 30 || a == b {
-		t.Errorf("%q / %q", ansi.Strip(a), ansi.Strip(b))
-	}
-	if wave(nil, 30, 0) != "" {
-		t.Error("a wave of nothing")
-	}
-}
-
 // F puts the selected server in focus, and a click on it again takes it
 // out.
 func TestFocus(t *testing.T) {

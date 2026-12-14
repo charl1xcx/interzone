@@ -1,13 +1,13 @@
  ▀▀ ◆ Manage › Live                             
  Who's using example.org, live                  
-  ⠈⡆      ⡔⠁   ⠨⣺⣳⢤Tabriz⣀⣀⡀      ⠪⡁ ⡀          
-   ⠘⠒⠤⢒⣤⣤⣚⡦⠤[▴]⣺⣪⣿⣽[◉]⣤TehranMashhad⠊⠘⠔⠒⠢⡄      
-  ◂@ana  ⠈⢣@tom⢘⢔⢩⣿⣿⣽⣿◆you⢺⠃⣀⣡⠇        ⢔⠒⠚      
-          ⠓⢊⡹⠁⠉ ⠂⠑⠻⣵⡻⢧⡵Isfahan         ⢈⠆       
-          ⢀⠬⠂      ⡸⠷⢿⡟⡉ShirazZahedan ⢀⠔⠁       
-         ⠘⡅        ⠸⡀⠈⠿⣕⣁⣳⡧Bandar Abbas         
-          ⠘⡄Persian Gulf⠙⣺⠛⢿⣧⣥⡴⠿⠤⠤⡀ ⠱⡀          
- ⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠔⠒⠒⠢⠤⠤⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠤⠒⠒⠢⠤⠤⠔⠒⠒⠢⠤⠤⠒⠒⠒⠤⠤⠤ 
+       ⠸  [▴]⠤⠤⣷⣫⢠⣶⢞Ardabil        ⠐⢭⠁ ⡀        
+ ⠢⣀⡠⠤⣀⡠⠬⢦@tom⡀⠜⠸⣿⣫⣽[◉]⣀⣀Sari⡶⠦Mashhad⠤⠊⠸⡠⠔⠤⢄    
+     ⣀⣠⠤⢷⠚⠚⠋⠉⠉⠉⠙⢝⡿⣻⣗⣷⣻◆you⢨⢇ ⠉⢸⠂         ⢀⠤⠬⠆   
+  ◂@ana ⢜⡠⠔⡄  ⠈⡀⠘⣷⢿⣯⢳⢝⣕Isfahan⡯          ⠸⡀     
+         ⠠⡒⠁      ⣹⡷AhvazYazd⡁⣨⣄          ⡎     
+       ⢀⡠⠊        ⢠⠛⠛⢳⠗⠄Shiraz⠹Zahedan  ⢠⠊      
+       ⠑⢄          ⠣⡀⠈⠷⣥⣠⡽⣳Bandar Abbas⠒⠁       
+        ⠈⢆  Persian Gulf⠉⡩⡏⠻⠿⣤⡥⡼⠭⠤⠤⢢  ⠣⡀        
  ◆ this server  ● people, where they last conn… 
  IP locations by DB-IP.com · borders by Natura… 
                                                 

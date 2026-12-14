@@ -1,25 +1,25 @@
  ▀▀ ◆ Manage › Live                           
  Who's using example.org, live                
                                               
-   ⢀⢰⢢   ⡀⣠⠴⣀Caspian Sea                      
- ⢤⠂ ⢓ ⢙⠐⠚⠮⢃⡑⢳⣇         ⢸                      
- ⠐⠂⠒⢝⡁⣇⡡⠒Tabriz⠂⠒⠐⠢⢀   ⢸⡀⢀⠔⠲⣞⡉⣳⡤⣀⣀            
- [◂]⢒⢷⠿⠥⢥⢤⣁⣞⠿⠖⣭Rasht⠱⣀⣀⣸⡊⢉⢁⠐⡅⡠⠅⠩⡡⠦⠙⢤⠄         
- @tom⠈⢃⡁⠒⠓⣒⢱⡍⠙↘[◉]⣭⡉⢉⡅Sari ⠁⠈⡍ ⠉⠁⠁ Mashhad    
-       ⢙⣍⠚⣃⠐⣗⣓⣣⠴⠿⢿◆you⠓Semnan⡠⡃ ⠁ ⠁ ⠁ ⡕ ⢔⠄    
-      ⠠⣏⡵⠗⣚⣯⣑⣱⠟⠧⢦⡕Qom⢁⣀⣁⡁⡀⣂⡠⠁ ⠄⠁ ⠁⢀⠁ ⣕⠃       
-  ⢃ ⡠⠖⠛⢭⠱Ilam⢹⢕⢧Arak⠁   ⠁ ⠸ ⠁⠐⡅⠄⠁⢍⠁⠈⢩⢆        
-  ◂@ana⠐⠗⡁⠘⢧⠇⠓⢤⣋⢀⢁ ⡁Isfahan⠁⠐⢀⠈⠐⡖⠁⠄Birjand    
-          ⠙⢂⢏Dezful ⡅⢰⠁ ⠡Yazd⠄⡀⣈⠃ ⠁ ⠁⢱        
-           ⣋⠉⠃Ahvaz⠙⠉⠉⢑⢅ ⡁⠄⠅  ⢄⠉⠒⠨⠄⠁ ⢉⠓⢆      
-           ⡸⢧⣾⣧⣴⡭⣁⠅⠋⠁ ⠁⠡⡉⠤⠁ ⠁ Kerman⠉⠱⡣⠁      
-      ⢀⢄   ⢪⠁⠁  ⠙⡗⠁⡅ Shiraz⠅Sirjan⠰⠁ ⠩Zahedan 
-       ⠁   ⠈⢆    ⠘Bushehr ⢅⠊⡁⢀⠁ ⠁⢀⡙ ⠁ ⠉⠢⣠⡀    
-            ⠘⢄    ⠘⠷⢧⡁ ⠋⣂⣁⡴⠇⠉⠙⢠⠁ ⠩ ⠁ ⠁ ⠁⠈⢱    
-        Persian Gulf ⠙⠳⣼⣅⡠⣕⣾⠿Bandar Abbas⢑⡗   
-               ⢸⠰⢠⡄      ⠉⠈⢀⡆ ⢧⣁⣒⣿ ⠁ ⠁ ⡑⠊     
-                ⢣⢪⢱      ⢀⠔⠁⡇  ⠉⠉⠘⠛⠛⠻⠶⢗⠗⠒⠒⠒⠉⠒ 
- ⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠔⠒⠒⠢⠤⠤⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠤⠒⠒⠢⠤⠤⠔⠒⠒⠢⠤⠤⠒⠒⠒⠤ 
+  ⢀⢰⢷    ⣀⠤⢆Caspian Sea⡀                      
+ ⠂ ⡇⠁⢹⠒⠾⡞⡓⢓⢟⣸          ⢸                      
+   ⡙⡀⣗⣠⠱Tabriz⠐⠂⠒⠐⠢⢀   ⢸ ⢀⠤⢒⢴⢒⠒⢄⣀             
+ ⠐⠂⢖⢷Urmia⢱⢵⢯⢎⡱Rasht⠱⡀ ⣸⡒⠊⠁⠐⡩ ⣁⠓⣙⠭⠍⢥⢄         
+ [◂]⢻⡷⠒⠿⠾⠻⠓⣷⠢⠯→[◉]⡒⠒⠒⡍Sari⠁⠁⠉⢛ ⠁⠒⠁ ⢁Mashhad   
+ @tom⠈⠑⡖⠱⠐⠡⠿⣵⣆⣡⠤⠯⡿◆you⠻Semnan⠈⡕ ⠁ ⠁ ⠁ ⠁⡇      
+      ⡔⣙⡵⠗⣿⡻⡅⣑⠷⢥⠠⡏Qom⠁ ⢁  ⠂ ⡐⡑⠈⠱ ⠁ ⠁ ⠁⣨⠂      
+ ⠄  ⡠⠾⠫⢡⢁⣱Kermanshah⠁⠈⠙⠉⠉⠉⢨⠈⠂ ⠍ ⠁⠐⠃⠐⠅⢠⠉       
+ ⢒◂@ana⣧⡈⠣⣄⢁Khorramabad⠁ ⢁⠊  ⢀⠈⢹⢀⠍⠂Birjand    
+ ⠈⠁    ⠈⠑⠤⣁⢫⠅DezfulIsfahan⠁ ⠁⠄ ⡈⢸ ⠁⠁⠁ ⡆       
+          ⢰⢹⣢Ahvaz⡇⡅⠦⠹⢄⠁⠐Yazd⠈⢕⠢⢆⡈ ⠁ ⠁⣃⣀⡀     
+        ⠐ ⠜⠆⢁⣄⠁⠥⡁⢙⢃⡄⠁ ⠉⠄⢁⠂⠃⠈⠁   ⠐⠈⠉⢄⡡⢄⠑ ⡇     
+          ⢠⡛⠾⠟⠲⠳⡲⣓⠂⠁ ⠁ ⠣⢆⣃⢄⠁ ⠁⠂Kerman⠁⡩⠋      
+      ⠠⣒⠄ ⠑⡄    ⠹⣄⠑⡄⠉Shiraz⠐Sirjan⠁⡃⠁ Zahedan 
+           ⠸⡀    ⠙⡄⠑⡀⠁ ⠋⠂⠁⠂⠅⢄⡡⡀⠁ ⠁⠤⠁ ⠁ ⠉⠑⢴⡄   
+            ⠑⢄    ⠘⠙⢳⣄⠁ ⣁⣀⠝⠂⣁⡀⠑⠄⠁ ⠅ ⠁ ⠁ ⠁ ⢙   
+        Persian Gulf ⠈⠛⠿⢢⣥⢲⠿⡛Bandar Abbas⢁⣉⡯  
+               ⢇ ⡠⡄      ⠈ ⢀⡆ ⢸⣄⣑⣲⢇ ⠁ ⠁ ⡑⠉    
+               ⠈⢆⠇⡇      ⢀⠔⠁⢇  ⠈⠉⠁⠙⠛⠛⠻⠶⢗⠖⠒⠒⠒⠉ 
  ◆ this server  ● people, where they last co… 
  IP locations by DB-IP.com · borders by Natu… 
                                               

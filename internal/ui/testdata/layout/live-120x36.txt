@@ -3,20 +3,20 @@
   ▸ Setup                │                                                                                              
                          │    Who's using example.org, live   ✦ g shows who's using it as a graph, then as charts       
   ▾ Manage example.org   │                                                                                              
-    ⌂ Overview           │       ⠚⡄           ⢀⠔⠁   ⠈⠢⡀   ⡀⣴⢖⡄ ⣠⡔⣦Caspian Sea               ⠰⡉⠁                         
-   ▾ COMMUNITY           │       ⠐⠱⡀          ⢰  [▴]⠤⠤⡦⠤⠤⣝⣀⣨⠠⣇⣩Tabriz    ⢸ ⣀⣄⡤⢤⣀             ⢸   ⡤⢄                     
-    @ Users              │         ⠓⠤⢄ ⡠⠤⣀  ⢀⠤⢔⢄@tom⢀⠔⠁    ⠈⣯⠛⢳⣤⣵⡳⣿⡗RashtSari⢉⠝⣸⠭⠳⢤⣀⡀        ⠣⠔⠒⠉ ⠪⣀⠔⠒⠒⠤⣀               
-    # Rooms              │           ⠈⠉⠁  ⣉⣉⣁⠤⠤⢼⠤⠛⠒⠓⠓⠒⠒⠒⠒⠒⠒⠤⠬⠥⡥⣝⣽⣯↘[◉]⣩⡇⡥⠏⠁⠁ ⠹⡀⠁ ⠑Mashhad               ⠘⠤⡄             
-    ◇ Spaces             │        ⢀⣀⠤⠴⠒⠊⠉⠉     ⠘⢄        ⢀   ⣰⠓⢤⣷⣧⡽⠏⡵⣿◆you⡉⣀⡐⠚⡁⠆⠁ ⠁⣠⠃                ⢀⠔⠒⠤⠔⠃             
-    ⚐ Reports            │     ◂@ana           ⢰⠁ ⣀⢄     ⠈⠂  ⠫⡔⢿⠓⠁⠻⢯Arak   ⡩⠂⠁⡦⠁⠭⠉⠁⡧                  ⡇                 
-   ▾ NETWORK             │                     ⠘⠒⠊ ⢈⡢     ⠐   ⠉⠢⣝⡏⠑⠻⠡⢆⠃Isfahan ⢹⡁⠁Birjand             ⠈⡢                
-    ⇄ Federations        │                       ⠲⡉⠁            ⢸⡛Ahvaz⠓⠣⠁⢁⣁⠆⠁⠉⠒⠠⡅⢀⢙⠲⡀                ⢸                 
-  ▌ ◉ Live map           │                      ⣀⠤⠊             ⢠⠲⠿⠖⢿⣜⠉ ShirazKermanZahedan          ⡔⠃                 
-    ◎ Seen from outside  │                   ⢀⠖⠒⠁             ⠐⠕⠘⡄  ⠘Bushehr⡡Sirjan⠉⠡⡀             ⡠⠚                   
-    ⇋ Reachability       │                   ⠈⠑⡄                 ⠑⡄  ⠘⠷⢣⡁⣠⡁⡼⣋Bandar Abbas      ⢀⠔⠑⠒⠁                    
-   ▾ INSIGHTS            │                     ⠘⢄           Persian Gulf⠙⠋⠶⠽⢻⠛⡏⢓⡸⠁ ⠁ ⣡⠯⠃       ⠘⢤                       
-    ▦ Dashboard          │                      ⠈⢆                 ⠘⡄⣿     ⡠⢺ ⠘⠛⠛⠶⠷⢦⣽⠤⠤⠒⠢⠒⠒⠑⡄   ⠈⢆                      
-    ∿ Trends             │    ⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠔⠒⠒⠢⠤⠤⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠤⠒⠒⠢⠤⠤⠔⠒⠒⠢⠤⠤⠒⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠔⠒⠒⠢⠤⠤⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠤⠒⠒⠢⠤⠤⠔⠒⠒⠢⠤⠤⠒⠒⠒⠤⠤⠤    
+    ⌂ Overview           │    ⠒⢄            ⢀⠔⠁   ⠈⠰⡀     ⣴⢖⡄ ⢀⣤⢢⡠Caspian Sea                 ⢔⠑⠁                       
+   ▾ COMMUNITY           │    ⠰⠼⡀           ⢰  [▴]⠒⠤⡦⠤⠤⢴⣛⣀⡨⢡⡋⢉Tabriz     ⢸ ⢀⣀⡠⣠⡀               ⡣   ⡠⡄                   
+    @ Users              │      ⠣⣀⡀  ⣀⣀    ⣀⣈⣄@tom⢀⠔⠁     ⠈⣟⠟⢣⣥⣨⡳⣭⣶Rasht ⣸⠕⠋⠩⡋⣑⠊⣗⡆⠆⡀          ⠰⣁⠤⠔⠊ ⢎ ⣀⠔⠤⣀⣀             
+    # Rooms              │        ⠈⠒⠚  ⠑⠢⠒⣊⣀⣀⢴⠥⠭⠬⠕⠓⠒⠒⠒⠒⠒⠒⠦⠤⠼⣦⣧⣜⣃↘⡓[◉]⣭Tehran⠁⠉⡇⠉⠁⠁⠠Mashhad           ⠉     ⢇⣀           
+    ◇ Spaces             │        ⢀⣀⠤⠴⠒⠊⠉⠉   ⢱⡀             ⢀⡿⣉⢤⣭⡙⣿⢽⢻◆you ⠁ ⠑⣤⠯⢠⠁ ⠁ ⢱⠃                  ⢀⢄⣀⣀⡨⠂          
+    ⚐ Reports            │     ◂@ana         ⢀⠜         ⠰   ⢟⡥⣀Kermanshah⠂⠂⠚⠒ ⠌⠁⢀⠥⠢⣡⡛                   ⡣               
+   ▾ NETWORK             │                   ⢸⣀⡠⠔⠉⡆      ⠅  ⠈⠳⢉⠲⣥⠄⢱⡋⣁ Isfahan⠂⠈⠡⡕⠡Birjand               ⠸⡀              
+    ⇄ Federations        │                     ⣀⡠⠤⠊            ⠑⣾⡁Ahvaz⣡⡅⠁⠄Yazd⢂⡃⡁ ⠁⡆                    ⡜⠁             
+  ▌ ◉ Live map           │                     ⠈⡢             ⠂⢘⣇⣨⡁⡧⠅⢞⡅ ⠉⠄⠕⠒⠃  Kerman⡹                  ⡠⠃              
+    ◎ Seen from outside  │                  ⡀ ⡔⠒⠁              ⠱⡋⠛⠙⠙⢝⠅⡀⠡Shiraz⠈⠁  ⡇⠁⡊Zahedan          ⢀⠎⠁               
+    ⇋ Reachability       │                 ⢰⡉⠉                  ⢱   ⠘Bushehr⣓⡀⡁ ⠁⢄⠇ ⠁⠑⢄⡀           ⡀ ⡰⠉                 
+   ▾ INSIGHTS            │                  ⠘⢄           Persian Gulf⠈⠛⢧⣄⢡⠠⠕⡣⡭Bandar Abbas       ⡠⠊⠈⠉                   
+    ▦ Dashboard          │                   ⠈⢆                   ⠈⡆⡀⡀  ⠈⠋⠳⠽⢛⠁⢱⠉⣃⡃⠁ ⠁⢀⠥⠂⠃        ⠑⡆                     
+    ∿ Trends             │                     ⢣                   ⠱⡸⡣     ⡠⠺⡀⠈⠙⠛⠳⠶⠷⢦⣽⠤⠤⠒⠒⠒⠒⠊⢢    ⠈⢆                    
     ☷ Audit log         │    ◆ this server  ● people, where they last connected from  ⠒ requests to it  •●◉ more r…    
     ≣ Logs               │    IP locations by DB-IP.com · borders by Natural Earth                                      
    ▾ SAFETY              │                                                                                              

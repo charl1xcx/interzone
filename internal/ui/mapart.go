@@ -5,10 +5,7 @@ import (
 	"hash/fnv"
 	"math"
 	"slices"
-	"strings"
 	"time"
-
-	"charm.land/lipgloss/v2"
 
 	"interzone/internal/geo"
 )
@@ -153,34 +150,4 @@ func (c *mapCanvas) lightning(x0, y0, x1, y1, phase float64, seed string) {
 		c.line(px, py, x, y, 1, layerPulseOut, st)
 		px, py = x, y
 	}
-}
-
-// wave is one line of a flowing wave as tall, at each point, as the
-// requests a minute were then: the last hour, oldest left, in the theme's
-// ramp. Still on the first frame.
-func wave(series []float64, w int, phase float64) string {
-	if w < 8 || len(series) == 0 {
-		return ""
-	}
-	top := 0.0
-	for _, v := range series {
-		top = math.Max(top, v)
-	}
-	stops := gradientStops()
-	var b []string
-	for cx := range w {
-		var bits uint8
-		for dx := range 2 {
-			x := float64(cx*2 + dx)
-			a := 0.15 // a flat line, breathing, when nothing comes
-			if top > 0 {
-				a = math.Max(a, series[min(len(series)-1, int(x)*len(series)/(2*w))]/top)
-			}
-			row := clampInt(int(math.Round(1.5-1.5*a*math.Sin(x*0.55-phase*5))), 0, 3)
-			bits |= brailleBit[row][dx]
-		}
-		col := ac{Light: ramp(stops, float64(cx)/float64(w-1)), Dark: ramp(stops, float64(cx)/float64(w-1))}
-		b = append(b, lipgloss.NewStyle().Foreground(col).Render(string(rune(0x2800+int(bits)))))
-	}
-	return strings.Join(b, "")
 }
