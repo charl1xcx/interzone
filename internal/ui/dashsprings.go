@@ -52,6 +52,9 @@ func (s *dashboardScreen) animating() bool {
 	if !s.shown || s.zoom && s.focus > pCtr {
 		return false
 	}
+	if len(pulses) >= 2 && !s.zoom { // the heartbeat's sweep
+		return true
+	}
 	for _, b := range s.bars {
 		if math.Abs(b.pos-b.target) > 0.002 || math.Abs(b.vel) > 0.002 {
 			return true

@@ -48,7 +48,7 @@ func (a *App) checkHealth() tea.Cmd {
 // restartHealth forgets the last result and checks again now.
 func (a *App) restartHealth() tea.Cmd {
 	a.healthGen++
-	a.health, healthNow, a.beats = nil, nil, nil
+	a.health, healthNow, a.beats, pulses = nil, nil, nil, nil
 	return a.checkHealth()
 }
 
@@ -64,6 +64,7 @@ func (a *App) onHealth(msg tea.Msg) tea.Cmd {
 		}
 		a.health = m.h
 		healthNow = m.h
+		notePulse(m.h)
 		if m.h != nil && m.h.Up && m.h.Took > 0 {
 			a.beats = append(a.beats, m.h.Took)[max(0, len(a.beats)+1-beatsKept):]
 		}

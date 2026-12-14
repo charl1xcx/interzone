@@ -257,6 +257,9 @@ func (s *dashboardScreen) view(w, h int) string {
 	}
 	when := dot + sFaint.Render(every+" · last at "+st.Taken.Format("15:04:05"))
 	blocks = append(blocks, s.headline(w)+"\n"+when)
+	if heart := heartCard(w, still()); heart != "" && w >= 44 && !s.zoom {
+		blocks = append(blocks, heart)
+	}
 
 	if s.zoom {
 		blocks = append(blocks, s.zoomView(w)...)
