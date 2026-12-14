@@ -33,4 +33,4 @@
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- / search · b block · h delete old history · x delete room · i read again · space mark · f needing care · ? all keys    
+ / search · b block · e rename · h delete old history · x delete room · i read again · space mark · ? all keys          

@@ -440,7 +440,7 @@ func TestRightClickMenu(t *testing.T) {
 	for _, it := range a.pop.items {
 		keys = append(keys, it[0])
 	}
-	if strings.Join(keys, " ") != "b h x i space y" {
+	if strings.Join(keys, " ") != "b e h x i space y" {
 		t.Errorf("menu %v", keys)
 	}
 	if f := ansi.Strip(a.frame()); !strings.Contains(f, "delete old history") || !strings.Contains(f, "copy its ID") {
@@ -450,5 +450,32 @@ func TestRightClickMenu(t *testing.T) {
 	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	if a.pop.open || rs.confirm == "" {
 		t.Errorf("enter: open %v confirm %q", a.pop.open, rs.confirm)
+	}
+}
+
+// e renames in place: the form starts with what's there, and enter
+// sends only what changed.
+func TestRename(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	r, _ := rs.current()
+	a.Update(runes("e"))
+	if rs.confirm != "rename" || rs.form.value("name") != r.Name {
+		t.Fatalf("form %q %v", rs.confirm, rs.form)
+	}
+	if rs.update(formDoneMsg{}) != nil || rs.form != nil {
+		t.Error("nothing changed, yet something's sent")
+	}
+	a.Update(runes("e"))
+	rs.form.get("name").input.SetValue("Lounge 2")
+	if rs.update(formDoneMsg{}) == nil || !rs.busy {
+		t.Error("the new name isn't sent")
+	}
+	openUsers(a)
+	us := a.cur().(*usersScreen)
+	a.Update(runes("e"))
+	if us.mode != usersRename {
+		t.Errorf("Users' e: mode %v", us.mode)
 	}
 }

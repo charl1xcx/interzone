@@ -106,6 +106,9 @@ var auditPaths = []struct {
 
 // auditWhat says what an admin request changes, "" for a read.
 func auditWhat(req map[string]any) string {
+	if what, ok := req["audit"].(string); ok { // said by the caller, who knows more
+		return what
+	}
 	user, _ := req["user"].(string)
 	switch req["op"] {
 	case "logout_all":

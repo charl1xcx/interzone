@@ -57,30 +57,31 @@ func (m roomOpMsg) owner() string { return cmp.Or(m.to, "Rooms") }
 type spaceRoomsMsg struct{ space deploy.Room }
 
 type roomsScreen struct {
-	spaces  bool     // the Spaces screen: only spaces
-	within  []string // Rooms: only these, a space's rooms
-	inSpace string   // that space's name
-	syncing bool     // the list shown is the last run's, the fresh one coming
-	cfg     *config.Config
-	server  string
-	all     []deploy.Room
-	list    []deploy.Room // all, or only those needing care
-	care    bool          // f: only rooms with problems
-	loaded  bool
-	cursor  int
-	form    *form  // how much history to delete
-	confirm string // "delete" or "block", for the room under the cursor; "abandoned" for X
-	narrow  bool
-	sortBy  int
-	rev     bool            // O: sortBy the other way round
-	shape   int             // g/G: which of roomViews shows the rooms
-	picked  map[string]bool // space: rooms marked for b and x
-	db      *deploy.DBSize
-	details map[string]*info[deploy.RoomDetails] // the card's, by ID (details.go)
-	cardID  string                               // the card shown, scrolled cardTop lines
-	cardTop int
-	cardH   int
-	tg      *tgRun // T: a Telegram import running
+	spaces   bool     // the Spaces screen: only spaces
+	within   []string // Rooms: only these, a space's rooms
+	inSpace  string   // that space's name
+	syncing  bool
+	wasTopic string // the topic e's form started with     // the list shown is the last run's, the fresh one coming
+	cfg      *config.Config
+	server   string
+	all      []deploy.Room
+	list     []deploy.Room // all, or only those needing care
+	care     bool          // f: only rooms with problems
+	loaded   bool
+	cursor   int
+	form     *form  // how much history to delete
+	confirm  string // "delete" or "block", for the room under the cursor; "abandoned" for X
+	narrow   bool
+	sortBy   int
+	rev      bool            // O: sortBy the other way round
+	shape    int             // g/G: which of roomViews shows the rooms
+	picked   map[string]bool // space: rooms marked for b and x
+	db       *deploy.DBSize
+	details  map[string]*info[deploy.RoomDetails] // the card's, by ID (details.go)
+	cardID   string                               // the card shown, scrolled cardTop lines
+	cardTop  int
+	cardH    int
+	tg       *tgRun // T: a Telegram import running
 
 	search    textinput.Model // /: rooms whose name, alias or ID has this
 	searching bool
@@ -157,6 +158,8 @@ func (s *roomsScreen) keys() [][2]string {
 		return [][2]string{{"enter", "delete them"}, {"esc", "cancel"}}
 	case s.form != nil && s.confirm == "telegram":
 		return [][2]string{{"tab", "next"}, {"enter", "import"}, {"esc", "cancel"}}
+	case s.form != nil && s.confirm == "rename":
+		return [][2]string{{"tab", "next"}, {"enter", "save"}, {"esc", "cancel"}}
 	case s.form != nil:
 		return [][2]string{{"enter", "delete history"}, {"esc", "cancel"}}
 	case s.confirm != "":
@@ -172,7 +175,7 @@ func (s *roomsScreen) keys() [][2]string {
 		keys = append(keys, [2]string{"b", "block the " + plural(n, "marked")}, [2]string{"x", "delete the " + plural(n, "marked")})
 	} else if r, ok := s.current(); ok {
 		keys = append(keys, [2]string{"b", map[bool]string{true: "unblock", false: "block"}[r.Blocked]},
-			[2]string{"h", "delete old history"}, [2]string{"x", "delete room"}, [2]string{"i", "read again"})
+			[2]string{"e", "rename"}, [2]string{"h", "delete old history"}, [2]string{"x", "delete room"}, [2]string{"i", "read again"})
 		if s.cardH > 0 {
 			keys = append(keys, [2]string{"pgup pgdn", "scroll the card"})
 		}
@@ -298,6 +301,31 @@ func (s *roomsScreen) current() (deploy.Room, bool) {
 	return s.list[s.cursor], true
 }
 
+// rename sets the name and topic the form changed.
+func (s *roomsScreen) rename() tea.Cmd {
+	r, ok := s.current()
+	name, topic, was := s.form.value("name"), s.form.value("topic"), s.wasTopic
+	s.form, s.confirm = nil, ""
+	if !ok {
+		return nil
+	}
+	keep := topic == "" && was == "" // blank, unread: kept
+	if name == r.Name && (topic == was || keep) {
+		return nil
+	}
+	return s.do(r.Title()+" renamed", func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) error {
+		if name != r.Name {
+			if err := deploy.Rename(ctx, c, login, r.ID, "room name", r.Name, name); err != nil {
+				return err
+			}
+		}
+		if topic != was && !keep {
+			return deploy.Rename(ctx, c, login, r.ID, "topic", was, topic)
+		}
+		return nil
+	})
+}
+
 // purge deletes the history the form asks for.
 func (s *roomsScreen) purge() tea.Cmd {
 	r, ok := s.current()
@@ -390,6 +418,9 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 	case formDoneMsg:
 		if s.form != nil && s.confirm == "telegram" {
 			return s.importTG()
+		}
+		if s.form != nil && s.confirm == "rename" {
+			return s.rename()
 		}
 		if s.form != nil && (s.confirm == "delete" || s.confirm == "abandoned" || s.confirm == "pickdelete") {
 			return s.deleteRoom()
@@ -542,6 +573,17 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		} else if ok {
 			s.confirm = "block"
 		}
+	case "e":
+		if r, ok := s.current(); ok {
+			s.err, s.info = nil, ""
+			topic, help := "", "Blank keeps it: it isn't read yet."
+			if in := s.details[r.ID]; in != nil && in.d != nil {
+				topic, help = in.d.Topic, ""
+			}
+			s.form, s.confirm = newForm(textField("name", "Name", r.Name, "", "Set as your admin account, which must be in the room with the power to."),
+				textField("topic", "Topic", topic, "", help)), "rename"
+			s.wasTopic = topic
+		}
 	case "x": // can't be undone: the word is typed, not a key pressed twice
 		if len(s.pickedRooms()) > 0 {
 			s.err, s.info = nil, ""
@@ -648,7 +690,7 @@ func (s *roomsScreen) pickRow(id string) bool {
 	_, _, ok := rowClick(id, "row:", &s.cursor, len(s.list))
 	return ok
 }
-func (s *roomsScreen) rowKeys() string { return "enter space b h x i" }
+func (s *roomsScreen) rowKeys() string { return "enter space e b h x i" }
 
 func (s *roomsScreen) click(id string) (tea.Cmd, bool) {
 	if s.form != nil || s.confirm != "" || s.busy {
@@ -679,6 +721,9 @@ func (s *roomsScreen) view(w, h int) string {
 			ps := s.pickedRooms()
 			head = confirmView(w, sWarn.Render(fmt.Sprintf("Delete the %s you marked?", plural(len(ps), "room"))), sSub.Render(roomNames(ps)),
 				sSub.Render("Your people in them are made to leave, their messages are removed from this server, and they're blocked so they can't be joined again. This can't be undone.")) + "\n"
+		}
+		if s.confirm == "rename" {
+			head = sSub.Render("Rename "+r.Title()) + "\n" + sMuted.Render("The audit log keeps what it was: u there puts it back.") + "\n"
 		}
 		if s.confirm == "telegram" {
 			head = sSub.Render("Import a Telegram group") + "\n" + sMuted.Width(min(w, 90)).Render("Its messages are sent into a new room by you, each led by who wrote it and when, with replies quoted and photos and files uploaded. Telegram's people aren't on Matrix: invite those who are, or give the room an address to share.") + "\n"

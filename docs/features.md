@@ -466,7 +466,10 @@ The short list is in the [README](../README.md).
     it), `h` deletes its messages older than so many days from this
     server's database, keeping those sent from here, and `x` deletes the
     room: everyone here is made to leave, it's purged and blocked. That
-    can't be undone, so it asks for the word `delete` to be typed. It
+    can't be undone, so it asks for the word `delete` to be typed. `e`
+    renames a room and sets its topic, as the admin account (which must
+    be in it with the power to); on Users, `e` changes a display name.
+    The Audit log keeps what each was, and `u` there puts it back. It
     signs in with the same admin account as Users.
   - **Room health** (on Rooms): a `!` marks a room worth a look, and its
     card says why and what helps: none of your people are in it (`x`

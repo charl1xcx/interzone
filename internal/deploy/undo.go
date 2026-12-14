@@ -13,7 +13,7 @@ import (
 // blocked or unblocked, a sign-up token made, revoked or restored, and,
 // where MAS keeps the password, someone deactivated or reactivated.
 // Deleting can't be undone, nor reactivating on Synapse alone, which
-// needs a new password: Users does that.
+// needs a new password: Users does that. Renames (rename.go) can be too.
 
 var (
 	undoUser  = regexp.MustCompile(`^(@[^\s:]+:\S+): (made an admin|no longer an admin|deactivated|reactivated)$`)
@@ -52,7 +52,7 @@ func undo(c *config.Config, what string) (string, func(ctx context.Context, logi
 		return fmt.Sprintf("the sign-up token %s %s", m[2], map[bool]string{true: "revoked", false: "restored"}[revoke]),
 			func(ctx context.Context, _ *AdminLogin) error { return RevokeToken(ctx, c, m[2], revoke) }
 	}
-	return "", nil
+	return renameUndo(c, what)
 }
 
 // UndoOf says what undoing a change would do, "" if it can't be undone.

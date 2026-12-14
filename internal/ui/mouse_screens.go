@@ -188,7 +188,7 @@ func (s *usersScreen) pickRow(id string) bool {
 	_, _, ok := rowClick(id, "row:", &s.cursor, len(s.rows()))
 	return ok
 }
-func (s *usersScreen) rowKeys() string { return "enter space p a d s i m" }
+func (s *usersScreen) rowKeys() string { return "enter space e p a d s i m" }
 
 func (s *usersScreen) click(id string) (tea.Cmd, bool) {
 	if s.mode != usersList || s.busy {

@@ -55,7 +55,8 @@ const (
 	usersNew
 	usersAPI
 	usersNotice
-	usersBulk // deactivating everyone shown, the word typed
+	usersBulk   // deactivating everyone shown, the word typed
+	usersRename // e: the display name
 )
 
 type userOp struct {
@@ -66,7 +67,8 @@ type userOp struct {
 	signOut  bool   // end every session instead of changing the account
 	notice   string // sent to to as a server notice, instead
 	to       []string
-	bulk     []string // deactivated, instead
+	bulk     []string  // deactivated, instead
+	rename   [2]string // the display name from, to, instead
 }
 
 // userFilters and userSorts are what f and o step through.
@@ -146,6 +148,8 @@ func (s *usersScreen) keys() [][2]string {
 		return [][2]string{{"←→", "choose"}, {"tab", "next, then send"}, {"esc", "cancel"}}
 	case s.mode == usersBulk:
 		return [][2]string{{"enter", "deactivate them"}, {"esc", "cancel"}}
+	case s.mode == usersRename:
+		return [][2]string{{"enter", "save"}, {"esc", "cancel"}}
 	case s.mode == usersConfirm:
 		return [][2]string{{"enter", "do it"}, {"esc", "cancel"}}
 	case s.searching:
@@ -162,6 +166,9 @@ func (s *usersScreen) keys() [][2]string {
 	if r, ok := s.current(); ok && r.u != nil && r.u.Person() {
 		keys = append(keys, [2]string{"p", "password"}, [2]string{"a", "admin"},
 			[2]string{"d", map[bool]string{true: "reactivate", false: "deactivate"}[r.u.Deactivated]}, [2]string{"s", "sign out"})
+		if s.cfg.Homeserver == "synapse" {
+			keys = append(keys, [2]string{"e", "rename"})
+		}
 		if deploy.HasAdminAPI(s.cfg) {
 			keys = append(keys, [2]string{"i", "read again"})
 		}
@@ -353,6 +360,8 @@ func (s *usersScreen) run(op *userOp) tea.Cmd {
 			err = deploy.DeactivateUsers(ctx, &cfg, &login, op.bulk)
 		case op.signOut:
 			err = deploy.SignOutEverywhere(ctx, &cfg, &login, op.user)
+		case op.rename != [2]string{}:
+			err = deploy.Rename(ctx, &cfg, &login, op.user, "display name", op.rename[0], op.rename[1])
 		default:
 			err = deploy.UpdateUser(ctx, &cfg, &login, op.user, op.body)
 		}
@@ -557,6 +566,13 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 			s.saveAPI()
 		case usersNotice:
 			return s.sendNotice()
+		case usersRename:
+			s.mode = usersList
+			now := strings.TrimSpace(s.form.value("name"))
+			if r, _ := s.current(); r.u != nil && now != r.u.DisplayName {
+				return s.run(&userOp{desc: r.u.ID + " renamed; u on the Audit log puts it back", user: r.u.ID, rename: [2]string{r.u.DisplayName, now}})
+			}
+			return nil
 		case usersBulk:
 			if strings.TrimSpace(strings.ToLower(s.form.value("sure"))) != "deactivate" {
 				s.err = fmt.Errorf("type the word deactivate, or press esc")
@@ -586,7 +602,7 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 	}
 	rows := s.rows()
 	switch s.mode {
-	case usersLogin, usersNew, usersAPI, usersNotice, usersBulk:
+	case usersLogin, usersNew, usersAPI, usersNotice, usersBulk, usersRename:
 		return s.form.Update(msg)
 	case usersConfirm:
 		switch {
@@ -691,6 +707,11 @@ func (s *usersScreen) update(msg tea.Msg) tea.Cmd {
 	switch k.String() {
 	case "r":
 		return s.reload()
+	case "e":
+		if u.ID != "" && s.cfg.Homeserver == "synapse" {
+			s.err = nil
+			s.form, s.mode = newForm(textField("name", "Display name", u.DisplayName, "", "What "+u.ID+" is shown as.")), usersRename
+		}
 	case "m":
 		if s.cfg.Homeserver == "synapse" {
 			s.err = nil
@@ -776,6 +797,13 @@ func (s *usersScreen) view(w, h int) string {
 		return head + s.form.View(w, h-4)
 	case usersNew:
 		return s.form.View(w, h)
+	case usersRename:
+		r, _ := s.current()
+		head := sSub.Render("Rename " + map[bool]string{true: r.u.ID}[r.u != nil])
+		if s.err != nil {
+			head += "\n" + sBad.Render("✗ "+s.err.Error())
+		}
+		return head + "\n\n" + s.form.View(w, h-3)
 	case usersNotice:
 		head := sSub.Render("A server notice comes from the server itself, in a room of its own people can't leave or answer in.")
 		if s.err != nil {

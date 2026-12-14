@@ -47,4 +47,4 @@
 │ ◐ interzone  ctrl+y    ││                                                                                                                                                        │
 │ ◂ fold   ctrl+b menu   ││                                                                                                                                                        │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- / search · f filter · o sort · n new · space mark · p password · a admin · d deactivate · s sign out · i read again · m server notice · k admin API · r reload · ? all keys        
+ / search · f filter · o sort · n new · space mark · p password · a admin · d deactivate · s sign out · e rename · i read again · m server notice · k admin API · ? all keys        
