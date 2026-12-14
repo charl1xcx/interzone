@@ -121,6 +121,7 @@ var themes = []theme{
 var (
 	themeName                                                             string
 	cPurple, cMint, cPink, cAmber, cRed, cText, cMuted, cFaint, cOnAccent ac
+	cPanel, cPick                                                         ac // the background, and the picked row's tint of the accent on it
 
 	sTitle, sSub, sMuted, sFaint, sAccent, sGood, sWarn, sBad, sPink, sKey, sSection lipgloss.Style
 	sPanel, sPanelFocus, sBadge                                                      lipgloss.Style
@@ -132,11 +133,12 @@ func applyTheme(t theme) {
 	themeName = t.name
 	cPurple, cMint, cPink, cAmber, cRed = t.accent, t.good, t.pink, t.amber, t.red
 	cText, cMuted, cFaint, cOnAccent = t.text, t.muted, t.faint, t.onAccent
+	cPanel, cPick = t.panel, mix(t.accent, t.panel, 0.625)
 
 	sTitle = lipgloss.NewStyle().Foreground(cText).Bold(true)
 	sSub = lipgloss.NewStyle().Foreground(cMuted)
 	sMuted = lipgloss.NewStyle().Foreground(cMuted)
-	sFaint = lipgloss.NewStyle().Foreground(cFaint)
+	sFaint = lipgloss.NewStyle().Foreground(mix(cFaint, cMuted, 0.375)) // cFaint is for lines; text a step up, to be read
 	sAccent = lipgloss.NewStyle().Foreground(cPurple).Bold(true)
 	sGood = lipgloss.NewStyle().Foreground(cMint)
 	sWarn = lipgloss.NewStyle().Foreground(cAmber)

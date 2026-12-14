@@ -186,7 +186,7 @@ func tableView(cols []col, sorted string, n int, row func(int) []string, cursor,
 				r[j] = lipgloss.NewStyle().Width(cols[j].w).Align(lipgloss.Right).Render(r[j])
 			}
 			if i == cursor {
-				r[j] = ansi.Strip(r[j]) // the picked row's own colours
+				r[j] = onPick(r[j]) // its colours kept, on the tint
 			}
 		}
 		view = append(view, r)
@@ -195,7 +195,7 @@ func tableView(cols []col, sorted string, n int, row func(int) []string, cursor,
 	t := table.New(table.WithColumns(tc), table.WithRows(view), table.WithWidth(w), table.WithStyles(table.Styles{
 		Header:   pad.Foreground(cFaint).BorderStyle(lipgloss.NormalBorder()).BorderBottom(true).BorderForeground(cFaint),
 		Cell:     pad,
-		Selected: lipgloss.NewStyle().Background(cPurple).Foreground(cOnAccent).Bold(true),
+		Selected: lipgloss.NewStyle().Background(cPick).Foreground(cText).Bold(true),
 	}))
 	t.SetHeight(min(h, len(view)+2))
 	t.SetCursor(cursor - start)
@@ -204,6 +204,16 @@ func tableView(cols []col, sorted string, n int, row func(int) []string, cursor,
 		lines[i] = markRow(id(start+i-2), lines[i], w)
 	}
 	return strings.Join(lines, "\n")
+}
+
+// onPick keeps the picked row's tint through a cell's own colours: each
+// reset in it would end the row's background, so the tint follows it.
+func onPick(s string) string {
+	bg, _, _ := strings.Cut(lipgloss.NewStyle().Background(cPick).Render("x"), "x")
+	if bg == "" { // no colours: --plain, or a terminal without
+		return s
+	}
+	return strings.NewReplacer("\x1b[m", "\x1b[m"+bg, "\x1b[0m", "\x1b[0m"+bg).Replace(s)
 }
 
 // revMark marks the title of a column sorted the other way round.
