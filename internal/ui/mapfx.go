@@ -136,7 +136,7 @@ func fxChips(screen string) string {
 // fxKeys are the switches for a screen's key list.
 func fxKeys(screen string) [][2]string {
 	next := mapLayoutNames[(mapLayout(screen)+1)%len(mapLayoutNames)]
-	return [][2]string{{"w", worldLabel(screen)}, {"m", "layout: " + next}, {"f", "full screen"}, {"1-4", "radar effects"}}
+	return [][2]string{{"w", worldLabel(screen)}, {"m", "layout: " + next}, {"f", "full screen"}, {"1-4", "radar effects"}, {"+/-", "zoom"}}
 }
 
 const (
@@ -276,6 +276,12 @@ func mapBeside(screen string, auto bool) bool {
 	return auto
 }
 
+// mapZooms are how far in each screen's map is, + and -: 0 all of it,
+// each step half as much again.
+var mapZooms = map[string]int{}
+
+func mapZoom(screen string) float64 { return math.Pow(1.6, float64(mapZooms[screen])) }
+
 // mapFull is the screen whose map fills the terminal, f's, "" for none.
 var mapFull string
 
@@ -286,6 +292,10 @@ func mapKey(screen, k string) bool {
 		worldKey(screen)
 	case "f":
 		mapFull = map[bool]string{true: screen}[mapFull != screen]
+	case "+", "=":
+		mapZooms[screen] = min(5, mapZooms[screen]+1)
+	case "-":
+		mapZooms[screen] = max(0, mapZooms[screen]-1)
 	case "m":
 		mapLayouts[screen] = (mapLayout(screen) + 1) % len(mapLayoutNames)
 		var lines []string

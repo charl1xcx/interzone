@@ -26,7 +26,7 @@ func (s *hostScreen) mapView(w, h int) string {
 	if st == nil || s.statsFor != targetKey(s.target()) {
 		st = &deploy.HostStats{}
 	}
-	sc := mapScene{st: st, rates: s.rates, phase: livePhase(), ripples: s.ripples, big: true, home: s.home, fx: mapEffects(), world: mapWorld("Host")}
+	sc := mapScene{st: st, rates: s.rates, phase: livePhase(), ripples: s.ripples, big: true, home: s.home, fx: mapEffects(), world: mapWorld("Host"), zoom: mapZoom("Host")}
 	join := func(rows []string) string { return strings.Join(rows, "\n") }
 	if mapFull == s.name() {
 		return join(swarmMap(sc, w, h))

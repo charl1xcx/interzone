@@ -173,3 +173,13 @@ func (s *fedScreen) countryRows(w, h int) []string {
 	}
 	return append(rows, truncate(sFaint.Render("space: only these · tab: hide · ctrl+r: clear"), w))
 }
+
+// mapClickCountry is the country a click on the map ("mapc:<row>:<col>")
+// is over, "" if none or it isn't one.
+func mapClickCountry(id string) string {
+	var row, col int
+	if _, err := fmt.Sscanf(id, "mapc:%d:%d", &row, &col); err != nil || lastMap == nil {
+		return ""
+	}
+	return lastMap.countryAt(col, row)
+}

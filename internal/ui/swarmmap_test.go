@@ -125,7 +125,7 @@ func TestMapShapes(t *testing.T) {
 	if markerFor(1, 1000) != "•" || markerFor(40, 1000) != "●" || markerFor(1000, 1000) != "◉" || markerFor(5, 0) != "●" {
 		t.Errorf("markers: %s %s %s %s", markerFor(1, 1000), markerFor(40, 1000), markerFor(1000, 1000), markerFor(5, 0))
 	}
-	c := landCanvas(120, 40, true, true, false)
+	c := landCanvas(120, 40, true, true, false, 1, [2]float64{})
 	before := slices.Clone(c.cells)
 	us, _ := c.placeAddr(netip.MustParseAddr("8.8.8.8"))
 	us.peers = 1

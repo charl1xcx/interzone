@@ -2,6 +2,8 @@ package ui
 
 import (
 	tea "charm.land/bubbletea/v2"
+	"fmt"
+	zone "github.com/lrstanley/bubblezone/v2"
 	"interzone/internal/deploy"
 	"slices"
 	"strings"
@@ -188,5 +190,47 @@ func TestCountryFilter(t *testing.T) {
 	}
 	if f := parseCountries(countryFilter{"DE": 1, "US": -1}.String()); f["DE"] != 1 || f["US"] != -1 || len(f) != 2 {
 		t.Errorf("saved views lose it: %v", f)
+	}
+}
+
+// A click on a country on Federations' map shows only its servers; + and
+// - zoom in and out.
+func TestMapClickAndZoom(t *testing.T) {
+	a := demoApp(t, 150, 48)
+	openFederations(a)
+	fs := a.cur().(*fedScreen)
+	a.frame()
+	x, y := lastMap.project(51.4, 32.5) // Iran, well inside
+	if cc := mapClickCountry(fmt.Sprintf("mapc:%d:%d", int(y)/4, int(x)/2)); cc != "IR" {
+		t.Fatalf("clicked %q", cc)
+	}
+	var z *zone.ZoneInfo // the map row, where it is on screen
+	for _, zid := range marked {
+		if strings.HasPrefix(zid, fmt.Sprintf("mapc:%d#", int(y)/4)) {
+			z = zone.Get(zid)
+		}
+	}
+	if z == nil {
+		t.Fatal("map rows not marked")
+	}
+	a.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: z.StartX + int(x)/2, Y: z.StartY})
+	if fs.countries["IR"] != 1 {
+		t.Fatalf("the click didn't mark Iran: %v", fs.countries)
+	}
+	for _, r := range fs.rows() {
+		if fedCountry(r) != "IR" {
+			t.Errorf("%s isn't in Iran", r.Name)
+		}
+	}
+	before := lastMap.scale
+	a.Update(runes("+"))
+	a.frame()
+	if lastMap.scale <= before {
+		t.Errorf("+ didn't zoom: %v → %v", before, lastMap.scale)
+	}
+	a.Update(runes("-"))
+	a.frame()
+	if lastMap.scale != before {
+		t.Errorf("- didn't zoom back: %v", lastMap.scale)
 	}
 }

@@ -140,7 +140,9 @@ The short list is in the [README](../README.md).
   shortest over the cables (TeleGeography's map, built offline by
   `scripts/geo/cables.py`). During a replay the map
   shows its time in the corner, and a click on the timeline goes there.
-  Only `3` is on until they're switched, to keep the map calm. Everything that moves in interzone, these
+  Only `3` is on until they're switched, to keep the map calm. `+` and
+  `-` zoom any of these maps in on this server and back out, and a click
+  on a country on Federations' map shows only its servers (again, all). Everything that moves in interzone, these
   included, moves on Harmonica springs: it starts and comes to rest
   smoothly, without wobbling. On each of these maps `m` steps the
   layout, remembered per screen, from auto (the list beside the map when

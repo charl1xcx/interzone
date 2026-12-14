@@ -249,7 +249,7 @@ func (s *liveScreen) body(w, h int) string {
 		}
 	}
 	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "people, where they last connected from", fx: mapEffects(), names: !s.hide, world: mapWorld("Live"),
-		weight: reqs, sizeBy: "requests", clock: s.live.clock(), home: s.place}
+		weight: reqs, sizeBy: "requests", clock: s.live.clock(), home: s.place, zoom: mapZoom("Live")}
 	join := func(l []string) string { return strings.Join(l, "\n") }
 	if mapFull == s.name() {
 		return join(s.picture(sc, users, w, h))

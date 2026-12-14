@@ -7,6 +7,7 @@ import (
 	"net/netip"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -94,6 +95,38 @@ type mapScene struct {
 	focus   string             // a peer ID: its spot in focus, the rest dimmed
 	clock   string             // a replay's time, in the corner
 	cables  bool               // links follow the likeliest way over the cables, not an arc
+	zoom    float64            // how far in, + and -: 1 (or 0) all of it
+}
+
+// markCell marks a map row, so a click finds its cell: mouse.go.
+func markCell(row int, s string) string { return mark("mapc:"+strconv.Itoa(row), s) }
+
+// lastMap is the map last drawn, to find what a click on it is over.
+var lastMap *mapCanvas
+
+// zoomTo scales the map up z times, with at in its middle.
+func (c *mapCanvas) zoomTo(z float64, at [2]float64) {
+	if z <= 1 {
+		return
+	}
+	c.scale *= z
+	c.ox = float64(c.w) - (at[0]-c.lonMin)*c.kx*c.scale
+	c.oy = float64(2*c.h) - (c.latMax-at[1])*c.scale
+}
+
+// countryAt is the country under a cell, "" for the sea.
+func (c *mapCanvas) countryAt(cx, cy int) string {
+	lon, lat := c.unproject(float64(cx*2+1), float64(cy*4+2))
+	shapes := geo.Shapes
+	if c.world {
+		shapes = geo.World
+	}
+	for _, s := range shapes {
+		if inside(lon, lat, s.Ring) {
+			return s.Country
+		}
+	}
+	return ""
 }
 
 type mapCell struct {
@@ -450,10 +483,10 @@ var land struct {
 
 // landCanvas is a canvas with the land drawn, which doesn't move: it is
 // drawn once for a size and theme and copied for each frame.
-func landCanvas(w, h int, big, world, cables bool) *mapCanvas {
-	key := fmt.Sprint(w, h, big, world, cables, cFaint, cMuted, cPurple, cPink, cMint, cAmber, cPanel)
+func landCanvas(w, h int, big, world, cables bool, zoom float64, at [2]float64) *mapCanvas {
+	key := fmt.Sprint(w, h, big, world, cables, zoom, at, cFaint, cMuted, cPurple, cPink, cMint, cAmber, cPanel)
 	if land.key != key {
-		land.key, land.c = key, drawLand(w, h, big, world)
+		land.key, land.c = key, drawLand(w, h, big, world, zoom, at)
 		if cables {
 			land.c.drawCables()
 		}
@@ -463,8 +496,9 @@ func landCanvas(w, h int, big, world, cables bool) *mapCanvas {
 	return &b
 }
 
-func drawLand(w, h int, big, world bool) *mapCanvas {
+func drawLand(w, h int, big, world bool, zoom float64, mid [2]float64) *mapCanvas {
 	c := newMapCanvas(w, h, world)
+	c.zoomTo(zoom, mid)
 	// The land: an even, soft fill with a brighter coast, worked out per
 	// dot, so countries inside a continent don't each draw a border; then
 	// Iran's provinces and its border coloured along the theme's ramp.
@@ -589,8 +623,17 @@ func swarmMap(sc mapScene, w, h int) []string {
 		gw, gh := (mapLonMax-mapLonMin)*mapKx, mapLatMax-mapLatMin
 		w = min(w, int(math.Ceil(float64(4*h)*gw/gh/2)))
 	}
-	c := landCanvas(w, h, sc.big, sc.world && sc.big, sc.cables)
 	st := sc.st
+	at := [2]float64{iranLon, iranLat} // zoomed in, the middle: this node
+	if sc.home != nil {
+		at = [2]float64{sc.home.Lon, sc.home.Lat}
+	} else if len(st.Self) > 0 {
+		if p, ok := locate(st.Self[0]); ok {
+			at = [2]float64{p.Lon, p.Lat}
+		}
+	}
+	c := landCanvas(w, h, sc.big, sc.world && sc.big, sc.cables, max(1, sc.zoom), at)
+	lastMap = c
 	breath := swing(sc.phase, 3) // 0 to 1 and back, every 3 seconds
 
 	// Where the node is, and its peers, grouped by town or country.
@@ -922,6 +965,9 @@ func swarmMap(sc mapScene, w, h int) []string {
 	}
 
 	rows := c.render()
+	for i := range rows {
+		rows[i] = markCell(i, rows[i])
+	}
 	key := func(col ac, glyph, what string) string {
 		return lipgloss.NewStyle().Foreground(col).Bold(true).Render(glyph) + sFaint.Render(" "+what)
 	}

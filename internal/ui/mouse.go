@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -243,10 +244,27 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 			return a.Update(tea.MouseMotionMsg{Button: tea.MouseLeft, X: m.Mouse().X, Y: m.Mouse().Y})
 		}
 		if b == tea.MouseLeft {
-			return a.tap(ids)
+			return a.tap(mapCells(ids, m))
 		}
 	}
 	return a, nil
+}
+
+// mapCells puts the column clicked into a map row's id: "mapc:<row>"
+// becomes "mapc:<row>:<col>", in cells from the map's left.
+func mapCells(ids []string, m tea.MouseMsg) []string {
+	for _, zid := range marked {
+		if !strings.HasPrefix(zid, "mapc:") {
+			continue
+		}
+		if z := zone.Get(zid); z.InBounds(m) {
+			id := zid[:strings.LastIndex(zid, "#")]
+			if i := slices.Index(ids, id); i >= 0 {
+				ids[i] = id + ":" + strconv.Itoa(m.Mouse().X-z.StartX)
+			}
+		}
+	}
+	return ids
 }
 
 // firstWith is the first of ids starting with prefix, or "".

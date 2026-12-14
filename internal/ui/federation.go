@@ -478,7 +478,7 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		if i := slices.IndexFunc(s.rows(), func(x deploy.FedServer) bool { return x.Name == r.Name }); i >= 0 {
 			s.cursor = i
 		}
-	case "1", "2", "3", "4", "w", "m", "f":
+	case "1", "2", "3", "4", "5", "w", "m", "f", "+", "=", "-":
 		mapKey("Federations", k.String())
 	case "g":
 		s.pic, s.shown = (s.pic+1)%len(fedPics), time.Now() // the graph opens with its intro
@@ -529,6 +529,15 @@ func (s *fedScreen) click(id string) (tea.Cmd, bool) {
 	if s.live.replayClick(id) {
 		return nil, true
 	}
+	if cc := mapClickCountry(id); cc != "" && fedPics[s.pic] == "map" { // a country on the map: only it, or no more
+		if s.countries[cc] == 1 {
+			delete(s.countries, cc)
+		} else {
+			s.countries[cc] = 1
+		}
+		s.cursor = 0
+		return nil, true
+	}
 	if was := s.cursor; strings.HasPrefix(id, "row:") {
 		cmd, ok := listClick(id, &s.cursor, len(s.rows()), s.update)
 		if ok && s.cursor == was { // the selected one again: in focus, or out
@@ -565,7 +574,7 @@ func (s *fedScreen) body(w, h int) string {
 		users[r.Name] = float64(r.Users)
 	}
 	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "servers it federates with", fx: mapEffects(), world: mapWorld("Federations"),
-		weight: users, sizeBy: "users", fail: map[string]bool{}, clock: s.live.clock(), cables: s.cables, home: s.place}
+		weight: users, sizeBy: "users", fail: map[string]bool{}, clock: s.live.clock(), cables: s.cables, home: s.place, zoom: mapZoom("Federations")}
 	for _, r := range rows {
 		sc.fail[r.Name] = r.Status(time.Now()) == "failing"
 	}
