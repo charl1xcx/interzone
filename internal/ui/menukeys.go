@@ -82,6 +82,16 @@ func (a *App) selectHere() {
 }
 
 // focusSidebar takes the keys to the wide layout's sidebar.
+// openMenu is ctrl+b: the keys to the menu, whichever the layout has.
+func (a *App) openMenu() {
+	if a.compact() {
+		a.menuOpen, a.menuTop, a.menuKeys, a.menuFollow = true, 0, true, true
+		a.selectHere()
+	} else {
+		a.focusSidebar()
+	}
+}
+
 func (a *App) focusSidebar() {
 	if a.sidebarRail() {
 		if !a.sideCollapsed {

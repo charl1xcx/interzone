@@ -67,6 +67,7 @@ type App struct {
 	sideWheeled   bool                 // the wheel set sideTop, not where you are
 	layout        string               // auto, compact or wide (layout.go)
 	menuOpen      bool                 // the compact layout shows the menu
+	menuNext      bool                 // quit in the menu: it opens again once the size is known
 	sheetOpen     bool                 // the compact layout lists every key (⋯)
 	sheetWhy      string               // opened by this key, which does nothing here
 	pop           popup                // a right click's menu
@@ -362,6 +363,10 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch m := msg.(type) {
 	case tea.WindowSizeMsg:
 		a.w, a.h = m.Width, m.Height
+		if a.menuNext { // which menu needed the size
+			a.menuNext = false
+			a.openMenu()
+		}
 	case tea.MouseMsg:
 		return a.mouse(m)
 	case tea.FocusMsg:
@@ -697,12 +702,7 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return a, a.back()
 		case "ctrl+b":
-			if a.compact() {
-				a.menuOpen, a.menuTop, a.menuKeys, a.menuFollow = true, 0, true, true
-				a.selectHere()
-			} else {
-				a.focusSidebar()
-			}
+			a.openMenu()
 			return a, nil
 		case "ctrl+l":
 			a.cycleLayout()

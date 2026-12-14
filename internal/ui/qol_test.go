@@ -219,6 +219,38 @@ func TestResume(t *testing.T) {
 	}
 }
 
+// Quit on the main menu, it starts there again: on Welcome, or with the
+// menu open.
+func TestResumeMenu(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	a.cfg.PlaybookDir = t.TempDir()
+	vars := filepath.Join(a.cfg.PlaybookDir, "inventory", "host_vars", a.cfg.HostName(), "vars.yml")
+	if os.MkdirAll(filepath.Dir(vars), 0o700) != nil || os.WriteFile(vars, nil, 0o600) != nil || !a.cfg.Installed() {
+		t.Fatal("no installed server to test with")
+	}
+	a.Update(gotoMsg("Logs"))
+	a.Update(gotoMsg("Welcome"))
+	a.SavePlace()
+	b := New(a.cfg, true)
+	b.Init()
+	if b.cur().name() != "Welcome" {
+		t.Errorf("quit on Welcome, started on %s", b.cur().name())
+	}
+	for _, w := range []int{140, 50} { // the sidebar, the compact menu
+		a.Update(gotoMsg("Logs"))
+		a.Update(tea.WindowSizeMsg{Width: w, Height: 40})
+		a.Update(tea.KeyPressMsg{Code: 'b', Mod: tea.ModCtrl})
+		a.SavePlace()
+		b := New(a.cfg, true)
+		b.Init()
+		b.Update(tea.WindowSizeMsg{Width: w, Height: 40})
+		if !b.inMenu() || b.cur().name() != "Logs" {
+			t.Errorf("%d wide: quit in the menu, started in it %v, on %s", w, b.inMenu(), b.cur().name())
+		}
+		a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	}
+}
+
 // . presses again the keys that made the last change, on the row now
 // selected; one confirmed by typing is repeated to its dialog only.
 func TestRepeat(t *testing.T) {

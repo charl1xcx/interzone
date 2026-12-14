@@ -21,6 +21,7 @@ type place struct {
 	Tabs   []string          `json:",omitempty"`
 	View   map[string]string `json:",omitempty"`
 	Cursor int               `json:",omitempty"`
+	Menu   bool              `json:",omitempty"` // quit in the menu
 }
 
 // cursorOf is a screen's selected row, nil if it has none.
@@ -41,7 +42,7 @@ func (a *App) SavePlace() {
 	if a.simple || !(a.cfg.Installed() || a.cfg.APIOnly) {
 		return
 	}
-	p := place{Screen: a.cur().name(), Tabs: a.tabs}
+	p := place{Screen: a.cur().name(), Tabs: a.tabs, Menu: a.inMenu()}
 	if v, ok := a.cur().(viewable); ok {
 		p.View = v.viewState()
 	}
@@ -57,7 +58,7 @@ func (a *App) placeFor(server string, c *config.Config) (place, bool) {
 	if !ok || p.Screen == "" || p.Screen == "Servers" || !c.Installed() && !c.APIOnly || manageHidden(c, p.Screen) {
 		return p, false
 	}
-	if i := a.index(p.Screen); a.screens[i].name() != p.Screen || !a.isTool(i) && p.Screen != "Manage" {
+	if i := a.index(p.Screen); a.screens[i].name() != p.Screen || !a.isTool(i) && p.Screen != "Manage" && p.Screen != "Welcome" {
 		return p, false
 	}
 	p.Tabs = slices.DeleteFunc(slices.Clone(p.Tabs), func(s string) bool { return manageHidden(c, s) || a.screens[a.index(s)].name() != s })
@@ -67,6 +68,7 @@ func (a *App) placeFor(server string, c *config.Config) (place, bool) {
 // resume opens the active server where it was left; Init calls it.
 func (a *App) resume() tea.Cmd {
 	p, ok := a.placeFor(config.Active(), a.cfg)
+	a.menuNext = p.Menu && !a.simple
 	if a.simple || !ok {
 		return a.cur().enter(a.cfg)
 	}
