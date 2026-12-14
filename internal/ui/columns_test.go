@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -28,6 +29,14 @@ func TestColumnsKeepCells(t *testing.T) {
 		t.Errorf("header %q", head)
 	}
 	tv := ansi.Strip(tableView(cols, "media", 1, func(int) []string { return []string{"alice", "2h ago", "2026-01-01", "380 MB"} }, 0, 5, 42, func(int) string { return "row:0" }))
+	for _, w := range []int{42, 47, 60} { // a list longer than it fits has a scrollbar, inside the width
+		long := tableView(cols, "media", 50, func(int) []string { return []string{"alice", "2h ago", "2026-01-01", "380 MB"} }, 0, 8, w, func(int) string { return "row:0" })
+		for i, l := range strings.Split(long, "\n") {
+			if lipgloss.Width(l) > w {
+				t.Errorf("%d wide: line %d is %d: %q", w, i, lipgloss.Width(l), ansi.Strip(l))
+			}
+		}
+	}
 	if strings.Contains(tv, "2026") || !strings.Contains(tv, "380 MB") {
 		t.Errorf("table:\n%s", tv)
 	}

@@ -212,8 +212,8 @@ func tableView(cols []col, sorted string, n int, row func(int) []string, cursor,
 		lastBar = scrollbar{n: n, cursor: cursor, h: len(lines) - 2, id: id}
 		thumb := max(1, lastBar.h*lastBar.h/n)
 		at := start * (lastBar.h - thumb) / max(1, n-fit)
-		lines[0] += " "
-		lines[1] += sFaint.Render("─")
+		lines[0] = truncateANSI(lines[0], w) + " " // cut first: the header and rule can be wider than the rows
+		lines[1] = truncateANSI(lines[1], w) + sFaint.Render("─")
 		for i := 2; i < len(lines); i++ {
 			c := sFaint.Render("│")
 			if k := i - 2; k >= at && k < at+thumb {
