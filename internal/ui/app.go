@@ -530,6 +530,9 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			a.cycleLayout()
 			a.status = sMuted.Render("layout: ") + sTitle.Render(a.layoutName())
 			return a, nil
+		case "ctrl+q":
+			a.status = sMuted.Render(toggleBell())
+			return a, nil
 		case "ctrl+y":
 			cycleTheme()
 			a.status = sMuted.Render("theme: ") + sTitle.Render(themeName)

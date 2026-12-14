@@ -22,7 +22,7 @@
 │  ▾ Safety              ││     F        Federations                       ctrl+k   go to a screen, action, perso…     │
 │   ◷ Backups            ││     L        Live map                          ctrl+b   the menu                           │
 │   ↺ Restore            ││     !        Reports                           esc      back                               │
-│   ↶ Roll back          ││     M        Media                             ?        these keys                         │
+│   ↶ Roll back          ││     M        Media                             ctrl+q   bell: on                           │
 │   ⚑ Alerts             ││     b        Back up the database              ctrl+s   save answers                       │
 │  ▾ Server              ││     s        Backups                           ctrl+g   simple or advanced mode            │
 │   ↻ What's new         ││     e        Restore a backup                  alt+s    switch server                      │

@@ -6,6 +6,7 @@ import (
 	"image"
 	imgpng "image/png"
 	"log/slog"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -128,6 +129,14 @@ func TestTitleAndRunEnd(t *testing.T) {
 	}
 	if raw := fmt.Sprint(cmd()); !strings.Contains(raw, "\a") || !strings.Contains(raw, "]777;notify;interzone;") {
 		t.Errorf("rang %q", raw)
+	}
+	a.Update(tea.KeyPressMsg{Code: 'q', Mod: tea.ModCtrl}) // the bell off: the desktop's still told
+	defer os.Remove(quietFile())
+	d.running = true
+	a.runEnded()
+	d.running = false
+	if raw := fmt.Sprint(a.runEnded()()); strings.Contains(raw, "\a") || !strings.Contains(raw, "]777;notify") {
+		t.Errorf("rang with the bell off: %q", raw)
 	}
 }
 

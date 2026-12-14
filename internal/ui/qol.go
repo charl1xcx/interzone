@@ -3,12 +3,15 @@ package ui
 import (
 	"fmt"
 	"log/slog"
+	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
+	"interzone/internal/config"
 	"interzone/internal/deploy"
 )
 
@@ -180,7 +183,27 @@ func (a *App) runEnded() tea.Cmd {
 	slog.Info("told the desktop", "what", text)
 	// The bell, then OSC 777 (VTE, foot, kitty, WezTerm) and OSC 9 (iTerm2, Windows Terminal).
 	text = strings.NewReplacer("\x1b", "", "\a", "", ";", ",").Replace(text)
-	return tea.Raw("\a\x1b]777;notify;interzone;" + text + "\x1b\\\x1b]9;" + text + "\x1b\\")
+	bell := "\a"
+	if !bellOn() {
+		bell = ""
+	}
+	return tea.Raw(bell + "\x1b]777;notify;interzone;" + text + "\x1b\\\x1b]9;" + text + "\x1b\\")
+}
+
+// quietFile, there, silences the bell; the desktop is still told.
+func quietFile() string { return filepath.Join(config.Dir(), "quiet") }
+
+func bellOn() bool { _, err := os.Stat(quietFile()); return err != nil }
+
+// toggleBell is ctrl+q: the bell off, or on again.
+func toggleBell() string {
+	if bellOn() {
+		_ = os.MkdirAll(config.Dir(), 0o700)
+		_ = os.WriteFile(quietFile(), nil, 0o600)
+		return "bell: off (the desktop is still told)"
+	}
+	_ = os.Remove(quietFile())
+	return "bell: on"
 }
 
 // show opens what a log entry is about.
