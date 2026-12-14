@@ -334,7 +334,11 @@ The short list is in the [README](../README.md).
   a day as a sparkline (once Trends has read them), changes made and
   runs that failed, all from what interzone already read. When the
   screen has room below the actions, **Lately** charts two weeks of
-  messages beside the last changes made.
+  messages beside the last changes made. On a wide terminal, the right
+  side shows what interzone last read: the host (memory, disks, services
+  running, the next certificate to renew, from the Dashboard's last
+  look), the people and rooms, the servers federated with and how many
+  fail, and the latest backup, with Lately below them.
   Milestones get one line in the status bar, once each and gone at the
   next key: the first deploy and the tenth, the first clean update, the
   100th and 1000th person, a year online; Overview keeps them on a

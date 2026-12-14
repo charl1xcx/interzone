@@ -204,7 +204,8 @@ func TestMapClickAndZoom(t *testing.T) {
 	if cc := mapClickCountry(fmt.Sprintf("mapc:%d:%d", int(y)/4, int(x)/2)); cc != "IR" {
 		t.Fatalf("clicked %q", cc)
 	}
-	var z *zone.ZoneInfo // the map row, where it is on screen
+	var z *zone.ZoneInfo              // the map row, where it is on screen
+	time.Sleep(50 * time.Millisecond) // bubblezone records zones in the background
 	for _, zid := range marked {
 		if strings.HasPrefix(zid, fmt.Sprintf("mapc:%d#", int(y)/4)) {
 			z = zone.Get(zid)

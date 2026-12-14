@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"cmp"
 	"fmt"
 	"strings"
 	"time"
@@ -122,4 +123,110 @@ func lately(now time.Time, w, h int) string {
 		left, right = right, nil
 	}
 	return rule("Lately", w) + "\n" + strings.Join(beside(left, right, half), "\n")
+}
+
+// glance is Overview's side panel when it's wide: the host, the people,
+// the federation and the backups, from what interzone last read, so
+// opening Overview asks the server nothing.
+func glance(cfg *config.Config, w int) []string {
+	var out []string
+	row := func(k, v string) { out = append(out, sMuted.Render(fmt.Sprintf("%-11s", k))+truncateANSI(v, w-11)) }
+	head := func(t string) {
+		if len(out) > 0 {
+			out = append(out, "")
+		}
+		out = append(out, rule(t, w))
+	}
+	if st, _, ok := loadCache[deploy.ServerStatus]("status"); ok && !st.Taken.IsZero() {
+		head("Host")
+		row("machine", sTitle.Render(cmp.Or(st.Hostname, "?"))+sFaint.Render(" · "+st.OS))
+		row("up", fmt.Sprintf("%d days", int(st.Uptime.Hours()/24))+sFaint.Render(fmt.Sprintf(" · load %.2f on %d cpus", st.Load[0], st.CPUs)))
+		if st.MemTotal > 0 {
+			f := 1 - float64(st.MemAvail)/float64(st.MemTotal)
+			row("memory", meter(f, 16)+sFaint.Render(fmt.Sprintf(" %3.0f%% of %s", 100*f, humanBytes(st.MemTotal))))
+		}
+		for _, d := range st.Disks[:min(len(st.Disks), 2)] {
+			if d.Total > 0 {
+				f := float64(d.Used) / float64(d.Total)
+				row("disk "+d.Mount, meter(f, 16)+sFaint.Render(fmt.Sprintf(" %3.0f%%, %s free", 100*f, humanBytes(d.Avail))))
+			}
+		}
+		running := 0
+		for _, c := range st.Containers {
+			if c.State == "running" {
+				running++
+			}
+		}
+		if n := len(st.Containers); n > 0 {
+			v := sGood.Render(fmt.Sprintf("%d of %d running", running, n))
+			if running < n {
+				v = sWarn.Render(fmt.Sprintf("%d of %d running", running, n))
+			}
+			row("services", v)
+		}
+		var soon *deploy.Cert
+		for i, c := range st.Certs {
+			if !c.NotAfter.IsZero() && (soon == nil || c.NotAfter.Before(soon.NotAfter)) {
+				soon = &st.Certs[i]
+			}
+		}
+		if soon != nil {
+			days := int(time.Until(soon.NotAfter).Hours() / 24)
+			v := sGood.Render(fmt.Sprintf("good %d more days", days))
+			if days < 14 {
+				v = sWarn.Render(fmt.Sprintf("%d days left", days))
+			}
+			row("certs", v+sFaint.Render(" · "+soon.Host))
+		}
+		out = append(out, sFaint.Render("read "+ago(st.Taken)))
+	} else {
+		head("Host")
+		out = append(out, sFaint.Render("The server dashboard (d) reads it."))
+	}
+	if ul, _, ok := loadCache[deploy.UserList]("userlist"); ok {
+		head("People")
+		people, bots, admins := 0, 0, 0
+		for _, u := range ul.Users {
+			switch {
+			case u.Bot:
+				bots++
+			case u.Person() && !u.Deactivated:
+				people++
+				if u.Admin {
+					admins++
+				}
+			}
+		}
+		row("accounts", sTitle.Render(fmt.Sprint(people))+sFaint.Render(" people · "+plural(admins, "admin")+" · "+plural(bots, "bot")))
+		if ul.Rooms >= 0 {
+			row("rooms", sTitle.Render(fmt.Sprint(ul.Rooms)))
+		}
+	}
+	if fed, _, ok := loadCache[deploy.Federation]("federation"); ok && len(fed.Servers) > 0 {
+		head("Federation")
+		failing := 0
+		for _, s := range fed.Servers {
+			if !s.Failing.IsZero() {
+				failing++
+			}
+		}
+		v := sTitle.Render(fmt.Sprint(len(fed.Servers))) + sFaint.Render(" servers")
+		if failing > 0 {
+			v += sBad.Render(fmt.Sprintf(" · %d failing", failing))
+		}
+		row("talks to", v)
+	}
+	if cfg != nil {
+		if bs := deploy.ListBackups(cfg.Domain); len(bs) > 0 {
+			head("Backups")
+			last := bs[0]
+			for _, b := range bs {
+				if b.Time.After(last.Time) {
+					last = b
+				}
+			}
+			row("latest", ago(last.Time)+sFaint.Render(fmt.Sprintf(" · %s · %d kept", humanBytes(last.Size), len(bs))))
+		}
+	}
+	return out
 }

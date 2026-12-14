@@ -586,6 +586,16 @@ func (s *manageScreen) view(w, h int) string {
 		c += "\n\n"
 		listH = max(6, h-lipgloss.Height(c))
 	}
+	if pw := min(70, w-maxFormWidth-4); pw >= 44 { // wide: what's known beside the actions, not blank
+		list := s.listView(maxFormWidth, listH)
+		side := glance(s.cfg, pw)
+		if l := lately(time.Now(), pw, listH-len(side)-1); l != "" {
+			side = append(side, "", l)
+		}
+		if len(side) > 0 {
+			return c + lipgloss.JoinHorizontal(lipgloss.Top, list, "    ", lipgloss.NewStyle().MaxHeight(listH).Render(strings.Join(side, "\n")))
+		}
+	}
 	list := s.listView(w, listH)
 	if l := lately(time.Now(), min(w, maxFormWidth), h-lipgloss.Height(c+list)-1); l != "" {
 		list += "\n\n" + l // the room below the actions, when there is some

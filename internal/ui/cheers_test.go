@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
 	"interzone/internal/config"
@@ -253,5 +254,24 @@ func TestShelf(t *testing.T) {
 	f := ansi.Strip(a.frame())
 	if !strings.Contains(f, "Shelf  2 of 6") || !strings.Contains(f, "◆ first deploy") || strings.Contains(f, "ten deploys") {
 		t.Errorf("shelf:\n%s", f)
+	}
+}
+
+// Wide, Overview shows what's known of the host, people and federation
+// beside the actions; narrow, the actions alone.
+func TestOverviewGlance(t *testing.T) {
+	a := demoApp(t, 200, 50)
+	saveCache("status", deploy.ServerStatus{Hostname: "matrix", MemTotal: 8 << 30, MemAvail: 2 << 30, Containers: []deploy.Container{{State: "running"}, {State: "exited"}}, Taken: time.Now()})
+	saveCache("userlist", deploy.UserList{Users: []deploy.MatrixUser{{ID: "@a:x", Admin: true}, {ID: "@b:x"}, {ID: "@c:x", Deactivated: true}}, Rooms: 7})
+	a.jump(a.index("Manage"))
+	f := ansi.Strip(a.frame())
+	for _, want := range []string{"Update the server", "machine    matrix", "75% of", "1 of 2 running", "accounts   2 people · 1 admin", "rooms      7"} {
+		if !strings.Contains(f, want) {
+			t.Errorf("no %q:\n%s", want, f)
+		}
+	}
+	a.Update(tea.WindowSizeMsg{Width: 120, Height: 50})
+	if f := ansi.Strip(a.frame()); strings.Contains(f, "machine ") {
+		t.Errorf("the panel squeezed in narrow:\n%s", f)
 	}
 }
