@@ -567,6 +567,11 @@ func (s *manageScreen) view(w, h int) string {
 		return s.addressView(w, h)
 	}
 	c := s.since.card(w)
+	for _, b := range strings.Split(birthdayCard(time.Now()), "\n") {
+		if b != "" {
+			c = strings.TrimPrefix(c+"\n"+truncateANSI(b, w), "\n")
+		}
+	}
 	if d := s.since.week; d != "" {
 		c = strings.TrimPrefix(c+"\n"+truncateANSI(d, w), "\n")
 	}

@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -210,6 +211,9 @@ func badge(text string, bg color.Color) string {
 
 // gradientStops is the logo ramp: the accent through pink to the good colour.
 func gradientStops() []string {
+	if r := seasonRamp(time.Now()); r != nil {
+		return r
+	}
 	if themeName == themes[0].name {
 		return []string{"#9D7CFF", "#FF7AB6", "#3EF0B0"} // as it always was, on any background
 	}

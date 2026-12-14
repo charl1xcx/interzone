@@ -1,9 +1,13 @@
 package ui
 
 import (
+	"cmp"
+	"fmt"
 	"slices"
+	"strings"
 	"time"
 
+	"interzone/internal/config"
 	"interzone/internal/deploy"
 )
 
@@ -77,4 +81,72 @@ func peopleCheer(users []deploy.MatrixUser) string {
 		return cheer("people100", "A hundred people on your server")
 	}
 	return ""
+}
+
+// birthdayYears is how many years old the server is today: the date of
+// its first good deploy come round again; 0 on any other day.
+func birthdayYears(now time.Time) int {
+	st, _, _ := loadCache[cheerState]("cheers")
+	f := st.First.Local()
+	if st.First.IsZero() || f.Month() != now.Month() || f.Day() != now.Day() || now.Year() <= f.Year() {
+		return 0
+	}
+	return now.Year() - f.Year()
+}
+
+// birthdayCard is Overview's line on the server's birthday, "" otherwise.
+func birthdayCard(now time.Time) string {
+	n := birthdayYears(now)
+	if n == 0 || plain {
+		return ""
+	}
+	st, _, _ := loadCache[cheerState]("cheers")
+	parts := []string{"first deployed " + st.First.Local().Format("2 January 2006")}
+	if l, _, ok := loadCache[deploy.UserList]("userlist"); ok {
+		people := 0
+		for _, u := range l.Users {
+			if u.Person() && !u.Bot && !u.Deactivated {
+				people++
+			}
+		}
+		parts = append(parts, plural(people, "person")+" here now")
+	}
+	if rs, _, ok := loadCache[[]deploy.Room]("rooms"); ok {
+		best := -1
+		for i, r := range rs {
+			if r.Week > 0 && (best < 0 || r.Week > rs[best].Week) {
+				best = i
+			}
+		}
+		if best >= 0 {
+			parts = append(parts, "busiest room this week: "+cmp.Or(rs[best].Name, rs[best].Alias, rs[best].ID))
+		}
+	}
+	return gradient("✦ ") + sTitle.Render(fmt.Sprintf("Happy birthday, server: %s today", noun(n, "a year old", fmt.Sprint(n)+" years old"))) + gradient(" ✦") +
+		"\n" + sMuted.Render("  "+strings.Join(parts, " · "))
+}
+
+// seasonRamp is the header's gradient for the day: candles on the
+// server's birthday, frost in December; nil the rest of the year, with
+// a theme chosen, or under --plain. Worked out once a day per server.
+var season struct {
+	key  string
+	ramp []string
+}
+
+func seasonRamp(now time.Time) []string {
+	if plain || themeName != themes[0].name {
+		return nil
+	}
+	key := config.Active() + now.Format(" 2006-01-02")
+	if season.key != key {
+		season.key, season.ramp = key, nil
+		switch {
+		case birthdayYears(now) > 0:
+			season.ramp = []string{"#FFB86B", "#FF7AB6", "#FFE66D"}
+		case now.Month() == time.December:
+			season.ramp = []string{"#8EC9FF", "#E8F4FF", "#7FE0D0"}
+		}
+	}
+	return season.ramp
 }

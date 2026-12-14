@@ -299,7 +299,12 @@ The short list is in the [README](../README.md).
   runs that failed, all from what interzone already read.
   Milestones get one line in the status bar, once each and gone at the
   next key: the first deploy and the tenth, the first clean update, the
-  100th and 1000th person, a year online (none with `--plain`). Also:
+  100th and 1000th person, a year online. On the server's birthday (the
+  day of its first deploy, each year after) Overview says how old it is,
+  how many people are on it and its busiest room this week, and the
+  header turns candle-coloured; in December it's frosty instead. A theme
+  chosen with `--theme` keeps its own colours, and `--plain` has none of
+  this. Also:
   - **Sign-up tokens** (Synapse with MAS, `t`): every registration token
     with how many accounts it has made, when it was last used and when it
     runs out. Make new ones limited to some uses or days, and revoke or

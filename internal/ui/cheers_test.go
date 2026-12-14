@@ -113,3 +113,32 @@ func TestHeartbeat(t *testing.T) {
 		t.Errorf("kept %d", len(a.beats))
 	}
 }
+
+// On the day of its first deploy, a year or more on, Overview wishes the
+// server a happy birthday and the header takes the candles' colours;
+// December is frosty otherwise.
+func TestBirthday(t *testing.T) {
+	demoApp(t, 120, 36)
+	first := time.Date(2024, 12, 14, 15, 0, 0, 0, time.Local)
+	saveCache("cheers", cheerState{Deploys: 3, First: first})
+	saveCache("rooms", []deploy.Room{{ID: "!a", Name: "Lobby", Week: 40}, {ID: "!b", Name: "Kitchen", Week: 300}})
+	day := time.Date(2026, 12, 14, 9, 0, 0, 0, time.Local)
+	if c := ansi.Strip(birthdayCard(day)); !strings.Contains(c, "2 years old") || !strings.Contains(c, "Kitchen") || !strings.Contains(c, "14 December 2024") {
+		t.Errorf("card: %q", c)
+	}
+	if birthdayCard(day.AddDate(0, 0, 1)) != "" || birthdayCard(first) != "" {
+		t.Error("a card on the wrong day")
+	}
+	season.key = ""
+	if r := seasonRamp(day); r == nil || r[0] != "#FFB86B" {
+		t.Errorf("birthday ramp %v", r)
+	}
+	season.key = ""
+	if r := seasonRamp(day.AddDate(0, 0, 1)); r == nil || r[1] != "#E8F4FF" {
+		t.Errorf("December ramp %v", r)
+	}
+	season.key = ""
+	if seasonRamp(day.AddDate(0, 1, 0)) != nil {
+		t.Error("a season in January")
+	}
+}
