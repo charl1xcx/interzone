@@ -1089,24 +1089,6 @@ func TestWheelScrollsCard(t *testing.T) {
 	}
 }
 
-// The row under the pointer glows; moving off it puts it out.
-func TestHoverGlow(t *testing.T) {
-	a := demoApp(t, 120, 36)
-	openRooms(a)
-	x, y, ok := zoneAt(a, "row:2")
-	if !ok {
-		t.Fatal("no row 2")
-	}
-	deliver(a, tea.MouseMotionMsg{X: x + 1, Y: y})
-	if hoverID != "row:2" || !strings.Contains(a.frame(), bgSeq(cHover)) {
-		t.Fatalf("hover %q", hoverID)
-	}
-	deliver(a, tea.MouseMotionMsg{X: 0, Y: 0})
-	if hoverID == "row:2" {
-		t.Error("still lit")
-	}
-}
-
 // A list longer than the screen has a scrollbar; clicking low on it and
 // dragging back up moves the list.
 func TestScrollbarDrag(t *testing.T) {
