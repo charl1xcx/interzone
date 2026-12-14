@@ -14,7 +14,7 @@
 │   ◉ Live map           ││   ●  Alice Liddell  admin    2h ago       │                                            │   │
 │   ◎ Seen from outside  ││   ●  Bob                     3d ago       │ Accounts   3  1 active this month          │   │
 │   ⇋ Reachability       ││   ●  Carol                   45d ago      │ Bot        @telegrambot:example.org        │   │
-│  ▾ Insights            ││   ○  eve                     never        │ Media      4.0 MB                          │   │
+│  ▾ Insights            ││   ○  eve  new                never        │ Media      4.0 MB                          │   │
 │   ▦ Dashboard          ││   ⊘  dave                    gone         │                                            │   │
 │   ∿ Trends             ││   ▾ ⇄  Telegram  3 accounts               │ Puppets stand in for people on the other n │   │
 │   ☷ Audit log         ││      ●  Telegram bri…  bot   1h ago       │ the bridge creates and manages them.       │   │

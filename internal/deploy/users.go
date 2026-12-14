@@ -461,6 +461,10 @@ def user_db():
       JOIN event_json ej USING (event_id) WHERE c.type = 'm.room.power_levels' AND c.room_id IN
       (SELECT room_id FROM current_state_events WHERE type = 'm.room.member' AND state_key = %(id)s AND membership = 'join')""", {"id": req["id"]})
     out["power"] = {r: int(float(l)) for r, l in cur.fetchall() if l is not None}
+    # Their first membership: the room they came in by, and who invited them.
+    cur.execute("""SELECT m.room_id, m.sender, m.membership FROM room_memberships m JOIN events e USING (event_id)
+      WHERE m.user_id = %(id)s ORDER BY e.stream_ordering LIMIT 1""", {"id": req["id"]})
+    out["first"] = list(cur.fetchone() or [])
     db.close()
     return out
 def room_db():

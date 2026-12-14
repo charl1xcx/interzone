@@ -1115,6 +1115,9 @@ func (s *usersScreen) rowCells(r userRow, cols []col, on bool) []string {
 	if u.Bot {
 		tags += " " + tagChip("bot", cMuted)
 	}
+	if !u.Bot && !u.Deactivated && !u.Created.IsZero() && time.Since(u.Created) < week {
+		tags += " " + tagChip("new", cMint) // their first week
+	}
 	room := cols[0].w - lipgloss.Width(indent) - 3 - lipgloss.Width(tags)
 	joined, media := sFaint.Render("–"), sFaint.Render("–")
 	if !u.Created.IsZero() {

@@ -373,8 +373,9 @@ The short list is in the [README](../README.md).
   - **Users** (Synapse): totals at the top (people, active in the last
     30 days, admins, new, rooms, media), then everyone with how recently
     they were seen; the one selected opens into a card with when they
-    joined, their sessions, rooms, uploaded media, email and picture.
-    In kitty and Ghostty (not inside tmux) the card shows the picture
+    joined, their sessions, rooms, uploaded media, email and picture,
+    and the room they came in by and who invited them there. People in
+    their first week carry a `new` chip. In kitty and Ghostty (not inside tmux) the card shows the picture
     itself, and Rooms' card the room's, once the cursor rests on a row
     for a moment; fetched as a small thumbnail and kept for the run.
     Beside the list, the card runs from the top of the screen to the

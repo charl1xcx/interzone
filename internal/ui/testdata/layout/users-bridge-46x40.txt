@@ -9,7 +9,7 @@
    ●  Alice L…  admin   2h ago     0000-00-00 
    ●  Bob               3d ago     0000-00-00 
    ●  Carol             45d ago    0000-00-00 
-   ○  eve               never      0000-00-00 
+   ○  eve  new          never      0000-00-00 
    ⊘  dave              gone       0000-00-00 
  ▌ ▾ ⇄  Telegram  3 accounts                  
       ●  Telegr…  bot   1h ago     –          

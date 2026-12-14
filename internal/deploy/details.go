@@ -59,6 +59,7 @@ type UserDetails struct {
 	RateLimit            string   // "" when the default
 	Pushers              []string // apps that get their notifications
 	Reported, ReportedBy []Report // their messages reported; reports they made
+	FirstRoom, InvitedBy string   // the room they came in by, and who invited them there
 	Messages
 }
 
@@ -81,6 +82,7 @@ type detailsDB struct {
 	Power       map[string]int
 	Extremities *int
 	Parents     []string
+	First       []string // a person's first membership: room, sender, membership
 }
 
 func (d *detailsDB) activity() Messages {
@@ -230,6 +232,12 @@ func parseUserDetails(out []byte, id string) (*UserDetails, error) {
 	}
 	if v.DB != nil {
 		d.Power = v.DB.Power
+		if f := v.DB.First; len(f) == 3 {
+			d.FirstRoom = f[0]
+			if f[2] == "invite" && f[1] != id {
+				d.InvitedBy = Printable(f[1])
+			}
+		}
 	}
 	if v.Media != nil {
 		for _, m := range v.Media.Media {

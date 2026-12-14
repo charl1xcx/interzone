@@ -322,6 +322,13 @@ func (s *usersScreen) userDetails(u *deploy.MatrixUser, inner int) lines {
 	}
 
 	l.head("Account")
+	if d.FirstRoom != "" {
+		first := sTitle.Render(truncate(roomName(in.names, d.FirstRoom), 30))
+		if d.InvitedBy != "" {
+			first += sMuted.Render(", invited by ") + sTitle.Render(d.InvitedBy)
+		}
+		l.kv("Came in by", first)
+	}
 	if len(d.External) > 0 {
 		l.kv("Signs in", sTitle.Render(strings.Join(d.External, ", ")))
 	}

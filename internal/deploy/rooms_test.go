@@ -48,3 +48,16 @@ func TestRoomProblems(t *testing.T) {
 		t.Errorf("unknown activity isn't quiet: %q", p)
 	}
 }
+
+// A person's first membership says the room they came in by, and who
+// invited them, unless they joined it on their own.
+func TestFirstRoom(t *testing.T) {
+	d, err := parseUserDetails([]byte(`{"db": {"first": ["!a:x", "@alice:x", "invite"]}}`), "@bob:x")
+	if err != nil || d.FirstRoom != "!a:x" || d.InvitedBy != "@alice:x" {
+		t.Errorf("%+v %v", d, err)
+	}
+	d, _ = parseUserDetails([]byte(`{"db": {"first": ["!a:x", "@bob:x", "join"]}}`), "@bob:x")
+	if d.FirstRoom != "!a:x" || d.InvitedBy != "" {
+		t.Errorf("joined alone: %+v", d)
+	}
+}
