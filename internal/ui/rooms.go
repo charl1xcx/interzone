@@ -803,7 +803,7 @@ func (s *roomsScreen) view(w, h int) string {
 		body = emptyState(artDoor, sMuted.Render("The server isn't in any rooms yet."), listH)
 	case s.shape > 0:
 		s.cardH = 0
-		body = strings.Join(roomPicture(roomViews[s.shape], s.list, s.cursor, s.cfg.Domain, w, listH), "\n")
+		body = strings.Join(roomPicture(roomViews[s.shape], s.pictured(), s.cursor, s.cfg.Domain, w, listH), "\n")
 	case w >= 84 && !s.narrow:
 		lw := w - 2 - max(44, min(56, w*2/5)) // the list gets the room: a card reads in 44
 		card := ""
@@ -1140,4 +1140,28 @@ func (s *roomsScreen) card(r deploy.Room, w, h int) string {
 
 func (s *roomsScreen) scrollCard(n int) { s.cardTop = max(0, s.cardTop+n) } // the card keeps it in range when drawn
 
-func (s *roomsScreen) animating() bool { return !s.loaded && s.busy } // the placeholder rows shimmer
+func (s *roomsScreen) animating() bool {
+	return !s.loaded && s.busy || // the placeholder rows shimmer
+		s.loaded && roomViews[s.shape] == "constellation" && s.form == nil // the stars twinkle
+}
+
+// pictured is the rooms g's pictures draw: the list, and on Spaces the
+// spaces' rooms after it, for the constellation to gather round them.
+func (s *roomsScreen) pictured() []deploy.Room {
+	if !s.spaces || roomViews[s.shape] != "constellation" {
+		return s.list
+	}
+	in := map[string]bool{}
+	for _, r := range s.list {
+		for _, id := range r.Children {
+			in[id] = true
+		}
+	}
+	out := slices.Clip(s.list)
+	for _, r := range s.all {
+		if in[r.ID] && !r.Space() {
+			out = append(out, r)
+		}
+	}
+	return out
+}

@@ -418,11 +418,13 @@ func roomConstellation(rooms []deploy.Room, cursor, w, h int) []string {
 	if cursor >= 0 && cursor < len(rooms) {
 		drawn[cursor] = true
 	}
+	seed := make([]uint32, len(rooms))
 	for i, r := range rooms {
+		hsh := fnv.New32a()
+		hsh.Write([]byte(r.ID))
+		seed[i] = hsh.Sum32()
 		if !placed[i] {
-			hsh := fnv.New32a()
-			hsh.Write([]byte(r.ID))
-			v := hsh.Sum32()
+			v := seed[i]
 			pos[i] = [2]float64{2 + float64(v%1000)/1000*(W-4), 2 + float64(v/1000%1000)/1000*(H-4)}
 		}
 	}
@@ -436,6 +438,12 @@ func roomConstellation(rooms []deploy.Room, cursor, w, h int) []string {
 			size += 0.6
 		}
 		c := heat(r, now)
+		if r.Week > 0 && !still() { // it twinkles, the faster the more was said this week
+			t := animT()/10*(0.6+0.5*math.Log1p(float64(r.Week))) + float64(seed[i]%628)/100
+			if tw := math.Sin(t); tw > 0.7 {
+				c, size = cText, size+0.5*(tw-0.7)/0.3
+			}
+		}
 		if i == cursor {
 			c, size = cPink, size+0.4
 		}
@@ -456,7 +464,7 @@ func roomConstellation(rooms []deploy.Room, cursor, w, h int) []string {
 		}
 	}
 	lines := strings.Split(p.String(), "\n")
-	legend := sMuted.Render("spaces joined to their rooms, the rest a field of stars, sized by members   ") + heatLegend()
+	legend := sMuted.Render("spaces joined to their rooms, the rest a field of stars, sized by members, twinkling with this week's talk   ") + heatLegend()
 	return append(lines, truncateANSI(legend, w))
 }
 
