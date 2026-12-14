@@ -111,10 +111,10 @@ func roleLabel(role string, n int) string {
 const stopW = 14
 
 type mcell struct {
-	r    rune
-	c    color.Color
-	bold bool
-	id   string
+	r     rune
+	c, bg color.Color
+	bold  bool
+	id    string
 }
 
 // view is the map w wide, up to rows rows of stations (each a track line
@@ -256,13 +256,20 @@ func cellLine(cells []mcell) string {
 	for i := 0; i < len(cells); {
 		j := i
 		var run strings.Builder
-		for j < len(cells) && cells[j].c == cells[i].c && cells[j].bold == cells[i].bold && cells[j].id == cells[i].id {
+		for j < len(cells) && cells[j].c == cells[i].c && cells[j].bg == cells[i].bg && cells[j].bold == cells[i].bold && cells[j].id == cells[i].id {
 			run.WriteRune(cells[j].r)
 			j++
 		}
 		s := run.String()
-		if cells[i].c != nil {
-			s = lipgloss.NewStyle().Foreground(cells[i].c).Bold(cells[i].bold).Render(s)
+		if c := cells[i]; c.c != nil || c.bg != nil {
+			st := lipgloss.NewStyle().Bold(c.bold)
+			if c.c != nil {
+				st = st.Foreground(c.c)
+			}
+			if c.bg != nil {
+				st = st.Background(c.bg)
+			}
+			s = st.Render(s)
 		}
 		if cells[i].id != "" {
 			s = mark(cells[i].id, s)

@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"github.com/charmbracelet/x/ansi"
 	"slices"
 	"strconv"
 	"strings"
@@ -489,8 +490,14 @@ func (s *mediaScreen) view(w, h int) string {
 	}
 	all := s.allCols()
 	all[3].off = !wide // the bar needs the room, unless C asked for it
+	lw, tmW := w, 0
+	if w >= 110 && !s.narrow && len(rows) > 1 { // the treemap beside the list
+		tmW = clampInt(w*38/100, 34, 64)
+		lw = w - tmW - 2
+		all[3].off = true // the tiles show the share
+	}
 	sorted := s.sortCol(mediaSorts[s.sortBy])
-	cols := shownCols(s.name(), w-colGap, sorted, all...)
+	cols := shownCols(s.name(), lw-colGap, sorted, all...)
 	row := func(i int) []string {
 		c := mediaCells(rows[i], most)
 		if !s.servers && s.picked[rows[i].Name] {
@@ -507,7 +514,25 @@ func (s *mediaScreen) view(w, h int) string {
 		foot = sFaint.Render(truncate(u.Name+" last uploaded "+u.Last.Format("2006-01-02")+" · q quarantines their files, x deletes them", w)) + "\n" + foot
 	}
 	if len(rows) > 0 {
-		list = tableView(cols, sortedTitle(sorted, s.rev), len(rows), row, s.cursor, listH, w, func(i int) string { return "row:" + fmt.Sprint(i) })
+		list = tableView(cols, sortedTitle(sorted, s.rev), len(rows), row, s.cursor, listH, lw, func(i int) string { return "row:" + fmt.Sprint(i) })
+	}
+	if tmW > 0 && len(rows) > 0 {
+		items := make([]tmItem, len(rows))
+		for i, r := range rows {
+			items[i] = tmItem{r.Name, r.Bytes, i}
+		}
+		lines := strings.Split(list, "\n")
+		tiles := treemap(items, tmW, max(len(lines), min(listH, 12)), s.cursor)
+		for len(lines) < len(tiles) {
+			lines = append(lines, "")
+		}
+		for i := range lines {
+			lines[i] += strings.Repeat(" ", max(0, lw-ansi.StringWidth(lines[i]))) + "  "
+			if i < len(tiles) {
+				lines[i] += tiles[i]
+			}
+		}
+		list = strings.Join(lines, "\n")
 	}
 	out := strings.Join(top, "\n") + "\n" + list
 	if foot != "" {
