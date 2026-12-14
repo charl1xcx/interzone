@@ -774,3 +774,22 @@ func TestConfirmNames(t *testing.T) {
 		t.Errorf("no room names:\n%s", f)
 	}
 }
+
+// A mouse move over nothing new reuses the last frame; one onto a tip
+// draws it.
+func TestIdleMoveSameFrame(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	deploy.ReadOnly = true
+	defer func() { deploy.ReadOnly = false }()
+	a.View()
+	a.lastView.Content = "kept"
+	a.Update(tea.MouseMotionMsg{Button: tea.MouseNone, X: 80, Y: 39})
+	if v := a.View(); v.Content != "kept" {
+		t.Fatal("an idle move drew the frame again")
+	}
+	x, y, _ := zoneAt(a, "tip:READ-ONLY#")
+	a.Update(tea.MouseMotionMsg{Button: tea.MouseNone, X: x + 1, Y: y})
+	if v := a.View(); !strings.Contains(ansi.Strip(v.Content), "interzone changes nothing on the server") {
+		t.Fatal("a move onto a tip didn't draw it")
+	}
+}

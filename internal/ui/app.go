@@ -89,6 +89,8 @@ type App struct {
 	colsOpen      bool            // C's column picker is up (colpick.go)
 	saidOpen      bool            // alt+m's messages are up (msglog.go)
 	hover         string          // what the mouse rests on is (hover.go)
+	lastView      tea.View        // the frame drawn last, for a move that changes nothing
+	sameView      bool            // the next View is lastView again
 	background    map[string]bool // screens loading ahead, results not back yet (prefetch.go)
 	fetchLater    []string        // to load ahead once Users has signed in
 	news          *deploy.Release // this version's notes, up on its first start (whatsnew.go)
@@ -282,6 +284,14 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 	if _, ok := msg.(tea.KeyPressMsg); ok {
 		a.lastKey = time.Now()
+	}
+	// The terminal sends every move of the mouse; drawing a frame for each
+	// one that only crosses blank space kept a core busy.
+	if mm, ok := msg.(tea.MouseMotionMsg); ok && mm.Button == tea.MouseNone && !a.dragging && a.lastView.Content != "" {
+		if a.hoverText(hits(mm)) == a.hover {
+			a.sameView = true
+			return a, nil
+		}
 	}
 	if _, ok := msg.(animTickMsg); ok {
 		animFrame++
@@ -714,6 +724,10 @@ func (a *App) back() tea.Cmd {
 
 // View is the frame, full screen, with the mouse unless it's turned off.
 func (a *App) View() tea.View {
+	if a.sameView {
+		a.sameView = false
+		return a.lastView
+	}
 	v := tea.NewView(a.frame())
 	v.AltScreen = true
 	v.ReportFocus = true
@@ -723,6 +737,7 @@ func (a *App) View() tea.View {
 	if mouseOn {
 		v.MouseMode = tea.MouseModeAllMotion // hover help (hover.go) needs moves without a button
 	}
+	a.lastView = v
 	return v
 }
 
