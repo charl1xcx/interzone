@@ -7,7 +7,7 @@
     ⢪⣀⠔⢢    ⠰  ⢿⡻⢅⡭⣻⣎⡡⡱⣋⡀⢡⠂⠉⠶⡱⡂Birjand        ⠣ 
      ⠠⡤⠒⠁       ⠈⢻⣧⠈⣽⣵⡵⢧⠁Yazd⢃⡁ ⢅⡀              
      ⡠⠊          ⡝⠾⠷⣭⡿⢓⡉⡧⡧ ⠁⠄⠈⢐⠉⡓Zahedan     ⡠⠊ 
-   ⢏⠉            ⠘⡄ ⠘⢏⣡⣁⡇⠹⣵⣀⠁ ⡽ ⠉⢦⡀       ⣀⣀⡔⠁  
+   ⢏⠉            ⠘⡄ ⠘⢏⣧⣁⡇⠹⣵⣀⠁ ⡽ ⠉⢦⡀       ⣀⣀⡔⠁  
     ⢣    Persian Gulf⠈⠙⠻▾?⣯Bandar Abbas  ⢜⡀     
      ⠱⡀            ⠘⡄⡆   ⢉⢴ ⠳⠿⠷⣤⣥⡯⠤⠢⠤⠒⢢   ⢣     
  ◆ this node  ● peer  ⠒ coming in  ⠒ going out… 

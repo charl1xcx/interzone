@@ -4,13 +4,13 @@
                          │    Who's using example.org, live   ✦ g shows who's using it as a graph, then as charts       
   ▾ Manage example.org   │                                                                                              
     ⌂ Overview           │       ⠚⡄           ⢀⠔⠁   ⠈⠢⡀   ⡀⣴⢖⡄ ⣠⡔⣦Caspian Sea               ⠰⡉⠁                         
-   ▾ COMMUNITY           │       ⠐⠱⡀          ⢰  [▴]⠤⠤⡦⠤⠤⣝⣀⣨⠠⢇⣩Tabriz    ⢸ ⣀⣄⡤⢤⣀             ⢸   ⡤⢄                     
+   ▾ COMMUNITY           │       ⠐⠱⡀          ⢰  [▴]⠤⠤⡦⠤⠤⣝⣀⣨⠠⣇⣩Tabriz    ⢸ ⣀⣄⡤⢤⣀             ⢸   ⡤⢄                     
     @ Users              │         ⠓⠤⢄ ⡠⠤⣀  ⢀⠤⢔⢄@tom⢀⠔⠁    ⠈⣯⠛⢳⣤⣵⡳⣿⡗RashtSari⢉⠝⣸⠭⠳⢤⣀⡀        ⠣⠔⠒⠉ ⠪⣀⠔⠒⠒⠤⣀               
     # Rooms              │           ⠈⠉⠁  ⣉⣉⣁⠤⠤⢼⠤⠛⠒⠓⠓⠒⠒⠒⠒⠒⠒⠤⠬⠥⡥⣝⣽⣯↘[◉]⣩⡇⡥⠏⠁⠁ ⠹⡀⠁ ⠑Mashhad               ⠘⠤⡄             
-    ◇ Spaces             │        ⢀⣀⠤⠴⠒⠊⠉⠉     ⠘⢄        ⢀   ⣰⠓⢤⣷⣧⡽⠏⡵⣿◆you⡉⢀⡐⠊⡁⠆⠁ ⠁⣠⠃                ⢀⠔⠒⠤⠔⠃             
+    ◇ Spaces             │        ⢀⣀⠤⠴⠒⠊⠉⠉     ⠘⢄        ⢀   ⣰⠓⢤⣷⣧⡽⠏⡵⣿◆you⡉⣀⡐⠚⡁⠆⠁ ⠁⣠⠃                ⢀⠔⠒⠤⠔⠃             
     ⚐ Reports            │     ◂@ana           ⢰⠁ ⣀⢄     ⠈⠂  ⠫⡔⢿⠓⠁⠻⢯Arak   ⡩⠂⠁⡦⠁⠭⠉⠁⡧                  ⡇                 
    ▾ NETWORK             │                     ⠘⠒⠊ ⢈⡢     ⠐   ⠉⠢⣝⡏⠑⠻⠡⢆⠃Isfahan ⢹⡁⠁Birjand             ⠈⡢                
-    ⇄ Federations        │                       ⠲⡉⠁            ⢸⡛Ahvaz⠓⠣⠁⢁⠁⠆⠁ ⠒⠠⡅⢀⢙⠲⡀                ⢸                 
+    ⇄ Federations        │                       ⠲⡉⠁            ⢸⡛Ahvaz⠓⠣⠁⢁⣁⠆⠁⠉⠒⠠⡅⢀⢙⠲⡀                ⢸                 
   ▌ ◉ Live map           │                      ⣀⠤⠊             ⢠⠲⠿⠖⢿⣜⠉ ShirazKermanZahedan          ⡔⠃                 
     ◎ Seen from outside  │                   ⢀⠖⠒⠁             ⠐⠕⠘⡄  ⠘Bushehr⡡Sirjan⠉⠡⡀             ⡠⠚                   
     ⇋ Reachability       │                   ⠈⠑⡄                 ⠑⡄  ⠘⠷⢣⡁⣠⡁⡼⣋Bandar Abbas      ⢀⠔⠑⠒⠁                    

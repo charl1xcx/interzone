@@ -520,9 +520,9 @@ func drawLand(w, h int, big, world bool) *mapCanvas {
 		}
 	}
 	if detail {
-		prov := c.style(mix(cFaint, cMuted, 0.25), false)
+		prov := c.style(mix(mix(cFaint, cPurple, 0.35), cMuted, 0.3), false) // clear, but under the border
 		for _, p := range geo.Provinces {
-			ring(p.Ring, 4, layerProvince, func(float64) int { return prov })
+			ring(p.Ring, 2, layerProvince, func(float64) int { return prov })
 		}
 		river := c.style(mix(cMint, cPurple, 0.35), false)
 		for _, r := range geo.Rivers { // lines, not rings: no closing segment

@@ -1,21 +1,21 @@
  ▀▀ ◆ Manage › Federations                    
  Servers example.org federates with           
                                               
-      ⡰⢶⡄  ⣀⠔⣂⢀Caspian Sea                    
+      ⡰⢶⡄  ⣀⠴⣂⢀Caspian Sea                    
  ⠂◂NL⠤⢷⢄⣹⡓⠲▴FIArdabil  ⢸    ⣀⢀                
  [◂]⠶⡷⠶⣿⣷⣿⣭⣷⣺⣏⣟⢦⣄⡀ ⠈⠢⡀ ⢸⡀⡖⠉⡻⠠⠽⡖⡦⠄⠄            
- DE⠠⠊  ⢱⡁⢀⠋⣾⣋⣹⠻↘[●]⠤⠤⡥Sari⠡⠸⢵⠂⠡⠏⠉⠈Mashhad     
+ DE⠠⠊  ⢱⡁⢑⠋⣾⣋⣹⠻↘[●]⠤⠤⡥Sari⠡⠸⢵⠂⠡⠏⠉⠈Mashhad     
         ⠒⢥⠄⡗⢢⣷⣦⣯⡤⢽⡿◆you⠓⠒⠥⢤⠥⠼⢅⣀⡁ ⠉ ⠁⢘         
-       ⢀⣠⡞⠻⠟⢿⡃Hamadan⠈⠳⢤⡉⠂ ⡐⠫⡈⠇⠈⠉⠑⠓⢦⣝⣀        
-    ⡳⠔⠋⠁⠘⣃⠢⡽⡏⢙⠻⣣Arak ⠉⠈ ⠉⠣⣏⠁ ⡃⡀⠁⡒⠉⠂⣏⡁⠈⠉⠒⠤⣀    
-  ◂US⠄   ⠸⢅⠁⠳⣇⢇⢠⣗⡀⡁⢠⡁ ⢁⡀⠁⠌⠉⠑⢆ ⡐⡔⠁Birjand JP▸  
-           ⠈⢓⠱Dezful⢀⢉ ⠁⠠Yazd⢙⢮⠃ ⠁ ⠁⡆         
-          ⠠ ⠸⡍⢃Ahvaz⠏⠁⠛⡂⢡ ⠑ ⠁  ⡙⢔ ⠁⣈⠍⣳        
-            ⢀⠵⠿⠳⠒⣵⣒⠉⡀⠁Shiraz ⠃  ⠊⡻⡀⠁⡍         
+       ⢀⣠⡞⠻⠟⢿⡃Hamadan⠈⠳⢤⡉⠂ ⡐⠫⡊⠇⠈⠉⠑⠓⢦⣝⣀        
+    ⡳⠔⠋⠁⠘⣃⠢⡽⡏⢙⠻⣣Arak ⠉⠈⠉⠉⠫⣏⠁ ⡃⡀⠁⡒⠉⠂⣏⡁⠈⠉⠒⠤⣀    
+  ◂US⠄   ⠸⢅⠁⠳⣇⢧⢤⣗⡀⡁⢠⡁ ⢁⡀⠅⠌⠉⠑⢆ ⡐⡔⠁Birjand JP▸  
+           ⠈⢓⠱Dezful⢀⢹ ⠁⠠Yazd⢹⢮⠃ ⠁ ⠁⡆         
+          ⠠ ⠸⡍⢃Ahvaz⠏⠁⠛⡂⢡⠠⠑ ⠁  ⡙⢔ ⠁⣈⠍⣳        
+            ⢀⠵⠿⠳⠒⣵⣒⠉⡀⠁Shiraz ⠃  ⠊⡿⡀⠁⡝         
             ⠑⡄   ⠸⣅Bushehr⢫Sirjan⠔⠙⣄Zahedan   
-             ⠸⡀   ⠘⣥⣦⠁⠠⠣ ⢉⢔⠓⠔⡃ ⠁⠰⠁ ⠉⢧⠉⠐⡆      
-         Persian Gulf⠓⢧⣰⡁⢐⢥⣲⢧⣈⢁⡀⡅ ⠁ ⠁⢣⠁⠼⡄     
-                ⢱ ⣠    ⠁⠉⠃⠋⣡ ⢣⣀⢥⣈⠁ ⠁ ⡡▾AU     
+             ⠸⡀   ⠘⣥⣧⠁⠠⠣ ⢉⢔⠓⠔⡃ ⠁⢰⠁ ⠉⢧⠉⠐⡆      
+         Persian Gulf⠓⢧⣰⡃⢒⢥⣲⢧⣈⢁⡀⡇ ⠁ ⠁⢣⠁⠼⡄     
+                ⢱ ⣠    ⠁⠉⠃⠋⣡ ⢣⣀⢥⣘⠁ ⠁ ⡡▾AU     
                 ⠈⢆⠟⡄     ⡠⠊⢱ ⠈⠈⠛⠛⠓⠷⠷⠯⡟⠒⠒⠒⠒⠒⠒⠊ 
  ◆ this server  ● servers it federates with … 
  IP locations by DB-IP.com · borders by Natu… 

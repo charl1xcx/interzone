@@ -6,25 +6,25 @@
                          │           ⠂⠠    ⠘⢄⡀       ⡦⠤⣀⡠⠜                        ◆ The node ───────────────────────    
   ▾ Tools                │       ⠈⠒         ⡔⠊⠑      ⡧⡀                           in Tehran TCI, by its address · l…    
    ▾ MIRRORS             │     ⡀⡒⢢    ⢀⢀⠔⢂⡀Caspian Sea⢜⡀                          ● sharing · 4 peers, 1 came to it     
-    · Repositories       │     ⢩ ⠁⠹⠢⠤⢤⢛⠃⠒⢗⣰⠉           ⢸                          ↓ ▁▅█                  195 KB/s       
+    · Repositories       │     ⢩ ⠁⠹⠢⠤⢤⢛⠃⡖⢗⣰⠉           ⢸                          ↓ ▁▅█                  195 KB/s       
     · Mirrors            │     ⠐⠇⢐⡏⢀⢡Tabriz⣇           ⢸  ⢀⢀⡤⢤⠦⠤⣆                 ↑ ▃█▆                  2.9 MB/s       
-    · Images             │     ⠈⠰⡡Urmia⠉⢠⢥⠁⡽⠶Rasht⠢⡀   ⢸⢔⡤⠏⠁⢈⠑⠑⠓⠱⠡⡳⠂⠒⢄            in all ↓ 6.0 GB  ↑ 40.0 GB            
-   ▾ TEST                │    ⠒⠂⠒⢇⠁⣀⣡⣐⣧⣄⡍ ⡙⢡⢧⢂⣉⡒⠤⣀⣀⣈⣢⢤Sari⠥⠠⠁⠭⣡⠐⠁⢀⣓⠉⠁⠈⢑⢂⢀⣀        swarm gave 38.0 GB, got 1.0 GB        
+    · Images             │     ⠈⠰⡡Urmia⠉⢠⢥⠑⡽⠶Rasht⠢⡀   ⢸⢔⡤⠏⠁⢈⠑⠑⠓⠱⠡⡳⠂⠒⢄            in all ↓ 6.0 GB  ↑ 40.0 GB            
+   ▾ TEST                │    ⠒⠂⠒⢇⠁⣈⣡⣐⣧⣄⡍⠁⡙⢡⢧⢂⣉⡒⠤⣀⣀⣈⣢⢤Sari⠥⠠⠃⠭⣡⠐⠅⢄⣓⠉⠁⠈⢑⢂⢀⣀        swarm gave 38.0 GB, got 1.0 GB        
     · Test servers       │    [◂]⠿⣿←⠛⠟⠻⣛⣿⢿⡿⢷⣶⣧[●]⣥⢀⠁⣰⡁⢀⡱⠁⠁⠈Shahrud ⠁ ⠁Mashhad     disk 19.0 GB used, 80.0 GB free       
-   ▾ HOST                │    DE⠴⠊ ⢈⣏⠁⠋ ⠑⠓⠻⠲⣡⠍⠙⠛⣿◆you⠩⠑Semnan⠠⠁⡐⠁ ⠁ ⠁ ⠁ ⠁⢀⡇ ⡠⡀    published 0000-00-00 00:00:00 UTC     
-  ▌ · Host for IPFS      │       ⠈⢀⡜⠋⠡⠠⠉⡴⡛⠄Hamadan⢳⠋ ⠁⢀⠁  ⠄ ⡈⠐⠃⠉⠁⠃ ⠁ ⠁ ⠁ ⡩  ⠈     ✓images ✓packages ✓git ✓programs      
-                         │        ⢈⢢⠁⡀⠑Kermanshah⡁⠁⢣⠉⠂⠂⠒⠂⠃⠂⢔⠉⠂⠉⢈⠁ ⠁⠠⠅⠐⠡ ⠝⠂                                              
-  ▾ Servers              │         ⠱⢔⠋Ilam ⠉⠁⠑⠄⠁⠉⠋ ⠉⢇⠁ ⠁ ⠁⢀⠑ ⠁ ⠑⠄⠃ ⠑⠄⠁ ⢁⢇⠂        ◆ 4 peers ────────────────────────    
-    ● example.org        │    ⠆     ⠛⠿⣁ ⢓⠎⠉⠊⠳⢻⠁⡀⡅⢈⡁⠠⠙⡆⠅⡠⠁⠐⠃ ⠁ ⢀⠐ ⠨⡕⠁⠁Birjand      place    network      ms now          
-                         │            ⠈⠹⡔⢹⡁Dezful⠅⠄⠁ ⢹ ⠁ Yazd⠁⠠⡀⠐⠄⠘⠁ ⠁ ⠁⠈⡆        Tehran   Respina      41 1.9 MB/s     
-                         │              ⡜⠒⠫Ahvaz⠁⡁⠳⠑⠋⠓⣇ ⠁ ⠁ ⠃ ⠁ ⠊⠈⠦⠁⡀ ⠁ ⠁⠳⠤⡄      DE       abroad      120 977 KB/s     
-                         │            ⠐ ⠁⣇⠁⣡⡀⠁⢂⠅⠈⠍⡔⡁ ⠁⢸⠅ ⠅⠁⠉⠁⠁ ⠁ ⠐⢀ ⠌⢁ ⠑⠠⠉⢀⠕      local ne…              – idle         
+   ▾ HOST                │    DE⠴⠊ ⢈⣏⠁⠋ ⠑⠓⠻⠲⣡⠭⠛⠛⣿◆you⠩⠑Semnan⠠⠁⡐⠁ ⠁ ⠁ ⠁ ⠁⢀⡇ ⡠⡀    published 0000-00-00 00:00:00 UTC     
+  ▌ · Host for IPFS      │       ⠈⢀⡜⠋⠡⠠⠉⡴⡛⠄Hamadan⢳⠋ ⠁⢀⠁  ⠄ ⡈⠔⠓⠉⠁⠃ ⠁ ⠁ ⠁ ⡩  ⠈     ✓images ✓packages ✓git ✓programs      
+                         │        ⢈⢢⢁⡀⠑Kermanshah⡁⠁⢫⠉⠂⠂⠒⠂⠃⠒⢕⠉⠂⠉⢈⠁ ⠁⠠⠅⠐⠡⠤⠝⠂                                              
+  ▾ Servers              │         ⠱⢔⠋Ilam ⠉⠁⠑⠄⠃⠉⠋ ⠉⢇⠁ ⠁ ⠁⢀⠑ ⠁ ⠑⠄⡇ ⢑⠄⠁ ⢁⢇⠂        ◆ 4 peers ────────────────────────    
+    ● example.org        │    ⠆     ⠛⠿⣁ ⢓⠎⠉⠚⠳⢻⠁⡀⡅⢈⡁⠠⠙⡆⠅⡠⠕⠐⠃ ⠁ ⢀⠐ ⠨⡕⠁⠁Birjand      place    network      ms now          
+                         │            ⠈⠹⡔⢹⡁Dezful⠅⠄⠁ ⢿ ⠁ Yazd⢁⠠⣀⠐⢄⠜⠁ ⠁ ⠁⠈⡆        Tehran   Respina      41 1.9 MB/s     
+                         │              ⡜⠒⠫Ahvaz⠁⡅⢳⠑⠋⠓⣇ ⠁ ⠁ ⠃ ⠁ ⠋⠘⠦⢅⡀ ⠁ ⠁⠳⠤⡄      DE       abroad      120 977 KB/s     
+                         │            ⠐ ⠁⣇⠁⣡⡀⠁⢂⠅⠈⠍⡜⡁ ⠁⢸⠅ ⠅⠉⠉⠁⠁ ⠁ ⠐⢀ ⠌⢁⠄⠕⠠⢙⢀⠕      local ne…              – idle         
                          │    ⡠⡀        ⠠⣚⠿⠯⠗⠞⢣⠳⡃⡁⠁⠠⠁ ⠁⡧⡇⣈⢅ ⠁ ⠁⠈Kerman⠁ ⠁⡹⠁       Tehran   TCI          18 idle         
-                         │    ⠈     ⡠⢄  ⠪⡁   ⠂ ⢱⡀⠋⠆⠁⠒⠁ ⢣ ⠑⠄⠁⠂Sirjan⠁ ⠡ ⠁ Zahedan                                        
-                         │          ⠈⠁   ⢱    ⠁⡀⢳⡐⠑⠔⢅ ⢁⢼⠁⡠⡉⠄⡅⡁⠁ ⠁ ⠁ ⡁⠅⠁ ⠁ ⠙⢃⣀⡀    ◆ Comings and goings ─────────────    
-                         │                ⢇     ⠄⠳⣤⣕⡀⠅⢀⢽ ⠁ ⢩⣀⢕⠂⠩⡀⠁ ⠁⠎⠁ ⠁ ⠁ ⠁⠈⢺    14:06 − left US abroad                
-                         │           Persian Gulf⠐ ⠈⠹⡴⣁⢸⠇ ⠓⢁⢁⣤Bandar Abbas⠁ ⠁⠠⡣⡀  14:05 + came Tehran TCI               
-                         │                   ⠱⡀   ⠈⢀ ⠈⡈⢿⠲⢧⡖⠷⠿⠈ ⢹⠈⠑⠓⠁⠆⠁ ⠁ ⠁ ⠁⢀⠥⠴⠂                                        
+                         │    ⠈     ⡠⢄  ⠪⡁   ⠂ ⢱⡀⠋⡆⠁⠒⠁ ⢣ ⠑⠄⠁⠂Sirjan⠁ ⠡ ⠁ Zahedan                                        
+                         │          ⠈⠁   ⢱    ⠁⡀⢳⡐⠙⡔⢅ ⢁⢼⠁⡠⡉⠄⡅⡅⠁ ⠁ ⠁ ⡁⠅⠁ ⠁ ⠙⢃⣀⡀    ◆ Comings and goings ─────────────    
+                         │                ⢇     ⠄⠳⣤⣕⡀⠅⢀⢽ ⠁ ⢩⣀⢕⠂⠩⡀⠁ ⠁⡎⠁ ⠁ ⠁ ⠁⠈⢺    14:06 − left US abroad                
+                         │           Persian Gulf⠐ ⠈⠹⡴⣅⢸⠇⠂⠓⢁⢁⣤Bandar Abbas⠁ ⠁⠠⡣⡀  14:05 + came Tehran TCI               
+                         │                   ⠱⡀   ⠈⢀ ⠈⡈⢿⠲⢧⡖⠷⠿⠈ ⢹⠈⠑⡗⠁⠆⠁ ⠁ ⠁ ⠁⢀⠥⠴⠂                                        
                          │                   ⠐⡅⠃⡰⡆  ⠠ ⠠⢸    ⢀⡆ ⠈⡧⣀⣉⣂⢇ ⠁ ⠁ ⠁⡨⠉                                           
                          │                    ⠘⡄⡇⢣   ⠐⠐⢸  ⢀⠔⠁⢇   ⠉⠉⠁⠙⠛⠻⠗⠷⢧⢔⠗⠒⠒⠒⠒                                        
                          │                     ⠈⢀⠇    ⡈▾?⡔⠁  Gulf of Oman                                               
