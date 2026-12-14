@@ -325,7 +325,7 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, tea.Batch(cmd, a.animate(), a.runEnded(), a.wantRest(), a.drawLater(msg))
 }
 
-// frameGap is the least time between frames drawn for keys and the wheel.
+// frameGap is the least time between frames drawn for keys, the wheel and drags.
 const frameGap = 16 * time.Millisecond
 
 type redrawMsg struct{}
@@ -336,7 +336,7 @@ type redrawMsg struct{}
 // behind the frames, the cursor running on after it was let go.
 func (a *App) drawLater(msg tea.Msg) tea.Cmd {
 	switch msg.(type) {
-	case tea.KeyPressMsg, tea.MouseWheelMsg:
+	case tea.KeyPressMsg, tea.MouseWheelMsg, tea.MouseMotionMsg: // motion that gets here drags
 	default:
 		return nil
 	}

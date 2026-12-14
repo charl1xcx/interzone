@@ -1189,3 +1189,25 @@ func TestNewcomers(t *testing.T) {
 		t.Errorf("a day on: %v", n)
 	}
 }
+
+// A drag that doesn't move the list, sideways or within a row, draws no
+// frame: the drag kept up with the mouse no more once every move drew.
+func TestDragSameRowNoFrame(t *testing.T) {
+	a := demoApp(t, 120, 16)
+	openRooms(a)
+	x, y, ok := zoneAt(a, "sbar:0")
+	if !ok {
+		t.Fatal("no scrollbar")
+	}
+	deliver(a, tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y + lastBar.h - 1})
+	a.View()
+	a.lastView.Content, a.drawnAt = "kept", time.Time{} // past the frame gap: only a move draws
+	a.Update(tea.MouseMotionMsg{Button: tea.MouseLeft, X: x + 3, Y: y + lastBar.h - 1})
+	if v := a.View(); v.Content != "kept" {
+		t.Error("a sideways drag drew a frame")
+	}
+	a.Update(tea.MouseMotionMsg{Button: tea.MouseLeft, X: x, Y: y})
+	if v := a.View(); v.Content == "kept" {
+		t.Error("a drag that moved the list drew nothing")
+	}
+}

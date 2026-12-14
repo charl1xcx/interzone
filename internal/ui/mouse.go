@@ -177,7 +177,9 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 		if a.dragging && b == tea.MouseLeft { // dragging the scrollbar's thumb
 			b := lastBar
 			size, _ := b.thumb(0)
+			was := tops[b.key].top
 			b.scrollTo(((m.Mouse().Y-a.dragY)*(b.n-b.fit) + (b.h-size)/2) / max(1, b.h-size))
+			a.sameView = tops[b.key].top == was // moved within a row's worth: nothing to draw
 			return a, nil
 		}
 		if fs, ok := a.cur().(*fedScreen); ok && b == tea.MouseLeft && fedPics[fs.pic] == "globe" {
