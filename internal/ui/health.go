@@ -134,3 +134,22 @@ func (a *App) heartbeat() string {
 	last := a.beats[len(a.beats)-1]
 	return " " + sAccent.Render(sparkline(vals, len(vals))) + sFaint.Render(fmt.Sprintf(" %dms", last.Milliseconds()))
 }
+
+// weather is the server's state as the sky: sun (moon at night) while it
+// answers quickly, cloud when slow or its certificate is near its end,
+// rain while it's down. "" before the first check and under --plain.
+func (a *App) weather(now time.Time) string {
+	h := a.health
+	switch {
+	case h == nil || plain:
+		return ""
+	case !h.Up:
+		return sBad.Render("☂")
+	case h.CertLeft != 0 && h.CertLeft < 7*24*time.Hour,
+		len(a.beats) > 0 && a.beats[len(a.beats)-1] > 800*time.Millisecond:
+		return sMuted.Render("☁")
+	case now.Hour() >= 20 || now.Hour() < 6:
+		return sAccent.Render("☾")
+	}
+	return sWarn.Render("☀")
+}

@@ -531,14 +531,15 @@ func shootAll(t *testing.T, sizes []struct{ w, h int }, shots []struct {
 				a := demoApp(t, sz.w, sz.h)
 				defer localMirror.Store(false)
 				sh.open(a)
-				got := stamp.ReplaceAllStringFunc(ansi.Strip(a.frame()), func(m string) string {
-					return strings.Map(func(r rune) rune {
-						if r >= '0' && r <= '9' {
-							return '0'
-						}
-						return r
-					}, m)
-				})
+				got := stamp.ReplaceAllStringFunc(strings.ReplaceAll(ansi.Strip(a.frame()), "☾", "☀"), // the header's sky by the hour: one golden for day and night
+					func(m string) string {
+						return strings.Map(func(r rune) rune {
+							if r >= '0' && r <= '9' {
+								return '0'
+							}
+							return r
+						}, m)
+					})
 				lines := strings.Split(got, "\n")
 				if len(lines) > sz.h {
 					t.Errorf("%d lines, taller than the %d-line terminal", len(lines), sz.h)

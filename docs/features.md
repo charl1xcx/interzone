@@ -308,7 +308,9 @@ The short list is in the [README](../README.md).
   of the year the header follows the light: rose at dawn, amber at dusk,
   blue at night. Left alone for 15 seconds, the header's colours drift
   slowly along its name, and a key stops them (`INTERZONE_MOTION=off`
-  keeps them still). A theme
+  keeps them still). Beside the server's health in the header is its
+  sky: ☀ (☾ at night) while it answers quickly, ☁ when it's slow or its
+  certificate ends within a week, ☂ while it's down. A theme
   chosen with `--theme` keeps its own colours, and `--plain` has none of
   this. Also:
   - **Sign-up tokens** (Synapse with MAS, `t`): every registration token

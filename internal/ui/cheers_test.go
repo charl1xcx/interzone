@@ -212,3 +212,27 @@ func TestInitials(t *testing.T) {
 		t.Errorf("no name: %q", got)
 	}
 }
+
+// The header's sky follows the server: sun by day, moon by night, a
+// cloud when slow, rain when down.
+func TestWeather(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	noon := time.Date(2026, 6, 1, 12, 0, 0, 0, time.Local)
+	a.health = &deploy.Health{Up: true}
+	a.beats = []time.Duration{100 * time.Millisecond}
+	for _, c := range []struct {
+		at   time.Time
+		slow bool
+		up   bool
+		want string
+	}{{noon, false, true, "☀"}, {noon.Add(11 * time.Hour), false, true, "☾"}, {noon, true, true, "☁"}, {noon, false, false, "☂"}} {
+		a.health.Up = c.up
+		a.beats[0] = 100 * time.Millisecond
+		if c.slow {
+			a.beats[0] = 2 * time.Second
+		}
+		if got := ansi.Strip(a.weather(c.at)); got != c.want {
+			t.Errorf("%v slow %v up %v: %q", c.at, c.slow, c.up, got)
+		}
+	}
+}

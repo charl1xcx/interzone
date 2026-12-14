@@ -745,6 +745,9 @@ func (a *App) header(w int) string {
 	if hb := a.healthBadge(false); hb != "" {
 		mode = hb + "   " + mode
 	}
+	if sky := a.weather(time.Now()); sky != "" {
+		mode = sky + "  " + mode
+	}
 	gap := w - lipgloss.Width(brand) - lipgloss.Width(mode) - 2
 	return " " + brand + strings.Repeat(" ", max(1, gap)) + mode
 }
