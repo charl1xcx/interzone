@@ -1131,3 +1131,5 @@ func (s *roomsScreen) card(r deploy.Room, w, h int) string {
 	s.cardH = h
 	return scrollCard(withPicture(append(lines, s.roomDetails(r, inner)...), r.ID, inner), w, h, &s.cardTop)
 }
+
+func (s *roomsScreen) scrollCard(n int) { s.cardTop = max(0, s.cardTop+n) } // the card keeps it in range when drawn

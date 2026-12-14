@@ -134,7 +134,7 @@ func scrollCard(lines []string, w, h int, top *int) string {
 	inner := max(3, h-2)
 	*top = max(0, min(*top, len(lines)-inner))
 	if len(lines) <= inner {
-		return card("", lines, w, 0, cPurple) // as tall as what it says: no empty box below
+		return mark("card:", card("", lines, w, 0, cPurple)) // as tall as what it says: no empty box below
 	}
 	view := slices.Clone(lines[*top : *top+inner])
 	if *top > 0 {
@@ -143,8 +143,12 @@ func scrollCard(lines []string, w, h int, top *int) string {
 	if rest := len(lines) - *top - inner; rest > 0 {
 		view[inner-1] = sFaint.Render(fmt.Sprintf("↓ %d more · pgdn", rest+1))
 	}
-	return card("", view, w, inner, cPurple)
+	return mark("card:", card("", view, w, inner, cPurple)) // the wheel over it scrolls it (mouse.go)
 }
+
+// cardScroller is a screen whose card the wheel scrolls, n lines down
+// (up when negative).
+type cardScroller interface{ scrollCard(n int) }
 
 // scrollKey moves a card for pgup, pgdn and shift+↑↓; used says so.
 func scrollKey(k string, top *int, h int) bool {

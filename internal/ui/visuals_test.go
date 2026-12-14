@@ -1068,3 +1068,23 @@ func TestEverythingLogged(t *testing.T) {
 		t.Errorf("typed text logged, or the error not once:\n%s", all)
 	}
 }
+
+// The wheel over a card scrolls the card, not the list beside it.
+func TestWheelScrollsCard(t *testing.T) {
+	a := demoApp(t, 120, 18) // short, so the card overflows
+	openUsers(a)
+	us := a.cur().(*usersScreen)
+	x, y, ok := zoneAt(a, "card:")
+	if !ok {
+		t.Fatal("no card zone")
+	}
+	deliver(a, tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: x + 2, Y: y + 2})
+	a.frame()
+	if us.cardTop == 0 || us.cursor != 0 {
+		t.Fatalf("card at %d, cursor %d", us.cardTop, us.cursor)
+	}
+	deliver(a, tea.MouseWheelMsg{Button: tea.MouseWheelUp, X: x + 2, Y: y + 2})
+	if us.cardTop != 0 {
+		t.Errorf("up left it at %d", us.cardTop)
+	}
+}

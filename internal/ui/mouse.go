@@ -193,6 +193,10 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 		if onSide || a.menuOpen || a.sheetOpen || a.cur().typing() && !a.wheelOK() {
 			return a, nil
 		}
+		if sc, ok := a.cur().(cardScroller); ok && firstWith(ids, "card:") != "" { // over the card: it scrolls, not the list
+			sc.scrollCard(map[bool]int{true: -3, false: 3}[b == tea.MouseWheelUp])
+			return a, nil
+		}
 		k := tea.KeyPressMsg{Code: tea.KeyDown}
 		if b == tea.MouseWheelUp {
 			k.Code = tea.KeyUp

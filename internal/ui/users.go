@@ -1529,3 +1529,5 @@ func noun(n int, one, many string) string {
 	}
 	return many
 }
+
+func (s *usersScreen) scrollCard(n int) { s.cardTop = max(0, s.cardTop+n) } // the card keeps it in range when drawn
