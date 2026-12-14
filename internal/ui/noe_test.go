@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -8,19 +9,16 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
-// Welcome's title: the burst's cards in order, the title after them,
-// glitches now and then, and every card the room's size.
+// Welcome's title: the burst's cards in order, the title after them, and
+// glitches now and then.
 func TestNoeTitle(t *testing.T) {
 	demoApp(t, 100, 30)
-	if c := noeAt(0); c.word != "interzone" && c.word != "INTERZONE" {
-		t.Errorf("the burst opens on %q", c.word)
-	}
 	words := map[string]bool{}
 	for f := range noeLen() {
 		words[strings.ToLower(noeAt(f).word)] = true
 	}
-	for _, w := range []string{"matrix", "synapse", "blackout"} {
-		if !words[w] {
+	for _, w := range noeBurst {
+		if !words[strings.ToLower(w)] {
 			t.Errorf("no %q in the burst", w)
 		}
 	}
@@ -36,22 +34,68 @@ func TestNoeTitle(t *testing.T) {
 	if glitched == 0 || glitched > 4*12 {
 		t.Errorf("%d frames of glitch in 24 seconds", glitched)
 	}
-	for n := range 60 {
-		c := noeCard(noeWords[n%len(noeWords)], n)
-		lines := noeView(c, 70, 7)
-		if len(lines) != 7 {
-			t.Fatalf("card %d: %d lines", n, len(lines))
-		}
+}
+
+// Every shape and every effect draws the word, exactly the room's size.
+func TestNoeShapesAndEffects(t *testing.T) {
+	demoApp(t, 100, 30)
+	check := func(what string, c noeShot) {
+		t.Helper()
+		lines := noeView(c, 71, 7)
 		ink := false
 		for _, l := range lines {
-			if ansi.StringWidth(l) > 70 {
-				t.Errorf("card %d (%+v): a line %d wide", n, c, ansi.StringWidth(l))
+			if ansi.StringWidth(l) != 71 {
+				t.Errorf("%s: a line %d wide, not 71", what, ansi.StringWidth(l))
 			}
 			ink = ink || strings.TrimSpace(ansi.Strip(l)) != ""
 		}
-		if !ink {
-			t.Errorf("card %d (%+v) draws nothing", n, c)
+		if len(lines) != 7 || !ink {
+			t.Errorf("%s: %d lines, ink %v", what, len(lines), ink)
 		}
+	}
+	for sh := range shapes {
+		c := noeCard("matrix", 5)
+		c.shape, c.fx, c.size = sh, 0, 1
+		check("shape "+string(rune('a'+sh)), c)
+	}
+	for fx := range effects {
+		c := noeCard("deployed", 9)
+		c.shape, c.fx, c.age = shBraille, 1<<fx, 2
+		p := noeCard("synapse", 8)
+		c.prev = &p
+		check("effect "+string(rune('a'+fx)), c)
+	}
+	for n := range 400 {
+		c := noeCard(noeBurst[n%len(noeBurst)], n)
+		c.age = n % 4
+		check(fmt.Sprint("card ", n), c)
+	}
+}
+
+// The text under the title stays where it is through the burst.
+func TestNoeTextStill(t *testing.T) {
+	a := demoApp(t, 120, 40)
+	a.step = a.index("Welcome")
+	a.frame()
+	s := a.cur().(*welcomeScreen)
+	defer func(f int) { animFrame = f }(animFrame)
+	where := ""
+	for f := range noeLen() + 5 {
+		animFrame = s.from + f + 1
+		a.sameView = false
+		lines := strings.Split(ansi.Strip(a.frame()), "\n")
+		for i, l := range lines {
+			if c := strings.Index(l, "Your own Matrix server"); c >= 0 {
+				at := strings.Repeat(".", i) + strings.Repeat(" ", ansi.StringWidth(l[:c]))
+				if where != "" && at != where {
+					t.Fatalf("frame %d: the tagline moved", f)
+				}
+				where = at
+			}
+		}
+	}
+	if where == "" {
+		t.Fatal("no tagline")
 	}
 }
 
@@ -73,17 +117,5 @@ func TestNoeWelcome(t *testing.T) {
 	s.leave(nil)
 	if s.opened {
 		t.Error("leaving keeps the burst done")
-	}
-}
-
-func TestNoeWordsFitFrames(t *testing.T) {
-	n := 0
-	for _, f := range noeFrames {
-		if f > 0 {
-			n++
-		}
-	}
-	if n != len(noeWords) {
-		t.Errorf("%d cards for %d words", n, len(noeWords))
 	}
 }
