@@ -215,8 +215,16 @@ func (a *App) section() sideSection {
 // servers met today.
 type newser interface{ news() bool }
 
-func (s *reportsScreen) news() bool { return len(s.all) > 0 }
-func (s *fedScreen) news() bool     { return len(s.fresh) > 0 }
+func (s *reportsScreen) news() bool { return newestReport(s.all) > s.seen }
+
+// newestReport is the highest report ID, which Synapse gives in order.
+func newestReport(rs []deploy.Report) (n int64) {
+	for _, r := range rs {
+		n = max(n, r.ID)
+	}
+	return n
+}
+func (s *fedScreen) news() bool { return len(s.fresh) > 0 }
 
 func (a *App) isTool(i int) bool { _, ok := a.screens[i].(toolScreen); return ok }
 

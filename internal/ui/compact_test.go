@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"interzone/internal/deploy"
 	"strings"
 	"testing"
 
@@ -224,6 +225,22 @@ func TestSidebarNews(t *testing.T) {
 	a.jump(a.index("Federations"))
 	if dot("Federations") {
 		t.Error("the dot stays while Federations is open")
+	}
+	// Reports: a dot for reports not yet seen, gone once Reports is looked at.
+	rs := a.screens[a.index("Reports")].(*reportsScreen)
+	rs.all, rs.loaded = []deploy.Report{{ID: 3}}, true
+	if !dot("Reports") {
+		t.Error("no dot for a new report")
+	}
+	a.jump(a.index("Reports"))
+	a.frame()
+	a.jump(a.index("Users"))
+	if dot("Reports") {
+		t.Error("the dot stays for reports already seen")
+	}
+	rs.all = append(rs.all, deploy.Report{ID: 4})
+	if !dot("Reports") {
+		t.Error("no dot for a report after those seen")
 	}
 }
 

@@ -56,6 +56,7 @@ type reportsScreen struct {
 	err  error
 	info string
 	spin spinner.Model
+	seen int64 // the newest report's ID when Reports was last open, for the sidebar's dot
 }
 
 func newReportsScreen() *reportsScreen {
@@ -232,6 +233,7 @@ func (s *reportsScreen) update(msg tea.Msg) tea.Cmd {
 		s.saveToken(m.token)
 		if m.err == nil {
 			s.all, s.loaded = m.reports, true
+			s.seen, _, _ = loadCache[int64]("reports-seen")
 			s.refilter()
 			s.queue = s.queue && len(s.reports) > 0
 		}
@@ -406,6 +408,10 @@ func roomLabel(r deploy.Report) string {
 func (s *reportsScreen) view(w, h int) string {
 	if s.cfg.Homeserver != "synapse" {
 		return sMuted.Width(min(w, 70)).Render("Reports come from Synapse's admin API, and this server runs " + homeserverName(s.cfg.Homeserver) + ".")
+	}
+	if n := newestReport(s.all); s.loaded && n > s.seen { // looked at: no longer new
+		s.seen = n
+		saveCache("reports-seen", n)
 	}
 	foot := s.footer(w)
 	if !s.loaded {
