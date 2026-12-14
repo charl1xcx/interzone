@@ -669,6 +669,7 @@ type deployScreen struct {
 	tasks   int
 	fails   int
 	lastErr string // message of the most recent failed task
+	metro   metro  // the roles reached, as a subway map (deploymap.go)
 	started time.Time
 	elapsed time.Duration
 
@@ -769,6 +770,7 @@ func (s *deployScreen) start(opts deploy.Options) tea.Cmd {
 	s.plan = deploy.Plan(opts.Action)
 	s.states = map[deploy.Step]stepState{}
 	s.task, s.tasks, s.fails, s.lastErr = "", 0, 0, ""
+	s.metro.reset()
 	s.log = nil
 	s.follow = true
 	s.started = time.Now()
@@ -842,6 +844,7 @@ func (s *deployScreen) update(msg tea.Msg) tea.Cmd {
 	case deployEventMsg:
 		if !m.ok {
 			s.running = false
+			s.metro.end()
 			s.unseen = !s.shown // the drawer tells how it ended
 			return nil
 		}
@@ -886,12 +889,14 @@ func (s *deployScreen) handle(ev deploy.Event) {
 	case ev.Err != nil:
 		s.err = ev.Err
 		s.running = false
+		s.metro.end()
 		s.finishActive(failed)
 		s.appendLog(sBad.Render("✗ " + ev.Err.Error()))
 		return
 	case ev.Done:
 		s.finished = true
 		s.running = false
+		s.metro.end()
 		s.result = ev.Result
 		s.elapsed = time.Since(s.started)
 		s.finishActive(done)
@@ -932,6 +937,7 @@ func (s *deployScreen) handle(ev deploy.Event) {
 	}
 	if ev.Task != "" {
 		s.task = ev.Task
+		s.metro.arrive(ev.Task)
 		if strings.HasPrefix(ev.Line, "TASK") {
 			s.tasks++
 		}
@@ -942,6 +948,7 @@ func (s *deployScreen) handle(ev deploy.Event) {
 		if msg := deploy.FailureMessage("", ev.Line); msg != "" {
 			s.lastErr = msg
 		}
+		s.metro.fail(s.task, s.lastErr)
 	}
 	s.appendLog(styleLogLine(ev.Line, ev.Failed))
 }
@@ -1013,6 +1020,14 @@ func (s *deployScreen) stations(w int) string {
 		b.WriteString(styles[x].Render(string(r)))
 	}
 	return b.String()
+}
+
+func (s *deployScreen) click(id string) (tea.Cmd, bool) {
+	if role, ok := strings.CutPrefix(id, "metro:"); ok {
+		s.metro.picked = role
+		return nil, true
+	}
+	return nil, false
 }
 
 func (s *deployScreen) view(w, h int) string {
@@ -1098,7 +1113,17 @@ func (s *deployScreen) view(w, h int) string {
 	if result != "" {
 		gaps = 2
 	}
+	// The map, when the log keeps 8 lines beside it.
+	room := h - lipgloss.Height(top) - lipgloss.Height(result) - gaps - 3 - 8 - 1
+	var subway string
+	if lines := s.metro.view(w, min(3, (room-2)/2), s.running); len(lines) > 0 {
+		subway = strings.Join(lines, "\n")
+		gaps++
+	}
 	logH := max(3, h-lipgloss.Height(top)-lipgloss.Height(result)-gaps-3)
+	if subway != "" {
+		logH = max(3, logH-lipgloss.Height(subway))
+	}
 	s.vp.SetWidth(w - 4)
 	s.vp.SetHeight(logH)
 	lines := make([]string, len(s.log))
@@ -1112,6 +1137,9 @@ func (s *deployScreen) view(w, h int) string {
 	logBox := sPanel.Width(w).Render(s.vp.View())
 
 	parts := []string{top}
+	if subway != "" {
+		parts = append(parts, subway)
+	}
 	if result != "" {
 		parts = append(parts, result)
 	}
