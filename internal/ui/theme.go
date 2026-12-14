@@ -145,7 +145,7 @@ func applyTheme(t theme) {
 	sBad = lipgloss.NewStyle().Foreground(cRed)
 	sPink = lipgloss.NewStyle().Foreground(cPink)
 	sKey = lipgloss.NewStyle().Foreground(cPurple).Bold(true)
-	sSection = lipgloss.NewStyle().Foreground(cPink).Bold(true)
+	sSection = lipgloss.NewStyle().Foreground(cText).Bold(true) // headings are text: pink is kept for what wants attention
 
 	sPanel = lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
