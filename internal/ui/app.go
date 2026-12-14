@@ -610,7 +610,7 @@ func (a *App) View() tea.View {
 		v.WindowTitle = a.windowTitle()
 	}
 	if mouseOn {
-		v.MouseMode = tea.MouseModeCellMotion
+		v.MouseMode = tea.MouseModeAllMotion // motion without a button too: the row under the pointer glows
 	}
 	return v
 }

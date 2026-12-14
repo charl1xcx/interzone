@@ -62,14 +62,21 @@ func markLines(id, s string) string {
 // anywhere across the row hits it, not only on its text.
 func markRow(id, s string, w int) string {
 	lines := strings.Split(s, "\n")
+	glow := id == hoverID && id != ""
 	for i, l := range lines {
 		if gap := w - lipgloss.Width(l); gap > 0 {
 			l += strings.Repeat(" ", gap)
+		}
+		if glow && !strings.Contains(l, bgSeq(cPick)) { // under the pointer, unless it's the picked row
+			l = bgSeq(cHover) + onBg(l, cHover) + "\x1b[m"
 		}
 		lines[i] = mark(id, l)
 	}
 	return strings.Join(lines, "\n")
 }
+
+// hoverID is the row under the pointer, which markRow lights.
+var hoverID string
 
 // hits returns the ids under the pointer, smallest zone first.
 func hits(m tea.MouseMsg) []string {
@@ -169,6 +176,12 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 	}
 	b := m.Mouse().Button
 	switch m.(type) {
+	case tea.MouseMotionMsg:
+		hoverID = ""
+		if len(ids) > 0 {
+			hoverID = ids[0] // the smallest: the row, not the pane it's in
+		}
+		return a, nil
 	case tea.MouseWheelMsg:
 		if b != tea.MouseWheelUp && b != tea.MouseWheelDown {
 			return a, nil

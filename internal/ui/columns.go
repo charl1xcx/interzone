@@ -208,12 +208,21 @@ func tableView(cols []col, sorted string, n int, row func(int) []string, cursor,
 
 // onPick keeps the picked row's tint through a cell's own colours: each
 // reset in it would end the row's background, so the tint follows it.
-func onPick(s string) string {
-	bg, _, _ := strings.Cut(lipgloss.NewStyle().Background(cPick).Render("x"), "x")
+func onPick(s string) string { return onBg(s, cPick) }
+
+// onBg is s over the background c, kept through its own resets.
+func onBg(s string, c ac) string {
+	bg := bgSeq(c)
 	if bg == "" { // no colours: --plain, or a terminal without
 		return s
 	}
 	return strings.NewReplacer("\x1b[m", "\x1b[m"+bg, "\x1b[0m", "\x1b[0m"+bg).Replace(s)
+}
+
+// bgSeq is the escape that sets c as the background, "" without colours.
+func bgSeq(c ac) string {
+	bg, _, _ := strings.Cut(lipgloss.NewStyle().Background(c).Render("x"), "x")
+	return bg
 }
 
 // revMark marks the title of a column sorted the other way round.
