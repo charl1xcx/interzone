@@ -3,6 +3,7 @@ package ui
 import (
 	"container/heap"
 	"math"
+	"net/netip"
 	"slices"
 	"sync"
 
@@ -80,6 +81,13 @@ func km(a, b [2]float64) float64 {
 	dl := (b[0] - a[0]) * math.Pi / 180
 	h := math.Sin((lb-la)/2)*math.Sin((lb-la)/2) + math.Cos(la)*math.Cos(lb)*math.Sin(dl/2)*math.Sin(dl/2)
 	return 12742 * math.Asin(math.Sqrt(math.Min(1, h)))
+}
+
+// warmMaps reads the places and builds the cables' graph behind the
+// start, both once: the first visit to Federations spent 80ms on them.
+func warmMaps() {
+	geo.Locate(netip.AddrFrom4([4]byte{1, 1, 1, 1}))
+	cableGraph()
 }
 
 func cableGraph() *cableNet {

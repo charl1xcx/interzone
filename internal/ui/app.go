@@ -224,6 +224,9 @@ func (a *App) wizard() []screen { return a.screens[1:a.index("Manage")] }
 
 func (a *App) Init() tea.Cmd {
 	a.lastKey = time.Now() // the drift waits for a quiet spell from the start
+	if deploy.HasAdminAPI(a.cfg) {
+		go warmMaps()
+	}
 	ahead := a.prefetch(prefetched)
 	if !plain && (!calm() && !motionOff() || a.waiting()) {
 		a.bootAt = time.Now()
