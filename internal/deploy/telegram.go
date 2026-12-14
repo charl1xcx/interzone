@@ -290,6 +290,9 @@ func adminClient(ctx context.Context, c *config.Config, login *AdminLogin) (*mat
 // ImportTelegram makes e into a new room; progress hears how many of the
 // messages are in.
 func ImportTelegram(ctx context.Context, c *config.Config, login *AdminLogin, e *TGExport, opt TGImport, progress func(done, total int)) (res TGResult, err error) {
+	if ReadOnly {
+		return res, ErrReadOnly
+	}
 	defer func() {
 		audit(c, login.User, "client API", "imported the Telegram group "+e.Name+" into "+cmp.Or(res.Alias, res.Room, "a new room"), err)
 	}()

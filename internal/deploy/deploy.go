@@ -306,6 +306,11 @@ func Start(ctx context.Context, cfg *config.Config, opts Options) <-chan Event {
 		cfg.PlaybookDir = DryRunDir(cfg)
 	}
 	r := &Runner{cfg: cfg, opts: opts, events: make(chan Event, 256)}
+	if ReadOnly && actionWhat(cfg, opts) != "" {
+		r.events <- Event{Err: ErrReadOnly}
+		close(r.events)
+		return r.events
+	}
 	go func() {
 		defer close(r.events)
 		err := r.run(ctx)

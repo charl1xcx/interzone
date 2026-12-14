@@ -42,6 +42,9 @@ var ansiEscape = regexp.MustCompile("\x1b\\[[0-9;]*m")
 // masRun runs mas-cli manage with args and returns what it printed.
 // secret hides the arguments and the output from every log.
 func masRun(ctx context.Context, c *config.Config, secret bool, args ...string) (string, error) {
+	if ReadOnly && len(args) > 0 && !masReads[args[0]] {
+		return "", ErrReadOnly
+	}
 	res, err := runMAS(ctx, c, "mas", masPlay, map[string]any{"interzone_args": args, "interzone_secret": secret})
 	if err != nil {
 		switch {

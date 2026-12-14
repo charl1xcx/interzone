@@ -52,6 +52,7 @@ func main() {
 	reset := flag.Bool("reset", false, "start fresh: move interzone's config and data folders aside")
 	theme := flag.String("theme", "", "the colours for this run: "+strings.Join(ui.ThemeNames(), ", ")+"; ctrl+y in the app switches and remembers them")
 	layout := flag.String("layout", "", "auto, compact (phones, narrow or portrait terminals) or wide; the default is the last one picked in the app, else auto")
+	readOnly := flag.Bool("readonly", false, "change nothing on the server: look around safely (alt+r turns it off)")
 	noMouse := flag.Bool("no-mouse", false, "don't take the mouse, so the terminal can select text without shift")
 	plain := flag.Bool("plain", os.Getenv("INTERZONE_PLAIN") != "", "no colours, and ASCII instead of boxes, bars and an animated spinner: for screen readers and logs (also INTERZONE_PLAIN=1)")
 	flag.Usage = func() {
@@ -103,6 +104,7 @@ func main() {
 	if *noMouse {
 		ui.SetNoMouse()
 	}
+	deploy.ReadOnly = *readOnly
 	if *plain {
 		ui.SetPlain() // before New: the screens' spinners are made there
 	}

@@ -496,3 +496,17 @@ func TestMenuKeepsGroupLeft(t *testing.T) {
 		t.Errorf("on Trends: %v", a.groupShut)
 	}
 }
+
+// alt+r turns read-only on and off, the header saying so.
+func TestReadOnlyKey(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	defer func() { deploy.ReadOnly = false }()
+	a.Update(tea.KeyPressMsg{Code: 'r', Mod: tea.ModAlt})
+	if f := ansi.Strip(a.frame()); !deploy.ReadOnly || !strings.Contains(f, "READ-ONLY") {
+		t.Fatal("no read-only after alt+r")
+	}
+	a.Update(tea.KeyPressMsg{Code: 'r', Mod: tea.ModAlt})
+	if deploy.ReadOnly || strings.Contains(ansi.Strip(a.frame()), "READ-ONLY") {
+		t.Error("still read-only")
+	}
+}

@@ -723,6 +723,9 @@ func adminCall(ctx context.Context, c *config.Config, login *AdminLogin, req map
 		}
 		slog.Debug("admin call", attrs...)
 	}(time.Now())
+	if ReadOnly && auditWhat(req) != "" {
+		return nil, ErrReadOnly
+	}
 	if what := auditWhat(req); what != "" {
 		defer func() { audit(c, login.User, login.used, what, err) }()
 	}

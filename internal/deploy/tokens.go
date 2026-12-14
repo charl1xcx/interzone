@@ -88,6 +88,9 @@ func ListTokens(ctx context.Context, c *config.Config) ([]RegToken, error) {
 // CreateToken makes a token in MAS. uses 0 is unlimited and expires 0
 // never runs out.
 func CreateToken(ctx context.Context, c *config.Config, token string, uses int, expires time.Duration) (err error) {
+	if ReadOnly {
+		return ErrReadOnly
+	}
 	defer func() { audit(c, "", "MAS", "created the sign-up token "+token, err) }()
 	args := []string{"issue-user-registration-token", "--token", token}
 	if uses > 0 {
@@ -110,6 +113,9 @@ func CreateToken(ctx context.Context, c *config.Config, token string, uses int, 
 // RevokeToken stops a token from working, or with revoke false lets it
 // work again.
 func RevokeToken(ctx context.Context, c *config.Config, token string, revoke bool) (err error) {
+	if ReadOnly {
+		return ErrReadOnly
+	}
 	defer func() {
 		audit(c, "", "MAS", map[bool]string{true: "revoked", false: "restored"}[revoke]+" the sign-up token "+token, err)
 	}()

@@ -471,6 +471,14 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return a, a.jump(a.index("Deploy"))
 		}
+		if m.String() == "alt+r" && !a.cur().typing() {
+			deploy.ReadOnly = !deploy.ReadOnly
+			a.status = sMuted.Render("read-only: off, changes are made again")
+			if deploy.ReadOnly {
+				a.status = sWarn.Render("read-only: on") + sMuted.Render(", nothing on the server is changed; alt+r allows it again")
+			}
+			return a, nil
+		}
 		if m.String() == "ctrl+a" && !a.cur().typing() {
 			a.status = sMuted.Render(toggleCalm())
 			return a, a.animate()
@@ -780,6 +788,9 @@ func (a *App) header(w int) string {
 		mode = badge("BLACKOUT-READY", cAmber)
 	} else if a.cfg.Sources.IPFS {
 		mode = badge("IPFS", cPurple)
+	}
+	if deploy.ReadOnly {
+		mode = badge("READ-ONLY", cRed) + " " + mode
 	}
 	if hb := a.healthBadge(false); hb != "" {
 		mode = hb + "   " + mode
