@@ -5,6 +5,7 @@ package ui
 import (
 	"context"
 	"log/slog"
+	"regexp"
 	"slices"
 	"strings"
 	"sync/atomic"
@@ -80,6 +81,7 @@ type App struct {
 	}
 	dragY         int          // and the bar's top line
 	globeX        int          // where a drag turning the globe was, -1 none yet
+	split         bool         // |: the last screen beside this one
 	recording     *[]recipeKey // a recipe's keys, while one's recorded (recipes.go)
 	replaying     bool
 	gotoOpen      bool      // ctrl+k's go-to box is up (goto.go)
@@ -467,6 +469,14 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			a.status = sMuted.Render(toggleCalm())
 			return a, a.animate()
 		}
+		if m.String() == "|" && !a.cur().typing() {
+			a.split = !a.split
+			a.status = sMuted.Render("split: off")
+			if other := a.splitOther(); a.split && other != nil {
+				a.status = sMuted.Render("split: ") + sTitle.Render(other.name()) + sMuted.Render(" beside, to look at; | closes it")
+			}
+			return a, nil
+		}
 		if m.String() == "ctrl+k" {
 			a.openGoto()
 			return a, nil
@@ -837,7 +847,38 @@ func (a *App) screenView(w, h int) string {
 		return a.viewsView(w, h)
 	}
 	a.colsOpen, a.views.open = false, false // left the screen they were for
+	if other := a.splitOther(); a.split && other != nil && w >= 140 {
+		lw := (w - 3) / 2
+		left := strings.Split(a.cur().view(lw, h), "\n")
+		right := strings.Split(zoneMarks.ReplaceAllString(other.view(w-lw-3, h), ""), "\n") // to look at: its clicks would go to the left one
+		out := make([]string, max(len(left), len(right)))
+		for i := range out {
+			l, r := "", ""
+			if i < len(left) {
+				l = left[i]
+			}
+			if i < len(right) {
+				r = right[i]
+			}
+			out[i] = l + strings.Repeat(" ", max(0, lw-lipgloss.Width(l))) + sFaint.Render(" │ ") + r
+		}
+		return strings.Join(out, "\n")
+	}
 	return a.cur().view(w, h)
+}
+
+// zoneMarks are bubblezone's marks in a string.
+var zoneMarks = regexp.MustCompile("\x1b\\[\\d+z")
+
+// splitOther is the screen | shows beside this one: the last other screen
+// come from, not Deploy; nil if there's none.
+func (a *App) splitOther() screen {
+	for i := len(a.trail) - 1; i >= 0; i-- {
+		if s := a.screens[a.trail[i]]; s.name() != a.cur().name() && s.name() != "Deploy" && a.trail[i] != 0 {
+			return s
+		}
+	}
+	return nil
 }
 
 // escListed reports whether the screen's own keys say what esc does.

@@ -6,6 +6,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
+	zone "github.com/lrstanley/bubblezone/v2"
 
 	"interzone/internal/catalog"
 )
@@ -223,5 +224,29 @@ func TestSidebarNews(t *testing.T) {
 	a.jump(a.index("Federations"))
 	if dot("Federations") {
 		t.Error("the dot stays while Federations is open")
+	}
+}
+
+// | shows the last screen beside this one, its clicks taken out, and
+// | again closes it.
+func TestSplit(t *testing.T) {
+	a := demoApp(t, 190, 40)
+	openUsers(a)
+	openRooms(a)
+	a.Update(runes("|"))
+	f := ansi.Strip(a.frame())
+	if !a.split || !strings.Contains(f, "Alice Liddell") || !strings.Contains(f, "Matrix HQ") {
+		t.Fatalf("Users isn't beside Rooms:\n%s", f)
+	}
+	for _, id := range marked {
+		if strings.HasPrefix(id, "user:") || strings.HasPrefix(id, "row:") {
+			if z := zone.Get(id); z != nil && !z.IsZero() && z.StartX > 190/2+10 {
+				t.Errorf("the right side has a click: %s", id)
+			}
+		}
+	}
+	a.Update(runes("|"))
+	if f := ansi.Strip(a.frame()); strings.Contains(f, "Alice Liddell") {
+		t.Error("| didn't close it")
 	}
 }
