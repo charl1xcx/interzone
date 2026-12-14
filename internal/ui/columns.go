@@ -205,13 +205,13 @@ func tableView(cols []col, sorted string, n int, row func(int) []string, cursor,
 		view = append(view, r)
 	}
 	pad := lipgloss.NewStyle().PaddingRight(colGap)
-	t := table.New(table.WithColumns(tc), table.WithRows(view), table.WithWidth(w), table.WithStyles(table.Styles{
+	// Each of SetHeight and SetCursor draws every row again: as options, and
+	// the rows last, they're drawn twice, not three times.
+	t := table.New(table.WithColumns(tc), table.WithWidth(w), table.WithStyles(table.Styles{
 		Header:   pad.Foreground(cFaint).BorderStyle(lipgloss.NormalBorder()).BorderBottom(true).BorderForeground(cFaint),
 		Cell:     pad,
 		Selected: lipgloss.NewStyle().Background(cPick).Foreground(cText).Bold(true),
-	}))
-	t.SetHeight(min(h, len(view)+2))
-	t.SetCursor(cursor - start)
+	}), table.WithHeight(min(h, len(view)+2)), table.WithRows(view), func(m *table.Model) { m.SetCursor(cursor - start) })
 	lines := strings.Split(t.View(), "\n")
 	for i := 2; i < len(lines); i++ {
 		lines[i] = markRow(id(start+i-2), lines[i], w)

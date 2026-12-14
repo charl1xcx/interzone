@@ -793,3 +793,23 @@ func TestIdleMoveSameFrame(t *testing.T) {
 		t.Fatal("a move onto a tip didn't draw it")
 	}
 }
+
+// Keys faster than frameGap don't each draw a frame: the next one after
+// the gap shows where they got to.
+func TestHeldKeyDrawsLater(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	openUsers(a)
+	a.View()
+	a.lastView.Content = "kept"
+	_, cmd := a.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+	if v := a.View(); v.Content != "kept" || !a.redrawSet {
+		t.Fatal("a key right after a frame drew one, or no redraw is on its way")
+	}
+	if cmd == nil {
+		t.Fatal("no command for the redraw")
+	}
+	a.Update(redrawMsg{})
+	if v := a.View(); v.Content == "kept" {
+		t.Fatal("the redraw didn't draw")
+	}
+}

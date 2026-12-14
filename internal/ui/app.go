@@ -91,6 +91,8 @@ type App struct {
 	hover         string          // what the mouse rests on is (hover.go)
 	lastView      tea.View        // the frame drawn last, for a move that changes nothing
 	sameView      bool            // the next View is lastView again
+	drawnAt       time.Time       // when lastView was drawn
+	redrawSet     bool            // a redrawMsg is on its way
 	background    map[string]bool // screens loading ahead, results not back yet (prefetch.go)
 	fetchLater    []string        // to load ahead once Users has signed in
 	news          *deploy.Release // this version's notes, up on its first start (whatsnew.go)
@@ -293,6 +295,10 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return a, nil
 		}
 	}
+	if _, ok := msg.(redrawMsg); ok {
+		a.redrawSet = false
+		return a, nil // its View draws what the keys before it did
+	}
 	if _, ok := msg.(animTickMsg); ok {
 		animFrame++
 		a.animOn = false
@@ -312,7 +318,34 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		a.noteKey(k, idle, typing, changes != n)
 	}
 	a.logShown()
-	return m, tea.Batch(cmd, a.animate(), a.runEnded(), a.wantRest())
+	return m, tea.Batch(cmd, a.animate(), a.runEnded(), a.wantRest(), a.drawLater(msg))
+}
+
+// frameGap is the least time between frames drawn for keys and the wheel.
+const frameGap = 16 * time.Millisecond
+
+type redrawMsg struct{}
+
+// drawLater skips the frame for a key or wheel turn that comes within
+// frameGap of the last one drawn, and draws it once the gap's over: a
+// held arrow repeats faster than a big list draws, and the keys queued
+// behind the frames, the cursor running on after it was let go.
+func (a *App) drawLater(msg tea.Msg) tea.Cmd {
+	switch msg.(type) {
+	case tea.KeyPressMsg, tea.MouseWheelMsg:
+	default:
+		return nil
+	}
+	since := time.Since(a.drawnAt)
+	if since >= frameGap || a.lastView.Content == "" {
+		return nil
+	}
+	a.sameView = true
+	if a.redrawSet {
+		return nil
+	}
+	a.redrawSet = true
+	return tea.Tick(frameGap-since, func(time.Time) tea.Msg { return redrawMsg{} })
 }
 
 func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -737,7 +770,7 @@ func (a *App) View() tea.View {
 	if mouseOn {
 		v.MouseMode = tea.MouseModeAllMotion // hover help (hover.go) needs moves without a button
 	}
-	a.lastView = v
+	a.lastView, a.drawnAt = v, time.Now()
 	return v
 }
 
