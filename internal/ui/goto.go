@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -17,7 +18,7 @@ func (a *App) showPerson(id string) tea.Cmd {
 	cmd := a.sideClick("side:manage:Users")
 	if us, ok := a.cur().(*usersScreen); ok {
 		us.search.SetValue(id)
-		us.cursor = 0
+		us.cursor = max(0, slices.IndexFunc(us.rows(), func(r userRow) bool { return r.u != nil && r.u.ID == id }))
 	}
 	return cmd
 }
@@ -27,8 +28,9 @@ func (a *App) showRoom(id string) tea.Cmd {
 	cmd := a.sideClick("side:manage:Rooms")
 	if rs, ok := a.cur().(*roomsScreen); ok {
 		rs.search.SetValue(id)
-		rs.cursor, rs.shape = 0, 0
+		rs.shape = 0
 		rs.sortRooms("")
+		rs.cursor = max(0, slices.IndexFunc(rs.list, func(r deploy.Room) bool { return r.ID == id }))
 	}
 	return cmd
 }
@@ -46,6 +48,33 @@ type gotoEntry struct {
 	dot   string // drawn before the label: a server's number and health
 	user  string // or a person, shown in Users
 	room  string // or a room, shown in Rooms
+	key   string // then pressed there, on it
+}
+
+// on is the person or room under the cursor, for an entry's key to act on.
+func (a *App) on() string {
+	switch s := a.cur().(type) {
+	case *usersScreen:
+		if r, ok := s.current(); ok && r.u != nil {
+			return r.u.ID
+		}
+	case *roomsScreen:
+		if r, ok := s.current(); ok {
+			return r.ID
+		}
+	}
+	return ""
+}
+
+// press presses an entry's key once it got where it meant: want is the
+// person or room it's about, or the screen.
+func (a *App) press(cmd tea.Cmd, key, want string) (tea.Model, tea.Cmd) {
+	k, ok := keyMsg(key)
+	if !ok || a.on() != want && a.cur().name() != want {
+		return a, cmd
+	}
+	m, c := a.Update(k)
+	return m, tea.Batch(cmd, c)
 }
 
 func (a *App) openGoto() {
@@ -93,6 +122,13 @@ func (a *App) gotoEntries() []gotoEntry {
 	for i, t := range mirrorsTabs {
 		es = append(es, gotoEntry{label: "Mirrors › " + t, id: "side:mirrors:" + strconv.Itoa(i)})
 	}
+	for _, e := range []gotoEntry{{label: "Users › new person", id: "side:manage:Users", key: "n"},
+		{label: "Users › server notice", id: "side:manage:Users", key: "m"},
+		{label: "Sign-up tokens › new token", id: "side:manage:Tokens", key: "n"}} {
+		if !manageHidden(a.cfg, strings.TrimPrefix(e.id, "side:manage:")) {
+			es = append(es, e)
+		}
+	}
 	es = append(es, gotoEntry{label: "Test servers", id: "side:test:"})
 	es = append(es, gotoEntry{label: "Host for IPFS", id: "side:host:"})
 	for _, p := range config.Profiles() {
@@ -118,7 +154,11 @@ func (a *App) findables() []gotoEntry {
 		if list != nil {
 			for _, u := range list.Users {
 				if u.Person() {
-					es = append(es, gotoEntry{label: "Person › " + strings.TrimSpace(u.DisplayName+"  "+u.ID), user: u.ID})
+					who := strings.TrimSpace(u.DisplayName + "  " + u.ID)
+					es = append(es, gotoEntry{label: "Person › " + who, user: u.ID},
+						gotoEntry{label: map[bool]string{true: "Reactivate › ", false: "Deactivate › "}[u.Deactivated] + who, user: u.ID, key: "d"},
+						gotoEntry{label: "Sign out › " + who, user: u.ID, key: "s"},
+						gotoEntry{label: "Rename › " + who, user: u.ID, key: "e"})
 				}
 			}
 		}
@@ -130,7 +170,11 @@ func (a *App) findables() []gotoEntry {
 			rooms, _, _ = loadCache[[]deploy.Room]("rooms")
 		}
 		for _, r := range rooms {
-			es = append(es, gotoEntry{label: "Room › " + strings.TrimSpace(r.Title()+"  "+r.Alias), room: r.ID})
+			what := strings.TrimSpace(r.Title() + "  " + r.Alias)
+			es = append(es, gotoEntry{label: "Room › " + what, room: r.ID},
+				gotoEntry{label: map[bool]string{true: "Unblock › ", false: "Block › "}[r.Blocked] + what, room: r.ID, key: "b"},
+				gotoEntry{label: "Rename › " + what, room: r.ID, key: "e"},
+				gotoEntry{label: "Delete old history › " + what, room: r.ID, key: "h"})
 		}
 	}
 	return es
@@ -184,13 +228,13 @@ func (a *App) gotoKey(m tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		e := ms[min(a.gotoSel, len(ms)-1)]
 		switch {
 		case e.user != "":
-			return a, a.showPerson(e.user)
+			return a.press(a.showPerson(e.user), e.key, e.user)
 		case e.room != "":
-			return a, a.showRoom(e.room)
+			return a.press(a.showRoom(e.room), e.key, e.room)
 		case e.id == "side:server:"+config.Active():
 			return a, nil // already on it
 		case e.act == "":
-			return a, a.sideClick(e.id)
+			return a.press(a.sideClick(e.id), e.key, strings.TrimPrefix(e.id, "side:manage:"))
 		}
 		cmd := a.sideClick("side:manage:Manage")
 		mg, ok := a.cur().(*manageScreen)

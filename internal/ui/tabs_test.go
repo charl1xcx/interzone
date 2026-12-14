@@ -90,6 +90,25 @@ func TestGotoFindsPeopleAndRooms(t *testing.T) {
 	if !ok || len(rs.list) != 1 || rs.list[0].Name != "Matrix HQ" {
 		t.Fatalf("at %s", a.cur().name())
 	}
+	// An action on one: done there, asking first as its key does.
+	find("deactivate liddell")
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if us := a.cur().(*usersScreen); us.mode != usersConfirm || us.op.user != "@alice:example.org" {
+		t.Fatalf("deactivate: mode %v op %+v", us.mode, us.op)
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	find("block matrix hq")
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if rs := a.cur().(*roomsScreen); rs.confirm != "block" {
+		t.Fatalf("block: confirm %q", rs.confirm)
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	find("users new person")
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if us := a.cur().(*usersScreen); us.mode != usersNew {
+		t.Fatalf("new person: mode %v", us.mode)
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
 	// With nothing typed, the box lists screens, not everyone.
 	a.Update(tea.KeyPressMsg{Code: 'k', Mod: tea.ModCtrl})
 	if strings.Contains(ansi.Strip(a.frame()), "Person ›") {
