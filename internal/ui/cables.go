@@ -100,7 +100,7 @@ func cableGraph() *cableNet {
 		// Landings in the same city or close by join over land.
 		for x, a := range n.access {
 			for _, b := range n.access[x+1:] {
-				if km(n.pts[a], n.pts[b]) < 150 {
+				if math.Abs(n.pts[a][1]-n.pts[b][1]) < 1.4 && km(n.pts[a], n.pts[b]) < 150 { // 150 km is 1.35° north or south
 					link(a, b, true)
 				}
 			}
