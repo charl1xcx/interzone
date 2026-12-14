@@ -903,20 +903,10 @@ func adminOverAPI(ctx context.Context, c *config.Config, login *AdminLogin, req 
 func adminOverSSH(ctx context.Context, c *config.Config, login *AdminLogin, req map[string]any, mas bool) (json.RawMessage, adminError, error) {
 	var e adminError
 	req["admin"], req["password"], req["token"], req["mas"] = login.User, login.Password, login.Token, mas
-	// A file of its own: the card's details and picture are asked at once.
-	file := fmt.Sprintf("/matrix/.interzone-admin-request-%d.json", rand.Uint64())
-	res, err := runPlayJSON(ctx, c, "admin", adminPlay, map[string]any{"interzone_request": req, "interzone_script": adminScript, "interzone_request_file": file})
+	out, err := adminDirect(ctx, c, req)
 	if err != nil {
-		switch {
-		case strings.Contains(err.Error(), "No such container"):
-			return nil, e, fmt.Errorf("start Synapse under Maintenance › Services: it isn't running on the server")
-		case strings.HasPrefix(err.Error(), "interzone request:"):
-			// no_log hides the reason; it can only be the file write.
-			return nil, e, fmt.Errorf("couldn't write to /matrix on the server: is Matrix installed there, and can the SSH user become root?")
-		}
 		return nil, e, err
 	}
-	out := strings.TrimSpace(res["interzone admin"].String("stdout"))
 	if json.Unmarshal([]byte(out), &e) != nil {
 		return nil, e, fmt.Errorf("unexpected answer from the admin API: %.200s", out)
 	}
@@ -924,6 +914,45 @@ func adminOverSSH(ctx context.Context, c *config.Config, login *AdminLogin, req 
 		login.Token = e.Token
 	}
 	return json.RawMessage(out), e, nil
+}
+
+// adminDirect runs the admin script in the Synapse container, the
+// request on stdin: straight (direct.go), or as a playbook when that
+// can't reach the server.
+func adminDirect(ctx context.Context, c *config.Config, req map[string]any) (string, error) {
+	body, err := json.Marshal(req)
+	if err != nil {
+		return "", err
+	}
+	out, _, ran, err := onServer(ctx, c, "docker exec -i matrix-synapse python3 -c "+shellQuote(adminScript), string(body))
+	switch {
+	case !ran:
+		return adminPlaybook(ctx, c, req)
+	case strings.Contains(fmt.Sprint(err), "No such container"):
+		return "", fmt.Errorf("start Synapse under Maintenance › Services: it isn't running on the server")
+	case strings.TrimSpace(out) != "":
+		return strings.TrimSpace(out), nil // the script's answer, an error among them
+	}
+	return "", err
+}
+
+// adminPlaybook is adminDirect through a playbook, which knows how to
+// reach the server however its inventory says.
+func adminPlaybook(ctx context.Context, c *config.Config, req map[string]any) (string, error) {
+	// A file of its own: the card's details and picture are asked at once.
+	file := fmt.Sprintf("/matrix/.interzone-admin-request-%d.json", rand.Uint64())
+	res, err := runPlayJSON(ctx, c, "admin", adminPlay, map[string]any{"interzone_request": req, "interzone_script": adminScript, "interzone_request_file": file})
+	if err != nil {
+		switch {
+		case strings.Contains(err.Error(), "No such container"):
+			return "", fmt.Errorf("start Synapse under Maintenance › Services: it isn't running on the server")
+		case strings.HasPrefix(err.Error(), "interzone request:"):
+			// no_log hides the reason; it can only be the file write.
+			return "", fmt.Errorf("couldn't write to /matrix on the server: is Matrix installed there, and can the SSH user become root?")
+		}
+		return "", err
+	}
+	return strings.TrimSpace(res["interzone admin"].String("stdout")), nil
 }
 
 // ListUsers returns every account on the server, deactivated ones

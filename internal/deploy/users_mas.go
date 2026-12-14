@@ -45,6 +45,22 @@ func masRun(ctx context.Context, c *config.Config, secret bool, args ...string) 
 	if ReadOnly && len(args) > 0 && !masReads[args[0]] {
 		return "", ErrReadOnly
 	}
+	if !secret { // a secret stays off the command line, where logs and ps see it
+		quoted := make([]string, len(args))
+		for i, a := range args {
+			quoted[i] = shellQuote(a)
+		}
+		out, errOut, ran, err := onServer(ctx, c, "docker exec matrix-authentication-service mas-cli manage "+strings.Join(quoted, " "), "")
+		if ran {
+			if err != nil && strings.Contains(err.Error(), "No such container") {
+				return "", fmt.Errorf("start MAS under Maintenance › Services: it isn't running on the server")
+			}
+			if err != nil {
+				return "", err
+			}
+			return ansiEscape.ReplaceAllString(out+"\n"+errOut, ""), nil
+		}
+	}
 	res, err := runMAS(ctx, c, "mas", masPlay, map[string]any{"interzone_args": args, "interzone_secret": secret})
 	if err != nil {
 		switch {

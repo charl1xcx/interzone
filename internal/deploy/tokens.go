@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -61,7 +62,23 @@ const listTokensSQL = `SELECT coalesce(json_agg(json_build_object('token', token
   'expires_at', expires_at, 'revoked_at', revoked_at) ORDER BY created_at DESC), '[]')
 FROM user_registration_tokens;`
 
+// plainToken is a token psql's \set takes as it is.
+var plainToken = regexp.MustCompile(`^[A-Za-z0-9._~-]*$`)
+
 func tokensSQL(ctx context.Context, c *config.Config, sql, token string) (string, error) {
+	if plainToken.MatchString(token) { // on stdin, not the command line
+		out, _, ran, err := onServer(ctx, c, "docker exec -i --env-file=/matrix/postgres/env-postgres-psql matrix-postgres psql -h matrix-postgres -d matrix_authentication_service -X -q -A -t -v ON_ERROR_STOP=1",
+			"\\set tok '"+token+"'\n"+sql)
+		if ran {
+			if err != nil && strings.Contains(err.Error(), "No such container") {
+				return "", fmt.Errorf("start Postgres under Maintenance › Services: it isn't running, so MAS's tokens can't be read")
+			}
+			if err != nil {
+				return "", fmt.Errorf("couldn't reach MAS's database: %w", err)
+			}
+			return strings.TrimSpace(out), nil
+		}
+	}
 	res, err := runMAS(ctx, c, "tokens", tokensPlay, map[string]any{"interzone_sql": sql, "interzone_token": token})
 	if err != nil {
 		if strings.Contains(err.Error(), "No such container") {
