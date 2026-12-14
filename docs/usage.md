@@ -77,7 +77,9 @@ off (the desktop notice still comes), then on again; it's remembered.
 `ctrl+y`, or `◐` under it, switches the colours between interzone,
 Catppuccin, Nord, Gruvbox, Dracula, Solarized, Tokyo Night, Rosé Pine,
 Everforest, Kanagawa, One Dark, Synthwave, colourblind (blue for good,
-orange for bad, apart for every kind of colour blindness) and mono; each
+orange for bad, apart for every kind of colour blindness), contrast
+(pure black or white, full-strength colours and brighter greys, the maps'
+faint dots plain to see) and mono; each
 has a light and a dark variant that follows the terminal's background.
 
 | Key | Action |
