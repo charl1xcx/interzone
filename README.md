@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/screenshots/title.gif" alt="interzone's name flashing in, card after card, in a new typeface, shape and colour each" width="760"></p>
+
 # interzone
 
 **Guides:** [Setup guide](https://itsjustadream.g0th.ir/vvvomit/interzone/wiki/Setup-guide) ·
@@ -43,30 +45,67 @@ It is built to keep working during a **country-wide internet blackout**:
 every download can come from mirrors inside the country, or from other
 interzone servers over IPFS.
 
-<p align="center"><a href="docs/screenshots/welcome.png"><img src="docs/screenshots/welcome.png" alt="interzone's welcome screen" width="600"></a></p>
+<p align="center"><a href="docs/screenshots/boot.gif"><img src="docs/screenshots/boot.gif" alt="interzone starting: the boot screen's credits, then Welcome" width="100%"></a></p>
 
 ## Screenshots
 
-<table>
-<tr>
-<td width="50%" valign="top"><p align="center"><a href="docs/screenshots/server.png"><img src="docs/screenshots/server.png" alt="The Server step" width="400"></a></p>
-<b>Server:</b> where it runs, where downloads come from, HTTPS and networking, in one form.</td>
-<td width="50%" valign="top"><p align="center"><a href="docs/screenshots/components.png"><img src="docs/screenshots/components.png" alt="Picking bridges, clients and services" width="400"></a></p>
-<b>Components:</b> 63 bridges, bots, clients and services.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><p align="center"><a href="docs/screenshots/manage.png"><img src="docs/screenshots/manage.png" alt="The Manage menu" width="400"></a></p>
-<b>Manage the server:</b> updates, users, backups, rollback, logs and more.</td>
-<td width="50%" valign="top"><p align="center"><a href="docs/screenshots/users.png"><img src="docs/screenshots/users.png" alt="Managing the server's users" width="400"></a></p>
-<b>Users:</b> totals, a table of people with a card for the one selected, search, filter and sort.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><p align="center"><a href="docs/screenshots/dashboard.png"><img src="docs/screenshots/dashboard.png" alt="The server's dashboard" width="400"></a></p>
-<b>Dashboard:</b> CPU, memory, disk, containers and certificates as live panels to focus and zoom.</td>
-<td width="50%" valign="top"><p align="center"><a href="docs/screenshots/host-map.png"><img src="docs/screenshots/host-map.png" alt="The IPFS swarm's map of Iran" width="400"></a></p>
-<b>IPFS swarm:</b> every node sharing the mirror, placed on a map of Iran, with what each sends and receives.</td>
-</tr>
-</table>
+<p align="center"><a href="docs/screenshots/welcome.png"><img src="docs/screenshots/welcome.png" alt="interzone's welcome screen" width="100%"></a></p>
+
+**Welcome:** manage the server, or walk through the setup again with your saved answers.
+
+<p align="center"><a href="docs/screenshots/server.png"><img src="docs/screenshots/server.png" alt="The Server step" width="100%"></a></p>
+
+**Server:** where it runs, where downloads come from, HTTPS and networking, in one form.
+
+<p align="center"><a href="docs/screenshots/components.png"><img src="docs/screenshots/components.png" alt="Picking bridges, clients and services" width="100%"></a></p>
+
+**Components:** 63 bridges, bots, clients and services.
+
+<p align="center"><a href="docs/screenshots/manage.png"><img src="docs/screenshots/manage.png" alt="The Manage menu" width="100%"></a></p>
+
+**Manage the server:** updates, users, backups, rollback, logs and more.
+
+<p align="center"><a href="docs/screenshots/users.png"><img src="docs/screenshots/users.png" alt="Managing the server's users" width="100%"></a></p>
+
+**Users:** totals, a table of people with a card for the one selected, search, filter and sort.
+
+<p align="center"><a href="docs/screenshots/dashboard.png"><img src="docs/screenshots/dashboard.png" alt="The server's dashboard" width="100%"></a></p>
+
+**Dashboard:** CPU, memory, disk, containers and certificates as live panels to focus and zoom.
+
+<p align="center"><a href="docs/screenshots/host-map.png"><img src="docs/screenshots/host-map.png" alt="The IPFS swarm's map of Iran" width="100%"></a></p>
+
+**IPFS swarm:** every node sharing the mirror, placed on a map of Iran, with what each sends and receives.
+
+## In motion
+
+<p align="center"><a href="docs/screenshots/dashboard.gif"><img src="docs/screenshots/dashboard.gif" alt="The Dashboard's heartbeat beating" width="100%"></a></p>
+
+**Heartbeat:** every health check is a beat on the Dashboard; a missed one is a flat line.
+
+<p align="center"><a href="docs/screenshots/federations.gif"><img src="docs/screenshots/federations.gif" alt="The servers this one federates with, on a world map and as a graph" width="100%"></a></p>
+
+**Federations:** who your server talks to, on the map and as a graph.
+
+<p align="center"><a href="docs/screenshots/spaces.gif"><img src="docs/screenshots/spaces.gif" alt="Spaces as a twinkling constellation" width="100%"></a></p>
+
+**Spaces:** each space a star joined to its rooms, the rest twinkling with this week's talk.
+
+<p align="center"><a href="docs/screenshots/rooms.gif"><img src="docs/screenshots/rooms.gif" alt="The rooms drawn as bubbles, a treemap, rings and more" width="100%"></a></p>
+
+**Rooms:** g draws them another way: bubbles, a treemap, rings, a scatter, a waffle, by age, by server.
+
+<p align="center"><a href="docs/screenshots/deploy.gif"><img src="docs/screenshots/deploy.gif" alt="A deploy running on its subway map" width="100%"></a></p>
+
+**Deploy:** the run as a subway map, a station for each role as it's set up.
+
+<p align="center"><a href="docs/screenshots/swarm.gif"><img src="docs/screenshots/swarm.gif" alt="The IPFS swarm across Iran" width="100%"></a></p>
+
+**IPFS swarm:** the nodes sharing the mirror, live.
+
+<p align="center"><a href="docs/screenshots/tour.gif"><img src="docs/screenshots/tour.gif" alt="A tour: the command palette, tabs and Simple mode" width="100%"></a></p>
+
+**Getting around:** ctrl+k to go anywhere, tabs, and Simple mode.
 
 ## Community
 
