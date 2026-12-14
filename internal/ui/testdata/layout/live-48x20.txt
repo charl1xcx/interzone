@@ -15,6 +15,6 @@
  who's who guessed from nginx's log and the     
  addresses Synapse saw them at                  
   n  hide names   e  access log                 
-  1  sweep   2  sonar   3  blips   4  grid   w… 
+  1  sweep   2  sonar   3  blips   4  grid   5… 
                                                 
        ‹ back               ≡ menu          ⋯  

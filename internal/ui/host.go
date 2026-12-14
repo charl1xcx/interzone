@@ -510,7 +510,7 @@ func (s *hostScreen) view(w, h int) string {
 	// The swarm map, below the numbers, if it still leaves the form 8 rows.
 	if room := h - lipgloss.Height(intro) - len(status) - 3 - 8 - 1; s.statsActive() && room >= 12 {
 		status = append(status, "")
-		status = append(status, swarmMap(mapScene{st: s.stats, rates: s.rates, phase: livePhase(), ripples: s.ripples, fx: mapEffects() &^ fxGrid}, min(w, maxFormWidth), min(room, 24))...)
+		status = append(status, swarmMap(mapScene{st: s.stats, rates: s.rates, phase: livePhase(), ripples: s.ripples, fx: mapEffects() &^ (fxGrid | fxRings)}, min(w, maxFormWidth), min(room, 24))...)
 	}
 	bottom := strings.Join(status, "\n")
 	formH := max(6, h-lipgloss.Height(intro)-lipgloss.Height(bottom)-3)

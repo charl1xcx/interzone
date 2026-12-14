@@ -119,11 +119,12 @@ The short list is in the [README](../README.md).
   Federations and Live does the same for the Matrix server, one place
   for both maps, kept for each server. A town in Iran or, for a node or
   server abroad, a country (its names built by `scripts/geo/names`).
-  The big maps here, on Federations and on Live have four radar effects,
+  The big maps here, on Federations and on Live have five radar effects,
   each switched with its number and remembered: `1` a thin beam turning
   steadily, once every 10 seconds, lighting what it passes, `2` a sonar
   ring gliding out every 6 seconds, `3` brackets closing onto new and
-  busy contacts with a ripple where they appear, `4` faint range rings.
+  busy contacts with a ripple where they appear, `4` faint range rings, `5` rings as far as a reply takes about 50, 100
+  and 200 ms (a guess from distance, at light's speed in fibre).
   The beam leaves a phosphor afterglow, and what it lit stays lit a
   while. Besides those: the world map shades the half of the Earth where
   it's night now (dusk faintly amber, the day side a little brighter), and

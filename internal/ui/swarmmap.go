@@ -706,6 +706,9 @@ func swarmMap(sc mapScene, w, h int) []string {
 	if sc.fx&fxGrid != 0 {
 		c.radarGrid(self.x, self.y, sc.phase)
 	}
+	if sc.fx&fxRings != 0 && self.known {
+		c.pingRings(self.lonLat)
+	}
 	// Halos breathing around the busy spots, wider the busier.
 	for _, n := range nodes {
 		if rate := n.rate.in + n.rate.out; rate > 0 && sc.big {

@@ -23,7 +23,7 @@
     ◷ Backups            │    3 active of 6 this week · 154 requests a minute                                           
     ↺ Restore            │    who's who guessed from nginx's log and the addresses Synapse saw them at                  
     ↶ Roll back          │     n  hide names   e  access log                                                            
-    ⚑ Alerts             │     1  sweep   2  sonar   3  blips   4  grid   w  world map                                  
+    ⚑ Alerts             │     1  sweep   2  sonar   3  blips   4  grid   5  ping   w  world map                        
    ▾ SERVER              │                                                                                              
     ↻ What's new         │      name                                                 req/min  where         15 min      
     ▧ Media              │    ● @sara                                                    120  Tehran        ▁▁▁▁▁▁▁▁    

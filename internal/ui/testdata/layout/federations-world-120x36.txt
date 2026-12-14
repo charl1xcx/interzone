@@ -21,7 +21,7 @@
     ≣ Logs               │    7 servers of 7    /  search                                                               
    ▾ SAFETY              │     s  status any   c  country any                                                           
     ◷ Backups            │     v  software any   o  by users   g  map                                                   
-    ↺ Restore            │     1  sweep   2  sonar   3  blips   4  grid   w  Iran map                                   
+    ↺ Restore            │     1  sweep   2  sonar   3  blips   4  grid   5  ping   w  Iran map                         
     ↶ Roll back          │                                                                                              
     ⚑ Alerts             │    name                     users   rooms  req/min  software            where  15 min        
    ▾ SERVER              │    ──────────────────────────────────────────────────────────────────────────────────────    

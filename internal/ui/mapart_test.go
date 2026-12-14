@@ -234,3 +234,19 @@ func TestMapClickAndZoom(t *testing.T) {
 		t.Errorf("- didn't zoom back: %v", lastMap.scale)
 	}
 }
+
+// 5 draws rings around this server at 50, 100 and 200 ms.
+func TestPingRings(t *testing.T) {
+	a := demoApp(t, 150, 48)
+	openFederations(a)
+	worldKey("Federations")
+	defer worldKey("Federations")
+	a.Update(runes("5"))
+	defer fxKey("5")
+	got := ansi.Strip(a.frame())
+	for _, want := range []string{"~50 ms", "~100 ms", "ping"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("no %q:\n%s", want, got)
+		}
+	}
+}

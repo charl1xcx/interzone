@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"math"
 	"os"
 	"path/filepath"
@@ -36,10 +37,11 @@ const (
 	fxSonar
 	fxBlips
 	fxGrid
-	fxAll = fxSweep | fxSonar | fxBlips | fxGrid
+	fxRings
+	fxAll = fxSweep | fxSonar | fxBlips | fxGrid | fxRings
 )
 
-var fxNames = []string{"sweep", "sonar", "blips", "grid"}
+var fxNames = []string{"sweep", "sonar", "blips", "grid", "ping"}
 
 var fxState struct {
 	loaded bool
@@ -61,9 +63,9 @@ func mapEffects() mapFX {
 	return fxState.on
 }
 
-// fxKey switches an effect for a key 1 to 4, and says whether it did.
+// fxKey switches an effect for a key 1 to 5, and says whether it did.
 func fxKey(k string) bool {
-	if len(k) != 1 || k[0] < '1' || k[0] > '4' {
+	if len(k) != 1 || k[0] < '1' || k[0] > '5' {
 		return false
 	}
 	fxState.on = mapEffects() ^ 1<<(k[0]-'1')
@@ -136,7 +138,7 @@ func fxChips(screen string) string {
 // fxKeys are the switches for a screen's key list.
 func fxKeys(screen string) [][2]string {
 	next := mapLayoutNames[(mapLayout(screen)+1)%len(mapLayoutNames)]
-	return [][2]string{{"w", worldLabel(screen)}, {"m", "layout: " + next}, {"f", "full screen"}, {"1-4", "radar effects"}, {"+/-", "zoom"}}
+	return [][2]string{{"w", worldLabel(screen)}, {"m", "layout: " + next}, {"f", "full screen"}, {"1-5", "radar effects"}, {"+/-", "zoom"}}
 }
 
 const (
@@ -164,6 +166,35 @@ func beamAngle(phase float64) float64 {
 }
 
 // radarGrid draws faint range rings around x, y, under the land.
+// pingRings are rings around this server as far as a reply takes 50, 100
+// and 200 ms to come back, at light's speed in fibre along a way half as
+// long again as the straight one: a guess, as they're labelled.
+func (c *mapCanvas) pingRings(at [2]float64) {
+	ring := c.style(mix(cAmber, cFaint, 0.55), false)
+	text := c.style(mix(cAmber, cFaint, 0.25), false)
+	φ1, λ1 := at[1]*math.Pi/180, at[0]*math.Pi/180
+	for _, ms := range []float64{50, 100, 200} {
+		δ := ms * 100 / 1.5 / 6371 // 100 km a ms there and back
+		top, last := [2]float64{math.Inf(1), 0}, [2]float64{-99, -99}
+		for θ := 0.0; θ < 2*math.Pi; θ += 0.004 {
+			φ2 := math.Asin(math.Sin(φ1)*math.Cos(δ) + math.Cos(φ1)*math.Sin(δ)*math.Cos(θ))
+			λ2 := λ1 + math.Atan2(math.Sin(θ)*math.Sin(δ)*math.Cos(φ1), math.Cos(δ)-math.Sin(φ1)*math.Sin(φ2))
+			lon := math.Mod(λ2*180/math.Pi+540, 360) - 180
+			x, y := c.project(lon, φ2*180/math.Pi)
+			if math.Hypot(x-last[0], y-last[1]) >= 3 { // dotted, evenly
+				c.dotf(x, y, layerSonar, ring) // over the land too
+				last = [2]float64{x, y}
+			}
+			if y >= 0 && y < top[0] && x >= 0 && x < float64(2*c.w) {
+				top = [2]float64{y, x}
+			}
+		}
+		if !math.IsInf(top[0], 1) {
+			c.put(int(top[1])/2, int(top[0])/4, fmt.Sprintf("~%.0f ms", ms), layerText, text)
+		}
+	}
+}
+
 func (c *mapCanvas) radarGrid(x, y, _ float64) {
 	ring := c.style(mix(cPurple, cFaint, 0.85), false)
 	step := math.Max(16, float64(min(2*c.w, 4*c.h))/3)
@@ -285,7 +316,7 @@ func mapZoom(screen string) float64 { return math.Pow(1.6, float64(mapZooms[scre
 // mapFull is the screen whose map fills the terminal, f's, "" for none.
 var mapFull string
 
-// mapKey handles the keys every map screen shares: w, m, f and 1-4.
+// mapKey handles the keys every map screen shares: w, m, f, 1-5, + and -.
 func mapKey(screen, k string) bool {
 	switch k {
 	case "w":
