@@ -592,3 +592,25 @@ func TestPasteToJump(t *testing.T) {
 		t.Errorf("marked %v, status %q", us.picked, ansi.Strip(a.status))
 	}
 }
+
+// A shift-click on Users marks every person from the cursor to the row
+// clicked; a plain click still opens the row.
+func TestShiftClickRange(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	openUsers(a)
+	us := a.cur().(*usersScreen)
+	x, y, ok := zoneAt(a, "row:3#")
+	if !ok {
+		t.Fatal("no row 3 on screen")
+	}
+	a.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x + 2, Y: y, Mod: tea.ModShift})
+	want := 0
+	for _, r := range us.rows()[:4] {
+		if r.u != nil && r.u.Person() {
+			want++
+		}
+	}
+	if len(us.picked) != want || want == 0 || us.cursor != 3 {
+		t.Errorf("marked %v (want %d), cursor %d", us.picked, want, us.cursor)
+	}
+}

@@ -147,6 +147,10 @@ Right after a change that can be put back (an admin made, a room
 blocked, a token revoked, a rename…), the status line offers it: `u`, as
 the next key, undoes it.
 
+On Users, Rooms and Reports, a click with shift (or ctrl, in terminals
+that keep shift-click for selecting text) marks every row from the
+selected one to the one clicked, as `space` on each would.
+
 A right click on a row in Users, Rooms, Spaces, Reports, Sign-up tokens
 or Federations selects it and opens a menu of what can be done to it,
 each beside its key; `enter` or a click runs one.

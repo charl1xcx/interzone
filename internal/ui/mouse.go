@@ -249,6 +249,9 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 			a.dragging, a.dragY = true, m.Mouse().Y-i+grab // the bar's top and the grab: the thumb's top is the mouse less dragY
 			return a.Update(tea.MouseMotionMsg{Button: tea.MouseLeft, X: m.Mouse().X, Y: m.Mouse().Y})
 		}
+		if b == tea.MouseLeft && a.rangeClick(ids, m.Mouse()) {
+			return a, nil
+		}
 		if b == tea.MouseLeft {
 			return a.tap(mapCells(ids, m))
 		}
