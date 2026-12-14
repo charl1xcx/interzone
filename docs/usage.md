@@ -93,7 +93,7 @@ has a light and a dark variant that follows the terminal's background.
 | `ctrl+l` | next layout: auto, compact, wide |
 | `ctrl+y` | next theme |
 | `ctrl+a` | calm: nothing moves (maps, graphs, the logo) until it's pressed again; remembered |
-| `ctrl+k` | go to: type part of a screen's or Manage action's name, or of a person's or room's (as Users and Rooms last loaded them), `enter` goes there; or an action: "deactivate bob", "block lounge", "rename", "new token", "server notice", "backup", which `enter` starts there, asking first as its key does. With nothing typed it opens on what you go to most (↺), per server |
+| `ctrl+k` | go to: type part of a screen's or Manage action's name, or of a person's or room's (as Users and Rooms last loaded them), `enter` goes there; or an action: "deactivate bob", "block lounge", "rename", "new token", "server notice", "backup", which `enter` starts there, asking first as its key does. With nothing typed it opens on what you go to most (↺), per server. A wide window shows the picked person's or room's card beside the list |
 | `alt+s` | switch server: each with a dot for whether it answers; `enter` or `1`…`9` switches, and each server comes back on the screen and tabs it was left on |
 | `ctrl+g` | switch between Simple and Advanced |
 | `alt+1`…`alt+9` / `ctrl+w` | go to a tab / close the tab you're on |

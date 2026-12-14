@@ -417,3 +417,24 @@ func TestClickFigure(t *testing.T) {
 		t.Errorf("sort %q", userSorts[us.sortBy])
 	}
 }
+
+// With room for it, ctrl+k shows the picked person's card beside the
+// matches, as Users does.
+func TestGotoPreview(t *testing.T) {
+	a := demoApp(t, 170, 40)
+	a.cfg.PlaybookDir = t.TempDir()
+	vars := filepath.Join(a.cfg.PlaybookDir, "inventory", "host_vars", a.cfg.HostName(), "vars.yml")
+	if os.MkdirAll(filepath.Dir(vars), 0o700) != nil || os.WriteFile(vars, nil, 0o600) != nil {
+		t.Fatal("no vars.yml")
+	}
+	openUsers(a)
+	a.jump(a.index("Manage"))
+	a.Update(tea.KeyPressMsg{Code: 'k', Mod: tea.ModCtrl})
+	for _, r := range "liddell" {
+		a.Update(runes(string(r)))
+	}
+	f := ansi.Strip(a.frame())
+	if !strings.Contains(f, "Person › Alice Liddell") || !strings.Contains(f, "Last seen") || !strings.Contains(f, "enter shows more there.") {
+		t.Fatalf("no card beside the matches:\n%s", f)
+	}
+}

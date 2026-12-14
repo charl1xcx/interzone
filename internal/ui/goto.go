@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"slices"
 	"strconv"
 	"strings"
@@ -43,13 +44,15 @@ func (a *App) showRoom(id string) tea.Cmd {
 
 type gotoEntry struct {
 	label  string
-	id     string // a menu id
-	act    string // or a Manage action
-	dot    string // drawn before the label: a server's number and health
-	user   string // or a person, shown in Users
-	room   string // or a room, shown in Rooms
-	key    string // then pressed there, on it
-	recipe string // or a recipe's verb and name (recipes.go)
+	id     string             // a menu id
+	act    string             // or a Manage action
+	dot    string             // drawn before the label: a server's number and health
+	user   string             // or a person, shown in Users
+	room   string             // or a room, shown in Rooms
+	key    string             // then pressed there, on it
+	recipe string             // or a recipe's verb and name (recipes.go)
+	pu     *deploy.MatrixUser // the person or room, for the preview
+	pr     *deploy.Room
 }
 
 // on is the person or room under the cursor, for an entry's key to act on.
@@ -164,10 +167,10 @@ func (a *App) findables() []gotoEntry {
 			for _, u := range list.Users {
 				if u.Person() {
 					who := strings.TrimSpace(u.DisplayName + "  " + u.ID)
-					es = append(es, gotoEntry{label: "Person › " + who, user: u.ID},
-						gotoEntry{label: map[bool]string{true: "Reactivate › ", false: "Deactivate › "}[u.Deactivated] + who, user: u.ID, key: "d"},
-						gotoEntry{label: "Sign out › " + who, user: u.ID, key: "s"},
-						gotoEntry{label: "Rename › " + who, user: u.ID, key: "e"})
+					es = append(es, gotoEntry{label: "Person › " + who, user: u.ID, pu: &u},
+						gotoEntry{label: map[bool]string{true: "Reactivate › ", false: "Deactivate › "}[u.Deactivated] + who, user: u.ID, key: "d", pu: &u},
+						gotoEntry{label: "Sign out › " + who, user: u.ID, key: "s", pu: &u},
+						gotoEntry{label: "Rename › " + who, user: u.ID, key: "e", pu: &u})
 				}
 			}
 		}
@@ -180,10 +183,10 @@ func (a *App) findables() []gotoEntry {
 		}
 		for _, r := range rooms {
 			what := strings.TrimSpace(r.Title() + "  " + r.Alias)
-			es = append(es, gotoEntry{label: "Room › " + what, room: r.ID},
-				gotoEntry{label: map[bool]string{true: "Unblock › ", false: "Block › "}[r.Blocked] + what, room: r.ID, key: "b"},
-				gotoEntry{label: "Rename › " + what, room: r.ID, key: "e"},
-				gotoEntry{label: "Delete old history › " + what, room: r.ID, key: "h"})
+			es = append(es, gotoEntry{label: "Room › " + what, room: r.ID, pr: &r},
+				gotoEntry{label: map[bool]string{true: "Unblock › ", false: "Block › "}[r.Blocked] + what, room: r.ID, key: "b", pr: &r},
+				gotoEntry{label: "Rename › " + what, room: r.ID, key: "e", pr: &r},
+				gotoEntry{label: "Delete old history › " + what, room: r.ID, key: "h", pr: &r})
 		}
 	}
 	return es
@@ -288,9 +291,28 @@ func (a *App) gotoKey(m tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 }
 
 func (a *App) gotoView(w, h int) string {
+	ms := a.gotoMatches()
+	if a.gotoSel < len(ms) && w >= 90 { // the person or room picked, as their screen's card shows them
+		cw, card := min(52, w*2/5), ""
+		switch e := ms[a.gotoSel]; {
+		case e.pu != nil:
+			card = a.screens[a.index("Users")].(*usersScreen).card(userRow{u: e.pu}, cw, h)
+		case e.pr != nil:
+			card = a.screens[a.index("Rooms")].(*roomsScreen).card(*e.pr, cw, h)
+		}
+		if card != "" {
+			const rest = "More comes once the cursor rests here." // not here: enter goes to where it does
+			card = strings.Replace(card, rest, fmt.Sprintf("%-*s", len(rest), "enter shows more there."), 1)
+			return lipgloss.JoinHorizontal(lipgloss.Top, a.gotoList(ms, w-cw-2, h), "  ", card)
+		}
+	}
+	return a.gotoList(ms, w, h)
+}
+
+// gotoList is the box and the matches, w wide.
+func (a *App) gotoList(ms []gotoEntry, w, h int) string {
 	a.gotoIn.SetWidth(max(10, min(w, maxFormWidth)-4))
 	lines := []string{a.gotoIn.View(), ""}
-	ms := a.gotoMatches()
 	switch {
 	case a.noting != "":
 		lines = append(lines, sMuted.Render("  enter keeps it, on this machine only"))
