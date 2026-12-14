@@ -102,6 +102,13 @@ has a light and a dark variant that follows the terminal's background.
 The header checks the server every minute; beside "up", a sparkline
 shows how long its last answers took, and the newest in milliseconds.
 
+**Recipes**: `ctrl+k` › "record a recipe", then press the keys of
+something you do often (go to Rooms, block the selected room, delete its
+history…); `ctrl+k` again, type a name and pick "save as". The recipe is
+then in `ctrl+k` on every server and presses the same keys again; it
+stops at a form, so what's typed to confirm (like `delete`) is yours to
+type. "forget" removes one.
+
 When Users, Rooms or Spaces read their list again, the rows that are new
 or changed are lit pink for three seconds.
 

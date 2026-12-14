@@ -70,9 +70,11 @@ type App struct {
 	pop           popup                // a right click's menu
 	undo          undoBar              // the change u undoes now (undobar.go)
 	beats         []time.Duration      // the header check's last answer times (health.go)
-	gotoOpen      bool                 // ctrl+k's go-to box is up (goto.go)
-	colsOpen      bool                 // C's column picker is up (colpick.go)
-	views         viewsPick            // V's saved views (views.go)
+	recording     *[]recipeKey         // a recipe's keys, while one's recorded (recipes.go)
+	replaying     bool
+	gotoOpen      bool      // ctrl+k's go-to box is up (goto.go)
+	colsOpen      bool      // C's column picker is up (colpick.go)
+	views         viewsPick // V's saved views (views.go)
 	colsCur       int
 	tabs          []string   // Manage screens opened, by name (tabs.go)
 	trail         []int      // screens gone through, for alt+← (tabs.go)
@@ -394,6 +396,7 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return a, tea.Batch(cmd, func() tea.Msg { return startDeployMsg{m.opts} })
 	case tea.KeyPressMsg:
+		a.noteRecipe(m)
 		a.status = ""
 		if !a.cur().typing() && !a.gotoOpen {
 			keyUsed(a.cur().name(), m.String())

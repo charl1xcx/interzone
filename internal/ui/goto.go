@@ -42,13 +42,14 @@ func (a *App) showRoom(id string) tea.Cmd {
 // so a running deploy and a server not installed yet stop it the same way.
 
 type gotoEntry struct {
-	label string
-	id    string // a menu id
-	act   string // or a Manage action
-	dot   string // drawn before the label: a server's number and health
-	user  string // or a person, shown in Users
-	room  string // or a room, shown in Rooms
-	key   string // then pressed there, on it
+	label  string
+	id     string // a menu id
+	act    string // or a Manage action
+	dot    string // drawn before the label: a server's number and health
+	user   string // or a person, shown in Users
+	room   string // or a room, shown in Rooms
+	key    string // then pressed there, on it
+	recipe string // or a recipe's verb and name (recipes.go)
 }
 
 // on is the person or room under the cursor, for an entry's key to act on.
@@ -128,6 +129,11 @@ func (a *App) gotoEntries() []gotoEntry {
 		if !manageHidden(a.cfg, strings.TrimPrefix(e.id, "side:manage:")) {
 			es = append(es, e)
 		}
+	}
+	if a.recording != nil { // saving it is what ctrl+k is opened for now
+		es = append(a.recipeEntries(), es...)
+	} else {
+		es = append(es, a.recipeEntries()...)
 	}
 	es = append(es, gotoEntry{label: "Test servers", id: "side:test:"})
 	es = append(es, gotoEntry{label: "Host for IPFS", id: "side:host:"})
@@ -224,9 +230,14 @@ func (a *App) gotoKey(m tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		if len(ms) == 0 {
 			return a, nil
 		}
-		a.gotoOpen = false
 		e := ms[min(a.gotoSel, len(ms)-1)]
+		if e.recipe == "save:" {
+			return a, nil // a name first
+		}
+		a.gotoOpen = false
 		switch {
+		case e.recipe != "":
+			return a.runRecipeEntry(e)
 		case e.user != "":
 			return a.press(a.showPerson(e.user), e.key, e.user)
 		case e.room != "":

@@ -73,6 +73,9 @@ func (a *App) callOff() bool {
 
 // statusText is the waiting change's countdown, or the status.
 func (a *App) statusText() string {
+	if a.recording != nil && a.status == "" && held == nil {
+		return sBad.Render("● recording a recipe") + sMuted.Render(" · ctrl+k saves it")
+	}
 	if held == nil {
 		return a.status
 	}

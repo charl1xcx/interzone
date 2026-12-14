@@ -264,3 +264,34 @@ func TestTipsFade(t *testing.T) {
 		t.Error("the tip stayed past its visits")
 	}
 }
+
+// A recipe keeps the keys pressed while it's recorded, and presses them
+// again from ctrl+k, stopping at a form.
+func TestRecipe(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	pick := func(q string) {
+		a.Update(tea.KeyPressMsg{Code: 'k', Mod: tea.ModCtrl})
+		for _, r := range q {
+			a.Update(runes(string(r)))
+		}
+		a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	}
+	pick("record a recipe")
+	if !strings.Contains(ansi.Strip(a.frame()), "recording a recipe") {
+		t.Fatal("no recording line")
+	}
+	a.Update(runes("j"))
+	a.Update(runes("h")) // a form: the recipe stops there
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	pick("clean")
+	if r := loadRecipes()["clean"]; len(r) != 3 || a.recording != nil {
+		t.Fatalf("saved %v", r)
+	}
+	rs.cursor = 0
+	pick("recipe clean")
+	if rs.cursor != 1 || rs.form == nil || !strings.Contains(ansi.Strip(a.frame()), "stopped at a form") {
+		t.Errorf("ran: row %d, form %v", rs.cursor, rs.form != nil)
+	}
+}
