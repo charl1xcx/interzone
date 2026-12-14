@@ -11,11 +11,11 @@
     ⚐ Reports            │                                                                                                                                                          
    ▸ NETWORK             │    name                                   last seen  joined         media  rooms  devices    ╭──────────────────────────────────────────────────────╮    
    ▸ INSIGHTS            │    ────────────────────────────────────────────────────────────────────────────────────────  │ ●  Alice Liddell   admin                             │    
-   ▸ SAFETY              │    ●  Alice Liddell  admin                2h ago     0000-00-00    380 MB     27        3    │    @alice:example.org                                │    
-   ▸ SERVER              │    ●  Bob                                 3d ago     0000-00-00   12.0 MB     11        1    │                                                      │    
-                         │    ●  Carol                               45d ago    0000-00-00         –      4        1    │ Last seen  2h ago  0000-00-00 00:00                  │    
-  ▸ Tools                │    ○  eve  new                            never      0000-00-00         –      0        0    │ Joined     0000-00-00  1y ago                        │    
-                         │    ⊘  dave                                gone       0000-00-00         –      0        0    │ Sessions   3 devices                                 │    
+   ▸ SAFETY              │    ●  AL Alice Liddell  admin             2h ago     0000-00-00    380 MB     27        3    │    @alice:example.org                                │    
+   ▸ SERVER              │    ●  BO Bob                              3d ago     0000-00-00   12.0 MB     11        1    │                                                      │    
+                         │    ●  CA Carol                            45d ago    0000-00-00         –      4        1    │ Last seen  2h ago  0000-00-00 00:00                  │    
+  ▸ Tools                │    ○  EV eve  new                         never      0000-00-00         –      0        0    │ Joined     0000-00-00  1y ago                        │    
+                         │    ⊘  DA dave                             gone       0000-00-00         –      0        0    │ Sessions   3 devices                                 │    
   ▾ Servers              │    ▸ ⇄  Telegram  3 accounts                                                                 │ Rooms      27                                        │    
     ● example.org        │    ▸ ⇄  WhatsApp  1 account                                                                  │ Media      380 MB  142 files                         │    
                          │                                                                                              │ Email      alice@example.org                         │    

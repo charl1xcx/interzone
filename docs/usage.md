@@ -146,7 +146,8 @@ restart, check, back up …) ask for a second click first. The wheel scrolls.
 A list longer than the screen has a scrollbar on its right: click it to
 jump there, or drag its thumb. The row under the pointer glows. While
 Users, Rooms or Reports read their list for the first time, faint rows
-in its shape stand in for it.
+in its shape stand in for it. Where the name column has room, each
+person and room has a badge of its initials, always in the same colour.
 While interzone has the mouse, hold `shift` to select text in most terminals, or start it with
 `-no-mouse`.
 

@@ -995,12 +995,16 @@ func (s *roomsScreen) rowCells(r deploy.Room, cols []col, on bool) []string {
 		}
 		return sMuted.Render(v)
 	}
-	title := truncate(r.Title(), max(1, cols[0].w-3))
+	badge := ""
+	if cols[0].w >= 24 { // else the name needs the room more
+		badge = initials(r.Title(), r.ID)
+	}
+	title := truncate(r.Title(), max(1, cols[0].w-3-lipgloss.Width(badge)))
 	cell := name.Render(title)
 	if at := fuzzy(strings.TrimSpace(s.search.Value()), title); at != nil { // the letters the search found
 		cell = highlight(title, at, name, sPink.Bold(true).Underline(true))
 	}
-	return []string{roomDot(r) + tick + cell, sMuted.Render(fmt.Sprint(len(r.Children))),
+	return []string{roomDot(r) + tick + badge + cell, sMuted.Render(fmt.Sprint(len(r.Children))),
 		sMuted.Render(fmt.Sprint(r.Members)), size, sMuted.Render(roomMedia(r, true)), date(r.Created), date(r.Active),
 		sMuted.Render(fmt.Sprint(r.Local)), servers, sMuted.Render(fmt.Sprint(r.Events)), files,
 		sMuted.Render(roomKind(r)), orDash(r.Creator), orDash(r.Alias), sMuted.Render(r.ID), roomPulse(r)}

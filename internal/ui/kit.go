@@ -2,8 +2,10 @@ package ui
 
 import (
 	"fmt"
+	"hash/fnv"
 	"image/color"
 	"strings"
+	"unicode"
 
 	"charm.land/bubbles/v2/textarea"
 	"charm.land/bubbles/v2/textinput"
@@ -154,4 +156,30 @@ func areaStyles(ta *textarea.Model, prompt, blurredPrompt, text, blurredText lip
 	st.Focused.Prompt, st.Blurred.Prompt = prompt, blurredPrompt
 	st.Focused.Text, st.Blurred.Text = text, blurredText
 	ta.SetStyles(st)
+}
+
+// initials is a two-letter badge for a name, in a colour its id always
+// gets, so a person or room is known at a glance. "" under --plain.
+func initials(name, id string) string {
+	if plain {
+		return ""
+	}
+	var rs []rune
+	for _, w := range strings.FieldsFunc(name, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) }) {
+		rs = append(rs, []rune(w)[0])
+	}
+	if len(rs) < 2 {
+		rs = []rune(strings.Map(func(r rune) rune {
+			if unicode.IsLetter(r) || unicode.IsDigit(r) {
+				return r
+			}
+			return -1
+		}, name) + "??")
+	}
+	f := fnv.New32a()
+	_, _ = f.Write([]byte(id))
+	cs := []ac{cPurple, cMint, cPink, cAmber, mix(cPurple, cMint, 0.5), mix(cPink, cAmber, 0.5)}
+	c := cs[f.Sum32()%uint32(len(cs))]
+	return lipgloss.NewStyle().Foreground(c).Background(mix(c, cPanel, 0.75)).Bold(true).
+		Render(strings.ToUpper(string(rs[:2]))) + " "
 }

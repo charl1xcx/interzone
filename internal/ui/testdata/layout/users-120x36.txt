@@ -11,11 +11,11 @@
     ⚐ Reports            │                                                                                              
    ▸ NETWORK             │    name                         last seen    ╭──────────────────────────────────────────╮    
    ▸ INSIGHTS            │    ────────────────────────────────────────  │ ●  Alice Liddell   admin                 │    
-   ▸ SAFETY              │    ●  Alice Liddell  admin      2h ago       │    @alice:example.org                    │    
-   ▸ SERVER              │    ●  Bob                       3d ago       │                                          │    
-                         │    ●  Carol                     45d ago      │ Last seen  2h ago  0000-00-00 00:00      │    
-  ▸ Tools                │    ○  eve  new                  never        │ Joined     0000-00-00  1y ago            │    
-                         │    ⊘  dave                      gone         │ Sessions   3 devices                     │    
+   ▸ SAFETY              │    ●  AL Alice Liddell  admin   2h ago       │    @alice:example.org                    │    
+   ▸ SERVER              │    ●  BO Bob                    3d ago       │                                          │    
+                         │    ●  CA Carol                  45d ago      │ Last seen  2h ago  0000-00-00 00:00      │    
+  ▸ Tools                │    ○  EV eve  new               never        │ Joined     0000-00-00  1y ago            │    
+                         │    ⊘  DA dave                   gone         │ Sessions   3 devices                     │    
   ▾ Servers              │    ▸ ⇄  Telegram  3 accounts                 │ Rooms      27                            │    
     ● example.org        │    ▸ ⇄  WhatsApp  1 account                  │ Media      380 MB  142 files             │    
                          │                                              │ Email      alice@example.org             │    

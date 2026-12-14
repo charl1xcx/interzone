@@ -1148,7 +1148,11 @@ func (s *usersScreen) rowCells(r userRow, cols []col, on bool) []string {
 	if !u.Bot && !u.Deactivated && !u.Created.IsZero() && time.Since(u.Created) < week {
 		tags += " " + tagChip("new", cMint) // their first week
 	}
-	room := cols[0].w - lipgloss.Width(indent) - 3 - lipgloss.Width(tags)
+	badge := ""
+	if cols[0].w >= 24 { // else the name needs the room more
+		badge = initials(userName(u), u.ID)
+	}
+	room := cols[0].w - lipgloss.Width(indent) - 3 - lipgloss.Width(tags) - lipgloss.Width(badge)
 	joined, media := sFaint.Render("–"), sFaint.Render("–")
 	if !u.Created.IsZero() {
 		joined = sMuted.Render(u.Created.Format("2006-01-02"))
@@ -1179,7 +1183,7 @@ func (s *usersScreen) rowCells(r userRow, cols []col, on bool) []string {
 	default:
 		state = sWarn.Render(state)
 	}
-	return []string{indent + activity(*u) + tick + nameStyle.Render(truncate(userName(u), max(4, room))) + tags,
+	return []string{indent + activity(*u) + tick + badge + nameStyle.Render(truncate(userName(u), max(4, room))) + tags,
 		seen, joined, media, sMuted.Render(fmt.Sprint(u.Rooms)), sMuted.Render(fmt.Sprint(u.Devices)),
 		sMuted.Render(u.ID), email, files, sMuted.Render(kind), state}
 }

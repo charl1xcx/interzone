@@ -6,11 +6,11 @@
                                                 
  name                       members      size   
  ────────────────────────────────────────────── 
- !  Matrix HQ                  9120    2.3 GB   
- #  Lounge                      214    334 MB   
- #  Book club                     7    4.0 MB   
- ⊘  free crypto                   3         ?   
- !  Old bridge portal            40         ?   
+ !  MH Matrix HQ               9120    2.3 GB   
+ #  LO Lounge                   214    334 MB   
+ #  BC Book club                  7    4.0 MB   
+ ⊘  FC free crypto                3         ?   
+ !  OB Old bridge portal         40         ?   
                                                 
                                                 
                                                 

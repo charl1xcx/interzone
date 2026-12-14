@@ -11,15 +11,15 @@
     ⚐ Reports            │                                                                                              
    ▸ NETWORK             │    name                         last seen    ╭──────────────────────────────────────────╮    
    ▸ INSIGHTS            │    ────────────────────────────────────────  │ ⇄  Telegram  bridge                      │    
-   ▸ SAFETY              │    ●  Alice Liddell  admin      2h ago       │                                          │    
-   ▸ SERVER              │    ●  Bob                       3d ago       │ Accounts   3  1 active this month        │    
-                         │    ●  Carol                     45d ago      │ Bot        @telegrambot:example.org      │    
-  ▸ Tools                │    ○  eve  new                  never        │ Media      4.0 MB                        │    
-                         │    ⊘  dave                      gone         │                                          │    
+   ▸ SAFETY              │    ●  AL Alice Liddell  admin   2h ago       │                                          │    
+   ▸ SERVER              │    ●  BO Bob                    3d ago       │ Accounts   3  1 active this month        │    
+                         │    ●  CA Carol                  45d ago      │ Bot        @telegrambot:example.org      │    
+  ▸ Tools                │    ○  EV eve  new               never        │ Media      4.0 MB                        │    
+                         │    ⊘  DA dave                   gone         │                                          │    
   ▾ Servers              │    ▾ ⇄  Telegram  3 accounts                 │ Puppets stand in for people on the other │    
-    ● example.org        │       ●  Telegram bridg…  bot   1h ago       │ the bridge creates and manages them.     │    
-                         │       ○  Nikolai (Telegram)     never        ╰──────────────────────────────────────────╯    
-                         │       ○  Pavel (Telegram)       never                                                        
+    ● example.org        │       ●  TB Telegram br…  bot   1h ago       │ the bridge creates and manages them.     │    
+                         │       ○  NT Nikolai (Telegram)  never        ╰──────────────────────────────────────────╯    
+                         │       ○  PT Pavel (Telegram)    never                                                        
                          │    ▸ ⇄  WhatsApp  1 account                                                                  
                          │                                                                                              
                          │                                                                                              

@@ -198,3 +198,17 @@ func TestSkeleton(t *testing.T) {
 		t.Error("Reports, loading, shows no placeholder")
 	}
 }
+
+// A name's badge is its first letters, the same colour every time.
+func TestInitials(t *testing.T) {
+	a, b := initials("Alice Liddell", "@alice:x"), initials("Alice Liddell", "@alice:x")
+	if ansi.Strip(a) != "AL " || a != b {
+		t.Errorf("%q %q", a, b)
+	}
+	if got := ansi.Strip(initials("#lounge", "!r")); got != "LO " {
+		t.Errorf("one word: %q", got)
+	}
+	if got := ansi.Strip(initials("", "!r")); got != "?? " {
+		t.Errorf("no name: %q", got)
+	}
+}
