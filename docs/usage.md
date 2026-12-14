@@ -144,7 +144,9 @@ a checkbox or a key in the bar at the bottom. A click or tap anywhere on a
 list row opens it; Manage actions that change the server right away (update,
 restart, check, back up …) ask for a second click first. The wheel scrolls.
 A list longer than the screen has a scrollbar on its right: click it to
-jump there, or drag its thumb. The row under the pointer glows.
+jump there, or drag its thumb. The row under the pointer glows. While
+Users, Rooms or Reports read their list for the first time, faint rows
+in its shape stand in for it.
 While interzone has the mouse, hold `shift` to select text in most terminals, or start it with
 `-no-mouse`.
 

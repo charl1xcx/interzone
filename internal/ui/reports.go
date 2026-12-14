@@ -409,7 +409,7 @@ func (s *reportsScreen) view(w, h int) string {
 	}
 	foot := s.footer(w)
 	if !s.loaded {
-		return foot
+		return strings.TrimSuffix(foot+"\n\n"+skeleton(w, h-4), "\n\n")
 	}
 	if len(s.all) == 0 {
 		out := emptyState(artQuiet, sGood.Render("✓ Nobody has reported anything."), h)
@@ -524,3 +524,5 @@ func (s *reportsScreen) footer(w int) string {
 	}
 	return ""
 }
+
+func (s *reportsScreen) animating() bool { return !s.loaded && s.busy } // the placeholder rows shimmer

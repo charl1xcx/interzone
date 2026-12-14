@@ -849,7 +849,7 @@ func (s *usersScreen) view(w, h int) string {
 	}
 	foot := s.footer(w)
 	if s.list == nil {
-		return foot
+		return strings.TrimSuffix(foot+"\n\n"+skeleton(w, h-4), "\n\n")
 	}
 	top := s.stats(w) + "\n" + s.toolbar(w)
 	gap := "\n\n"
@@ -1531,3 +1531,5 @@ func noun(n int, one, many string) string {
 }
 
 func (s *usersScreen) scrollCard(n int) { s.cardTop = max(0, s.cardTop+n) } // the card keeps it in range when drawn
+
+func (s *usersScreen) animating() bool { return s.list == nil && s.busy } // the placeholder rows shimmer

@@ -180,3 +180,21 @@ func TestEmptyState(t *testing.T) {
 		t.Error("drawn with no room")
 	}
 }
+
+// While a list is read, faint rows in its shape stand in for it.
+func TestSkeleton(t *testing.T) {
+	sk := ansi.Strip(skeleton(80, 20))
+	if strings.Count(sk, "\n") != 7 || !strings.Contains(sk, "▬▬▬▬") {
+		t.Errorf("skeleton:\n%s", sk)
+	}
+	if skeleton(80, 2) != "" {
+		t.Error("drawn with no room")
+	}
+	a := demoApp(t, 120, 36)
+	a.jump(a.index("Reports"))
+	rs := a.cur().(*reportsScreen)
+	rs.busy, rs.loaded = true, false
+	if !strings.Contains(ansi.Strip(a.frame()), "▬▬▬▬") || !rs.animating() {
+		t.Error("Reports, loading, shows no placeholder")
+	}
+}

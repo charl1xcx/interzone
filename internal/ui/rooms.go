@@ -750,7 +750,7 @@ func (s *roomsScreen) view(w, h int) string {
 	}
 	foot := s.footer(w)
 	if !s.loaded {
-		return foot
+		return strings.TrimSuffix(foot+"\n\n"+skeleton(w, h-4), "\n\n")
 	}
 	search := mark("key:/", keyChip("/")+sMuted.Render(" search"))
 	if s.searching || s.search.Value() != "" {
@@ -1133,3 +1133,5 @@ func (s *roomsScreen) card(r deploy.Room, w, h int) string {
 }
 
 func (s *roomsScreen) scrollCard(n int) { s.cardTop = max(0, s.cardTop+n) } // the card keeps it in range when drawn
+
+func (s *roomsScreen) animating() bool { return !s.loaded && s.busy } // the placeholder rows shimmer
