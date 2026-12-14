@@ -1,6 +1,7 @@
 package ui
 
 import (
+	tea "charm.land/bubbletea/v2"
 	"slices"
 	"strings"
 	"testing"
@@ -105,5 +106,33 @@ func TestCableRoute(t *testing.T) {
 	a.cur().update(runes("x"))
 	if got := ansi.Strip(a.frame()); !strings.Contains(got, "cables by Tele") || !strings.Contains(got, "x arcs") {
 		t.Errorf("x didn't switch to cables:\n%s", got)
+	}
+}
+
+// l on Federations picks where the server is; Live then has it too, and
+// enter with nothing typed goes back to its address's place.
+func TestServerPlace(t *testing.T) {
+	a := demoApp(t, 150, 48)
+	openFederations(a)
+	for _, k := range []string{"l", "B", "u", "s", "h", "e", "h", "r"} {
+		a.Update(runes(k))
+	}
+	if got := ansi.Strip(a.frame()); !strings.Contains(got, "Where is example.org?") || !strings.Contains(got, "Bushehr") {
+		t.Fatalf("no picker:\n%s", got)
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	fs := a.cur().(*fedScreen)
+	if fs.picker.on || fs.place == nil || fs.place.Town != "Bushehr" {
+		t.Fatalf("picked %+v, still picking %v", fs.place, fs.picker.on)
+	}
+	a.Update(gotoMsg("Live"))
+	ls := a.cur().(*liveScreen)
+	if ls.place == nil || ls.place.Town != "Bushehr" {
+		t.Fatalf("Live has %+v", ls.place)
+	}
+	a.Update(runes("l"))
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if ls.place != nil || loadPlace(serverPlaceFile(), "example.org") != nil {
+		t.Errorf("not forgotten: %+v", ls.place)
 	}
 }

@@ -60,9 +60,11 @@ type fedScreen struct {
 	fed      *deploy.Federation
 	cursor   int
 	narrow   bool
-	pic      int             // g cycles it: fedPics
-	focus    bool            // F: the selected server in focus on the map, the rest dimmed
-	cables   bool            // x: links along the undersea cables, not arcs
+	pic      int        // g cycles it: fedPics
+	focus    bool       // F: the selected server in focus on the map, the rest dimmed
+	cables   bool       // x: links along the undersea cables, not arcs
+	place    *geo.Place // where the user says this server is (l), over its address's place
+	picker   placePicker
 	shown    time.Time       // when the screen was last entered: newcomers fly in from then
 	fresh    map[string]bool // servers first federated with in the last day: shooting stars on the graph
 
@@ -90,15 +92,15 @@ func newFedScreen() *fedScreen {
 	in.Prompt = "/ "
 	inputStyles(&in, sAccent, lipgloss.NewStyle(), sFaint)
 	in.Placeholder = "server name…"
-	return &fedScreen{spin: newSpinner(), search: in, live: live{to: "Federations"}}
+	return &fedScreen{spin: newSpinner(), search: in, live: live{to: "Federations"}, picker: newPlacePicker()}
 }
 
 func (s *fedScreen) tool()         {}
 func (s *fedScreen) name() string  { return "Federations" }
 func (s *fedScreen) title() string { return "Servers " + s.cfg.Domain + " federates with" }
-func (s *fedScreen) typing() bool  { return s.searching }
+func (s *fedScreen) typing() bool  { return s.searching || s.picker.on }
 func (s *fedScreen) handlesEsc() bool {
-	return s.searching || s.search.Value() != "" || s.live.replay != nil
+	return s.searching || s.picker.on || s.search.Value() != "" || s.live.replay != nil
 }
 func (s *fedScreen) leave(*config.Config) {
 	s.live.close()
@@ -110,6 +112,9 @@ func (s *fedScreen) setCompact(on bool) { s.narrow = on }
 func (s *fedScreen) keys() [][2]string {
 	if s.searching {
 		return [][2]string{{"enter", "done"}, {"esc", "clear"}}
+	}
+	if s.picker.on {
+		return placeKeys
 	}
 	if s.live.replay != nil {
 		return s.live.replayKeys()
@@ -125,13 +130,14 @@ func (s *fedScreen) keys() [][2]string {
 	keys = append(append(keys, [2]string{"r", "reload"}), s.live.replayKeys()...)
 	keys = append(keys, [2]string{"F", map[bool]string{true: "unfocus", false: "focus"}[s.focus]})
 	if fedPics[s.pic] == "map" {
-		keys = append(keys, [2]string{"x", map[bool]string{true: "arcs", false: "cables"}[s.cables]})
+		keys = append(keys, [2]string{"x", map[bool]string{true: "arcs", false: "cables"}[s.cables]}, [2]string{"l", "location"})
 	}
 	return append(append(keys, fxKeys("Federations")...), viaKeys(s.cfg, s.name())...)
 }
 
 func (s *fedScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
+	s.place = loadPlace(serverPlaceFile(), c.Domain)
 	s.info = ""
 	s.shown = time.Now()
 	if srv := config.Active(); srv != s.server {
@@ -409,6 +415,9 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		return nil
 	}
+	if s.picker.on {
+		return s.picker.pickServer(k, s.cfg.Domain, &s.place)
+	}
 	if s.searching {
 		switch k.String() {
 		case "enter", "esc", "up", "down":
@@ -465,6 +474,8 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		s.focus = !s.focus
 	case "x":
 		s.cables = !s.cables
+	case "l":
+		return s.picker.openFor(s.name())
 	case "ctrl+t":
 		note, ok := switchVia(s.cfg, s.name())
 		if ok {
@@ -542,7 +553,7 @@ func (s *fedScreen) body(w, h int) string {
 		users[r.Name] = float64(r.Users)
 	}
 	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "servers it federates with", fx: mapEffects(), world: mapWorld("Federations"),
-		weight: users, sizeBy: "users", fail: map[string]bool{}, clock: s.live.clock(), cables: s.cables}
+		weight: users, sizeBy: "users", fail: map[string]bool{}, clock: s.live.clock(), cables: s.cables, home: s.place}
 	for _, r := range rows {
 		sc.fail[r.Name] = r.Status(time.Now()) == "failing"
 	}
@@ -556,6 +567,9 @@ func (s *fedScreen) body(w, h int) string {
 	if mapBeside("Federations", w >= 100 && !s.narrow && (!sc.world || s.pic != 0)) { // the world is wide: above the list, not beside it
 		sw := clampInt(w*38/100, 40, 56)
 		side := s.side(rows, sw, h, foot)
+		if s.picker.on {
+			side = s.picker.rows("Where is "+s.cfg.Domain+"?", sw)
+		}
 		mapRows := s.picture(sc, rows, w-sw-2, h)
 		for i := range mapRows {
 			mapRows[i] += "  "
@@ -568,6 +582,9 @@ func (s *fedScreen) body(w, h int) string {
 	mh := clampInt(h/2, 9, 26)
 	if sc.world {
 		mh = worldHeight(w, h)
+	}
+	if s.picker.on {
+		return join(s.picture(sc, rows, w, mh)) + "\n\n" + join(s.picker.rows("Where is "+s.cfg.Domain+"?", w))
 	}
 	return join(s.picture(sc, rows, w, mh)) + "\n\n" + join(s.side(rows, w, h-mh-1, foot))
 }

@@ -13,6 +13,7 @@ import (
 
 	"interzone/internal/config"
 	"interzone/internal/deploy"
+	"interzone/internal/geo"
 )
 
 // ── Manage › Live ──────────────────────────────────────────────────
@@ -24,6 +25,8 @@ import (
 // log and the addresses Synapse saw each user at. n hides the names.
 
 type liveScreen struct {
+	place   *geo.Place // where the user says this server is (l), over its address's place
+	picker  placePicker
 	cfg     *config.Config
 	server  string
 	live    live
@@ -38,13 +41,15 @@ type liveScreen struct {
 	rev     bool            // O: sortBy the other way round
 }
 
-func newLiveScreen() *liveScreen { return &liveScreen{live: live{to: "Live"}} }
+func newLiveScreen() *liveScreen {
+	return &liveScreen{live: live{to: "Live"}, picker: newPlacePicker()}
+}
 
 func (s *liveScreen) tool()            {}
 func (s *liveScreen) name() string     { return "Live" }
 func (s *liveScreen) title() string    { return "Who's using " + s.cfg.Domain + ", live" }
-func (s *liveScreen) typing() bool     { return false }
-func (s *liveScreen) handlesEsc() bool { return s.confirm || s.live.replay != nil }
+func (s *liveScreen) typing() bool     { return s.picker.on }
+func (s *liveScreen) handlesEsc() bool { return s.confirm || s.picker.on || s.live.replay != nil }
 func (s *liveScreen) leave(*config.Config) {
 	s.live.close()
 	saveViewPrefs(map[string]int{"live.pic": s.pic, "live.sort": s.sortBy, "live.rev": map[bool]int{true: 1}[s.rev]})
@@ -55,6 +60,9 @@ func (s *liveScreen) keys() [][2]string {
 	if s.confirm {
 		return [][2]string{{"y", "save it"}, {"esc", "cancel"}}
 	}
+	if s.picker.on {
+		return placeKeys
+	}
 	if s.live.replay != nil {
 		return s.live.replayKeys()
 	}
@@ -64,11 +72,12 @@ func (s *liveScreen) keys() [][2]string {
 	}
 	return append(append([][2]string{{"n", names}, {"g", fedPics[(s.pic+1)%len(fedPics)]},
 		{"o", "sort: " + liveSorts[(s.sortBy+1)%len(liveSorts)]}, {"e", "Synapse's access log"}},
-		s.live.replayKeys()...), fxKeys("Live")...)
+		s.live.replayKeys()...), append(fxKeys("Live"), [2]string{"l", "location"})...)
 }
 
 func (s *liveScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
+	s.place = loadPlace(serverPlaceFile(), c.Domain)
 	if srv := config.Active(); srv != s.server {
 		p := viewPrefs()
 		s.server, s.pic, s.sortBy = srv, pref(p, "live.pic", len(fedPics)), pref(p, "live.sort", len(liveSorts))
@@ -176,6 +185,9 @@ func (s *liveScreen) update(msg tea.Msg) tea.Cmd {
 	if !ok || s.cfg.Homeserver != "synapse" {
 		return nil
 	}
+	if s.picker.on {
+		return s.picker.pickServer(k, s.cfg.Domain, &s.place)
+	}
 	if s.confirm {
 		switch k.String() {
 		case "y":
@@ -206,6 +218,8 @@ func (s *liveScreen) update(msg tea.Msg) tea.Cmd {
 		s.hide = !s.hide
 	case "e":
 		s.confirm, s.info = true, ""
+	case "l":
+		return s.picker.openFor(s.name())
 	case "g":
 		s.pic, s.shownAt = (s.pic+1)%len(fedPics), time.Now()
 	case "o":
@@ -235,7 +249,7 @@ func (s *liveScreen) body(w, h int) string {
 		}
 	}
 	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "people, where they last connected from", fx: mapEffects(), names: !s.hide, world: mapWorld("Live"),
-		weight: reqs, sizeBy: "requests", clock: s.live.clock()}
+		weight: reqs, sizeBy: "requests", clock: s.live.clock(), home: s.place}
 	join := func(l []string) string { return strings.Join(l, "\n") }
 	if mapFull == s.name() {
 		return join(s.picture(sc, users, w, h))
@@ -243,6 +257,9 @@ func (s *liveScreen) body(w, h int) string {
 	if mapBeside("Live", w >= 100 && (!sc.world || s.pic != 0)) { // the world is wide: above the list, not beside it
 		sw := clampInt(w*32/100, 38, 50)
 		side := s.side(users, sw, h)
+		if s.picker.on {
+			side = s.picker.rows("Where is "+s.cfg.Domain+"?", sw)
+		}
 		rows := s.picture(sc, users, w-sw-2, h)
 		for i := range rows {
 			rows[i] += "  "
@@ -255,6 +272,9 @@ func (s *liveScreen) body(w, h int) string {
 	mh := clampInt(h*3/5, 9, 26)
 	if sc.world {
 		mh = worldHeight(w, h)
+	}
+	if s.picker.on {
+		return join(s.picture(sc, users, w, mh)) + "\n\n" + join(s.picker.rows("Where is "+s.cfg.Domain+"?", w))
 	}
 	return join(s.picture(sc, users, w, mh)) + "\n\n" + join(s.side(users, w, h-mh-1))
 }

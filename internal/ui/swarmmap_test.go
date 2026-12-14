@@ -67,8 +67,8 @@ func TestHostPlace(t *testing.T) {
 		s.update(runes(string(r)))
 	}
 	s.update(tea.KeyPressMsg{Code: tea.KeyEnter})
-	if s.placing || s.home == nil || s.home.Town != "Bushehr" {
-		t.Fatalf("picked %+v, still picking %v", s.home, s.placing)
+	if s.picker.on || s.home == nil || s.home.Town != "Bushehr" {
+		t.Fatalf("picked %+v, still picking %v", s.home, s.picker.on)
 	}
 	if p := loadHome(); p == nil || *p != *s.home {
 		t.Fatalf("saved %+v", p)

@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"charm.land/bubbles/v2/spinner"
-	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
@@ -81,11 +80,9 @@ type hostScreen struct {
 	ripples  []ripple
 	comings  []hostComing // newest last
 
-	showForm bool       // on a machine running interzone-mirror's node, s shows the form over the map
-	home     *geo.Place // where the user says this machine is, if they did
-	placing  bool       // the user is picking home
-	placeIn  textinput.Model
-	placeSel int
+	showForm bool        // on a machine running interzone-mirror's node, s shows the form over the map
+	home     *geo.Place  // where the user says this machine is, if they did
+	picker   placePicker // the user is picking home
 
 	confirmRemove bool   // ctrl+d asked to remove the node; y does it
 	stopping      bool   // stopping or removing it
@@ -104,7 +101,7 @@ type hostComing struct {
 func (s *hostScreen) mapMode() bool { return !s.showForm && localMirror.Load() }
 
 func (s *hostScreen) handlesEsc() bool {
-	return s.placing || s.confirmRemove || s.showForm && localMirror.Load() && !s.running
+	return s.picker.on || s.confirmRemove || s.showForm && localMirror.Load() && !s.running
 }
 
 // mirrorHere says the form's target runs interzone-mirror's node, which
@@ -195,11 +192,7 @@ func newHostScreen() *hostScreen {
 	for _, k := range []string{"host", "user", "port", "key"} {
 		f.get(k).hidden = remote
 	}
-	in := textinput.New()
-	in.Prompt = sAccent.Render("› ")
-	in.Placeholder = "a town, e.g. Bushehr"
-	inputStyles(&in, lipgloss.NewStyle(), lipgloss.NewStyle(), sFaint)
-	return &hostScreen{form: f, spin: newSpinner(), home: loadHome(), placeIn: in}
+	return &hostScreen{form: f, spin: newSpinner(), home: loadHome(), picker: newPlacePicker()}
 }
 
 func (s *hostScreen) name() string { return "Host" }
@@ -209,14 +202,14 @@ func (s *hostScreen) title() string {
 	}
 	return "Host interzone's files over IPFS"
 }
-func (s *hostScreen) typing() bool      { return !s.running && (!s.mapMode() || s.placing) }
+func (s *hostScreen) typing() bool      { return !s.running && (!s.mapMode() || s.picker.on) }
 func (s *hostScreen) activeForm() *form { return s.form }
 func (s *hostScreen) keys() [][2]string {
 	if s.running {
 		return [][2]string{{"ctrl+x", "stop"}, {"↑↓", "scroll"}}
 	}
-	if s.mapMode() && s.placing {
-		return [][2]string{{"enter", "pick"}, {"↑↓", "choose"}, {"esc", "cancel"}}
+	if s.mapMode() && s.picker.on {
+		return placeKeys
 	}
 	if s.mapMode() {
 		return append([][2]string{{"l", "where this node is"}, {"s", "set up hosting elsewhere"}}, fxKeys("Host")...)
@@ -409,16 +402,22 @@ func (s *hostScreen) update(msg tea.Msg) tea.Cmd {
 			return nil
 		}
 		if s.mapMode() {
-			if s.placing {
-				return s.placeKey(m)
+			if s.picker.on {
+				return s.picker.key(m, func(p *geo.Place) {
+					s.home = p
+					if p == nil {
+						_ = os.Remove(homeFile())
+						return
+					}
+					_ = os.MkdirAll(config.Dir(), 0o700)
+					_ = os.WriteFile(homeFile(), []byte(p.Town+"\t"+p.Province+"\n"), 0o600)
+				})
 			}
 			if mapKey("Host", m.String()) {
 				return nil
 			}
 			if m.String() == "l" {
-				s.placing, s.placeSel = true, 0
-				s.placeIn.SetValue("")
-				return s.placeIn.Focus()
+				return s.picker.open()
 			}
 			if m.String() == "s" {
 				s.showForm = true

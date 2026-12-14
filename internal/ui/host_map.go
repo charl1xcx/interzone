@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"charm.land/bubbles/v2/textinput"
 	"cmp"
 	"fmt"
 	"net/netip"
@@ -54,8 +55,8 @@ func (s *hostScreen) mapView(w, h int) string {
 
 // nodeRows is the node's numbers, for the big map.
 func (s *hostScreen) nodeRows(st *deploy.HostStats, w int) []string {
-	if s.placing {
-		return s.placeRows(w)
+	if s.picker.on {
+		return s.picker.rows("Where is this node?", w)
 	}
 	rows := []string{sectionHeading("The node", w)}
 	line := func(l string) { rows = append(rows, truncate(l, w)) }
@@ -199,50 +200,122 @@ func loadHome() *geo.Place {
 	return nil
 }
 
-// placeKey is a key while the user picks where the node is: typing
-// searches the towns, enter takes the chosen one (or, with nothing typed,
-// goes back to the address's place), esc leaves it as it was.
-func (s *hostScreen) placeKey(m tea.KeyPressMsg) tea.Cmd {
-	found := geo.Find(s.placeIn.Value(), 6)
+// placePicker picks a town in Iran: typing searches them, enter takes the
+// chosen one (or, with nothing typed, nil: back to the address's place),
+// esc leaves it as it was.
+type placePicker struct {
+	on  bool
+	in  textinput.Model
+	sel int
+}
+
+func newPlacePicker() placePicker {
+	in := textinput.New()
+	in.Prompt = sAccent.Render("› ")
+	in.Placeholder = "a town, e.g. Bushehr"
+	inputStyles(&in, lipgloss.NewStyle(), lipgloss.NewStyle(), sFaint)
+	return placePicker{in: in}
+}
+
+func (pk *placePicker) open() tea.Cmd {
+	pk.on, pk.sel = true, 0
+	pk.in.SetValue("")
+	return pk.in.Focus()
+}
+
+var placeKeys = [][2]string{{"enter", "pick"}, {"↑↓", "choose"}, {"esc", "cancel"}}
+
+// key handles a key while picking; set gets the town picked, nil for none.
+func (pk *placePicker) key(m tea.KeyPressMsg, set func(*geo.Place)) tea.Cmd {
+	found := geo.Find(pk.in.Value(), 6)
 	switch m.String() {
 	case "esc":
-		s.placing = false
+		pk.on = false
 	case "up":
-		s.placeSel = max(0, s.placeSel-1)
+		pk.sel = max(0, pk.sel-1)
 	case "down":
-		s.placeSel = min(max(0, len(found)-1), s.placeSel+1)
+		pk.sel = min(max(0, len(found)-1), pk.sel+1)
 	case "enter":
-		s.placing = false
-		if s.placeIn.Value() == "" {
-			s.home = nil
-			_ = os.Remove(homeFile())
+		pk.on = false
+		if pk.in.Value() == "" {
+			set(nil)
 		} else if len(found) > 0 {
-			p := found[min(s.placeSel, len(found)-1)]
-			s.home = &p
-			_ = os.MkdirAll(config.Dir(), 0o700)
-			_ = os.WriteFile(homeFile(), []byte(p.Town+"\t"+p.Province+"\n"), 0o600)
+			p := found[min(pk.sel, len(found)-1)]
+			set(&p)
 		}
 	default:
 		var cmd tea.Cmd
-		s.placeIn, cmd = s.placeIn.Update(m)
-		s.placeSel = 0
+		pk.in, cmd = pk.in.Update(m)
+		pk.sel = 0
 		return cmd
 	}
 	return nil
 }
 
-// placeRows is the town picker, in place of the node's numbers.
-func (s *hostScreen) placeRows(w int) []string {
-	rows := []string{sectionHeading("Where is this node?", w), s.placeIn.View()}
-	for i, p := range geo.Find(s.placeIn.Value(), 6) {
+// rows are the picker, titled.
+func (pk *placePicker) rows(title string, w int) []string {
+	rows := []string{sectionHeading(title, w), pk.in.View()}
+	for i, p := range geo.Find(pk.in.Value(), 6) {
 		l := "  " + p.Town + sFaint.Render(", "+p.Province)
-		if i == s.placeSel {
+		if i == pk.sel {
 			l = sAccent.Render("› "+p.Town) + sFaint.Render(", "+p.Province)
 		}
 		rows = append(rows, truncate(l, w))
 	}
-	if s.placeIn.Value() == "" {
+	if pk.in.Value() == "" {
 		rows = append(rows, truncate(sFaint.Render("type a town; enter with none goes back to its address's"), w))
 	}
 	return rows
 }
+
+// savePlace keeps a place as a line "key<TAB>town<TAB>province" in file,
+// or forgets it with nil.
+func savePlace(file, key string, p *geo.Place) {
+	b, _ := os.ReadFile(file)
+	var keep []string
+	for _, l := range strings.Split(strings.TrimSpace(string(b)), "\n") {
+		if k, _, _ := strings.Cut(l, "\t"); l != "" && k != key {
+			keep = append(keep, l)
+		}
+	}
+	if p != nil {
+		keep = append(keep, key+"\t"+p.Town+"\t"+p.Province)
+	}
+	_ = os.MkdirAll(config.Dir(), 0o700)
+	_ = os.WriteFile(file, []byte(strings.Join(keep, "\n")+"\n"), 0o600)
+}
+
+func loadPlace(file, key string) *geo.Place {
+	b, _ := os.ReadFile(file)
+	for _, l := range strings.Split(string(b), "\n") {
+		if k, rest, _ := strings.Cut(l, "\t"); k == key {
+			town, prov, _ := strings.Cut(rest, "\t")
+			for _, p := range geo.Find(town, 50) {
+				if p.Town == town && p.Province == prov {
+					return &p
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// pickServer is key for a Matrix server's place, kept for its domain.
+func (pk *placePicker) pickServer(m tea.KeyPressMsg, domain string, place **geo.Place) tea.Cmd {
+	return pk.key(m, func(p *geo.Place) {
+		*place = p
+		savePlace(serverPlaceFile(), domain, p)
+	})
+}
+
+// openFor opens the picker on a map screen, out of full screen so it shows.
+func (pk *placePicker) openFor(screen string) tea.Cmd {
+	if mapFull == screen {
+		mapFull = ""
+	}
+	return pk.open()
+}
+
+// serverPlaceFile keeps where the user says each Matrix server is, by
+// domain, for Federations' and Live's maps.
+func serverPlaceFile() string { return filepath.Join(config.Dir(), "server-place") }

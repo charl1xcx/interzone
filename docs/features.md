@@ -115,7 +115,9 @@ The short list is in the [README](../README.md).
   Places come from the address, and DB-IP puts a provider it can't place
   at its head office, often Tehran; interzone moves such ranges of
   regional providers to their province, and `l` sets the node's town by
-  hand (enter with nothing typed goes back to the address's).
+  hand (enter with nothing typed goes back to the address's). `l` on
+  Federations and Live does the same for the Matrix server, one town
+  for both maps, kept for each server.
   The big maps here, on Federations and on Live have four radar effects,
   each switched with its number and remembered: `1` a thin beam turning
   steadily, once every 10 seconds, lighting what it passes, `2` a sonar
