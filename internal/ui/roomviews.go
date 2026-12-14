@@ -3,6 +3,7 @@ package ui
 import (
 	"cmp"
 	"fmt"
+	"hash/fnv"
 	"image/color"
 	"math"
 	"slices"
@@ -16,7 +17,7 @@ import (
 
 // roomViews are what g steps Rooms through: the list, then pictures of
 // the rooms. In each a click on a room goes back to the list on it.
-var roomViews = []string{"list", "bubbles", "treemap", "rings", "scatter", "waffle", "by age", "servers"}
+var roomViews = []string{"list", "bubbles", "treemap", "rings", "scatter", "waffle", "by age", "servers", "constellation"}
 
 // roomPicture draws rooms as view, in w×h, its last line a legend.
 func roomPicture(view string, rooms []deploy.Room, cursor int, self string, w, h int) []string {
@@ -33,6 +34,8 @@ func roomPicture(view string, rooms []deploy.Room, cursor int, self string, w, h
 		return roomWaffle(rooms, cursor, w, h)
 	case "by age":
 		return roomAges(rooms, cursor, w, h)
+	case "constellation":
+		return roomConstellation(rooms, cursor, w, h)
 	}
 	return roomServers(rooms, cursor, self, w, h)
 }
@@ -361,6 +364,81 @@ func roomScatter(rooms []deploy.Room, cursor, w, h int) []string {
 	most := fmt.Sprint(maxM)
 	lines = append(lines, sFaint.Render(strings.Repeat(" ", axis)+"0 members"+strings.Repeat(" ", max(1, cw-9-len(most)))+most))
 	legend := sMuted.Render("up: disk use, across: members, both log scales   ") + heatLegend()
+	return append(lines, truncateANSI(legend, w))
+}
+
+// roomConstellation is the spaces as bright stars round the middle, each
+// joined to its rooms around it, and the rooms in no space scattered as a
+// faint field, each where its ID puts it, so they stay put.
+func roomConstellation(rooms []deploy.Room, cursor, w, h int) []string {
+	cw, ch := max(10, w), max(3, h-1)
+	p := newPlot(cw, ch)
+	at := map[string]int{}
+	var spaces []int
+	for i, r := range rooms {
+		at[r.ID] = i
+		if r.Space() {
+			spaces = append(spaces, i)
+		}
+	}
+	W, H := float64(2*cw), float64(4*ch)
+	pos := make([][2]float64, len(rooms))
+	placed := make([]bool, len(rooms))
+	reach := math.Min(W, H) * 0.16
+	for k, i := range spaces {
+		a := 2 * math.Pi * float64(k) / float64(len(spaces))
+		sx, sy := W/2, H/2
+		if len(spaces) > 1 {
+			sx, sy = W/2+math.Cos(a)*W*0.3, H/2+math.Sin(a)*H*0.3
+		}
+		pos[i], placed[i] = [2]float64{sx, sy}, true
+		kids := rooms[i].Children
+		for j, id := range kids {
+			c, ok := at[id]
+			if !ok || placed[c] {
+				continue
+			}
+			b := 2*math.Pi*float64(j)/float64(len(kids)) + a
+			pos[c], placed[c] = [2]float64{sx + math.Cos(b)*reach*2, sy + math.Sin(b)*reach}, true
+			p.line(sx, sy, pos[c][0], pos[c][1], 2, mix(cPurple, cFaint, 0.6))
+		}
+	}
+	for i, r := range rooms {
+		if !placed[i] {
+			hsh := fnv.New32a()
+			hsh.Write([]byte(r.ID))
+			v := hsh.Sum32()
+			pos[i] = [2]float64{2 + float64(v%1000)/1000*(W-4), 2 + float64(v/1000%1000)/1000*(H-4)}
+		}
+	}
+	now := time.Now()
+	for i, r := range rooms {
+		size := 0.8 + 0.25*math.Log1p(float64(r.Members))
+		if r.Space() {
+			size += 0.6
+		}
+		c := heat(r, now)
+		if i == cursor {
+			c, size = cPink, size+0.4
+		}
+		p.disc(pos[i][0], pos[i][1], math.Min(size, 2.4), c, rowID(i))
+	}
+	for _, i := range append(spaces, cursor) {
+		if i < 0 || i >= len(rooms) {
+			continue
+		}
+		name := truncate(rooms[i].Title(), 20)
+		lx, ly := int(pos[i][0]/2)+2, int(pos[i][1]/4)
+		c := cText
+		if i == cursor {
+			c = cPink
+		}
+		if p.free(lx, ly, len([]rune(name))) || i == cursor {
+			p.label(min(lx, cw-len([]rune(name))), ly, name, c)
+		}
+	}
+	lines := strings.Split(p.String(), "\n")
+	legend := sMuted.Render("spaces joined to their rooms, the rest a field of stars, sized by members   ") + heatLegend()
 	return append(lines, truncateANSI(legend, w))
 }
 

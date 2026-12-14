@@ -345,3 +345,18 @@ func TestGlobe(t *testing.T) {
 		t.Errorf("a new drag jumped: %v°", globeSpin)
 	}
 }
+
+// The constellation names each space and draws a line to its rooms.
+func TestRoomConstellation(t *testing.T) {
+	demoApp(t, 80, 24) // the click zones
+	rooms := []deploy.Room{{ID: "!a", Name: "Lounge", Members: 5}, {ID: "!b", Name: "Off", Members: 2},
+		{ID: "!s", Name: "Readers", Type: "m.space", Members: 9, Children: []string{"!a"}}}
+	pic := ansi.Strip(strings.Join(roomConstellation(rooms, -1, 80, 20), "\n"))
+	if !strings.Contains(pic, "Readers") || !strings.Contains(pic, "spaces joined") {
+		t.Errorf("no space named:\n%s", pic)
+	}
+	alone := ansi.Strip(strings.Join(roomConstellation(rooms[:2], -1, 80, 20), "\n"))
+	if strings.Count(pic, "⠂")+strings.Count(pic, "⠄")+strings.Count(pic, "⠁") <= strings.Count(alone, "⠂")+strings.Count(alone, "⠄")+strings.Count(alone, "⠁") {
+		t.Error("no line from the space to its room")
+	}
+}

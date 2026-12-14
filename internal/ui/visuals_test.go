@@ -191,7 +191,7 @@ func TestRoomViews(t *testing.T) {
 	openRooms(a)
 	rs := a.cur().(*roomsScreen)
 	rs.update(runes("G"))
-	if roomViews[rs.shape] != "servers" {
+	if roomViews[rs.shape] != "constellation" {
 		t.Fatalf("G from the list went to %s", roomViews[rs.shape])
 	}
 	for v := 1; v < len(roomViews); v++ {

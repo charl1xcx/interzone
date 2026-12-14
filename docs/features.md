@@ -547,7 +547,7 @@ The short list is in the [README](../README.md).
     and with any marked, Users' `X` deactivates the marked people (once
     `deactivate` is typed), and Rooms' `b` blocks and `x` deletes the
     marked rooms. `esc` unmarks them all.
-  - **Room pictures** (on Rooms): `g` steps from the list through seven
+  - **Room pictures** (on Rooms): `g` steps from the list through eight
     pictures of the rooms, and `G` back (or click the `g view` chip at the top);
     the brighter a room, the more lately it was active, and a click on a
     room in any of them goes back to the list on it.
@@ -560,7 +560,9 @@ The short list is in the [README](../README.md).
     quietest first, each with a bar as long as its disk use, so big rooms
     nobody uses come together at the top. **Servers**: the rooms with the
     most members, joined to the servers their members are on (read from
-    the database).
+    the database). A **constellation**: each space a bright star joined to
+    its rooms around it, and the rooms in no space a field of stars, each
+    always in the same place.
   - **Federations** (Synapse): every server this one federates with, on
     the Host screen's map (placed by their name's DNS address, so a
     delegated server shows where its domain points) and in a list:
