@@ -878,7 +878,8 @@ The short list is in the [README](../README.md).
     deploy whose answers differ anyway, say from a hand-edited answers
     file, stops before writing `vars.yml`. Uninstalling unlocks them.
   - **Self-update** from the newest release, checked against its
-    `SHA256SUMS`.
+    `SHA256SUMS`. The first start of a new version shows its release
+    notes, once ("What's new in interzone"); any key closes them.
 - **Fully offline installs** with `interzone bundle` (see below).
 - **Certificates that work offline:** Let's Encrypt, a generated self-signed
   wildcard certificate, your own certificate, or no HTTPS.

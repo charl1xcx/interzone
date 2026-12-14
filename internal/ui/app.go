@@ -85,10 +85,11 @@ type App struct {
 	bootAt        time.Time    // when it started, for the boot screen; zero once a key's pressed
 	recording     *[]recipeKey // a recipe's keys, while one's recorded (recipes.go)
 	replaying     bool
-	gotoOpen      bool      // ctrl+k's go-to box is up (goto.go)
-	colsOpen      bool      // C's column picker is up (colpick.go)
-	saidOpen      bool      // alt+m's messages are up (msglog.go)
-	views         viewsPick // V's saved views (views.go)
+	gotoOpen      bool            // ctrl+k's go-to box is up (goto.go)
+	colsOpen      bool            // C's column picker is up (colpick.go)
+	saidOpen      bool            // alt+m's messages are up (msglog.go)
+	news          *deploy.Release // this version's notes, up on its first start (whatsnew.go)
+	views         viewsPick       // V's saved views (views.go)
 	colsCur       int
 	tabs          []string   // Manage screens opened, by name (tabs.go)
 	trail         []int      // screens gone through, for alt+← (tabs.go)
@@ -219,7 +220,7 @@ func (a *App) Init() tea.Cmd {
 	if !plain && !calm() && !motionOff() {
 		a.bootAt = time.Now()
 	}
-	return tea.Batch(a.resume(), a.checkHealth(), a.animate(), tea.RequestBackgroundColor, sendIcon(), hueTick())
+	return tea.Batch(a.resume(), a.checkHealth(), a.animate(), tea.RequestBackgroundColor, sendIcon(), hueTick(), whatsNew())
 }
 
 func (a *App) cur() screen { return a.screens[a.step] }
@@ -356,6 +357,8 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return a, s.update(msg)
 			}
 		}
+	case whatsNewMsg:
+		a.news = m.rel
 	case navMsg:
 		return a, a.go_(int(m))
 	case spaceRoomsMsg:
@@ -470,8 +473,8 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if a.views.open {
 			return a.viewsKey(m)
 		}
-		if a.saidOpen {
-			a.saidOpen = false // any key closes it
+		if a.saidOpen || a.news != nil {
+			a.saidOpen, a.news = false, nil // any key closes them
 			return a, nil
 		}
 		if m.String() == "alt+m" {
@@ -922,6 +925,9 @@ func (a *App) screenView(w, h int) string {
 	if a.saidOpen {
 		return a.saidView(w, h)
 	}
+	if a.news != nil {
+		return a.whatsNewView(w, h)
+	}
 	a.colsOpen, a.views.open = false, false // left the screen they were for
 	if other := a.splitOther(); a.split && other != nil && w >= 140 {
 		lw := (w - 3) / 2
@@ -972,7 +978,7 @@ func (a *App) footer(w int) string {
 	if _, ok := a.cur().(colScreen); ok && !a.cur().typing() {
 		keys = append(keys, [2]string{"C", "columns"})
 	}
-	if a.saidOpen {
+	if a.saidOpen || a.news != nil {
 		keys = [][2]string{{"esc", "close"}}
 	} else if a.views.open {
 		keys = [][2]string{{"↑↓", "choose"}, {"enter", "use or save"}, {"x", "forget"}, {"esc", "close"}}

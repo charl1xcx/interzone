@@ -7,6 +7,8 @@ import (
 	"image"
 	imgpng "image/png"
 	"log/slog"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"slices"
@@ -654,5 +656,41 @@ func TestMessageLog(t *testing.T) {
 	a.Update(runes("j"))
 	if a.saidOpen {
 		t.Error("a key didn't close it")
+	}
+}
+
+// The first start of a new version shows its notes, once; a first start
+// ever shows nothing.
+func TestWhatsNew(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	t.Setenv("no_proxy", "127.0.0.1")
+	t.Setenv("NO_PROXY", "127.0.0.1")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/tags/v0.11.0" {
+			http.NotFound(w, r)
+			return
+		}
+		fmt.Fprint(w, `{"tag_name":"v0.11.0","body":"- **paste** to jump"}`)
+	}))
+	defer srv.Close()
+	api, ver := deploy.ReleasesAPI, deploy.Version
+	defer func() { deploy.ReleasesAPI, deploy.Version = api, ver }()
+	deploy.ReleasesAPI, deploy.Version = srv.URL, "v0.10.0"
+	if whatsNew() != nil {
+		t.Fatal("a first start fetched notes")
+	}
+	deploy.Version = "v0.11.0"
+	cmd := whatsNew()
+	if cmd == nil {
+		t.Fatal("no notes after an update")
+	}
+	a.Update(cmd())
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "What's new in interzone v0.11.0") || !strings.Contains(f, "paste to jump") {
+		t.Fatalf("notes not shown:\n%s", f)
+	}
+	a.Update(runes("j"))
+	if a.news != nil || whatsNew() != nil {
+		t.Error("shown again")
 	}
 }

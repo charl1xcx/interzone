@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -47,10 +48,17 @@ func (rel Release) asset(name string) string {
 var updateClient = &http.Client{Timeout: 10 * time.Minute, Transport: logx.Transport(nil)}
 
 // LatestRelease returns the newest published release.
-func LatestRelease(ctx context.Context) (*Release, error) {
+func LatestRelease(ctx context.Context) (*Release, error) { return getRelease(ctx, "/latest") }
+
+// ReleaseOf is the release of a version, for its notes.
+func ReleaseOf(ctx context.Context, tag string) (*Release, error) {
+	return getRelease(ctx, "/tags/"+url.PathEscape(tag))
+}
+
+func getRelease(ctx context.Context, path string) (*Release, error) {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, ReleasesAPI+"/latest", nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, ReleasesAPI+path, nil)
 	if err != nil {
 		return nil, err
 	}
