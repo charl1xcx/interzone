@@ -364,6 +364,10 @@ func TestMapCharts(t *testing.T) {
 		t.Fatalf("g g didn't show the charts:\n%s", f)
 	}
 	a.Update(runes("g"))
+	if fedPics[fs.pic] != "globe" {
+		t.Error("g didn't go on to the globe")
+	}
+	a.Update(runes("g"))
 	if fedPics[fs.pic] != "map" {
 		t.Error("g didn't come back to the map")
 	}

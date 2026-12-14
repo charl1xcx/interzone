@@ -33,7 +33,7 @@ type liveScreen struct {
 	hide    bool // names hidden
 	confirm bool // e pressed: y switches the access log
 	info    string
-	pic     int             // g: the map, the graph or charts (fedPics)
+	pic     int             // g: the map, the graph or charts (livePics)
 	shownAt time.Time       // when the picture last changed: the graph's intro
 	fresh   map[string]bool // people first seen today
 	freshOf int             // how many people fresh was worked out for
@@ -70,7 +70,7 @@ func (s *liveScreen) keys() [][2]string {
 	if s.hide {
 		names = "show names"
 	}
-	return append(append([][2]string{{"n", names}, {"g", fedPics[(s.pic+1)%len(fedPics)]},
+	return append(append([][2]string{{"n", names}, {"g", livePics[(s.pic+1)%len(livePics)]},
 		{"o", "sort: " + liveSorts[(s.sortBy+1)%len(liveSorts)]}, {"e", "Synapse's access log"}},
 		s.live.replayKeys()...), append(fxKeys("Live"), [2]string{"l", "location"})...)
 }
@@ -80,7 +80,7 @@ func (s *liveScreen) enter(c *config.Config) tea.Cmd {
 	s.place = loadPlace(serverPlaceFile(), c.Domain)
 	if srv := config.Active(); srv != s.server {
 		p := viewPrefs()
-		s.server, s.pic, s.sortBy = srv, pref(p, "live.pic", len(fedPics)), pref(p, "live.sort", len(liveSorts))
+		s.server, s.pic, s.sortBy = srv, pref(p, "live.pic", len(livePics)), pref(p, "live.sort", len(liveSorts))
 		s.rev = p["live.rev"] == 1
 	}
 	return s.live.open(c, s.server)
@@ -221,7 +221,7 @@ func (s *liveScreen) update(msg tea.Msg) tea.Cmd {
 	case "l":
 		return s.picker.openFor(s.name())
 	case "g":
-		s.pic, s.shownAt = (s.pic+1)%len(fedPics), time.Now()
+		s.pic, s.shownAt = (s.pic+1)%len(livePics), time.Now()
 	case "o":
 		s.sortBy, s.rev = (s.sortBy+1)%len(liveSorts), false
 	case "O":
@@ -324,7 +324,7 @@ func (s *liveScreen) allCols() []col {
 // picture is the map, or with g the charts: who's active, the last hour's
 // requests, and people by country and by requests.
 func (s *liveScreen) picture(sc mapScene, users []liveUser, w, h int) []string {
-	switch fedPics[s.pic] {
+	switch livePics[s.pic] {
 	case "graph":
 		return s.graph(users, w, h)
 	case "map":
@@ -480,3 +480,6 @@ func (s *liveScreen) graph(users []liveUser, w, h int) []string {
 		legend: sMuted.Render("big: busy now · near: busy this hour  ") + sWarn.Render("✦") + sMuted.Render(" new today") + sFaint.Render("  ⠂⠂ same network"),
 	})
 }
+
+// livePics are Live's g pictures: Federations', but for the globe.
+var livePics = fedPics[:3]

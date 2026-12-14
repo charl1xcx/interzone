@@ -590,7 +590,10 @@ The short list is in the [README](../README.md).
     the last day flies in as a shooting star and is marked ✦. `g` again shows **charts**: a ring of how sending to
     them is going (working, backing off, failing), a line of the requests
     a minute from other servers over the last hour, and bars of the
-    servers by country and by software; `g` once more is the map. Each
+    servers by country and by software; `g` again shows a **globe**
+    turning slowly, an arc from this server to each one (red when sending
+    fails), that a drag with the mouse turns by hand; `g` once more is the
+    map. Each
     server's row has its last 15 minutes as a sparkline, and its card the
     last hour. The
     map is live: comets run from each server as it sends requests, read

@@ -643,12 +643,14 @@ func (s *fedScreen) picture(sc mapScene, rows []deploy.FedServer, w, h int) []st
 		return fedGraph(rows, s.cursor, s.cfg.Domain, w, h, graphLife{phase: livePhase(), rpm: s.live.rpm(s.fedKey), fresh: s.fresh, since: time.Since(s.shown).Seconds(), last: s.lastHits()})
 	case "charts":
 		return s.charts(rows, w, h)
+	case "globe":
+		return s.globe(rows, w, h)
 	}
 	return swarmMap(sc, w, h)
 }
 
 // fedPics are what g cycles through, in place of the map.
-var fedPics = []string{"map", "graph", "charts"}
+var fedPics = []string{"map", "graph", "charts", "globe"}
 
 // charts are how federation is doing, the last hour's requests from
 // other servers, and the servers by country and by software.

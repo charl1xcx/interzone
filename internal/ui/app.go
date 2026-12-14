@@ -79,6 +79,7 @@ type App struct {
 		at time.Time
 	}
 	dragY         int          // and the bar's top line
+	globeX        int          // where a drag turning the globe was, -1 none yet
 	recording     *[]recipeKey // a recipe's keys, while one's recorded (recipes.go)
 	replaying     bool
 	gotoOpen      bool      // ctrl+k's go-to box is up (goto.go)
@@ -139,7 +140,7 @@ func New(cfg *config.Config, loaded bool) *App {
 	changing, held, tipsSeen = map[string]time.Time{}, nil, nil
 	loadTheme()
 	deploy.Backfill(cfg)
-	a := &App{cfg: cfg, loaded: loaded, sideCollapsed: loadSidebarCollapsed(), layout: loadLayout()}
+	a := &App{cfg: cfg, loaded: loaded, sideCollapsed: loadSidebarCollapsed(), layout: loadLayout(), globeX: -1}
 	a.sideOpen, a.groupShut = loadSideOpen()
 	a.screens = []screen{
 		&welcomeScreen{loaded: loaded},

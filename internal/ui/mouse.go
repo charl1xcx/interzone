@@ -171,7 +171,7 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 	b := m.Mouse().Button
 	switch m.(type) {
 	case tea.MouseReleaseMsg:
-		a.dragging = false
+		a.dragging, a.globeX = false, -1
 		return a, nil
 	case tea.MouseMotionMsg:
 		if a.dragging && b == tea.MouseLeft { // dragging the scrollbar's thumb
@@ -179,6 +179,12 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 			size, _ := b.thumb(0)
 			b.scrollTo(((m.Mouse().Y-a.dragY)*(b.n-b.fit) + (b.h-size)/2) / max(1, b.h-size))
 			return a, nil
+		}
+		if fs, ok := a.cur().(*fedScreen); ok && b == tea.MouseLeft && fedPics[fs.pic] == "globe" {
+			if a.globeX >= 0 {
+				globeSpin -= 3 * float64(m.Mouse().X-a.globeX) // the globe follows the hand
+			}
+			a.globeX = m.Mouse().X
 		}
 		return a, nil
 	case tea.MouseWheelMsg:

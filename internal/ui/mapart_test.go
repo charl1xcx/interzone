@@ -322,3 +322,26 @@ func TestTimeLapse(t *testing.T) {
 		t.Error("the time-lapse didn't end")
 	}
 }
+
+// g's fourth picture is the globe, and a drag turns it.
+func TestGlobe(t *testing.T) {
+	a := demoApp(t, 150, 48)
+	openFederations(a)
+	for range 3 {
+		a.Update(runes("g"))
+	}
+	defer func() { a.Update(runes("g")); globeSpin = 0 }() // back to the map, which is saved
+	if got := ansi.Strip(a.frame()); !strings.Contains(got, "◆you") || !strings.Contains(got, "globe") {
+		t.Fatalf("no globe after g g g:\n%s", got)
+	}
+	a.Update(tea.MouseMotionMsg{Button: tea.MouseLeft, X: 40, Y: 20})
+	a.Update(tea.MouseMotionMsg{Button: tea.MouseLeft, X: 50, Y: 20})
+	if globeSpin != -30 {
+		t.Errorf("dragged 10 cells, turned %v°", globeSpin)
+	}
+	a.Update(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: 50, Y: 20})
+	a.Update(tea.MouseMotionMsg{Button: tea.MouseLeft, X: 90, Y: 20})
+	if globeSpin != -30 {
+		t.Errorf("a new drag jumped: %v°", globeSpin)
+	}
+}
