@@ -633,3 +633,26 @@ func TestMyKeys(t *testing.T) {
 		t.Error("no keys.json is no moves, not nil")
 	}
 }
+
+// alt+m lists what the status line said, newest first; a key closes it.
+func TestMessageLog(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	said = nil
+	a.jump(a.index("Manage"))
+	a.Update(tea.KeyPressMsg{Code: 'p', Mod: tea.ModAlt}) // screen-share on: says so
+	a.frame()
+	a.Update(tea.KeyPressMsg{Code: 'p', Mod: tea.ModAlt})
+	a.frame()
+	a.Update(tea.KeyPressMsg{Code: 'm', Mod: tea.ModAlt})
+	f := ansi.Strip(a.frame())
+	if !strings.Contains(f, "Messages") || len(said) < 2 {
+		t.Fatalf("no messages (%d said):\n%s", len(said), f)
+	}
+	if strings.Index(f, ansi.Strip(said[1].text)) > strings.Index(f, ansi.Strip(said[0].text)) {
+		t.Error("not newest first")
+	}
+	a.Update(runes("j"))
+	if a.saidOpen {
+		t.Error("a key didn't close it")
+	}
+}

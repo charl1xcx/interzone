@@ -87,6 +87,7 @@ type App struct {
 	replaying     bool
 	gotoOpen      bool      // ctrl+k's go-to box is up (goto.go)
 	colsOpen      bool      // C's column picker is up (colpick.go)
+	saidOpen      bool      // alt+m's messages are up (msglog.go)
 	views         viewsPick // V's saved views (views.go)
 	colsCur       int
 	tabs          []string   // Manage screens opened, by name (tabs.go)
@@ -469,6 +470,14 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if a.views.open {
 			return a.viewsKey(m)
 		}
+		if a.saidOpen {
+			a.saidOpen = false // any key closes it
+			return a, nil
+		}
+		if m.String() == "alt+m" {
+			a.saidOpen = true
+			return a, nil
+		}
 		if _, ok := a.cur().(viewable); ok && m.String() == "V" && !a.cur().typing() {
 			a.openViews()
 			return a, nil
@@ -721,6 +730,7 @@ func (a *App) frame() (out string) {
 	if a.booting() {
 		return a.bootView()
 	}
+	noteSaid(a.status)
 	lastBar = scrollbar{} // until a list on this frame draws one
 	marked = marked[:0]
 	colPrefs = nil                // read again: a server's switch or C may have changed them
@@ -909,6 +919,9 @@ func (a *App) screenView(w, h int) string {
 	if _, ok := a.cur().(viewable); ok && a.views.open {
 		return a.viewsView(w, h)
 	}
+	if a.saidOpen {
+		return a.saidView(w, h)
+	}
 	a.colsOpen, a.views.open = false, false // left the screen they were for
 	if other := a.splitOther(); a.split && other != nil && w >= 140 {
 		lw := (w - 3) / 2
@@ -959,7 +972,9 @@ func (a *App) footer(w int) string {
 	if _, ok := a.cur().(colScreen); ok && !a.cur().typing() {
 		keys = append(keys, [2]string{"C", "columns"})
 	}
-	if a.views.open {
+	if a.saidOpen {
+		keys = [][2]string{{"esc", "close"}}
+	} else if a.views.open {
 		keys = [][2]string{{"↑↓", "choose"}, {"enter", "use or save"}, {"x", "forget"}, {"esc", "close"}}
 	} else if a.colsOpen {
 		keys = [][2]string{{"↑↓", "choose"}, {"space", "show or hide"}, {"esc", "close"}}
