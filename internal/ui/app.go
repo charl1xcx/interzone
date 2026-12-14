@@ -295,6 +295,10 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return a, nil
 		}
 	}
+	if m, ok := msg.(restMsg); ok && m.id != a.resting {
+		a.sameView = true // the cursor moved on: nothing to do or draw
+		return a, nil
+	}
 	if _, ok := msg.(redrawMsg); ok {
 		a.redrawSet = false
 		return a, nil // its View draws what the keys before it did

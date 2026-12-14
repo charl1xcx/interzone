@@ -813,3 +813,31 @@ func TestHeldKeyDrawsLater(t *testing.T) {
 		t.Fatal("the redraw didn't draw")
 	}
 }
+
+// The cursor's rest timer for a row it has left draws nothing: a held
+// arrow left one behind for every row, each a whole frame.
+func TestStaleRestNoFrame(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	openUsers(a)
+	a.View()
+	a.lastView.Content, a.resting = "kept", "@now:example.org"
+	a.Update(restMsg{"@before:example.org"})
+	if v := a.View(); v.Content != "kept" {
+		t.Fatal("a stale rest drew a frame")
+	}
+}
+
+// Users' rows are worked out once until what they come from changes.
+func TestUserRowsMemo(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	openUsers(a)
+	us := a.cur().(*usersScreen)
+	first := us.rows()
+	if &us.rows()[0] != &first[0] {
+		t.Error("rows worked out again with nothing changed")
+	}
+	us.search.SetValue("alice")
+	if r := us.rows(); len(r) != 1 || r[0].u.ID != "@alice:example.org" {
+		t.Errorf("a search didn't change the rows: %d", len(r))
+	}
+}

@@ -81,6 +81,7 @@ var (
 const activeFor = 30 * 24 * time.Hour
 
 type usersScreen struct {
+	memo   rowsMemo // rows() as last worked out
 	cfg    *config.Config
 	server string // whose users are listed
 	login  deploy.AdminLogin
@@ -305,6 +306,7 @@ func (s *usersScreen) patch(op *userOp) {
 	if s.list == nil || op == nil {
 		return
 	}
+	s.memo = rowsMemo{} // a person changed in place
 	var u *deploy.MatrixUser
 	for i := range s.list.Users {
 		if s.list.Users[i].ID == op.user {
@@ -384,10 +386,43 @@ type userRow struct {
 
 // rows is the list as shown: the people matching the search and filter,
 // sorted, then a group per bridge, open when asked or while searching.
+// rowsMemo is rows() kept with what it was worked out from: a frame asks
+// for the rows several times, and sorting 800 people each time made a
+// held arrow lag.
+type rowsMemo struct {
+	key  rowsKey
+	rows []userRow
+}
+
+type rowsKey struct {
+	list           *deploy.UserList
+	n              int
+	q, open        string
+	filter, sortBy int
+	rev            bool
+	minute         int64 // the filters by time move on
+}
+
 func (s *usersScreen) rows() []userRow {
 	if s.list == nil {
 		return nil
 	}
+	open := make([]string, 0, len(s.open))
+	for b, on := range s.open {
+		if on {
+			open = append(open, b)
+		}
+	}
+	sort.Strings(open)
+	key := rowsKey{list: s.list, n: len(s.list.Users), q: s.search.Value(), open: strings.Join(open, "\n"),
+		filter: s.filter, sortBy: s.sortBy, rev: s.rev, minute: time.Now().Unix() / 60}
+	if s.memo.rows == nil || s.memo.key != key {
+		s.memo = rowsMemo{key, s.rowsNow()}
+	}
+	return s.memo.rows
+}
+
+func (s *usersScreen) rowsNow() []userRow {
 	q := strings.ToLower(strings.TrimSpace(s.search.Value()))
 	var people []*deploy.MatrixUser
 	bridges := map[string][]*deploy.MatrixUser{}
@@ -403,7 +438,7 @@ func (s *usersScreen) rows() []userRow {
 		}
 	}
 	s.sortUsers(people)
-	var rows []userRow
+	rows := []userRow{} // not nil: rows() keeps it
 	for _, u := range people {
 		rows = append(rows, userRow{u: u})
 	}
