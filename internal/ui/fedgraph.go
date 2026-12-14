@@ -18,6 +18,11 @@ import (
 // click on one picks it in the list.
 func fedGraph(rows []deploy.FedServer, cursor int, self string, w, h int) []string {
 	p := newPlot(w, h)
+	for i := range w * h { // a faint field of stars behind, the same each time
+		if x, y := i%w, i/w; (x*7919+y*104729)%41 == 0 {
+			p.dot(2*x+y%2, 4*y+x%4, mix(cFaint, cPanel, 0.25))
+		}
+	}
 	cx, cy := float64(w), float64(2*h) // the middle, in dots
 	reach := min(cx, cy) - 3
 	most := 1
@@ -53,7 +58,8 @@ func fedGraph(rows []deploy.FedServer, cursor int, self string, w, h int) []stri
 	}
 	for _, n := range nodes { // over every line
 		r := rows[n.i]
-		c := cMint
+		near := math.Log1p(float64(r.Rooms)) / math.Log1p(float64(most))
+		c := mix(cMuted, cMint, 0.25+0.75*near) // brighter the more it shares
 		switch r.Status(now) {
 		case "failing":
 			c = cRed
@@ -92,7 +98,7 @@ func fedGraph(rows []deploy.FedServer, cursor int, self string, w, h int) []stri
 			p.label(lx, ly, name, c)
 		}
 	}
-	legend := sMuted.Render("nearer: more rooms shared  ") + sGood.Render("●") + sMuted.Render(" working  ") +
+	legend := sMuted.Render("nearer, brighter: more rooms shared  ") + sGood.Render("●") + sMuted.Render(" working  ") +
 		sWarn.Render("●") + sMuted.Render(" backing off  ") + sBad.Render("●") + sMuted.Render(" failing")
 	return append(strings.Split(p.String(), "\n")[:h-1], truncateANSI(legend, w))
 }

@@ -125,7 +125,7 @@ func TestGraphAndBubbles(t *testing.T) {
 	openFederations(a)
 	fs := a.cur().(*fedScreen)
 	fs.update(runes("g"))
-	if f := ansi.Strip(a.frame()); !strings.Contains(f, "nearer: more rooms shared") {
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "nearer, brighter: more rooms shared") {
 		t.Fatalf("no graph:\n%s", f)
 	}
 	fs.cursor = 0
