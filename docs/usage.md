@@ -117,6 +117,12 @@ has a light and a dark variant that follows the terminal's background.
 The header checks the server every minute; beside "up", a sparkline
 shows how long its last answers took, and the newest in milliseconds.
 
+**Paste to jump**: paste a person's or room's ID, an alias or a
+matrix.to link anywhere nothing's being typed, and Users or Rooms opens
+on it. On Users, paste a list of people (one a line, or a column copied
+from anywhere) and those on this server are marked, ready for `X` and the
+other bulk keys; the status line says how many weren't found.
+
 **Pins and notes**: in Users and Rooms, `*` pins the person or room under
 the cursor (starred in the list, listed atop Overview and `ctrl+k`, a
 click there opens it) and `N` writes a note only you see on it, shown

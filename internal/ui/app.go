@@ -323,6 +323,9 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// "x" mustn't delete anything.
 		// One character at a time: as one message, a pasted "delete" or
 		// "enter" would read as that key.
+		if !(a.gotoOpen || a.cur().typing()) {
+			return a, a.pasted(m.Content)
+		}
 		var cmds []tea.Cmd
 		for _, r := range m.Content {
 			if !(a.gotoOpen || a.cur().typing()) {

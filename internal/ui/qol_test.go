@@ -566,3 +566,29 @@ func TestAutoRefresh(t *testing.T) {
 		t.Error("alt+a didn't stop it")
 	}
 }
+
+// A pasted ID or matrix.to link opens the person or room; a list pasted
+// on Users marks those on the server.
+func TestPasteToJump(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	a.cfg.APIOnly = true // as if installed: Users opens
+	a.jump(a.index("Manage"))
+	a.Update(tea.PasteMsg{Content: "https://matrix.to/#/%40alice%3Aexample.org"})
+	us, ok := a.cur().(*usersScreen)
+	if !ok || us.search.Value() != "@alice:example.org" {
+		t.Fatalf("a pasted link didn't open alice: %s %q", a.cur().name(), ansi.Strip(a.status))
+	}
+	a.jump(a.index("Manage"))
+	a.Update(tea.PasteMsg{Content: "#lounge:example.org"})
+	if rs, ok := a.cur().(*roomsScreen); !ok || rs.search.Value() != "#lounge:example.org" {
+		t.Fatalf("a pasted alias didn't open Rooms: %s", a.cur().name())
+	}
+	openUsers(a)
+	us = a.cur().(*usersScreen)
+	us.search.SetValue("")
+	a.Update(tea.PasteMsg{Content: "@alice:example.org\n@bob:example.org\n@nobody:else.org\n"})
+	if !us.picked["@alice:example.org"] || !us.picked["@bob:example.org"] || len(us.picked) != 2 ||
+		!strings.Contains(ansi.Strip(a.status), "2 of the 3 pasted marked · 1 aren't on this server") {
+		t.Errorf("marked %v, status %q", us.picked, ansi.Strip(a.status))
+	}
+}
