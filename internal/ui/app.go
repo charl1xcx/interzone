@@ -345,6 +345,9 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		a.serverHealth[m.name] = &m.h
 		return a, nil
+	case cheerMsg:
+		a.status = string(m)
+		return a, nil
 	case healthMsg, healthTickMsg:
 		return a, a.onHealth(m)
 	case gotoMsg:

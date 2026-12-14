@@ -164,6 +164,11 @@ func (a *App) runEnded() tea.Cmd {
 	running := d.running
 	was := a.wasRunning
 	a.wasRunning = running
+	if was && !running && d.opts.Action == deploy.ActionInstall && d.err == nil && d.fails == 0 {
+		if line := deployCheer(); line != "" {
+			a.status = line
+		}
+	}
 	if !was || running || !a.away || time.Since(d.started) < 20*time.Second {
 		return nil
 	}

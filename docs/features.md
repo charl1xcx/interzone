@@ -288,7 +288,11 @@ The short list is in the [README](../README.md).
   three times the usual). `Z` **snoozes** a problem for an hour, a day,
   or until it changes (a certificate expiring becoming expired, a
   different error); snoozed, it leaves the card, and the header and the
-  terminal's title stop shouting about it. `0` wakes it. Also:
+  terminal's title stop shouting about it. `0` wakes it. The card greets
+  by the time of day, and with nothing to tell says so in one quiet line.
+  Milestones get one line in the status bar, once each and gone at the
+  next key: the first deploy and the tenth, the first clean update, the
+  100th and 1000th person, a year online (none with `--plain`). Also:
   - **Sign-up tokens** (Synapse with MAS, `t`): every registration token
     with how many accounts it has made, when it was last used and when it
     runs out. Make new ones limited to some uses or days, and revoke or

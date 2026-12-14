@@ -200,11 +200,18 @@ func (st *sinceState) card(w int) string {
 	lines = append(lines, st.fresh...)
 	lines = append(lines, st.news...)
 	if len(lines) == 0 {
-		return ""
+		if st.prev.IsZero() {
+			return ""
+		}
+		calm := ", all healthy."
+		if quiet > 0 {
+			calm = "; " + plural(quiet, "snoozed") + "."
+		}
+		return sMuted.Render(greeting(time.Now()) + " Nothing new since " + ago(st.prev) + calm)
 	}
 	title := "Needs a look"
 	if !st.prev.IsZero() {
-		title = "Since you were last here, " + ago(st.prev)
+		title = greeting(time.Now()) + " Since you were last here, " + ago(st.prev)
 	}
 	foot := []string{}
 	if len(ps) > 0 {
@@ -217,6 +224,19 @@ func (st *sinceState) card(w int) string {
 		lines = append(lines, strings.Join(foot, sFaint.Render(" · ")))
 	}
 	return card(title, lines, min(w, maxFormWidth), 0, cAmber)
+}
+
+// greeting is a hello for the time of day.
+func greeting(t time.Time) string {
+	switch h := t.Hour(); {
+	case h < 5:
+		return "Up late."
+	case h < 12:
+		return "Morning."
+	case h < 18:
+		return "Afternoon."
+	}
+	return "Evening."
 }
 
 // snoozeFor are Z's lengths, by key.

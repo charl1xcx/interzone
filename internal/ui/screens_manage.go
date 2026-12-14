@@ -176,6 +176,9 @@ func (s *manageScreen) enter(c *config.Config) tea.Cmd {
 	s.logs.stop()
 	s.mode, s.armed = modeList, false
 	if c.Installed() || c.APIOnly {
+		if line := openCheer(); line != "" {
+			return tea.Batch(s.since.open(c), func() tea.Msg { return cheerMsg(line) })
+		}
 		return s.since.open(c)
 	}
 	return nil
@@ -354,6 +357,11 @@ func (s *manageScreen) update(msg tea.Msg) tea.Cmd {
 		return s.moveAddress(m)
 	case sinceMsg:
 		s.since.take(m, s.cfg)
+		if m.users != nil && m.server == s.since.server {
+			if line := peopleCheer(m.users.Users); line != "" {
+				return func() tea.Msg { return cheerMsg(line) }
+			}
+		}
 		return nil
 	}
 
