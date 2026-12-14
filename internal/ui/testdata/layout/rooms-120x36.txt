@@ -8,26 +8,26 @@
 │   @ Users              ││   Database 18.0 GB · state_groups_state 11.0 GB · event_json 3.0 GB · events 1.0 GB        │
 │ ▌ # Rooms              ││   Mostly room state: Manage › C compresses it, then V gives the space back.                │
 │   ◇ Spaces             ││                                                                                            │
-│   ⚐ Reports            ││   name               members      size    ╭────────────────────────────────────────────╮   │
-│  ▾ Network             ││   ──────────────────────────────────────  │ !  Matrix HQ                               │   │
-│   ⇄ Federations        ││   !  Matrix HQ          9120    2.3 GB    │    #matrix:matrix.org                      │   │
-│   ◉ Live map           ││   #  Lounge              214    334 MB    │                                            │   │
-│   ◎ Seen from outside  ││   #  Book club             7    4.0 MB    │ Members    9120  2 from here               │   │
-│   ⇋ Reachability       ││   ⊘  free crypto           3         ?    │ Size       2.3 GB on disk                  │   │
-│  ▾ Insights            ││   !  Old bridge po…       40         ?    │ History    2.2 GB in the database          │   │
-│   ▦ Dashboard          ││                                           │ Created    0000-00-00                      │   │
-│   ∿ Trends             ││                                           │ Active     0000-00-00                      │   │
-│   ☷ Audit log         ││                                           │ Media      6.0 MB in 31 files              │   │
-│   ≣ Logs               ││                                           │            public                          │   │
-│  ▾ Safety              ││                                           │ ID         !Hw2:matrix.org                 │   │
-│   ◷ Backups            ││                                           │                                            │   │
-│   ↺ Restore            ││                                           │ ! a big history in the database            │   │
-│   ↶ Roll back          ││                                           │   h deletes old history                    │   │
-│   ⚑ Alerts             ││                                           │                                            │   │
-│  ▾ Server              ││                                           │  b  block    h  old history    x  delete   │   │
-│   ↻ What's new         ││                                           │                                            │   │
-│   ▧ Media              ││                                           │ More comes once the cursor rests here.     │   │
-│   ✎ Fine-tune          ││                                           ╰────────────────────────────────────────────╯   │
+│   ⚐ Reports            ││   name                 members      size    ╭──────────────────────────────────────────╮   │
+│  ▾ Network             ││   ────────────────────────────────────────  │ !  Matrix HQ                             │   │
+│   ⇄ Federations        ││   !  Matrix HQ            9120    2.3 GB    │    #matrix:matrix.org                    │   │
+│   ◉ Live map           ││   #  Lounge                214    334 MB    │                                          │   │
+│   ◎ Seen from outside  ││   #  Book club               7    4.0 MB    │ Members    9120  2 from here             │   │
+│   ⇋ Reachability       ││   ⊘  free crypto             3         ?    │ Size       2.3 GB on disk                │   │
+│  ▾ Insights            ││   !  Old bridge port…       40         ?    │ History    2.2 GB in the database        │   │
+│   ▦ Dashboard          ││                                             │ Created    0000-00-00                    │   │
+│   ∿ Trends             ││                                             │ Active     0000-00-00                    │   │
+│   ☷ Audit log         ││                                             │ Media      6.0 MB in 31 files            │   │
+│   ≣ Logs               ││                                             │            public                        │   │
+│  ▾ Safety              ││                                             │ ID         !Hw2:matrix.org               │   │
+│   ◷ Backups            ││                                             │                                          │   │
+│   ↺ Restore            ││                                             │ ! a big history in the database          │   │
+│   ↶ Roll back          ││                                             │   h deletes old history                  │   │
+│   ⚑ Alerts             ││                                             │                                          │   │
+│  ▾ Server              ││                                             │  b  block    h  old history    x  delete │   │
+│   ↻ What's new         ││                                             │                                          │   │
+│   ▧ Media              ││                                             │ More comes once the cursor rests here.   │   │
+│   ✎ Fine-tune          ││                                             ╰──────────────────────────────────────────╯   │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

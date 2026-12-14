@@ -9,17 +9,17 @@
 │   # Rooms              ││   ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰────────────╯   │
 │   ◇ Spaces             ││    /  search    f  everyone    o  by last seen                                             │
 │   ⚐ Reports            ││                                                                                            │
-│  ▾ Network             ││   name                       last seen    ╭────────────────────────────────────────────╮   │
-│   ⇄ Federations        ││   ──────────────────────────────────────  │ ⇄  Telegram  bridge                        │   │
-│   ◉ Live map           ││   ●  Alice Liddell  admin    2h ago       │                                            │   │
-│   ◎ Seen from outside  ││   ●  Bob                     3d ago       │ Accounts   3  1 active this month          │   │
-│   ⇋ Reachability       ││   ●  Carol                   45d ago      │ Bot        @telegrambot:example.org        │   │
-│  ▾ Insights            ││   ○  eve  new                never        │ Media      4.0 MB                          │   │
-│   ▦ Dashboard          ││   ⊘  dave                    gone         │                                            │   │
-│   ∿ Trends             ││   ▾ ⇄  Telegram  3 accounts               │ Puppets stand in for people on the other n │   │
-│   ☷ Audit log         ││      ●  Telegram bri…  bot   1h ago       │ the bridge creates and manages them.       │   │
-│   ≣ Logs               ││      ○  Nikolai (Telegram)   never        ╰────────────────────────────────────────────╯   │
-│  ▾ Safety              ││      ○  Pavel (Telegram)     never                                                         │
+│  ▾ Network             ││   name                         last seen    ╭──────────────────────────────────────────╮   │
+│   ⇄ Federations        ││   ────────────────────────────────────────  │ ⇄  Telegram  bridge                      │   │
+│   ◉ Live map           ││   ●  Alice Liddell  admin      2h ago       │                                          │   │
+│   ◎ Seen from outside  ││   ●  Bob                       3d ago       │ Accounts   3  1 active this month        │   │
+│   ⇋ Reachability       ││   ●  Carol                     45d ago      │ Bot        @telegrambot:example.org      │   │
+│  ▾ Insights            ││   ○  eve  new                  never        │ Media      4.0 MB                        │   │
+│   ▦ Dashboard          ││   ⊘  dave                      gone         │                                          │   │
+│   ∿ Trends             ││   ▾ ⇄  Telegram  3 accounts                 │ Puppets stand in for people on the other │   │
+│   ☷ Audit log         ││      ●  Telegram bridg…  bot   1h ago       │ the bridge creates and manages them.     │   │
+│   ≣ Logs               ││      ○  Nikolai (Telegram)     never        ╰──────────────────────────────────────────╯   │
+│  ▾ Safety              ││      ○  Pavel (Telegram)       never                                                       │
 │   ◷ Backups            ││   ▸ ⇄  WhatsApp  1 account                                                                 │
 │   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │

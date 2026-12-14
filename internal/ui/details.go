@@ -134,7 +134,7 @@ func scrollCard(lines []string, w, h int, top *int) string {
 	inner := max(3, h-2)
 	*top = max(0, min(*top, len(lines)-inner))
 	if len(lines) <= inner {
-		return card("", lines, w, inner, cPurple)
+		return card("", lines, w, 0, cPurple) // as tall as what it says: no empty box below
 	}
 	view := slices.Clone(lines[*top : *top+inner])
 	if *top > 0 {

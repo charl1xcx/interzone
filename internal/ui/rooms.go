@@ -806,7 +806,7 @@ func (s *roomsScreen) view(w, h int) string {
 		s.cardH = 0
 		body = strings.Join(roomPicture(roomViews[s.shape], s.list, s.cursor, s.cfg.Domain, w, listH), "\n")
 	case w >= 84 && !s.narrow:
-		lw := max(min(56, w*9/20), w-62) // the card needs no more than 60
+		lw := w - 2 - max(44, min(56, w*2/5)) // the list gets the room: a card reads in 44
 		card := ""
 		if r, ok := s.current(); ok {
 			card = s.card(r, w-lw-2, listH)

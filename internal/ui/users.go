@@ -867,7 +867,7 @@ func (s *usersScreen) view(w, h int) string {
 	case len(rows) == 0:
 		body = sMuted.Render("Nobody matches.")
 	case w >= 84 && !s.narrow: // the list, and the card beside it
-		lw := max(min(56, w*9/20), w-62) // the card needs no more than 60
+		lw := w - 2 - max(44, min(56, w*2/5)) // the list gets the room: a card reads in 44
 		card := ""
 		if r, ok := s.current(); ok {
 			card = s.card(r, w-lw-2, listH)
