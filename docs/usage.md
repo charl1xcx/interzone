@@ -94,6 +94,7 @@ has a light and a dark variant that follows the terminal's background.
 | `ctrl+l` | next layout: auto, compact, wide |
 | `ctrl+y` | next theme |
 | `\|` | split: the screen you were on before beside this one, to look at while working here (a window 140 columns wide past the menu); `\|` again closes it |
+| `alt+a` | auto-refresh: a screen that reloads with `r` (Users, Rooms, Reports, Federations, Sign-up tokens, the Audit log, Logs) reloads every two minutes while it shows and no dialog is open, counting down in the key bar (`⟳ 1:42`); `alt+a` again stops it. For this run only |
 | `alt+z` | the Audit log with only this session's changes that can still be undone (an admin made, a room blocked, a token revoked, a rename…); `u` on one undoes it. `alt+z` there shows every change again |
 | `alt+p` | screen-share: on every screen, and in what `alt+c` copies, the middle of people's names in their IDs and emails, IP addresses past their first number and access tokens past their prefix are dots; a pink SHARING in the header says so |
 | `alt+r` | read-only: every change to the server (an admin call, a run, a token) is refused, reads go on; a red READ-ONLY in the header says so. `alt+r` again, or starting without `-readonly`, allows changes |

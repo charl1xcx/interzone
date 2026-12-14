@@ -540,3 +540,29 @@ func TestSessionUndo(t *testing.T) {
 		t.Errorf("alt+z again didn't show all:\n%s", f)
 	}
 }
+
+// alt+a reloads Users every two minutes, counting down in the key bar;
+// a screen with nothing to reload says so.
+func TestAutoRefresh(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	defer clear(refreshAt)
+	a.jump(a.index("Manage"))
+	a.Update(tea.KeyPressMsg{Code: 'a', Mod: tea.ModAlt})
+	if len(refreshAt) != 0 || !strings.Contains(ansi.Strip(a.status), "nothing to reload") {
+		t.Fatalf("Overview took it: %q", ansi.Strip(a.status))
+	}
+	openUsers(a)
+	a.Update(tea.KeyPressMsg{Code: 'a', Mod: tea.ModAlt})
+	a.status = "" // as the next key does
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "⟳ 1:5") && !strings.Contains(f, "⟳ 2:00") {
+		t.Fatalf("no countdown:\n%s", f)
+	}
+	refreshAt["Users"] = time.Now().Add(-time.Second)
+	if _, cmd := a.Update(refreshTickMsg{}); cmd == nil || time.Until(refreshAt["Users"]) < time.Minute {
+		t.Error("didn't reload when due")
+	}
+	a.Update(tea.KeyPressMsg{Code: 'a', Mod: tea.ModAlt})
+	if len(refreshAt) != 0 {
+		t.Error("alt+a didn't stop it")
+	}
+}

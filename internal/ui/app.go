@@ -312,6 +312,8 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.BlurMsg:
 		a.away = true
 		return a, nil
+	case refreshTickMsg:
+		return a, a.onRefreshTick()
 	case tea.BackgroundColorMsg:
 		darkBackground = m.IsDark() // the theme's colours pick their shade as they're drawn
 		termBG = m.Color            // Welcome's photo fades into it
@@ -470,6 +472,9 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return a, a.jump(a.index(screen))
 			}
 			return a, a.jump(a.index("Deploy"))
+		}
+		if m.String() == "alt+a" && !a.cur().typing() {
+			return a, a.toggleRefresh()
 		}
 		if m.String() == "alt+z" && !a.cur().typing() {
 			here := a.cur().name() == "Audit"
@@ -947,6 +952,9 @@ func (a *App) footer(w int) string {
 	}
 	if !a.cur().typing() {
 		keys = append(keys, [2]string{"?", "all keys"}) // ? types itself in a form
+	}
+	if k, ok := a.refreshHint(); ok {
+		keys = append([][2]string{k}, keys...)
 	}
 	keys = append(keys, [2]string{"ctrl+c", "quit"})
 	join := func(sep string) string {
