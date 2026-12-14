@@ -193,6 +193,10 @@ func (s *trendsScreen) view(w, h int) string {
 	case s.act != nil:
 		out = append(out, strings.Split(heatmap(s.act.Days, w, time.Now()), "\n")...)
 		out = append(out, "")
+		if rs := ridges(s.act.Rooms, w, time.Now()); rs != nil {
+			head("The busiest rooms, the last two weeks")
+			out = append(append(out, rs...), "")
+		}
 	case s.actErr != nil:
 		failed(s.actErr)
 	default:

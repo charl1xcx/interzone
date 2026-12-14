@@ -204,6 +204,13 @@ func parseDBSize(out []byte) (*DBSize, error) {
 type Activity struct {
 	Days           map[time.Time]int
 	People, Active int
+	Rooms          []RoomDays // the busiest rooms' last 14 days, the busiest first
+}
+
+// RoomDays is a room's messages each day.
+type RoomDays struct {
+	ID, Name string
+	Days     map[time.Time]int
 }
 
 // ReadActivity reads the Activity from Synapse's database over SSH.
@@ -211,7 +218,7 @@ func ReadActivity(ctx context.Context, c *config.Config, login *AdminLogin) (*Ac
 	if c.APIOnly || c.Homeserver != "synapse" {
 		return nil, fmt.Errorf("messages a day come from Synapse's database, over SSH")
 	}
-	out, e, err := adminOverSSH(ctx, c, login, map[string]any{"op": "db", "parts": []string{"daily", "people"}}, false)
+	out, e, err := adminOverSSH(ctx, c, login, map[string]any{"op": "db", "parts": []string{"daily", "room_daily", "people"}}, false)
 	if err != nil {
 		return nil, err
 	}
@@ -224,7 +231,11 @@ func ReadActivity(ctx context.Context, c *config.Config, login *AdminLogin) (*Ac
 func parseActivity(out []byte) (*Activity, error) {
 	var v struct {
 		DB struct {
-			Daily  *map[string]int `json:"daily"`
+			Daily *map[string]int `json:"daily"`
+			Rooms []struct {
+				ID, Name string
+				Days     map[string]int
+			} `json:"room_daily"`
 			People struct {
 				All, Active int
 			} `json:"people"`
@@ -233,11 +244,18 @@ func parseActivity(out []byte) (*Activity, error) {
 	if err := json.Unmarshal(out, &v); err != nil || v.DB.Daily == nil {
 		return nil, fmt.Errorf("couldn't count the messages a day")
 	}
-	days := map[time.Time]int{}
-	for d, n := range *v.DB.Daily {
-		if i, err := strconv.ParseInt(d, 10, 64); err == nil {
-			days[time.Unix(i*86400, 0).UTC()] = n
+	byDay := func(m map[string]int) map[time.Time]int {
+		days := map[time.Time]int{}
+		for d, n := range m {
+			if i, err := strconv.ParseInt(d, 10, 64); err == nil {
+				days[time.Unix(i*86400, 0).UTC()] = n
+			}
 		}
+		return days
 	}
-	return &Activity{Days: days, People: v.DB.People.All, Active: v.DB.People.Active}, nil
+	a := &Activity{Days: byDay(*v.DB.Daily), People: v.DB.People.All, Active: v.DB.People.Active}
+	for _, r := range v.DB.Rooms {
+		a.Rooms = append(a.Rooms, RoomDays{r.ID, r.Name, byDay(r.Days)})
+	}
+	return a, nil
 }

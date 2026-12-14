@@ -406,6 +406,25 @@ def daily():
     out = {str(int(d)): int(n) for d, n in cur.fetchall()}
     db.close()
     return out
+def room_daily():
+    # Messages each day (UTC) over the last 14 days in the 8 rooms with
+    # the most, from anyone, with the rooms' names.
+    db, cfg = database()
+    cur = db.cursor()
+    cur.execute("""SELECT room_id, origin_server_ts / 86400000, count(*) FROM events
+      WHERE origin_server_ts > (extract(epoch FROM now()) - 14 * 86400) * 1000
+        AND type IN ('m.room.message', 'm.room.encrypted')
+      GROUP BY 1, 2""")
+    rooms = {}
+    for r, d, n in cur.fetchall():
+        rooms.setdefault(r, {})[str(int(d))] = int(n)
+    top = sorted(rooms, key=lambda r: -sum(rooms[r].values()))[:8]
+    names = {}
+    if top:
+        cur.execute("SELECT room_id, name FROM room_stats_state WHERE room_id = ANY(%s)", (top,))
+        names = {r: n for r, n in cur.fetchall() if n}
+    db.close()
+    return [{"id": r, "name": names.get(r, ""), "days": rooms[r]} for r in top]
 def people():
     # Accounts (not deactivated, guests or bridged), and those seen in the
     # last 30 days.
@@ -670,7 +689,7 @@ if req["op"] == "db":
     out = {}
     for name in req["parts"]:
         try:
-            out[name] = {"user_db": user_db, "room_db": room_db, "appservices": appservices, "room_stats": room_stats, "shared": shared, "db_size": db_size, "daily": daily, "people": people}[name]()
+            out[name] = {"user_db": user_db, "room_db": room_db, "appservices": appservices, "room_stats": room_stats, "shared": shared, "db_size": db_size, "daily": daily, "room_daily": room_daily, "people": people}[name]()
         except Exception:
             out[name] = None
     print(json.dumps({"db": out}))

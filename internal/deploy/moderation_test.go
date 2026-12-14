@@ -74,6 +74,10 @@ func TestParseActivity(t *testing.T) {
 	if err != nil || len(a.Days) != 2 || a.Days[time.Date(2026, 12, 11, 0, 0, 0, 0, time.UTC)] != 2 || a.People != 40 || a.Active != 12 {
 		t.Fatalf("%+v %v", a, err)
 	}
+	a, err = parseActivity([]byte(`{"db": {"daily": {}, "room_daily": [{"id": "!a:x", "name": "Lobby", "days": {"20798": 7}}, {"id": "!b:x", "name": "", "days": {}}]}}`))
+	if err != nil || len(a.Rooms) != 2 || a.Rooms[0].Name != "Lobby" || a.Rooms[0].Days[time.Date(2026, 12, 11, 0, 0, 0, 0, time.UTC)] != 7 || a.Rooms[1].ID != "!b:x" {
+		t.Fatalf("rooms: %+v %v", a, err)
+	}
 	if _, err := parseActivity([]byte(`{"db": {}}`)); err == nil {
 		t.Fatal("no daily part read as no messages")
 	}
