@@ -2,11 +2,13 @@ package ui
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"image"
 	imgpng "image/png"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -508,5 +510,33 @@ func TestReadOnlyKey(t *testing.T) {
 	a.Update(tea.KeyPressMsg{Code: 'r', Mod: tea.ModAlt})
 	if deploy.ReadOnly || strings.Contains(ansi.Strip(a.frame()), "READ-ONLY") {
 		t.Error("still read-only")
+	}
+}
+
+// alt+z lists this session's changes that can be undone, and alt+z on it
+// all of them again.
+func TestSessionUndo(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	var lines []string
+	for _, e := range []deploy.AuditEntry{
+		{At: started.Add(-time.Hour), What: "@old:example.org: made an admin"},
+		{At: time.Now(), What: "@new:example.org: made an admin"},
+		{At: time.Now(), What: "deleted the room !r:example.org"},
+	} {
+		e.Server = config.Active()
+		b, _ := json.Marshal(e)
+		lines = append(lines, string(b))
+	}
+	os.MkdirAll(filepath.Dir(deploy.AuditFile()), 0o700)
+	os.WriteFile(deploy.AuditFile(), []byte(strings.Join(lines, "\n")+"\n"), 0o600)
+	a.Update(tea.KeyPressMsg{Code: 'z', Mod: tea.ModAlt})
+	f := ansi.Strip(a.frame())
+	if a.cur().name() != "Audit" || !strings.Contains(f, "@new:example.org") || strings.Contains(f, "@old:") || strings.Contains(f, "deleted the room") {
+		t.Fatalf("not this session's undoable:\n%s", f)
+	}
+	a.Update(tea.KeyPressMsg{Code: 'z', Mod: tea.ModAlt})
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "@old:") {
+		t.Errorf("alt+z again didn't show all:\n%s", f)
 	}
 }

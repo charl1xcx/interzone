@@ -471,6 +471,15 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return a, a.jump(a.index("Deploy"))
 		}
+		if m.String() == "alt+z" && !a.cur().typing() {
+			here := a.cur().name() == "Audit"
+			cmd := a.jump(a.index("Audit"))
+			if s, ok := a.cur().(*auditScreen); ok {
+				s.session = !here || !s.session // from elsewhere: on; on the log: on and off
+				s.refilter()
+			}
+			return a, cmd
+		}
 		if m.String() == "alt+p" && !a.cur().typing() {
 			sharing = !sharing
 			a.status = sMuted.Render("screen-share: off")

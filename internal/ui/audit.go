@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -26,7 +27,11 @@ type auditScreen struct {
 	err     error
 	info    string
 	undo    undoer
+	session bool // alt+z: only this session's changes that can be undone
 }
+
+// started is when this interzone started, for alt+z's "this session".
+var started = time.Now()
 
 // changed is the selected change, if it worked: what u would undo.
 func (s *auditScreen) changed() string {
@@ -42,6 +47,11 @@ func newAuditScreen() *auditScreen {
 
 func (s *auditScreen) refilter() {
 	s.entries = filter(&s.find, s.all, func(e deploy.AuditEntry) []string { return []string{e.What, e.Account, e.Via, e.Err} })
+	if s.session {
+		s.entries = slices.DeleteFunc(slices.Clone(s.entries), func(e deploy.AuditEntry) bool {
+			return e.At.Before(started) || e.Err != "" || deploy.UndoOf(s.cfg, e.What) == ""
+		})
+	}
 	s.cursor = min(s.cursor, max(0, len(s.entries)-1))
 }
 
@@ -159,7 +169,14 @@ func (s *auditScreen) view(w, h int) string {
 		}
 		return out
 	}
-	head := s.find.chip(w) + "   " + sTitle.Render(plural(len(s.entries), "change")) + sMuted.Render(" · kept on this computer in "+deploy.AuditFile())
+	scope := ""
+	if s.session {
+		scope = sAccent.Render(" this session's, that can be undone") + sMuted.Render(" (alt+z shows all)")
+	}
+	head := s.find.chip(w) + "   " + sTitle.Render(plural(len(s.entries), "change")) + scope + sMuted.Render(" · kept on this computer in "+deploy.AuditFile())
+	if len(s.entries) == 0 && s.session {
+		return head + "\n\n" + sMuted.Render("Nothing changed since interzone started can be undone.")
+	}
 	if len(s.entries) == 0 {
 		return head + "\n\n" + sMuted.Render("No change matches "+strings.TrimSpace(s.find.in.Value())+".")
 	}
