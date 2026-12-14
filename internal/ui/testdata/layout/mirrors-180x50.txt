@@ -5,13 +5,13 @@
   ▸ Manage example.org   │                                                                                                                                                          
                          │    ╭──────────────────────────────────────────────╮ ╭──────────────────────────────────────────────╮ ╭──────────────────────────────────────────────╮    
   ▾ Tools                │    │ 1  Repositories                              │ │ 2  Mirrors                                   │ │ 3  Images                                    │    
-   ▾ Mirrors             │    │ 2/3  1 missing                               │ │ 3/3  all there                               │ │ –  not checked                               │    
+   ▾ MIRRORS             │    │ 2/3  1 missing                               │ │ 3/3  all there                               │ │ –  not checked                               │    
   ▌ ✗ Repositories       │    │ █████████████████████████████░░░░░░░░░░░░░░░ │ │ ████████████████████████████████████████████ │ │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │    
     ✓ Mirrors            │    ╰──────────────────────────────────────────────╯ ╰──────────────────────────────────────────────╯ ╰──────────────────────────────────────────────╯    
     · Images             │    checked just now · r checks again                                                                                                                     
-   ▾ Test                │    The playbook, and the roles it pins at their versions from https://itsjustadream.g0th.ir/                                                             
+   ▾ TEST                │    The playbook, and the roles it pins at their versions from https://itsjustadream.g0th.ir/                                                             
     · Test servers       │                                                                                                                                                          
-   ▾ Host                │    ✗ cinny                     has no v4.12.8-0 yet; the mirror may be behind  https://itsjustadream.g0th.ir/moth…self-hosting/ansible-role-cinny.git    
+   ▾ HOST                │    ✗ cinny                     has no v4.12.8-0 yet; the mirror may be behind  https://itsjustadream.g0th.ir/moth…self-hosting/ansible-role-cinny.git    
     · Host for IPFS      │    ✓ playbook                  HEAD 1a2b3c4d5e                                 https://itsjustadream.g0th.ir/spantaleev/matrix-docker-ansible-deploy     
                          │    ✓ auxiliary                 v2.0.0-0                                        https://itsjustadream.g0th.ir/moth…l-self-hosting/ansible-role-aux.git    
   ▾ Servers              │                                                                                                                                                          

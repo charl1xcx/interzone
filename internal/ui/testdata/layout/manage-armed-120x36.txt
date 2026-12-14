@@ -4,27 +4,27 @@
                          │    Manage example.org   ✦ ctrl+k finds any screen, person or room · alt+s switches server    
   ▾ Manage example.org   │                                                                                              
   ▌ ⌂ Overview           │    Keep it running ──────────────────────────────────────────────────────────────────────    
-   ▾ Community           │      ↻  Update the server                                                            u       
+   ▾ COMMUNITY           │      ↻  Update the server                                                            u       
     @ Users              │      ✓  Check services                                                               c       
     # Rooms              │    ╭────────────────────────────────────────────────────────────────────────────────────╮    
     ◇ Spaces             │    │ ↯  Restart all services                                                         r  │    
     ⚐ Reports            │    │    press r again to run                                                            │    
-   ▾ Network             │    ╰────────────────────────────────────────────────────────────────────────────────────╯    
+   ▾ NETWORK             │    ╰────────────────────────────────────────────────────────────────────────────────────╯    
     ⇄ Federations        │      ±  What's new                                                                   n       
     ◉ Live map           │      ▣  Check container images                                                       i       
     ◎ Seen from outside  │      ⚑  Alerts                                                                       A       
     ⇋ Reachability       │      ⏻  Start, stop or reinstall services                                            p       
-   ▾ Insights            │      ⇪  Update interzone                                                             U       
+   ▾ INSIGHTS            │      ⇪  Update interzone                                                             U       
     ▦ Dashboard          │                                                                                              
     ∿ Trends             │    People ───────────────────────────────────────────────────────────────────────────────    
     ☷ Audit log         │      +  Add a user                                                                   a       
     ≣ Logs               │      ✉  Invite card                                                                  I       
-   ▾ Safety              │      @  Manage users                                                                 m       
+   ▾ SAFETY              │      @  Manage users                                                                 m       
     ◷ Backups            │      #  Manage rooms                                                                 R       
     ↺ Restore            │      ⇄  Federations                                                                  F       
     ↶ Roll back          │      ◉  Live map                                                                     L       
     ⚑ Alerts             │      ⚐  Reports                                                                      !       
-   ▾ Server              │                                                                                              
+   ▾ SERVER              │                                                                                              
     ↻ What's new         │    Data ─────────────────────────────────────────────────────────────────────────────────    
     ▧ Media              │      ▧  Media                                                                        M       
     ✎ Fine-tune          │      ⇩  Back up the database                                                         b       

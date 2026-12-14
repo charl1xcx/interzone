@@ -4,31 +4,31 @@
                          │    Reports on example.org   ✦ / searches the reports                                         
   ▾ Manage example.org   │                                                                                              
     ⌂ Overview           │     /  search   2 reports, newest first                                                      
-   ▾ Community           │                                                                                              
+   ▾ COMMUNITY           │                                                                                              
     @ Users              │    when       room                 reason                    sent by                         
     # Rooms              │    ──────────────────────────────────────────────────────────────────────────────────────    
     ◇ Spaces             │    2h ago       Lounge             spam links                @spammer:example.org            
   ▌ ⚐ Reports            │    2d ago       Matrix HQ                                    @troll:matrix.org               
-   ▾ Network             │                                                                                              
-    ⇄ Federations        │    Report ─────────────────────────────────────────────────────────────────                  
-    ◉ Live map           │    Room      Lounge  !kQx:example.org                                                        
-    ◎ Seen from outside  │    Sent by   @spammer:example.org                                                            
-    ⇋ Reachability       │    Reported  @bob:example.org  2h ago                                                        
-   ▾ Insights            │    Reason    spam links                                                                      
-    ▦ Dashboard          │    Message                                                                                   
-    ∿ Trends             │      Free crypto for everyone who clicks https://example.com/claim before                    
-    ☷ Audit log         │      midnight!                                                                               
-    ≣ Logs               │                                                                                              
-   ▾ Safety              │                                                                                              
-    ◷ Backups            │                                                                                              
-    ↺ Restore            │                                                                                              
-    ↶ Roll back          │                                                                                              
-    ⚑ Alerts             │                                                                                              
-   ▾ Server              │                                                                                              
-    ↻ What's new         │                                                                                              
-    ▧ Media              │                                                                                              
-    ✎ Fine-tune          │                                                                                              
-    ▼ more               │                                                                                              
+   ▸ NETWORK             │                                                                                              
+   ▸ INSIGHTS            │    Report ─────────────────────────────────────────────────────────────────                  
+   ▸ SAFETY              │    Room      Lounge  !kQx:example.org                                                        
+   ▸ SERVER              │    Sent by   @spammer:example.org                                                            
+                         │    Reported  @bob:example.org  2h ago                                                        
+  ▸ Tools                │    Reason    spam links                                                                      
+                         │    Message                                                                                   
+  ▾ Servers              │      Free crypto for everyone who clicks https://example.com/claim before                    
+    ● example.org        │      midnight!                                                                               
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              

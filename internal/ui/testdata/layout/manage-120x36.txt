@@ -4,27 +4,27 @@
                          │    Manage example.org   ✦ ctrl+k finds any screen, person or room · alt+s switches server    
   ▾ Manage example.org   │                                                                                              
   ▌ ⌂ Overview           │    Keep it running ──────────────────────────────────────────────────────────────────────    
-   ▾ Community           │    ╭────────────────────────────────────────────────────────────────────────────────────╮    
+   ▾ COMMUNITY           │    ╭────────────────────────────────────────────────────────────────────────────────────╮    
     @ Users              │    │ ↻  Update the server                                                            u  │    
     # Rooms              │    │    Pull the latest playbook and roles, then re-run the install with your saved     │    
     ◇ Spaces             │    │    answers. Also applies any changes you made in the setup.                        │    
     ⚐ Reports            │    │     W  runs it at the quiet hour, 04:00                                            │    
-   ▾ Network             │    ╰────────────────────────────────────────────────────────────────────────────────────╯    
+   ▾ NETWORK             │    ╰────────────────────────────────────────────────────────────────────────────────────╯    
     ⇄ Federations        │      ✓  Check services                                                               c       
     ◉ Live map           │      ↯  Restart all services                                                         r       
     ◎ Seen from outside  │      ±  What's new                                                                   n       
     ⇋ Reachability       │      ▣  Check container images                                                       i       
-   ▾ Insights            │      ⚑  Alerts                                                                       A       
+   ▾ INSIGHTS            │      ⚑  Alerts                                                                       A       
     ▦ Dashboard          │      ⏻  Start, stop or reinstall services                                            p       
     ∿ Trends             │      ⇪  Update interzone                                                             U       
     ☷ Audit log         │                                                                                              
     ≣ Logs               │    People ───────────────────────────────────────────────────────────────────────────────    
-   ▾ Safety              │      +  Add a user                                                                   a       
+   ▾ SAFETY              │      +  Add a user                                                                   a       
     ◷ Backups            │      ✉  Invite card                                                                  I       
     ↺ Restore            │      @  Manage users                                                                 m       
     ↶ Roll back          │      #  Manage rooms                                                                 R       
     ⚑ Alerts             │      ⇄  Federations                                                                  F       
-   ▾ Server              │      ◉  Live map                                                                     L       
+   ▾ SERVER              │      ◉  Live map                                                                     L       
     ↻ What's new         │      ⚐  Reports                                                                      !       
     ▧ Media              │                                                                                              
     ✎ Fine-tune          │    Data ─────────────────────────────────────────────────────────────────────────────────    

@@ -4,31 +4,31 @@
                          │    Servers example.org federates with   ✦ g shows the servers as a graph, then as charts     
   ▾ Manage example.org   │                                                                                              
     ⌂ Overview           │                          ⢱      ⢀▴NL⠈⠢⡰⣦⣤Tabriz ⣀       ⢪⠁ ⡀                                 
-   ▾ Community           │                          ⠈⠒⠤⠔⠢⠤⠒⣣ [▴]⣵⣾FI▴●]⣬TehranMashhad⠊⠣⠔⠒⢤                              
-    @ Users              │     ◂US⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢼⠦DE⢤⠴⠥⢭⣿⣿→⣿◆you⢾⢧⣤⡽⠥⠤⠤⠤⠤⠤⠤⠤⠤⡴⠶⠧⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤JP▸     
-    # Rooms              │                                 ⠘⢊⡱     ⠛⢵⠛⢧⣗⣸⢷⣇⡉⡻⠋Birjand   ⢱                               
-    ◇ Spaces             │                                ⢀⢀⠬⠂      ⡸⠷⢿⣟⡉⢶⡉⠱⢅⣑⢫Zahedan ⡠⠊                               
-    ⚐ Reports            │                                ⠘⢅        ⠘⢄⠈⠷⣄⡁⡿⣷ ⡟▾AU   ⢀⠔⠚                                 
-   ▾ Network             │                                 ⠈⢢Persian Gulf⠙⣻⠹⠿⣧⣥⡾⠭⠤⠤⡀ ⢣                                  
-  ▌ ⇄ Federations        │    ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users              
-    ◉ Live map           │    IP locations by DB-IP.com · borders by Natural Earth                                      
-    ◎ Seen from outside  │                                                                                              
-    ⇋ Reachability       │    7 servers of 7    /  search                                                               
-   ▾ Insights            │     s  status any   c  country any                                                           
-    ▦ Dashboard          │     v  software any   o  by users   g  map                                                   
-    ∿ Trends             │     1  sweep   2  sonar   3  blips   4  grid   w  world map                                  
-    ☷ Audit log         │                                                                                              
-    ≣ Logs               │    name                     users   rooms  req/min  software            where  15 min        
-   ▾ Safety              │    ──────────────────────────────────────────────────────────────────────────────────────    
-    ◷ Backups            │    ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁      
-    ↺ Restore            │                                                                                              
-    ↶ Roll back          │    ╭────────────────────────────────────────────────────────────────────────────────────╮    
-    ⚑ Alerts             │    │ ●  matrix.example.de                                                               │    
-   ▾ Server              │    │ Sending   works                                                                    │    
-    ↻ What's new         │    │ Shares    12 rooms, 340 users of theirs                                            │    
-    ▧ Media              │    │ Runs      Synapse 1.142.0                                                          │    
-    ✎ Fine-tune          │    │ To us     40 requests a minute                                                     │    
-    ▼ more               │    │ Last hour ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁                                           │    
+   ▸ COMMUNITY           │                          ⠈⠒⠤⠔⠢⠤⠒⣣ [▴]⣵⣾FI▴●]⣬TehranMashhad⠊⠣⠔⠒⢤                              
+   ▾ NETWORK             │     ◂US⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢼⠦DE⢤⠴⠥⢭⣿⣿→⣿◆you⢾⢧⣤⡽⠥⠤⠤⠤⠤⠤⠤⠤⠤⡴⠶⠧⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤JP▸     
+  ▌ ⇄ Federations        │                                 ⠘⢊⡱     ⠛⢵⠛⢧⣗⣸⢷⣇⡉⡻⠋Birjand   ⢱                               
+    ◉ Live map           │                                ⢀⢀⠬⠂      ⡸⠷⢿⣟⡉⢶⡉⠱⢅⣑⢫Zahedan ⡠⠊                               
+    ◎ Seen from outside  │                                ⠘⢅        ⠘⢄⠈⠷⣄⡁⡿⣷ ⡟▾AU   ⢀⠔⠚                                 
+    ⇋ Reachability       │                                 ⠈⢢Persian Gulf⠙⣻⠹⠿⣧⣥⡾⠭⠤⠤⡀ ⢣                                  
+   ▸ INSIGHTS            │    ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users              
+   ▸ SAFETY              │    IP locations by DB-IP.com · borders by Natural Earth                                      
+   ▸ SERVER              │                                                                                              
+                         │    7 servers of 7    /  search                                                               
+  ▸ Tools                │     s  status any   c  country any                                                           
+                         │     v  software any   o  by users   g  map                                                   
+  ▾ Servers              │     1  sweep   2  sonar   3  blips   4  grid   w  world map                                  
+    ● example.org        │                                                                                              
+                         │    name                     users   rooms  req/min  software            where  15 min        
+                         │    ──────────────────────────────────────────────────────────────────────────────────────    
+                         │    ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁      
+                         │                                                                                              
+                         │    ╭────────────────────────────────────────────────────────────────────────────────────╮    
+                         │    │ ●  matrix.example.de                                                               │    
+                         │    │ Sending   works                                                                    │    
+                         │    │ Shares    12 rooms, 340 users of theirs                                            │    
+                         │    │ Runs      Synapse 1.142.0                                                          │    
+                         │    │ To us     40 requests a minute                                                     │    
+                         │    │ Last hour ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁                                           │    
   ◫ auto (wide)  ctrl+l  │    │ Address   5.9.10.1  DE                                                             │    
   ◐ interzone  ctrl+y    │    ╰────────────────────────────────────────────────────────────────────────────────────╯    
   ◂ fold   ctrl+b menu   │                                                                                              

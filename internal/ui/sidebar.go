@@ -392,6 +392,9 @@ func (a *App) menu() []menuSection {
 			it := menuItem{id: "side:server:" + p.Name, icon: sFaint.Render("○"), label: p.Name, on: active && sec == sideServers}
 			if active {
 				it.icon = sGood.Render("●")
+				if a.health != nil && !a.health.Up { // its dot is the header's: red while it's down
+					it.icon = sBad.Render("●")
+				}
 			}
 			if p.Domain != "" && p.Name == config.DefaultProfile {
 				it.label = p.Domain
@@ -438,7 +441,7 @@ func (a *App) menuLines(inner int) (lines []string, here int) {
 				if a.groupShut[it.group] {
 					arrow = "▸ "
 				}
-				line := " " + sFaint.Render(arrow) + sSub.Render(truncate(it.label, inner-3))
+				line := " " + sFaint.Render(arrow) + sFaint.Render(truncate(strings.ToUpper(it.label), inner-3)) // a heading, quieter than what it heads
 				if a.focused(it.id) {
 					line = menuMarker() + sFaint.Render(arrow) + sFocus.Render(truncate(it.label, inner-3))
 					here = len(lines)

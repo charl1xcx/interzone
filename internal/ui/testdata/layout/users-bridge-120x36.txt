@@ -4,31 +4,31 @@
                          │    Users on example.org   ✦ space marks people, to act on several at once                    
   ▾ Manage example.org   │                                                                                              
     ⌂ Overview           │                                                                                              
-   ▾ Community           │    ▎ 4 ▁▁▁▁█   ▎ 2         ▎ 1         ▎ 1         ▎ 31        ▎ 396 MB    ▎ 4               
+   ▾ COMMUNITY           │    ▎ 4 ▁▁▁▁█   ▎ 2         ▎ 1         ▎ 1         ▎ 31        ▎ 396 MB    ▎ 4               
   ▌ @ Users              │    ▎ people    ▎ active    ▎ admin     ▎ new       ▎ rooms     ▎ media     ▎ bridged         
     # Rooms              │                                                                                              
     ◇ Spaces             │     /  search    f  everyone    o  by last seen                                              
     ⚐ Reports            │                                                                                              
-   ▾ Network             │    name                         last seen    ╭──────────────────────────────────────────╮    
-    ⇄ Federations        │    ────────────────────────────────────────  │ ⇄  Telegram  bridge                      │    
-    ◉ Live map           │    ●  Alice Liddell  admin      2h ago       │                                          │    
-    ◎ Seen from outside  │    ●  Bob                       3d ago       │ Accounts   3  1 active this month        │    
-    ⇋ Reachability       │    ●  Carol                     45d ago      │ Bot        @telegrambot:example.org      │    
-   ▾ Insights            │    ○  eve  new                  never        │ Media      4.0 MB                        │    
-    ▦ Dashboard          │    ⊘  dave                      gone         │                                          │    
-    ∿ Trends             │    ▾ ⇄  Telegram  3 accounts                 │ Puppets stand in for people on the other │    
-    ☷ Audit log         │       ●  Telegram bridg…  bot   1h ago       │ the bridge creates and manages them.     │    
-    ≣ Logs               │       ○  Nikolai (Telegram)     never        ╰──────────────────────────────────────────╯    
-   ▾ Safety              │       ○  Pavel (Telegram)       never                                                        
-    ◷ Backups            │    ▸ ⇄  WhatsApp  1 account                                                                  
-    ↺ Restore            │                                                                                              
-    ↶ Roll back          │                                                                                              
-    ⚑ Alerts             │                                                                                              
-   ▾ Server              │                                                                                              
-    ↻ What's new         │                                                                                              
-    ▧ Media              │                                                                                              
-    ✎ Fine-tune          │                                                                                              
-    ▼ more               │                                                                                              
+   ▸ NETWORK             │    name                         last seen    ╭──────────────────────────────────────────╮    
+   ▸ INSIGHTS            │    ────────────────────────────────────────  │ ⇄  Telegram  bridge                      │    
+   ▸ SAFETY              │    ●  Alice Liddell  admin      2h ago       │                                          │    
+   ▸ SERVER              │    ●  Bob                       3d ago       │ Accounts   3  1 active this month        │    
+                         │    ●  Carol                     45d ago      │ Bot        @telegrambot:example.org      │    
+  ▸ Tools                │    ○  eve  new                  never        │ Media      4.0 MB                        │    
+                         │    ⊘  dave                      gone         │                                          │    
+  ▾ Servers              │    ▾ ⇄  Telegram  3 accounts                 │ Puppets stand in for people on the other │    
+    ● example.org        │       ●  Telegram bridg…  bot   1h ago       │ the bridge creates and manages them.     │    
+                         │       ○  Nikolai (Telegram)     never        ╰──────────────────────────────────────────╯    
+                         │       ○  Pavel (Telegram)       never                                                        
+                         │    ▸ ⇄  WhatsApp  1 account                                                                  
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              

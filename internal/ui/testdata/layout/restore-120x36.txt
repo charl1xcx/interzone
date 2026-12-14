@@ -1,34 +1,34 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
                                                                                                                         
-    ▲ more               │                                                                                              
-    ⚐ Reports            │    Restore a database backup                                                                 
-   ▾ Network             │                                                                                              
-    ⇄ Federations        │    ~/.local/share/interzone/backups                                                          
-    ◉ Live map           │                                                                                              
-    ◎ Seen from outside  │    made                                                size  file                            
-    ⇋ Reachability       │    ──────────────────────────────────────────────────────────────────────────────────────    
-   ▾ Insights            │    0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz               
-    ▦ Dashboard          │    0000-00-00 00:00                                398.0 MB  0000-00-00.sql.gz               
-    ∿ Trends             │                                                                                              
-    ☷ Audit log         │                                                                                              
-    ≣ Logs               │                                                                                              
-   ▾ Safety              │                                                                                              
-    ◷ Backups            │                                                                                              
+  ▸ Setup                │                                                                                              
+                         │    Restore a database backup                                                                 
+  ▾ Manage example.org   │                                                                                              
+    ⌂ Overview           │    ~/.local/share/interzone/backups                                                          
+   ▸ COMMUNITY           │                                                                                              
+   ▸ NETWORK             │    made                                                size  file                            
+   ▸ INSIGHTS            │    ──────────────────────────────────────────────────────────────────────────────────────    
+   ▾ SAFETY              │    0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz               
+    ◷ Backups            │    0000-00-00 00:00                                398.0 MB  0000-00-00.sql.gz               
   ▌ ↺ Restore            │                                                                                              
     ↶ Roll back          │                                                                                              
     ⚑ Alerts             │                                                                                              
-   ▾ Server              │                                                                                              
-    ↻ What's new         │                                                                                              
-    ▧ Media              │                                                                                              
-    ✎ Fine-tune          │                                                                                              
-    ⚒ Maintenance        │                                                                                              
-    ≠ Drift check        │                                                                                              
-    ⇢ Move server        │                                                                                              
-    ▤ Servers            │                                                                                              
+   ▸ SERVER              │                                                                                              
                          │                                                                                              
   ▸ Tools                │                                                                                              
                          │                                                                                              
-    ▼ more               │                                                                                              
+  ▾ Servers              │                                                                                              
+    ● example.org        │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              

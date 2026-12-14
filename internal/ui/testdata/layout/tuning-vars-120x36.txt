@@ -1,34 +1,34 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
                                                                                                                         
-    ▲ more               │                                                                                              
-   ▾ Network             │    Fine-tune Synapse (matrix-synapse)                                                        
-    ⇄ Federations        │                                                                                              
-    ◉ Live map           │    3 settings in the matrix-synapse role  ·  1 changed                                       
-    ◎ Seen from outside  │    / to filter                                                                               
-    ⇋ Reachability       │                                                                                              
-   ▾ Insights            │    setting                                      value                                        
-    ▦ Dashboard          │    ──────────────────────────────────────────────────────────────────────────────────────    
-    ∿ Trends             │    ● matrix_synapse_max_upload_size_mb          200                                          
-    ☷ Audit log         │      matrix_synapse_url_preview_enabled         true                                         
-    ≣ Logs               │      matrix_synapse_federation_domain_whiteli…  "{{ matrix_synapse_federation_domain_w…      
-   ▾ Safety              │                                                                                              
-    ◷ Backups            │    ╭────────────────────────────────────────────────────────────────────────────────────╮    
-    ↺ Restore            │    │  matrix_synapse_max_upload_size_mb                                                 │    
-    ↶ Roll back          │    │                                                                                    │    
-    ⚑ Alerts             │    │  Default  50                                                                       │    
-   ▾ Server              │    │  Yours    200                                                                      │    
-    ↻ What's new         │    ╰────────────────────────────────────────────────────────────────────────────────────╯    
-    ▧ Media              │                                                                                              
+  ▸ Setup                │                                                                                              
+                         │    Fine-tune Synapse (matrix-synapse)                                                        
+  ▾ Manage example.org   │                                                                                              
+    ⌂ Overview           │    3 settings in the matrix-synapse role  ·  1 changed                                       
+   ▸ COMMUNITY           │    / to filter                                                                               
+   ▸ NETWORK             │                                                                                              
+   ▸ INSIGHTS            │    setting                                      value                                        
+   ▸ SAFETY              │    ──────────────────────────────────────────────────────────────────────────────────────    
+   ▾ SERVER              │    ● matrix_synapse_max_upload_size_mb          200                                          
+    ↻ What's new         │      matrix_synapse_url_preview_enabled         true                                         
+    ▧ Media              │      matrix_synapse_federation_domain_whiteli…  "{{ matrix_synapse_federation_domain_w…      
   ▌ ✎ Fine-tune          │                                                                                              
-    ⚒ Maintenance        │                                                                                              
-    ≠ Drift check        │                                                                                              
-    ⇢ Move server        │                                                                                              
-    ▤ Servers            │                                                                                              
-                         │                                                                                              
-  ▸ Tools                │                                                                                              
+    ⚒ Maintenance        │    ╭────────────────────────────────────────────────────────────────────────────────────╮    
+    ≠ Drift check        │    │  matrix_synapse_max_upload_size_mb                                                 │    
+    ⇢ Move server        │    │                                                                                    │    
+    ▤ Servers            │    │  Default  50                                                                       │    
+                         │    │  Yours    200                                                                      │    
+  ▸ Tools                │    ╰────────────────────────────────────────────────────────────────────────────────────╯    
                          │                                                                                              
   ▾ Servers              │                                                                                              
     ● example.org        │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              

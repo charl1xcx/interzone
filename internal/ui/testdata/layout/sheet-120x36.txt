@@ -4,27 +4,27 @@
                          │    Keys  any key closes this                                                                 
   ▾ Manage example.org   │                                                                                              
   ▌ ⌂ Overview           │    On this screen                               O        Seen from outside                   
-   ▾ Community           │      ↑↓       select                            T        Trends                              
+   ▾ COMMUNITY           │      ↑↓       select                            T        Trends                              
     @ Users              │      enter    run                               J        Audit log                           
     # Rooms              │      a–z      shortcuts                         d        Server dashboard                    
     ◇ Spaces             │      u        Update the server                 l        View logs                           
     ⚐ Reports            │      c        Check services                    f        Fine-tune the roles                 
-   ▾ Network             │      r        Restart all services              $        Database shell                      
+   ▾ NETWORK             │      r        Restart all services              $        Database shell                      
     ⇄ Federations        │      n        What's new                        x        Run playbook tags                   
     ◉ Live map           │      i        Check container images            w        Change the setup                    
     ◎ Seen from outside  │      A        Alerts                            K        Keep less                           
     ⇋ Reachability       │      p        Start, stop or reinstall serv…    H        Change the address                  
-   ▾ Insights            │      U        Update interzone                  v        Move to another server              
+   ▾ INSIGHTS            │      U        Update interzone                  v        Move to another server              
     ▦ Dashboard          │      a        Add a user                        o        Other servers                       
     ∿ Trends             │      I        Invite card                       X        Uninstall everything                
     ☷ Audit log         │      m        Manage users                                                                   
     ≣ Logs               │      R        Manage rooms                    Anywhere                                       
-   ▾ Safety              │      F        Federations                       ctrl+k   go to a screen, action, perso…      
+   ▾ SAFETY              │      F        Federations                       ctrl+k   go to a screen, action, perso…      
     ◷ Backups            │      L        Live map                          ctrl+b   the menu                            
     ↺ Restore            │      !        Reports                           esc      back                                
     ↶ Roll back          │      M        Media                             ctrl+q   bell: on                            
     ⚑ Alerts             │      b        Back up the database              ctrl+s   save answers                        
-   ▾ Server              │      s        Backups                           ctrl+g   simple or advanced mode             
+   ▾ SERVER              │      s        Backups                           ctrl+g   simple or advanced mode             
     ↻ What's new         │      e        Restore a backup                  alt+s    switch server                       
     ▧ Media              │      z        Roll back                         alt+←→ c back · forward · copy screen        
     ✎ Fine-tune          │      D        Disk space                        alt+1…9  go to a tab; ctrl+w closes it       

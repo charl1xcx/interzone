@@ -4,31 +4,31 @@
                          │    example.org seen from outside                                                             
   ▾ Manage example.org   │                                                                                              
     ⌂ Overview           │    ! 2 warnings  checked just now from this computer                                         
-   ▾ Community           │                                                                                              
-    @ Users              │      ✓  Synapse      matrix.example.org  203.0.113.7                                         
-    # Rooms              │      ✓  1 ports get through  (v for details)                                                 
-    ◇ Spaces             │      ✓  1 federation checks passed  (v for details)                                          
-    ⚐ Reports            │      ✓  1 certificates good  (v for details)                                                 
-   ▾ Network             │      !  element.example…  11 days left, until 0000-00-00 (R11): it should have been          
-    ⇄ Federations        │                           renewed by now                                                     
-    ◉ Live map           │      ✓  1 hostnames not seen blocked  (v for details)                                        
-  ▌ ◎ Seen from outside  │      !  matrix.example.…  blocked in IR: 12 of 20 tests blocked, since 0000-00-00. Change    
-    ⇋ Reachability       │                           the address in Manage to give apps a new one.                      
-   ▾ Insights            │                                                                                              
-    ▦ Dashboard          │                                                                                              
-    ∿ Trends             │                                                                                              
-    ☷ Audit log         │                                                                                              
-    ≣ Logs               │                                                                                              
-   ▾ Safety              │                                                                                              
-    ◷ Backups            │                                                                                              
-    ↺ Restore            │                                                                                              
-    ↶ Roll back          │                                                                                              
-    ⚑ Alerts             │                                                                                              
-   ▾ Server              │                                                                                              
-    ↻ What's new         │                                                                                              
-    ▧ Media              │                                                                                              
-    ✎ Fine-tune          │                                                                                              
-    ▼ more               │                                                                                              
+   ▸ COMMUNITY           │                                                                                              
+   ▾ NETWORK             │      ✓  Synapse      matrix.example.org  203.0.113.7                                         
+    ⇄ Federations        │      ✓  1 ports get through  (v for details)                                                 
+    ◉ Live map           │      ✓  1 federation checks passed  (v for details)                                          
+  ▌ ◎ Seen from outside  │      ✓  1 certificates good  (v for details)                                                 
+    ⇋ Reachability       │      !  element.example…  11 days left, until 0000-00-00 (R11): it should have been          
+   ▸ INSIGHTS            │                           renewed by now                                                     
+   ▸ SAFETY              │      ✓  1 hostnames not seen blocked  (v for details)                                        
+   ▸ SERVER              │      !  matrix.example.…  blocked in IR: 12 of 20 tests blocked, since 0000-00-00. Change    
+                         │                           the address in Manage to give apps a new one.                      
+  ▸ Tools                │                                                                                              
+                         │                                                                                              
+  ▾ Servers              │                                                                                              
+    ● example.org        │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              

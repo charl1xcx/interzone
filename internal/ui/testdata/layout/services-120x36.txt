@@ -4,27 +4,27 @@
                          │    Which service's logs?                                                                     
   ▾ Manage example.org   │                                                                                              
   ▌ ⌂ Overview           │    service                                                                                   
-   ▾ Community           │    ──────────────────────────────────────────────────────────────────────────────────────    
+   ▾ COMMUNITY           │    ──────────────────────────────────────────────────────────────────────────────────────    
     @ Users              │    matrix-synapse                                                                            
     # Rooms              │    matrix-postgres                                                                           
     ◇ Spaces             │    matrix-traefik                                                                            
     ⚐ Reports            │    matrix-client-element                                                                     
-   ▾ Network             │    matrix-coturn                                                                             
+   ▾ NETWORK             │    matrix-coturn                                                                             
     ⇄ Federations        │                                                                                              
     ◉ Live map           │                                                                                              
     ◎ Seen from outside  │                                                                                              
     ⇋ Reachability       │                                                                                              
-   ▾ Insights            │                                                                                              
+   ▾ INSIGHTS            │                                                                                              
     ▦ Dashboard          │                                                                                              
     ∿ Trends             │                                                                                              
     ☷ Audit log         │                                                                                              
     ≣ Logs               │                                                                                              
-   ▾ Safety              │                                                                                              
+   ▾ SAFETY              │                                                                                              
     ◷ Backups            │                                                                                              
     ↺ Restore            │                                                                                              
     ↶ Roll back          │                                                                                              
     ⚑ Alerts             │                                                                                              
-   ▾ Server              │                                                                                              
+   ▾ SERVER              │                                                                                              
     ↻ What's new         │                                                                                              
     ▧ Media              │                                                                                              
     ✎ Fine-tune          │                                                                                              

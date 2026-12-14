@@ -5,13 +5,13 @@
   ▸ Manage example.org   │                                                                                              
                          │    ⡢            ⠣⡀       ⠹  ⠈⠢⡀                        ◆ The node ───────────────────────    
   ▾ Tools                │          ⢀       ⠑⢤⣀     ⢀⠗⠒⠤⠔⠁                        in Tehran TCI, by its address · l…    
-   ▾ Mirrors             │       ⢀⢄ ⠑⠁   ⢀  ⢰⠁      ⠈⠖⢢                           ● sharing · 4 peers, 1 came to it     
+   ▾ MIRRORS             │       ⢀⢄ ⠑⠁   ⢀  ⢰⠁      ⠈⠖⢢                           ● sharing · 4 peers, 1 came to it     
     · Repositories       │      ⢰⠊⠙⠤⡀  ⣤⣂⠉⢔⢀Caspian Sea⡄                          ↓ ▁▅█                  195 KB/s       
     · Mirrors            │      ⠈⣃⠁⡨⠉⠉⠙⠑⡥⠈⢰Ardabil     ⢸     ⢀ ⡀                  ↑ ▃█▆                  2.9 MB/s       
     · Images             │       ⢧ ⡁ ⠉Tabriz⣒⠊⠈⠁⠉⠈⠢⡀   ⢸ ⠠⠂⠋⠩⡁⠉⠙⡒⣤⣀⣀⡀             in all ↓ 6.0 GB  ↑ 40.0 GB            
-   ▾ Test                │    ⠒⠂⠒⢮⣧⠐⠁⢀⠡⠄⡑ ⡙⠞⢡⠙Rasht⠈⢢⢀⣀⣰⠋⠉⠁ ⢣ ⣁⡀⠁⢌⠁ ⠑⢤            swarm gave 38.0 GB, got 1.0 GB        
+   ▾ TEST                │    ⠒⠂⠒⢮⣧⠐⠁⢀⠡⠄⡑ ⡙⠞⢡⠙Rasht⠈⢢⢀⣀⣰⠋⠉⠁ ⢣ ⣁⡀⠁⢌⠁ ⠑⢤            swarm gave 38.0 GB, got 1.0 GB        
     · Test servers       │    [◂]⣶⣾←⣤⣧⣤⣯⣆⣡⣃⣅⣡⡁[●]⣉⠑⠉⢹⠙Sari⠁⠁⠈⠉⠇⠁⠈⠉ ⠁⠠Mashhad      disk 19.0 GB used, 80.0 GB free       
-   ▾ Host                │    DE⠴⠊ ⠈⠙⡟⠉⠉⠙⠿⠿⠿⡟⣿⠿⠿⢿◆you⠲⠉ ⠁ ⠁ ⠁ ⠡⠄⠁ ⠁ ⠁ ⠁ ⢹         published 0000-00-00 00:00:00 UTC     
+   ▾ HOST                │    DE⠴⠊ ⠈⠙⡟⠉⠉⠙⠿⠿⠿⡟⣿⠿⠿⢿◆you⠲⠉ ⠁ ⠁ ⠁ ⠡⠄⠁ ⠁ ⠁ ⠁ ⢹         published 0000-00-00 00:00:00 UTC     
   ▌ · Host for IPFS      │       ⠈⢀ ⡤⠛⢢⡁⢚⡵⠇⡑⠺⣇⡀⣅⣅⣹⠩⠋⠈⠁ ⠁ ⠁ ⠁⠠⠋⠁⠁⠆⠁ ⠁ ⠁ ⢁⠏         ✓images ✓packages ✓git ✓programs      
                          │         ⢸⢏ ⡁⢐⡵⠛⡁⠨⡅ ⠉⠠⢱⠉⡏⠁⠑⠒⠁⠒⠁⠒⠁⠒⠃ ⢁⠁⠁ ⠡⠄⠑⡀⠡⠓                                                
   ▾ Servers              │          ⠱⢅⠈⠋⠉⠁ ⠉⠚⠙⠢⠁⠈⠃⢧⠁ ⠁ ⠁ ⠁⡐⠁ ⠁ ⠃⠂⠁⠐⠅ ⠁⠐⢣          ◆ 4 peers ────────────────────────    

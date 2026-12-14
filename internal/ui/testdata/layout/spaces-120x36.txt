@@ -4,31 +4,31 @@
                          │    1 Rooms  │  2 Spaces                                                                      
   ▾ Manage example.org   │                                                                                              
     ⌂ Overview           │    Spaces on example.org   ✦ enter shows a space's rooms in Rooms                            
-   ▾ Community           │                                                                                              
+   ▾ COMMUNITY           │                                                                                              
     @ Users              │     /  search   2 spaces · 2.0 MB on disk    o  by size    g  view list                      
     # Rooms              │                                                                                              
   ▌ ◇ Spaces             │    name                   rooms      size    ╭──────────────────────────────────────────╮    
     ⚐ Reports            │    ────────────────────────────────────────  │ #  Readers                               │    
-   ▾ Network             │    #  Readers                 2    2.0 MB    │                                          │    
-    ⇄ Federations        │    #  Empty space             0         ?    │ Holds      2 rooms, enter shows them     │    
-    ◉ Live map           │                                              │ Members    31  29 from here              │    
-    ◎ Seen from outside  │                                              │ Size       2.0 MB on disk                │    
-    ⇋ Reachability       │                                              │ History    2.0 MB in the database        │    
-   ▾ Insights            │                                              │            public                        │    
-    ▦ Dashboard          │                                              │ ID         !club:example.org             │    
-    ∿ Trends             │                                              │                                          │    
-    ☷ Audit log         │                                              │  b  block    h  old history    x  delete │    
-    ≣ Logs               │                                              │                                          │    
-   ▾ Safety              │                                              │ More comes once the cursor rests here.   │    
-    ◷ Backups            │                                              ╰──────────────────────────────────────────╯    
-    ↺ Restore            │                                                                                              
-    ↶ Roll back          │                                                                                              
-    ⚑ Alerts             │                                                                                              
-   ▾ Server              │                                                                                              
-    ↻ What's new         │                                                                                              
-    ▧ Media              │                                                                                              
-    ✎ Fine-tune          │                                                                                              
-    ▼ more               │                                                                                              
+   ▸ NETWORK             │    #  Readers                 2    2.0 MB    │                                          │    
+   ▸ INSIGHTS            │    #  Empty space             0         ?    │ Holds      2 rooms, enter shows them     │    
+   ▸ SAFETY              │                                              │ Members    31  29 from here              │    
+   ▸ SERVER              │                                              │ Size       2.0 MB on disk                │    
+                         │                                              │ History    2.0 MB in the database        │    
+  ▸ Tools                │                                              │            public                        │    
+                         │                                              │ ID         !club:example.org             │    
+  ▾ Servers              │                                              │                                          │    
+    ● example.org        │                                              │  b  block    h  old history    x  delete │    
+                         │                                              │                                          │    
+                         │                                              │ More comes once the cursor rests here.   │    
+                         │                                              ╰──────────────────────────────────────────╯    
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
+                         │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              
