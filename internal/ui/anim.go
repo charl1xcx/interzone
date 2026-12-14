@@ -39,6 +39,24 @@ const animEvery = 40 * time.Millisecond
 // fps: the spinners and sweeps keep their pace whatever the frame rate.
 func animT() float64 { return float64(animFrame) * animEvery.Seconds() * 10 }
 
+// frameTiming is ctrl+f's readout: a frame's time, averaged, and the
+// frames drawn in the last second.
+type frameTiming struct {
+	on      bool
+	avg     time.Duration
+	fps, n  int
+	countAt time.Time
+}
+
+func (a *App) noteFrame(took time.Duration) {
+	t := &a.timing
+	t.avg = (t.avg*4 + took) / 5
+	t.n++
+	if now := time.Now(); now.Sub(t.countAt) >= time.Second {
+		t.fps, t.n, t.countAt = t.n, 0, now
+	}
+}
+
 // animator is a screen that moves while animating says so.
 type animator interface{ animating() bool }
 

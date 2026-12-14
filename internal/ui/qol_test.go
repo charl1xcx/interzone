@@ -887,3 +887,19 @@ func TestCardAhead(t *testing.T) {
 		t.Errorf("going up: the row above wasn't read ahead")
 	}
 }
+
+// ctrl+f shows how long frames take in the header, and hides it again.
+func TestFrameTimes(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	a.View()
+	a.Update(tea.KeyPressMsg{Code: 'f', Mod: tea.ModCtrl})
+	a.sameView = false // a key this soon after a frame waits for the next
+	if got := ansi.Strip(a.View().Content); !strings.Contains(strings.SplitN(got, "\n", 2)[0], "ms · ") {
+		t.Fatalf("no frame time in the header:\n%s", strings.SplitN(got, "\n", 2)[0])
+	}
+	a.Update(tea.KeyPressMsg{Code: 'f', Mod: tea.ModCtrl})
+	a.sameView = false // a key this soon after a frame waits for the next
+	if got := ansi.Strip(a.View().Content); strings.Contains(strings.SplitN(got, "\n", 2)[0], "ms · ") {
+		t.Fatal("ctrl+f again left the frame time")
+	}
+}

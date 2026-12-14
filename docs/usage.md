@@ -102,6 +102,7 @@ has a light and a dark variant that follows the terminal's background.
 | `alt+m` | messages: the last 50 things the status line said, with their times, newest first; any key closes them |
 | `alt+r` | read-only: every change to the server (an admin call, a run, a token) is refused, reads go on; a red READ-ONLY in the header says so. `alt+r` again, or starting without `-readonly`, allows changes |
 | `ctrl+a` | calm: nothing moves (maps, graphs, the logo) until it's pressed again; remembered |
+| `ctrl+f` | frame times: how long the screen takes to draw, averaged, and how many frames a second it drew, in the header. A screen that doesn't move draws no frames, so they stay as last drawn; `ctrl+f` again hides them |
 | `ctrl+k` | go to: type part of a screen's or Manage action's name, or of a person's or room's (as Users and Rooms last loaded them), `enter` goes there; or an action: "deactivate bob", "block lounge", "rename", "new token", "server notice", "backup", which `enter` starts there, asking first as its key does. With nothing typed it opens on what you go to most (↺), per server. A wide window shows the picked person's or room's card beside the list |
 | `alt+s` | switch server: each with a dot for whether it answers (the header keeps a small dot per other server too, checked every minute; a click on them opens this); `enter` or `1`…`9` switches, and each server comes back on the screen and tabs it was left on |
 | `ctrl+g` | switch between Simple and Advanced |

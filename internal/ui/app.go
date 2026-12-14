@@ -91,6 +91,7 @@ type App struct {
 	saidOpen      bool            // alt+m's messages are up (msglog.go)
 	hover         string          // what the mouse rests on is (hover.go)
 	lastView      tea.View        // the frame drawn last, for a move that changes nothing
+	timing        frameTiming     // ctrl+f: how long frames take, shown in the header
 	heading       int             // 1 down the list, -1 up: the way the cursor last moved (ahead)
 	footerMemo    drawnOnce       // the key hints, drawn again as they change
 	sideMemo      drawnOnce       // the menu's box around its lines
@@ -599,6 +600,11 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return a, nil
 		}
+		if m.String() == "ctrl+f" && !a.cur().typing() { // typing, it moves the cursor on
+			a.timing.on = !a.timing.on
+			a.status = sMuted.Render("frame times: " + map[bool]string{true: "on, in the header (ctrl+f hides them)", false: "off"}[a.timing.on])
+			return a, nil
+		}
 		if m.String() == "ctrl+a" && !a.cur().typing() {
 			a.status = sMuted.Render(toggleCalm())
 			return a, a.animate()
@@ -773,7 +779,9 @@ func (a *App) View() tea.View {
 		a.sameView = false
 		return a.lastView
 	}
+	start := time.Now()
 	v := tea.NewView(a.frame())
+	a.noteFrame(time.Since(start))
 	v.AltScreen = true
 	v.ReportFocus = true
 	if a.cfg != nil {
@@ -926,6 +934,9 @@ func (a *App) header(w int) string {
 	}
 	if od := a.otherDots(); od != "" {
 		mode = mark("tip:others", od) + "  " + mode // a click: alt+s
+	}
+	if a.timing.on {
+		mode = sFaint.Render(fmt.Sprintf("%.1fms · %d/s", a.timing.avg.Seconds()*1000, a.timing.fps)) + "  " + mode
 	}
 	if sky := a.weather(time.Now()); sky != "" {
 		mode = hoverTip("weather", sky) + "  " + mode
