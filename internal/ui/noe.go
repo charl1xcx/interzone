@@ -281,14 +281,18 @@ func noeTitleCard() noeShot {
 }
 
 // noeAt is the card to show f frames after Welcome opened.
-func noeAt(f int) noeShot {
+func noeAt(f int) noeShot { return noePlay(noeSteps(), 0, f) }
+
+// noePlay is the card f frames into steps, their cards numbered from
+// base, then the title with its glitches.
+func noePlay(steps []noeStep, base, f int) noeShot {
 	var last *noeShot
-	for i, s := range noeSteps() {
+	for i, s := range steps {
 		if f < s.frames {
 			if s.word == "" {
 				return noeShot{blank: true}
 			}
-			c := noeCard(s.word, i)
+			c := noeCard(s.word, base+i)
 			c.age = f
 			if f < 2 {
 				c.prev = last
@@ -298,7 +302,7 @@ func noeAt(f int) noeShot {
 		f -= s.frames
 		last = nil
 		if s.word != "" {
-			p := noeCard(s.word, i)
+			p := noeCard(s.word, base+i)
 			p.age = s.frames - 1
 			last = &p
 		}

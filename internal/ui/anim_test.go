@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"math"
 	"slices"
 	"strings"
@@ -154,13 +155,36 @@ func TestBoot(t *testing.T) {
 	if f := ansi.Strip(a.frame()); strings.Contains(f, "▸ config") {
 		t.Fatalf("the tube didn't come on first:\n%s", f)
 	}
-	a.bootAt = time.Now().Add(-crtFor)
+	a.bootAt = time.Now().Add(-crtFor - decodeFor)
 	if f := ansi.Strip(a.frame()); !strings.Contains(f, "▸ config") || strings.Contains(f, "▸ menu") {
 		t.Fatalf("no boot screen, or all of it at once:\n%s", f)
 	}
 	a.bootAt = time.Now().Add(-bootFor * 5 / 6)
 	if f := ansi.Strip(a.frame()); !strings.Contains(f, "▸ menu") {
 		t.Errorf("the lines didn't come:\n%s", f)
+	}
+	// The lines stay where they are while they come and the cards flash.
+	where := map[string]string{}
+	for ms := crtFor + time.Second; ms < bootFor-crtOffFor; ms += 40 * time.Millisecond {
+		a.bootAt = time.Now().Add(-ms)
+		for i, l := range strings.Split(ansi.Strip(a.frame()), "\n") {
+			for _, w := range []string{"▸ config", "▸ menu"} {
+				if c := strings.Index(l, w); c >= 0 {
+					at := fmt.Sprint(i, ansi.StringWidth(l[:c]))
+					if where[w] != "" && where[w] != at {
+						t.Fatalf("%s moved at %v", w, ms)
+					}
+					where[w] = at
+				}
+			}
+		}
+	}
+	if len(where) != 2 {
+		t.Errorf("lines missing: %v", where)
+	}
+	a.bootAt = time.Now().Add(-bootFor + crtOffFor/2)
+	if f := ansi.Strip(a.frame()); strings.Contains(f, "▸ config") && !a.waiting() {
+		t.Error("the tube doesn't go off into the app")
 	}
 	a.Update(runes("j"))
 	if f := ansi.Strip(a.frame()); strings.Contains(f, "▸ config") {

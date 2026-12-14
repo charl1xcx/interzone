@@ -1,12 +1,9 @@
 package ui
 
 import (
-	"cmp"
-	"fmt"
 	"math"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"time"
 
@@ -76,7 +73,7 @@ func (s *welcomeScreen) animating() bool { return true }
 
 func motionOff() bool { return os.Getenv("INTERZONE_MOTION") == "off" }
 
-const bootFor = 1200 * time.Millisecond
+const bootFor = 2000 * time.Millisecond
 
 // booting is whether the boot screen shows: the first moments after the
 // start, and while the lists loaded ahead are on their way (up to
@@ -84,49 +81,6 @@ const bootFor = 1200 * time.Millisecond
 func (a *App) booting() bool {
 	since := time.Since(a.bootAt)
 	return !a.bootAt.IsZero() && (since < bootFor || a.waiting() && since < bootWaitMax)
-}
-
-// bootView is the boot screen: the name, and what it's reading coming up
-// a line at a time, as an old machine's start.
-func (a *App) bootView() string {
-	health := sMuted.Render("asking…")
-	if h := a.health; h != nil && h.Up {
-		health = sGood.Render("✓ up") + sFaint.Render(fmt.Sprintf(" %dms", h.Took.Milliseconds()))
-	} else if h != nil {
-		health = sBad.Render("✗ down")
-	}
-	server := cmp.Or(a.cfg.Domain, "no server yet")
-	rows := [][2]string{{"config", sGood.Render("✓ ") + sMuted.Render(tildePath(config.Dir()))}, {"server", sTitle.Render(server)},
-		{"health", health}, {"menu", sGood.Render("✓ ") + sMuted.Render(plural(len(a.screens), "screen"))}}
-	shown := min(len(rows), 1+int(time.Since(a.bootAt)/(bootFor/6)))
-	lines := []string{brandMark() + " " + brandName(), sFaint.Render("matrix, deployed anywhere"), ""}
-	for _, r := range rows[:shown] {
-		lines = append(lines, sPink.Render("▸ ")+sMuted.Render(fmt.Sprintf("%-8s", r[0]))+r[1])
-	}
-	if shown == len(rows) && a.loadingAhead() {
-		spin := []string{"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"}[int(animT())%10]
-		lines = append(lines, "")
-		for _, n := range prefetched {
-			name := sMuted.Render(fmt.Sprintf("%-12s", strings.ToLower(n)))
-			switch {
-			case manageHidden(a.cfg, n):
-			case a.background[n]:
-				lines = append(lines, sPink.Render("  "+spin+" ")+name+sFaint.Render("loading…"))
-			case slices.Contains(a.fetchLater, n):
-				lines = append(lines, sFaint.Render("  · ")+name+sFaint.Render("after users signs in"))
-			case fresh(n):
-				lines = append(lines, sGood.Render("  ✓ ")+name)
-			default:
-				lines = append(lines, sWarn.Render("  ! ")+name+sFaint.Render("didn't load; it tries again when opened"))
-			}
-		}
-		lines = append(lines, "", sFaint.Render("any key goes in now; the rest load behind"))
-	}
-	out := lipgloss.Place(a.w, a.h, lipgloss.Center, lipgloss.Center, lipgloss.JoinVertical(lipgloss.Left, lines...))
-	if since := time.Since(a.bootAt); since < crtFor && !plain && !motionOff() && !calm() {
-		out = strings.Join(crtOn(strings.Split(out, "\n"), a.w, float64(since)/float64(crtFor)), "\n")
-	}
-	return out
 }
 
 // crtFor is how long the boot screen takes to come on, as an old tube's.
