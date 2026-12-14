@@ -1,10 +1,12 @@
 package ui
 
 import (
+	"cmp"
 	"fmt"
 	"hash/fnv"
 	"image/color"
 	"math"
+	"slices"
 	"strings"
 	"time"
 
@@ -16,7 +18,7 @@ import (
 // share; red when sending to them fails, amber while Synapse backs off.
 // Each keeps its direction (from its name) whatever the filter, and a
 // click on one picks it in the list.
-func fedGraph(rows []deploy.FedServer, cursor int, self string, w, h int) []string {
+func fedGraph(rows []deploy.FedServer, cursor int, self string, w, h int, life graphLife) []string {
 	p := newPlot(w, h)
 	for i := range w * h { // a faint field of stars behind, the same each time
 		if x, y := i%w, i/w; (x*7919+y*104729)%41 == 0 {
@@ -30,9 +32,18 @@ func fedGraph(rows []deploy.FedServer, cursor int, self string, w, h int) []stri
 		most = max(most, r.Rooms)
 	}
 	now := time.Now()
+	moving := !still()
+	sx := float64(w) / float64(2*h) * 0.9 // a circle's width for its height, in dots
+	orbit := c0(mix(cFaint, cPanel, 0.5))
+	for _, k := range []float64{0.25, 0.625, 1} { // the orbits, faint
+		d := reach * k
+		for a := 0.0; a < 2*math.Pi; a += 3 / d {
+			p.dot(int(cx+d*math.Cos(a)*sx), int(cy+d*math.Sin(a)), orbit)
+		}
+	}
 	type node struct {
-		x, y float64
-		i    int
+		x, y, angle float64
+		i           int
 	}
 	var nodes []node
 	for i, r := range rows {
@@ -40,8 +51,20 @@ func fedGraph(rows []deploy.FedServer, cursor int, self string, w, h int) []stri
 		_, _ = f.Write([]byte(r.Name))
 		angle := float64(f.Sum32()%3600) / 3600 * 2 * math.Pi
 		near := math.Log1p(float64(r.Rooms)) / math.Log1p(float64(most)) // 1 shares the most
+		if moving {                                                      // round its orbit, the inner ones quicker, as planets go
+			angle += life.phase * 2 * math.Pi / (150 + 450*(1-near))
+		}
 		d := reach * (0.25 + 0.75*(1-near))
-		x, y := cx+d*math.Cos(angle)*float64(w)/float64(2*h)*0.9, cy+d*math.Sin(angle)
+		x, y := cx+d*math.Cos(angle)*sx, cy+d*math.Sin(angle)
+		if t := life.since / starSecs; life.fresh[r.Name] && moving && t < 1 { // a newcomer, flying in from the top right
+			e := ease(t)
+			fx, fy := float64(2*w), -4.0
+			for k := 0; k < 14; k++ { // its tail
+				tt := math.Max(0, e-float64(k)*0.012)
+				p.dot(int(fx+(x-fx)*tt), int(fy+(y-fy)*tt), mix(cAmber, cFaint, float64(k)/14))
+			}
+			x, y = fx+(x-fx)*e, fy+(y-fy)*e
+		}
 		var c color.Color = cFaint
 		switch r.Status(now) {
 		case "failing":
@@ -54,7 +77,25 @@ func fedGraph(rows []deploy.FedServer, cursor int, self string, w, h int) []stri
 			c, step = cPink, 1
 		}
 		p.line(cx, cy, x, y, step, c)
-		nodes = append(nodes, node{x, y, i})
+		nodes = append(nodes, node{x, y, angle, i})
+	}
+	// Constellations: the servers running the same software joined round
+	// the sky, faintly, each software its own colour.
+	bySoft := map[string][]node{}
+	for _, n := range nodes {
+		if s := rows[n.i].Software; s != "" {
+			bySoft[s] = append(bySoft[s], n)
+		}
+	}
+	for soft, ns := range bySoft {
+		if len(ns) < 2 {
+			continue
+		}
+		slices.SortFunc(ns, func(a, b node) int { return cmp.Compare(math.Mod(a.angle, 2*math.Pi), math.Mod(b.angle, 2*math.Pi)) })
+		col := mix([]ac{cPurple, cMint, cPink, cAmber}[len(soft)%4], cPanel, 0.5)
+		for k := 1; k < len(ns); k++ {
+			p.line(ns[k-1].x, ns[k-1].y, ns[k].x, ns[k].y, 3, col)
+		}
 	}
 	for _, n := range nodes { // over every line
 		r := rows[n.i]
@@ -67,6 +108,9 @@ func fedGraph(rows []deploy.FedServer, cursor int, self string, w, h int) []stri
 			c = cAmber
 		}
 		size := 1.0 + 1.5*math.Log1p(float64(r.Rooms))/math.Log1p(float64(most))
+		if rpm := life.rpm[r.Name]; rpm > 0 && moving { // twinkling, quicker the more it sends
+			c = mix(c, cText, 0.625*swing(life.phase+float64(n.i)*0.37, 2.5/(1+math.Min(rpm, 60)/15)))
+		}
 		if n.i == cursor {
 			c = cPink
 		}
@@ -91,6 +135,9 @@ func fedGraph(rows []deploy.FedServer, cursor int, self string, w, h int) []stri
 			}
 		}
 		c := cMuted
+		if life.fresh[rows[n.i].Name] {
+			name, c = "✦ "+name, cAmber // new today
+		}
 		if n.i == cursor {
 			c = cPink
 		}
@@ -98,7 +145,53 @@ func fedGraph(rows []deploy.FedServer, cursor int, self string, w, h int) []stri
 			p.label(lx, ly, name, c)
 		}
 	}
-	legend := sMuted.Render("nearer, brighter: more rooms shared  ") + sGood.Render("●") + sMuted.Render(" working  ") +
+	legend := sMuted.Render("nearer: more rooms shared  ")
+	if len(bySoft) > 0 {
+		legend += sFaint.Render("⠂⠂ software  ") + sWarn.Render("✦") + sMuted.Render(" new  ")
+	}
+	legend += sGood.Render("●") + sMuted.Render(" working  ") +
 		sWarn.Render("●") + sMuted.Render(" backing off  ") + sBad.Render("●") + sMuted.Render(" failing")
 	return append(strings.Split(p.String(), "\n")[:h-1], truncateANSI(legend, w))
+}
+
+// graphLife is what moves the graph: the animation's phase, each server's
+// requests a minute (twinkling), the servers new today and how long the
+// screen has shown (their flight in).
+type graphLife struct {
+	phase float64
+	rpm   map[string]float64
+	fresh map[string]bool
+	since float64
+}
+
+const starSecs = 2.5 // a newcomer's flight in
+
+// c0 is a colour as plot takes it.
+func c0(c ac) color.Color { return c }
+
+// fedNewcomers are the servers first seen federating in the last day, by
+// a list of every server seen and when, kept per server; none the first
+// time, when every one is new to it.
+func fedNewcomers(servers []deploy.FedServer, now time.Time) map[string]bool {
+	seen, _, had := loadCache[map[string]time.Time]("fed-seen")
+	if seen == nil {
+		seen = map[string]time.Time{}
+	}
+	out, changed := map[string]bool{}, false
+	for _, s := range servers {
+		at, ok := seen[s.Name]
+		if !ok {
+			if had {
+				at = now
+			} // else the first list: all of them old friends, none new
+			seen[s.Name], changed = at, true
+		}
+		if had && now.Sub(at) < 24*time.Hour {
+			out[s.Name] = true
+		}
+	}
+	if changed {
+		saveCache("fed-seen", seen)
+	}
+	return out
 }

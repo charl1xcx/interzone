@@ -125,7 +125,7 @@ func TestGraphAndBubbles(t *testing.T) {
 	openFederations(a)
 	fs := a.cur().(*fedScreen)
 	fs.update(runes("g"))
-	if f := ansi.Strip(a.frame()); !strings.Contains(f, "nearer, brighter: more rooms shared") {
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "nearer: more rooms shared") {
 		t.Fatalf("no graph:\n%s", f)
 	}
 	fs.cursor = 0
@@ -1125,5 +1125,26 @@ func TestDrift(t *testing.T) {
 	}
 	if brandName() == gradient("interzone") {
 		t.Error("the name didn't move")
+	}
+}
+
+// The first list sees no newcomer; a server first seen later is new for
+// a day, and only that one.
+func TestFedNewcomers(t *testing.T) {
+	demoApp(t, 80, 24)
+	now := time.Now()
+	a, b := deploy.FedServer{Name: "a.example"}, deploy.FedServer{Name: "b.example"}
+	if n := fedNewcomers([]deploy.FedServer{a}, now); len(n) != 0 {
+		t.Fatalf("first list: %v", n)
+	}
+	if n := fedNewcomers([]deploy.FedServer{a}, now.Add(time.Hour)); len(n) != 0 {
+		t.Fatalf("again: %v", n)
+	}
+	n := fedNewcomers([]deploy.FedServer{a, b}, now.Add(2*time.Hour))
+	if !n["b.example"] || n["a.example"] {
+		t.Errorf("b joins: %v", n)
+	}
+	if n := fedNewcomers([]deploy.FedServer{a, b}, now.Add(30*time.Hour)); len(n) != 0 {
+		t.Errorf("a day on: %v", n)
 	}
 }

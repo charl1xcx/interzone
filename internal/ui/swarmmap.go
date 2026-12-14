@@ -8,6 +8,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"time"
 
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -89,6 +90,9 @@ type mapScene struct {
 	world   bool               // the whole world, not Iran and around it (big maps only)
 	weight  map[string]float64 // by peer ID: what sizes its marker (users, requests); none, all alike
 	sizeBy  string             // what weight is, for the legend: "users"
+	fail    map[string]bool    // by peer ID: sending to it fails (lightning, an ember)
+	focus   string             // a peer ID: its spot in focus, the rest dimmed
+	clock   string             // a replay's time, in the corner
 }
 
 type mapCell struct {
@@ -186,19 +190,20 @@ func (c *mapCanvas) dotf(x, y float64, layer, style int) {
 	c.dot(int(math.Round(x)), int(math.Round(y)), layer, style)
 }
 
-// arc is the point t of the way along a link: straight on Iran's map, on
-// the world's bowed northward like a flight path, the same both ways.
+// arc is the point t of the way along a link, bowed northward like a
+// flight path (a little, on Iran's map), the same both ways.
 func (c *mapCanvas) arc(x0, y0, x1, y1, t float64) (float64, float64) {
 	x, y := x0+(x1-x0)*t, y0+(y1-y0)*t
-	if !c.world {
-		return x, y
-	}
 	dx, dy := x1-x0, y1-y0
 	nx, ny := -dy, dx // perpendicular, as long as the link
 	if ny > 0 || ny == 0 && nx < 0 {
 		nx, ny = -nx, -ny
 	}
-	bow := 0.18 * 4 * t * (1 - t) // most in the middle
+	bend := 0.18 // like a flight path
+	if !c.world {
+		bend = 0.08 // close up, a gentler bow
+	}
+	bow := bend * 4 * t * (1 - t) // most in the middle
 	return x + nx*bow, y + ny*bow
 }
 
@@ -359,6 +364,8 @@ type mapNode struct {
 	top    string  // its busiest peer
 	topAt  float64 // and that one's rate
 	lit    float64 // how brightly the sonar lights it, 0 to 1
+	fail   bool    // sending to one of its peers fails
+	focus  bool    // in focus (mapScene.focus, or the tour's)
 }
 
 // edgePoint is where the line from Iran's middle toward x, y leaves the
@@ -581,8 +588,15 @@ func swarmMap(sc mapScene, w, h int) []string {
 		}
 		n.rate.in += r.in
 		n.rate.out += r.out
+		n.fail = n.fail || sc.fail[p.ID]
+		n.focus = n.focus || p.ID == sc.focus && sc.focus != ""
 	}
 	sort.SliceStable(nodes, func(i, j int) bool { return nodes[i].peers > nodes[j].peers })
+	if touring && sc.focus == "" && len(nodes) > 0 && !still() { // the busiest few in turn
+		nodes[int(sc.phase/tourEach)%min(5, len(nodes))].focus = true
+	}
+	focusing := slices.ContainsFunc(nodes, func(n *mapNode) bool { return n.focus })
+	now := time.Now()
 	// One marker a cell: a spot that lands on a taken cell moves to the
 	// nearest free one, the busiest first.
 	used := map[[2]int]bool{{int(self.x) / 2, int(self.y) / 4}: true}
@@ -604,6 +618,12 @@ func swarmMap(sc mapScene, w, h int) []string {
 	}
 
 	c.shade(nodes)
+	if c.world {
+		c.night(now)
+	}
+	if sc.big {
+		c.shimmer(sc.phase)
+	}
 	if sc.fx&fxGrid != 0 {
 		c.radarGrid(self.x, self.y, sc.phase)
 	}
@@ -665,14 +685,29 @@ func swarmMap(sc mapScene, w, h int) []string {
 	// little; and comets along them as data moves, more, longer and
 	// faster with more traffic, their tails fading.
 	link := c.style(mix(cPurple, cFaint, 0.55), false)
+	total := 0.0
 	for _, n := range nodes {
+		total += n.rate.in + n.rate.out
 		layer, style, thick := layerLink, link, 1
 		if rate := n.rate.in + n.rate.out; rate > 0 {
 			busy := math.Min(1, math.Max(0, math.Log10(rate/1e3))/3)
 			shine := busy * (0.6 + 0.4*swing(sc.phase+n.x/28, math.Pi/2))
 			layer, style, thick = layerLive, c.style(mix(mix(cPurple, cFaint, 0.3), cText, shine), shine > 0.5), 1+int(busy*2.5)
 		}
+		if n.fail {
+			style = c.style(mix(cRed, cFaint, 0.45), false)
+		}
+		switch {
+		case n.focus:
+			layer, style, thick = layerLive, c.style(cPink, true), max(2, thick)
+		case focusing:
+			c.curve(self.x, self.y, n.x, n.y, layerLink, c.style(mix(cFaint, cPanel, 0.4), false))
+			continue // dimmed: no arrows nor comets
+		}
 		c.thickCurve(self.x, self.y, n.x, n.y, thick, layer, style)
+		if n.fail {
+			c.lightning(self.x, self.y, n.x, n.y, sc.phase, n.key)
+		}
 		c.arrows(self.x, self.y, n.x, n.y, n.rate)
 		comets := func(rate float64, fromX, fromY, toX, toY float64, layer int, col ac) {
 			if rate <= 0 {
@@ -698,6 +733,9 @@ func swarmMap(sc mapScene, w, h int) []string {
 		}
 		comets(n.rate.in, n.x, n.y, self.x, self.y, layerPulseIn, cMint)
 		comets(n.rate.out, self.x, self.y, n.x, n.y, layerPulseOut, cPink)
+	}
+	if sc.big {
+		c.beacon(self.x, self.y, math.Min(1, math.Max(0, math.Log10(math.Max(total, 1)/1e3))/3), sc.phase)
 	}
 
 	// Ripples where peers came (mint) or went (red): two rings, fading.
@@ -753,6 +791,18 @@ func swarmMap(sc mapScene, w, h int) []string {
 		if n.lit > 0 {
 			col, bold = mix(cText, col, 1-n.lit), true
 		}
+		if c.world && c.isNight(n.x, n.y, now) {
+			col = mix(col, cAmber, 0.375) // lamps on, the night side
+		}
+		if n.fail {
+			col, bold = mix(cRed, cAmber, swing(sc.phase, 1.6)*0.6), true // an ember
+		}
+		switch {
+		case n.focus:
+			col, bold = cPink, true
+		case focusing:
+			col = mix(col, cFaint, 0.75)
+		}
 		if n.abroad {
 			glyph = n.edge
 		}
@@ -774,9 +824,24 @@ func swarmMap(sc mapScene, w, h int) []string {
 		if n.peers > 1 {
 			text += fmt.Sprintf(" ×%d", n.peers)
 		}
+		if n.focus { // a little card by its marker
+			card := c.style(cText, true)
+			if !c.label(cx, cy, n.top+" ", layerText, card) {
+				c.label(cx, cy, text, layerPulseOut, label)
+			}
+			more := n.label
+			if sc.sizeBy != "" && n.weight > 0 {
+				more += fmt.Sprintf(" · %.0f %s", n.weight, sc.sizeBy)
+			}
+			c.put(cx+1, cy+1, more, layerText, c.style(cMuted, false))
+			continue
+		}
 		c.label(cx, cy, text, layerPulseOut, label)
 	}
 	c.label(sx, sy, self.label, layerPulseOut, me)
+	if sc.clock != "" {
+		c.put(w-len([]rune(sc.clock))-1, 0, sc.clock, layerText, c.style(cPurple, true))
+	}
 	if sc.big && !c.world {
 		cityText := c.style(mix(cMuted, cFaint, 0.4), false)
 		for _, l := range geo.Cities {

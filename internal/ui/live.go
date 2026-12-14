@@ -6,6 +6,7 @@ import (
 	"maps"
 	"net/netip"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -317,8 +318,39 @@ func (l *live) timeline(w int) []string {
 	cols := min(w, len(vals))
 	spark := []rune(sparkline(vals, cols))
 	c := p.at * len(spark) / len(vals)
-	line := sFaint.Render(string(spark[:c])) + sAccent.Render(string(spark[c])) + sFaint.Render(string(spark[c+1:]))
-	return []string{truncate(head, w), line}
+	var line strings.Builder // each column a click away: the film's scrubber
+	for i, r := range spark {
+		st := sFaint
+		switch {
+		case i == c:
+			st = sAccent
+		case i < c:
+			st = sMuted // what's been shown
+		}
+		line.WriteString(mark(fmt.Sprintf("rp:%d", i*len(vals)/len(spark)), st.Render(string(r))))
+	}
+	return []string{truncate(head, w), line.String()}
+}
+
+// replayClick moves the replay to the bucket a click on its timeline
+// points at, pausing it.
+func (l *live) replayClick(id string) bool {
+	n, ok := strings.CutPrefix(id, "rp:")
+	if !ok || l.replay == nil || len(l.replay.totals) == 0 {
+		return false
+	}
+	i, _ := strconv.Atoi(n)
+	l.replay.at, l.replay.playing = clampInt(i, 0, len(l.replay.totals)-1), false
+	return true
+}
+
+// clock is the replay's time, for the map's corner; "" when live.
+func (l *live) clock() string {
+	p := l.replay
+	if p == nil || p.loading || p.err != nil || len(p.totals) == 0 {
+		return ""
+	}
+	return "◷ " + p.from.Add(time.Duration(p.at)*deploy.ReplayBucket).Local().Format("Mon 15:04")
 }
 
 func (l *live) add(r *deploy.TrafficRead, now time.Time, key func(deploy.Hit) []string) {

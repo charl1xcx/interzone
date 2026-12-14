@@ -3,11 +3,11 @@
   ▸ Setup                │                                                                                              
                          │    Servers example.org federates with   ✦ g shows the servers as a graph, then as charts     
   ▾ Manage example.org   │                                                                                              
-    ⌂ Overview           │                          ⢱      ⢀▴NL⠈⠢⡰⣦⣤Tabriz ⣀       ⢪⠁ ⡀                                 
-   ▾ COMMUNITY           │                          ⠈⠒⠤⠔⠢⠤⠒⣣ [▴]⣵⣾FI▴●]⣬TehranMashhad⠊⠣⠔⠒⢤                              
-    @ Users              │     ◂US⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢼⠦DE⢤⠴⠥⢭⣿⣿→⣿◆you⢾⢧⣤⡽⠥⠤⠤⠤⠤⠤⠤⠤⠤⡴⠶⠧⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤JP▸     
-    # Rooms              │                                 ⠘⢊⡱     ⠛⢵⠛⢧⣗⣸⢷⣇⡉⡻⠋Birjand   ⢱                               
-    ◇ Spaces             │                                ⢀⢀⠬⠂      ⡸⠷⢿⣟⡉⢶⡉⠱⢅⣑⢫Zahedan ⡠⠊                               
+    ⌂ Overview           │                    ⢀⣀⣀⣀⣀⣀⣱⣀⣀⣀⡀  ⢀▴NL⠬⣢⣰⣦⣤Tabriz ⣀       ⢪⠁⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀                   
+   ▾ COMMUNITY           │        ⢀⣀⣀⠤⠤⠔⠒⠒⠉⠉⠉⠉⠁     ⠈⠒⠤⠔⠪⠭⠛⣫⠉[▴]⠶⢾FI▴●]⣬⡦⣗⢿⣯⡿⢷⢤⠒⠒⠊⠉⠉⠛⠊⠣⠔⠒⢤           ⠉⠉⠉⠑⠒⠒⠤⠤⢄⣀⡀        
+    @ Users              │     ◂US⠉                        ⢘⠦DE⢀⠔⠁⢨⣿⣿⣽⣿◆you⢺⢃⣀⡹⠁        ⡔⠒⠃                    ⠉JP▸     
+    # Rooms              │                                 ⠘⢊⡱     ⠛⢵⠛⢧⣗⣰⢍⢓⣍⡻⠋Birjand   ⢱                               
+    ◇ Spaces             │                                ⢀⢀⠬⠂      ⡸⠷⢿⣟⡉⢶⡉⠠⠑⣕⢫Zahedan ⡠⠊                               
     ⚐ Reports            │                                ⠘⢅        ⠘⢄⠈⠷⣄⡁⡿⣷ ⡟▾AU   ⢀⠔⠚                                 
    ▾ NETWORK             │                                 ⠈⢢Persian Gulf⠙⣻⠹⠿⣧⣥⡾⠭⠤⠤⡀ ⢣                                  
   ▌ ⇄ Federations        │    ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users              

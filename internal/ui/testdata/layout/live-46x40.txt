@@ -1,22 +1,22 @@
  ▀▀ ◆ Manage › Live                           
  Who's using example.org, live                
                                               
-      ⣀⠦   ⢀⡠⣄⢀Caspian Sea                    
- ⠐⠂⠒⢄ ⢙⡀⠹⠒⠲⠟⡡⠻Ardabil  ⡇                      
- [◂]⣀⡅⠐⡅⣁⠁TabrizRasht⡀ ⢱⣀⡔⢉⠭⠈⠱⠲⡄⢄             
- @tom⠉⠑⢺⡭⢄⣓⣶⣩⡊⠩⡮⡁⠕⠦⠤⡤⠬Sari⠅⠣⢕⠂⠵⠂⠁⠉Mashhad     
-        ⠐⢥⠄⠉⢱⡷⡤→[◉]Tehran⠁ ⠁⠃⠅ ⠁ ⠁ ⠁⡃         
-        ⢀⡞⠡⠔⢷⣇⢅⣺⣉⡽⣿◆you ⠁ ⢁⠐⠉⡁⠇ ⠁ ⠁⣀⠇         
-      ⢀⣀⣘⣧⠦⡿⠟⠙⠻⣧⣤⠡⠞⠕⠂⠉⠁⠉⠈⠁⡉⠁⠐⣁ ⢑⡂⠑⠰⣍          
-  ◂@ana  ⠺⢗⡄⠣⡂⠃⢠⣇⡀⡁⢀Isfahan ⠁ ⢣⠆⠡Birjand      
-           ⠈⠳⠁ ⠁⠁⡁⢑⢁⣀⣁⡀⠁⠄Yazd⠁⡐⠁ ⠁ ⠹          
-            ⠨⡄⢁Ahvaz⠁ ⠑⡀⡡ ⠑ ⠁ ⠁ ⠓⡀⠡⡨⢉⠅        
-     ⢔⠄    ⠪⢪⠿⠟⠳⠱⣗⢎⠁ Shiraz⠁ Kerman⠩Zahedan   
-         ⠐⠕ ⠈⡆   ⠘Bushehr⢡⢁⠄⠁ ⠁ ⠡⡁⠁⠈⢵⠄        
-             ⠘⡄   ⠘⡥⡵⡁ ⠁ ⢁⡅⠳⠲⡁ ⠁⠇⠁ ⠁ ⠁⠱⡀      
-         Persian Gulf⠛⠷⡼⣁⣩⣳⡿Bandar Abbas      
-                ⢕ ⣤     ⠉⠉⢁⡄ ⡧⣐⣳⣄⠁ ⠁ ⡓⠃⠉      
-                ⠈⢆⢿     ⢀⠔⠁⢇  ⠉⠉⠓⠛⠛⠳⠻⠒⠒⠉⠉⠉⠉⠉⠉ 
+       ⣀⠦⡀ ⡀⣀⢤⡀Caspian Sea                    
+ ⠐⠂⠒⢄  ⢘⡁⡸⠙Tabriz⠐⠂⠢⡀⡀ ⡇   ⣀⣀                 
+ [◂]⢒⠗⠒⠲⢦⢥⢤⣁⣠⡻⣜⡳⡤Rasht⡀⢓⠤⠋⢉⡇ ⠓⠲⠐⢄             
+ @tom   ⠸⠆⠡⠹⣻⢩⠓↘[◉]⡢⠖⠒Sari⠃⠓⡏⠐⠛ ⢁Mashhad      
+         ⢉⣲⡧⢴⢽⡾⢻⡶⠛⣿◆you⠁ ⠁ ⢁⡑⡁ ⠁ ⠁ ⡩ ⢔⠄       
+    ⢀⡠⠔⠒⠉⢱⠃⠘⢏⡿⣑⢞⠧⢣⢵Qom⠅⠠⠅⠠⠡⠁⠡⠈⠁⣀⢁⡀⡡⠃          
+  ◂@ana  ⠈⢧⠙⠊⡁⣀⠛⢓⠅⠈⠁ ⠁ ⠁ ⠕ ⠁⠘⢑⢀⠣Birjand       
+          ⠈⠑⠥⡑⠁ ⠻⠒⠳⡐Isfahan⢀⠁ ⢫ ⠁ ⠹           
+             ⣌⠠Ahvaz⠞⠛⠢⠁⢁⠁⡐⠁ ⠑ ⠡⡀⠁⠘⡆⠄         
+             ⡸⢵⡷⡥⡭⡥⠞⠁ ⠁⢡⠡ ⠁ ⠡Kerman⡤⠃         
+         ⠠⡢  ⢪   ⠈⣇⠡ ⠃Shiraz ⠁ ⠁⡡⠁⠘Zahedan    
+              ⢇   ⠘⣦⣡ ⠁ ⠁⢈⡓⠦⢥ ⠁⠰⠁ ⠁ ⠑⠢⡀       
+       Persian Gulf ⠁⠓⢤⣵⣀⣋⣕⡷Bandar Abbas      
+                ⢸⠠⢠⡀   ⠁⠑⠉⢉⠂⠸⣀⣭⣬⠁ ⠁ ⡕⠃⠉       
+                 ⢣⢇⡇    ⢀⠔⠉⡆ ⠈⠉⠘⠛⠛⠓⠷⠗⠒⠒⠉⠑⠉⠉⠉⠦ 
+ ⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠔⠒⠒⠢⠤⠤⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠤⠒⠒⠢⠤⠤⠔⠒⠒⠢⠤⠤⠒⠒⠒⠤ 
  ◆ this server  ● people, where they last co… 
  IP locations by DB-IP.com · borders by Natu… 
                                               

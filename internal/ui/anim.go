@@ -165,6 +165,9 @@ func (a *App) onHue() tea.Cmd {
 	if !a.lastKey.IsZero() && time.Since(a.lastKey) > hueAfter {
 		hueDrift++
 	}
+	if n := a.cur().name(); !touring && (n == "Live" || n == "Federations") && !a.lastKey.IsZero() && time.Since(a.lastKey) > tourAfter {
+		touring, tourWas, mapFull = true, mapFull, n // the map alone, its busiest in turn (mapart.go)
+	}
 	return hueTick()
 }
 

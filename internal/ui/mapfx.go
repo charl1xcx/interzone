@@ -148,7 +148,7 @@ const (
 
 var (
 	followSpring = newSpring(4, 1, 1e-3)   // the beam and scanline after their targets: smooth, the target's steps lost
-	flashSpring  = newSpring(2.5, 1, 1e-3) // a contact's light fading
+	flashSpring  = newSpring(1.4, 1, 1e-3) // a contact's light fading, slowly: the phosphor holds it
 	sonarSpring  = newSpring(1.4, 1, 1e-3) // a ping's ring gliding out to its reach
 	snapSpring   = newSpring(5, 1, 1e-3)   // brackets closing on a contact
 	rippleSpring = newSpring(2, 1, 1e-3)
@@ -179,11 +179,11 @@ func (c *mapCanvas) radarGrid(x, y, _ float64) {
 // the last second, and lights the nodes it has crossed.
 func (c *mapCanvas) radarSweep(x, y, phase float64, nodes []*mapNode) {
 	reach := math.Hypot(float64(2*c.w), float64(4*c.h))
-	const trail, every = 4, 0.05
+	const trail, every = 12, 0.06     // a phosphor's afterglow, like an old radar screen
 	for k := trail - 1; k >= 0; k-- { // the faint end first, so the beam is on top
 		a := beamAngle(phase - float64(k)*every)
-		st := c.style(mix(cMint, cFaint, 0.3+0.6*float64(k)/trail), false)
-		gap := 2.0 + float64(k) // the afterglow thins out
+		st := c.style(mix(cMint, cFaint, 0.2+0.75*float64(k)/trail), k == 0)
+		gap := 2.0 + 0.7*float64(k) // the afterglow thins out
 		for r := 2.0; r < reach; r += gap {
 			c.dotf(x+math.Cos(a)*r, y+math.Sin(a)*r, layerSonar, st)
 		}

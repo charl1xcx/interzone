@@ -57,7 +57,10 @@ type fedScreen struct {
 	fed    *deploy.Federation
 	cursor int
 	narrow bool
-	pic    int // g cycles it: fedPics
+	pic    int             // g cycles it: fedPics
+	focus  bool            // F: the selected server in focus on the map, the rest dimmed
+	shown  time.Time       // when the screen was last entered: newcomers fly in from then
+	fresh  map[string]bool // servers first federated with in the last day: shooting stars on the graph
 
 	search    textinput.Model
 	searching bool
@@ -115,12 +118,15 @@ func (s *fedScreen) keys() [][2]string {
 	if _, ok := s.current(); ok {
 		keys = append(keys, [2]string{"d", "diagnose"})
 	}
-	return append(append(append(append(keys, [2]string{"r", "reload"}), s.live.replayKeys()...), fxKeys("Federations")...), viaKeys(s.cfg, s.name())...)
+	keys = append(append(keys, [2]string{"r", "reload"}), s.live.replayKeys()...)
+	keys = append(keys, [2]string{"F", map[bool]string{true: "unfocus", false: "focus"}[s.focus]})
+	return append(append(keys, fxKeys("Federations")...), viaKeys(s.cfg, s.name())...)
 }
 
 func (s *fedScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
 	s.info = ""
+	s.shown = time.Now()
 	if srv := config.Active(); srv != s.server {
 		s.server, s.fed, s.cursor, s.country, s.software = srv, nil, 0, "", ""
 		p := viewPrefs()
@@ -334,6 +340,7 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		if m.err == nil {
 			saveCache("federation", *m.fed)
 			s.fed, s.fedAt, s.byAddr = m.fed, time.Now(), nil
+			s.fresh = fedNewcomers(m.fed.Servers, time.Now())
 			s.cursor = min(s.cursor, max(0, len(s.rows())-1))
 		}
 		return nil
@@ -416,6 +423,8 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		mapKey("Federations", k.String())
 	case "g":
 		s.pic = (s.pic + 1) % len(fedPics)
+	case "F":
+		s.focus = !s.focus
 	case "ctrl+t":
 		note, ok := switchVia(s.cfg, s.name())
 		if ok {
@@ -454,7 +463,17 @@ func (s *fedScreen) click(id string) (tea.Cmd, bool) {
 	if again, ok := sortClick(id, fedSorts, nil, &s.sortBy); ok {
 		return s.update(sortKey(again)), true
 	}
-	return listClick(id, &s.cursor, len(s.rows()), s.update)
+	if s.live.replayClick(id) {
+		return nil, true
+	}
+	if was := s.cursor; strings.HasPrefix(id, "row:") {
+		cmd, ok := listClick(id, &s.cursor, len(s.rows()), s.update)
+		if ok && s.cursor == was { // the selected one again: in focus, or out
+			s.focus = !s.focus
+		}
+		return cmd, ok
+	}
+	return nil, false
 }
 
 func (s *fedScreen) view(w, h int) string { return s.live.around(w, h, s.body) }
@@ -483,7 +502,13 @@ func (s *fedScreen) body(w, h int) string {
 		users[r.Name] = float64(r.Users)
 	}
 	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "servers it federates with", fx: mapEffects(), world: mapWorld("Federations"),
-		weight: users, sizeBy: "users"}
+		weight: users, sizeBy: "users", fail: map[string]bool{}, clock: s.live.clock()}
+	for _, r := range rows {
+		sc.fail[r.Name] = r.Status(time.Now()) == "failing"
+	}
+	if r, ok := s.current(); ok && s.focus {
+		sc.focus = r.Name
+	}
 	join := func(l []string) string { return strings.Join(l, "\n") }
 	if mapFull == s.name() {
 		return join(s.picture(sc, rows, w, h))
@@ -511,7 +536,7 @@ func (s *fedScreen) body(w, h int) string {
 func (s *fedScreen) picture(sc mapScene, rows []deploy.FedServer, w, h int) []string {
 	switch fedPics[s.pic] {
 	case "graph":
-		return fedGraph(rows, s.cursor, s.cfg.Domain, w, h)
+		return fedGraph(rows, s.cursor, s.cfg.Domain, w, h, graphLife{phase: livePhase(), rpm: s.live.rpm(s.fedKey), fresh: s.fresh, since: time.Since(s.shown).Seconds()})
 	case "charts":
 		return s.charts(rows, w, h)
 	}

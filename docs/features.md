@@ -118,6 +118,20 @@ The short list is in the [README](../README.md).
   steadily, once every 10 seconds, lighting what it passes, `2` a sonar
   ring gliding out every 6 seconds, `3` brackets closing onto new and
   busy contacts with a ripple where they appear, `4` faint range rings.
+  The beam leaves a phosphor afterglow, and what it lit stays lit a
+  while. Besides those: the world map shades the half of the Earth where
+  it's night now (dusk faintly amber, the day side a little brighter), and
+  servers on the night side glow warmer; a light runs slowly along the
+  coasts; links bow like flight paths (gently, close up); this server's
+  beacon beats out in rings, faster the busier it is; a link to a server
+  that sending fails to flickers with lightning, and its marker smoulders
+  like an ember. Left alone for a minute, Live and Federations show the
+  map on the whole terminal and focus the busiest places in turn, with a
+  small card by each; the first key puts it back and does nothing else.
+  On Federations, `F` (or a click on the selected server again) holds it
+  in focus: its link bright, the rest dimmed. Live has a line under its
+  map that flows with the last hour's requests. During a replay the map
+  shows its time in the corner, and a click on the timeline goes there.
   Only `3` is on until they're switched, to keep the map calm. Everything that moves in interzone, these
   included, moves on Harmonica springs: it starts and comes to rest
   smoothly, without wobbling. On each of these maps `m` steps the
@@ -536,10 +550,14 @@ The short list is in the [README](../README.md).
     certificate and the federation API, stopping at the first step that
     fails, and says in plain words what that means and whose side it's on
     (SRV records aren't looked up).
-    `g` swaps the map for a **graph**: this server in the middle, the
-    others nearer and joined by a denser line the more rooms they share,
-    amber while Synapse backs off and red when sending fails; a click on
-    one picks it. `g` again shows **charts**: a ring of how sending to
+    `g` swaps the map for a **graph**, a night sky: this server in the
+    middle, the others nearer and joined by a denser line the more rooms
+    they share, amber while Synapse backs off and red when sending fails;
+    a click on one picks it. They turn slowly round their orbits, the
+    inner ones quicker; the servers running the same software are joined
+    in faint constellations; those sending requests twinkle, quicker the
+    more; and a server first federated with in the last day flies in as a
+    shooting star and is marked ✦. `g` again shows **charts**: a ring of how sending to
     them is going (working, backing off, failing), a line of the requests
     a minute from other servers over the last hour, and bars of the
     servers by country and by software; `g` once more is the map. Each

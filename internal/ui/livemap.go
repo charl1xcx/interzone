@@ -147,6 +147,9 @@ func (s *liveScreen) users() []liveUser {
 
 // click sorts by a column whose title was clicked.
 func (s *liveScreen) click(id string) (tea.Cmd, bool) {
+	if s.live.replayClick(id) {
+		return nil, true
+	}
 	if s.confirm || s.live.replay != nil {
 		return nil, false
 	}
@@ -229,7 +232,7 @@ func (s *liveScreen) body(w, h int) string {
 		}
 	}
 	sc := mapScene{st: st, rates: rates, ripples: s.live.ripplesNow(), phase: livePhase(), big: true, fed: "people, where they last connected from", fx: mapEffects(), names: !s.hide, world: mapWorld("Live"),
-		weight: reqs, sizeBy: "requests"}
+		weight: reqs, sizeBy: "requests", clock: s.live.clock()}
 	join := func(l []string) string { return strings.Join(l, "\n") }
 	if mapFull == s.name() {
 		return join(s.picture(sc, users, w, h))
@@ -299,7 +302,12 @@ func (s *liveScreen) allCols() []col {
 // requests, and people by country and by requests.
 func (s *liveScreen) picture(sc mapScene, users []liveUser, w, h int) []string {
 	if !s.charts {
-		return swarmMap(sc, w, h)
+		rows := swarmMap(sc, w, h-1)
+		wv := wave(s.live.series("", historyMins, time.Now()), w, sc.phase)
+		if wv == "" || len(rows) < 3 {
+			return swarmMap(sc, w, h)
+		}
+		return slices.Insert(rows, len(rows)-2, wv) // the traffic's wave, above the legend
 	}
 	now := time.Now()
 	active, idle := 0, 0
