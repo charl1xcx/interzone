@@ -197,6 +197,17 @@ func (s *usersScreen) click(id string) (tea.Cmd, bool) {
 	if again, ok := sortClick(id, userSorts, nil, &s.sortBy); ok {
 		return s.update(sortKey(again)), true
 	}
+	if act, ok := strings.CutPrefix(id, "ustat:"); ok { // a figure: the list as it says, or back
+		if f, ok := strings.CutPrefix(act, "f:"); ok {
+			if i := slices.Index(userFilters, f); i >= 0 {
+				s.filter = map[bool]int{true: 0, false: i}[s.filter == i]
+			}
+		} else if i := slices.Index(userSorts, strings.TrimPrefix(act, "o:")); i >= 0 {
+			s.sortBy, s.rev = i, false
+		}
+		s.cursor, s.cardTop = 0, 0
+		return nil, true
+	}
 	return listClick(id, &s.cursor, len(s.rows()), s.update)
 }
 

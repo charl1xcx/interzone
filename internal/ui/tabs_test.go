@@ -385,3 +385,35 @@ func TestCopyAs(t *testing.T) {
 }
 
 func must(c tea.Cmd, _ bool) tea.Msg { return c() }
+
+// A click on a figure atop Users filters or sorts the list by it; on
+// the same figure again, back to everyone.
+func TestClickFigure(t *testing.T) {
+	a := demoApp(t, 140, 36)
+	openUsers(a)
+	us := a.cur().(*usersScreen)
+	click := func(id string) {
+		x, y, ok := zoneAt(a, id)
+		if !ok {
+			t.Fatalf("no %s", id)
+		}
+		deliver(a, tea.MouseClickMsg{Button: tea.MouseLeft, X: x + 1, Y: y})
+	}
+	click("ustat:f:admins")
+	if userFilters[us.filter] != "admins" {
+		t.Fatalf("filter %q", userFilters[us.filter])
+	}
+	for _, r := range us.rows() {
+		if r.u != nil && !r.u.Admin {
+			t.Errorf("%s shown", r.u.ID)
+		}
+	}
+	click("ustat:f:admins")
+	if us.filter != 0 {
+		t.Errorf("again: filter %q", userFilters[us.filter])
+	}
+	click("ustat:o:media")
+	if userSorts[us.sortBy] != "media" {
+		t.Errorf("sort %q", userSorts[us.sortBy])
+	}
+}

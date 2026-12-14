@@ -73,8 +73,8 @@ type userOp struct {
 
 // userFilters and userSorts are what f and o step through.
 var (
-	userFilters = []string{"everyone", "admins", "active", "inactive", "gone 6 months", "gone a year", "deactivated", "new in a day"} // new ones last: the saved filter is an index
-	userSorts   = []string{"last seen", "name", "joined", "media", "rooms", "devices", "id", "email", "files", "kind", "state"}       // new ones last: the saved sort is an index
+	userFilters = []string{"everyone", "admins", "active", "inactive", "gone 6 months", "gone a year", "deactivated", "new in a day", "new in a month"} // new ones last: the saved filter is an index
+	userSorts   = []string{"last seen", "name", "joined", "media", "rooms", "devices", "id", "email", "files", "kind", "state"}                         // new ones last: the saved sort is an index
 )
 
 // activeFor is how recently someone must have been seen to count as active.
@@ -458,6 +458,8 @@ func (s *usersScreen) keep(u *deploy.MatrixUser) bool {
 		return u.Deactivated
 	case "new in a day": // a raid's accounts, for X
 		return !u.Deactivated && time.Since(u.Created) < 24*time.Hour
+	case "new in a month": // the "new" figure, clicked
+		return !u.Deactivated && time.Since(u.Created) < activeFor
 	}
 	return true
 }
@@ -948,17 +950,27 @@ func (s *usersScreen) stats(w int) string {
 		value, label, short string
 		c                   ac        // what it means: the colour of its value and rule
 		spark               []float64 // sign-ups a week, the last twelve
+		act                 string    // a click: "f:" filters the list so, "o:" sorts it so
 	}
-	stats := []stat{{fmt.Sprint(people), noun(people, "person", "people"), noun(people, "person", "people"), cText, s.joinsByWeek(12)},
-		{fmt.Sprint(active), "active (30 days)", "active", cMint, nil},
-		{fmt.Sprint(admins), noun(admins, "admin", "admins"), noun(admins, "admin", "admins"), cPink, nil},
-		{fmt.Sprint(fresh), "new (30 days)", "new", cPurple, nil}}
+	stats := []stat{{fmt.Sprint(people), noun(people, "person", "people"), noun(people, "person", "people"), cText, s.joinsByWeek(12), "f:everyone"},
+		{fmt.Sprint(active), "active (30 days)", "active", cMint, nil, "f:active"},
+		{fmt.Sprint(admins), noun(admins, "admin", "admins"), noun(admins, "admin", "admins"), cPink, nil, "f:admins"},
+		{fmt.Sprint(fresh), "new (30 days)", "new", cPurple, nil, "f:new in a month"}}
 	if s.list.Rooms >= 0 {
-		stats = append(stats, stat{fmt.Sprint(s.list.Rooms), noun(s.list.Rooms, "room", "rooms"), noun(s.list.Rooms, "room", "rooms"), cText, nil})
+		stats = append(stats, stat{fmt.Sprint(s.list.Rooms), noun(s.list.Rooms, "room", "rooms"), noun(s.list.Rooms, "room", "rooms"), cText, nil, "o:rooms"})
 	}
-	stats = append(stats, stat{humanBytes(media), "media", "media", cAmber, nil})
+	stats = append(stats, stat{humanBytes(media), "media", "media", cAmber, nil, "o:media"})
 	if bridged > 0 {
-		stats = append(stats, stat{fmt.Sprint(bridged), "bridged", "bridged", cMuted, nil})
+		stats = append(stats, stat{fmt.Sprint(bridged), "bridged", "bridged", cMuted, nil, ""})
+	}
+	on := func(st stat) bool { // the list is filtered or sorted as this figure says
+		return st.act == "f:"+userFilters[s.filter] && s.filter != 0 || st.act == "o:"+userSorts[s.sortBy]
+	}
+	link := func(st stat, s string) string {
+		if st.act == "" {
+			return s
+		}
+		return mark("ustat:"+st.act, s)
 	}
 	if w >= 84 && !s.narrow && !tight {
 		var tiles []func(w, h int) string
@@ -974,15 +986,19 @@ func (s *usersScreen) stats(w int) string {
 				}
 				b := lipgloss.HiddenBorder() // a rule on the left in its colour, not a box
 				b.Left = "▎"
-				return lipgloss.NewStyle().Border(b).BorderForeground(st.c).Padding(0, 1).Width(w).
-					Render(value + "\n" + sMuted.Render(label))
+				ls := sMuted
+				if on(st) {
+					ls = lipgloss.NewStyle().Foreground(st.c).Underline(true)
+				}
+				return link(st, lipgloss.NewStyle().Border(b).BorderForeground(st.c).Padding(0, 1).Width(w).
+					Render(value+"\n"+ls.Render(label)))
 			})
 		}
 		return columns(w, tiles...)
 	}
 	var parts []string
 	for _, st := range stats {
-		parts = append(parts, sTitle.Render(st.value)+" "+sMuted.Render(st.short))
+		parts = append(parts, link(st, sTitle.Render(st.value)+" "+sMuted.Render(st.short)))
 	}
 	lines := flow(parts, w)
 	if tight {

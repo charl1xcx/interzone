@@ -155,6 +155,8 @@ jump there, or drag its thumb. The row under the pointer glows. While
 Users, Rooms or Reports read their list for the first time, faint rows
 in its shape stand in for it. Where the name column has room, each
 person and room has a badge of its initials, always in the same colour.
+A click on a figure atop Users (people, active, admins, new, rooms,
+media) filters or sorts the list by it; a second click goes back.
 While interzone has the mouse, hold `shift` to select text in most terminals, or start it with
 `-no-mouse`.
 
