@@ -751,7 +751,11 @@ func (a *App) frame() (out string) {
 }
 
 func (a *App) header(w int) string {
-	brand := brandMark() + " " + brandName() + sMuted.Render("  matrix, deployed anywhere")
+	tag := sMuted.Render("  matrix, deployed anywhere")
+	if s := feast(seasonDay()); s != "" {
+		tag = "  " + s
+	}
+	brand := brandMark() + " " + brandName() + tag
 	mode := badge("ONLINE", cMint)
 	if a.cfg.Sources.Blackout {
 		mode = badge("BLACKOUT-READY", cAmber)

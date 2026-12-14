@@ -127,7 +127,7 @@ func birthdayCard(now time.Time) string {
 }
 
 // seasonRamp is the header's gradient for the moment: candles on the
-// server's birthday, frost in December, else the hour's light (rose at
+// server's birthday, Yalda's pomegranate, Nowruz's green, frost in December, else the hour's light (rose at
 // dawn, amber at dusk, blue at night, the theme's own by day); nil by
 // day, with a theme chosen, or under --plain. Worked out once an hour.
 var season struct {
@@ -145,6 +145,10 @@ func seasonRamp(now time.Time) []string {
 		switch h := now.Hour(); {
 		case birthdayYears(now) > 0:
 			season.ramp = []string{"#FFB86B", "#FF7AB6", "#FFE66D"}
+		case strings.Contains(feast(now), "yalda"): // pomegranate and candle
+			season.ramp = []string{"#C81D4E", "#FF5E78", "#FFB86B"}
+		case feast(now) != "": // Nowruz's sabzeh
+			season.ramp = []string{"#7FE08A", "#C6F68D", "#62D6E8"}
 		case now.Month() == time.December:
 			season.ramp = []string{"#8EC9FF", "#E8F4FF", "#7FE0D0"}
 		case h >= 5 && h < 8: // dawn

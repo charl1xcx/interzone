@@ -337,7 +337,9 @@ The short list is in the [README](../README.md).
   100th and 1000th person, a year online. On the server's birthday (the
   day of its first deploy, each year after) Overview says how old it is,
   how many people are on it and its busiest room this week, and the
-  header turns candle-coloured; in December it's frosty instead. The rest
+  header turns candle-coloured; in December it's frosty instead. On
+  Nowruz's thirteen days and Sizdah Bedar it's green and wishes a happy
+  new year, and on Yalda's night it's pomegranate red. The rest
   of the year the header follows the light: rose at dawn, amber at dusk,
   blue at night. Left alone for 15 seconds, the header's colours drift
   slowly along its name, and a key stops them (`INTERZONE_MOTION=off`

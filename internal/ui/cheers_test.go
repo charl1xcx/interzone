@@ -138,6 +138,10 @@ func TestBirthday(t *testing.T) {
 		t.Errorf("December ramp %v", r)
 	}
 	season.key = ""
+	if r := seasonRamp(day.AddDate(0, 0, 6)); r == nil || r[0] != "#C81D4E" {
+		t.Errorf("Yalda ramp %v", r)
+	}
+	season.key = ""
 	if seasonRamp(day.AddDate(0, 1, 0)) != nil {
 		t.Error("a season in January, by day")
 	}

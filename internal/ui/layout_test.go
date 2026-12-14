@@ -58,6 +58,8 @@ func demoApp(t *testing.T, w, h int) *App {
 }
 
 func TestLayout(t *testing.T) {
+	defer func(f func() time.Time) { seasonDay = f }(seasonDay)
+	seasonDay = func() time.Time { return time.Date(2026, 10, 29, 14, 5, 0, 0, time.UTC) } // no feast
 	shots := []struct {
 		name string
 		open func(a *App)

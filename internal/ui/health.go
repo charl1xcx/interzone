@@ -153,3 +153,22 @@ func (a *App) weather(now time.Time) string {
 	}
 	return sWarn.Render("☀")
 }
+
+// seasonDay is today, for feast; the layout tests hold it still.
+var seasonDay = time.Now
+
+// feast is the header's line on Iran's feasts, in their colours, in
+// place of the tagline: Nowruz's thirteen days, Sizdah Bedar, Yalda's
+// night. "" on other days.
+func feast(t time.Time) string {
+	m, d := t.Month(), t.Day()
+	switch {
+	case m == time.March && d >= 20 || m == time.April && d == 1:
+		return sGood.Render("✿") + sMuted.Render(" nowruz mobarak, a happy new year")
+	case m == time.April && d == 2:
+		return sGood.Render("❦") + sMuted.Render(" sizdah bedar: out to the green")
+	case m == time.December && (d == 20 || d == 21):
+		return sBad.Render("●") + sMuted.Render(" shab-e yalda, the longest night")
+	}
+	return ""
+}
