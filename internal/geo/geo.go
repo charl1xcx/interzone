@@ -12,6 +12,7 @@ import (
 	"encoding/binary"
 	"io"
 	"net/netip"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -166,13 +167,14 @@ func Locate(a netip.Addr) (Place, bool) {
 	return Place{}, false
 }
 
-// Find is Iran's towns matching q, those starting with it first, n at most.
+// Find is Iran's towns and the world's countries matching q, those
+// starting with it first, n at most. A country's Town is its name.
 func Find(q string, n int) []Place {
 	q = strings.ToLower(strings.TrimSpace(q))
 	if q == "" {
 		return nil
 	}
-	var starts, has []Place
+	var starts, countries, has, inName []Place
 	for _, p := range load().places {
 		t := strings.ToLower(p.Town)
 		switch {
@@ -182,6 +184,32 @@ func Find(q string, n int) []Place {
 			has = append(has, p)
 		}
 	}
-	out := append(starts, has...)
+	for _, p := range Countries() {
+		switch t := strings.ToLower(p.Town); {
+		case strings.HasPrefix(t, q) || strings.ToLower(p.Country) == q:
+			countries = append(countries, p)
+		case strings.Contains(t, q):
+			inName = append(inName, p)
+		}
+	}
+	out := slices.Concat(starts, countries, has, inName)
 	return out[:min(n, len(out))]
 }
+
+// Countries are the countries addresses are placed in, but Iran, named,
+// each at its middle.
+func Countries() []Place {
+	var out []Place
+	seen := map[string]bool{}
+	for _, p := range load().countries {
+		if name := countryNames[p.Country]; name != "" && p.Country != "IR" && !seen[p.Country] {
+			seen[p.Country] = true
+			p.Town = name
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// AllCountries are the countries as placed, unnamed: for scripts/geo/names.
+func AllCountries() []Place { return slices.Clone(load().countries) }

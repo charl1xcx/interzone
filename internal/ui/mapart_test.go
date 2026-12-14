@@ -136,3 +136,19 @@ func TestServerPlace(t *testing.T) {
 		t.Errorf("not forgotten: %+v", ls.place)
 	}
 }
+
+// A country can be picked too, and is kept.
+func TestServerPlaceCountry(t *testing.T) {
+	a := demoApp(t, 150, 48)
+	openFederations(a)
+	for _, k := range []string{"l", "G", "e", "r", "m"} {
+		a.Update(runes(k))
+	}
+	if got := ansi.Strip(a.frame()); !strings.Contains(got, "Germany (country)") {
+		t.Fatalf("no Germany:\n%s", got)
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if p := loadPlace(serverPlaceFile(), "example.org"); p == nil || p.Country != "DE" || p.Town != "Germany" {
+		t.Errorf("kept %+v", p)
+	}
+}

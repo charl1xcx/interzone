@@ -61,7 +61,7 @@ func (s *hostScreen) nodeRows(st *deploy.HostStats, w int) []string {
 	rows := []string{sectionHeading("The node", w)}
 	line := func(l string) { rows = append(rows, truncate(l, w)) }
 	if s.home != nil {
-		line(sMuted.Render("in ") + s.home.Town + sFaint.Render(", "+s.home.Province+", as you said · l changes"))
+		line(sMuted.Render("in ") + s.home.Town + sFaint.Render(where(*s.home)+", as you said · l changes"))
 	} else if len(st.Self) > 0 {
 		where, isp := peerWhere(st.Self[0])
 		line(sMuted.Render("in ") + where + sFaint.Render(" "+isp+", by its address · l if not"))
@@ -212,7 +212,7 @@ type placePicker struct {
 func newPlacePicker() placePicker {
 	in := textinput.New()
 	in.Prompt = sAccent.Render("› ")
-	in.Placeholder = "a town, e.g. Bushehr"
+	in.Placeholder = "a town or country, e.g. Bushehr, Germany"
 	inputStyles(&in, lipgloss.NewStyle(), lipgloss.NewStyle(), sFaint)
 	return placePicker{in: in}
 }
@@ -256,16 +256,25 @@ func (pk *placePicker) key(m tea.KeyPressMsg, set func(*geo.Place)) tea.Cmd {
 func (pk *placePicker) rows(title string, w int) []string {
 	rows := []string{sectionHeading(title, w), pk.in.View()}
 	for i, p := range geo.Find(pk.in.Value(), 6) {
-		l := "  " + p.Town + sFaint.Render(", "+p.Province)
+		l := "  " + p.Town + sFaint.Render(where(p))
 		if i == pk.sel {
-			l = sAccent.Render("› "+p.Town) + sFaint.Render(", "+p.Province)
+			l = sAccent.Render("› "+p.Town) + sFaint.Render(where(p))
 		}
 		rows = append(rows, truncate(l, w))
 	}
 	if pk.in.Value() == "" {
-		rows = append(rows, truncate(sFaint.Render("type a town; enter with none goes back to its address's"), w))
+		rows = append(rows, truncate(sFaint.Render("type a town or a country; enter with none goes back to its address's"), w))
 	}
 	return rows
+}
+
+// where is what follows a picked place's name: its province, or that
+// it's a country.
+func where(p geo.Place) string {
+	if p.Country != "IR" {
+		return " (country)"
+	}
+	return ", " + p.Province
 }
 
 // savePlace keeps a place as a line "key<TAB>town<TAB>province" in file,
