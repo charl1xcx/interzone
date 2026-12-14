@@ -9,7 +9,6 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
-	zone "github.com/lrstanley/bubblezone/v2"
 
 	"interzone/internal/config"
 )
@@ -151,7 +150,7 @@ func (a *App) compactView() string {
 	if status != "" {
 		parts = append(parts, status)
 	}
-	return zone.Scan(strings.Join(append(parts, bar), "\n"))
+	return a.scan(strings.Join(append(parts, bar), "\n"))
 }
 
 // menuScrolled cuts the menu to h lines from a.menuTop, which the wheel

@@ -199,11 +199,35 @@ func (a *App) mouse(m tea.MouseMsg) (tea.Model, tea.Cmd) {
 		}
 		return a, a.cur().update(k)
 	case tea.MouseClickMsg:
+		if a.pop.open {
+			if n, ok := strings.CutPrefix(firstWith(ids, "pop:"), "pop:"); ok && b == tea.MouseLeft {
+				i, _ := strconv.Atoi(n)
+				return a.runPopup(i)
+			}
+			a.pop.open = false // a click elsewhere closes it
+			if b == tea.MouseLeft {
+				return a, nil
+			}
+		}
+		if b == tea.MouseRight {
+			a.openPopup(ids, m.Mouse().X, m.Mouse().Y)
+			return a, nil
+		}
 		if b == tea.MouseLeft {
 			return a.tap(ids)
 		}
 	}
 	return a, nil
+}
+
+// firstWith is the first of ids starting with prefix, or "".
+func firstWith(ids []string, prefix string) string {
+	for _, id := range ids {
+		if strings.HasPrefix(id, prefix) {
+			return id
+		}
+	}
+	return ""
 }
 
 // tap acts on a click on ids, smallest first.

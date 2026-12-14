@@ -641,6 +641,15 @@ func (s *roomsScreen) sortRooms(keep string) {
 	}
 }
 
+func (s *roomsScreen) pickRow(id string) bool {
+	if s.form != nil || s.confirm != "" || s.busy || s.shape > 0 {
+		return false
+	}
+	_, _, ok := rowClick(id, "row:", &s.cursor, len(s.list))
+	return ok
+}
+func (s *roomsScreen) rowKeys() string { return "enter space b h x i" }
+
 func (s *roomsScreen) click(id string) (tea.Cmd, bool) {
 	if s.form != nil || s.confirm != "" || s.busy {
 		return nil, false

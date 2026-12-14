@@ -274,6 +274,12 @@ func (s *tokensScreen) update(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
+func (s *tokensScreen) pickRow(id string) bool {
+	_, _, ok := rowClick(id, "row:", &s.cursor, len(s.list))
+	return ok
+}
+func (s *tokensScreen) rowKeys() string { return "x Q" }
+
 func (s *tokensScreen) click(id string) (tea.Cmd, bool) {
 	if s.form != nil || s.confirm || s.busy {
 		return nil, false

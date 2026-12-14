@@ -67,6 +67,7 @@ type App struct {
 	menuOpen      bool                 // the compact layout shows the menu
 	sheetOpen     bool                 // the compact layout lists every key (⋯)
 	sheetWhy      string               // opened by this key, which does nothing here
+	pop           popup                // a right click's menu
 	gotoOpen      bool                 // ctrl+k's go-to box is up (goto.go)
 	colsOpen      bool                 // C's column picker is up (colpick.go)
 	views         viewsPick            // V's saved views (views.go)
@@ -387,6 +388,9 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if a.gotoOpen {
 			return a.gotoKey(m)
 		}
+		if a.pop.open {
+			return a.popupKey(m)
+		}
 		if a.colsOpen {
 			return a.colsKey(m)
 		}
@@ -686,7 +690,7 @@ func (a *App) frame() (out string) {
 	if stepper != "" {
 		parts = append(parts, stepper)
 	}
-	return zone.Scan(lipgloss.JoinVertical(lipgloss.Left, append(parts, body, footer)...))
+	return a.scan(lipgloss.JoinVertical(lipgloss.Left, append(parts, body, footer)...))
 }
 
 func (a *App) header(w int) string {

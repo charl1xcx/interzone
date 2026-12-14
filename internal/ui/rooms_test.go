@@ -424,3 +424,31 @@ func TestDeadKeyShowsKeys(t *testing.T) {
 		t.Error("any key closes it")
 	}
 }
+
+// A right click on a row selects it and opens its menu; enter runs the
+// picked action as its key would.
+func TestRightClickMenu(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	a.frame()
+	a.openPopup([]string{"row:2"}, 30, 12)
+	if !a.pop.open || rs.cursor != 2 {
+		t.Fatalf("open %v cursor %d", a.pop.open, rs.cursor)
+	}
+	var keys []string
+	for _, it := range a.pop.items {
+		keys = append(keys, it[0])
+	}
+	if strings.Join(keys, " ") != "b h x i space y" {
+		t.Errorf("menu %v", keys)
+	}
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "delete old history") || !strings.Contains(f, "copy its ID") {
+		t.Errorf("menu not drawn:\n%s", f)
+	}
+	a.pop.sel = 0 // b: block
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if a.pop.open || rs.confirm == "" {
+		t.Errorf("enter: open %v confirm %q", a.pop.open, rs.confirm)
+	}
+}

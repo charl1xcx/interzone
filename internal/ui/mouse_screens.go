@@ -181,6 +181,15 @@ func (s *restoreScreen) click(id string) (tea.Cmd, bool) {
 	return confirmClick(id, &s.cursor, &s.confirm, len(s.list), s.update)
 }
 
+func (s *usersScreen) pickRow(id string) bool {
+	if s.mode != usersList || s.busy {
+		return false
+	}
+	_, _, ok := rowClick(id, "row:", &s.cursor, len(s.rows()))
+	return ok
+}
+func (s *usersScreen) rowKeys() string { return "enter space p a d s i m" }
+
 func (s *usersScreen) click(id string) (tea.Cmd, bool) {
 	if s.mode != usersList || s.busy {
 		return nil, false

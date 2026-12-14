@@ -438,6 +438,15 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
+func (s *fedScreen) pickRow(id string) bool {
+	if s.searching || s.busy {
+		return false
+	}
+	_, _, ok := rowClick(id, "row:", &s.cursor, len(s.rows()))
+	return ok
+}
+func (s *fedScreen) rowKeys() string { return "t d" }
+
 func (s *fedScreen) click(id string) (tea.Cmd, bool) {
 	if s.searching || s.busy {
 		return nil, false

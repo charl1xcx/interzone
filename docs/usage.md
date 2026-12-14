@@ -96,6 +96,10 @@ has a light and a dark variant that follows the terminal's background.
 | `?` | every key of the screen you're on, and the ones that work anywhere (not while typing). A letter that does nothing on a screen shows them too |
 | `esc` | back |
 
+A right click on a row in Users, Rooms, Spaces, Reports, Sign-up tokens
+or Federations selects it and opens a menu of what can be done to it,
+each beside its key; `enter` or a click runs one.
+
 The terminal's title says the server and how it is (`interzone ·
 example.org · ● up`, `● down`, `● cert 5d`, or the run going on), so a tab
 in the background still tells you. A run that ends while you're in

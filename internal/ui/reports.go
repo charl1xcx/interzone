@@ -352,6 +352,15 @@ func (s *reportsScreen) update(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
+func (s *reportsScreen) pickRow(id string) bool {
+	if s.confirm != "" || s.busy {
+		return false
+	}
+	_, _, ok := rowClick(id, "row:", &s.cursor, len(s.reports))
+	return ok
+}
+func (s *reportsScreen) rowKeys() string { return "space x m d b" }
+
 func (s *reportsScreen) click(id string) (tea.Cmd, bool) {
 	if s.confirm != "" || s.busy {
 		return nil, false
