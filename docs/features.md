@@ -105,8 +105,7 @@ The short list is in the [README](../README.md).
   [interzone-mirror](https://itsjustadream.g0th.ir/vvvomit/interzone-mirror)'s
   IPFS node needs no setting up, so on that machine Host is a big map
   instead: provinces, cities, smaller towns and seas, rivers and Lake
-  Urmia, the Zagros and Alborz drawn as scattered peaks with the highest
-  mountains and their heights, the Kavir and Lut deserts' sand (Natural
+  Urmia, the Zagros and Alborz drawn as scattered peaks, the Kavir and Lut deserts' sand (Natural
   Earth's 1:10m, built offline by `scripts/geo/relief.py`; the big maps on
   Federations and Live show it too), sonar pings spreading from the node,
   comets along the links, and a ripple wherever a peer comes (mint) or goes

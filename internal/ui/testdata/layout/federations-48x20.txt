@@ -1,10 +1,10 @@
  ▀▀ ◆ Manage › Federations                      
  Servers example.org federates with             
   ⠈⡆     ⡔⠁▴NL⠤⣠⣱⣿⢤Tabriz⢀⣀⡀      ⠪⡁ ⡀          
-   ⠘⠒⠤⢒⣤⣤⣖⡦⠤[▴]⣶⣾FI▴●]▲TehranMashhad⠊⠘⠔⠒⠢⡄      
+   ⠘⠒⠤⢒⣤⣤⣖⡦⠤[▴]⣶⣾FI▴●]⣤TehranMashhad⠊⠘⠔⠒⠢⡄      
   ◂US⠉⠁  ⠢⣣ DE  ⡨⢮⣿⣿⣽⣿◆you⢻⠋⣉⣩⠏⠉⠉⠉⠉⠉⠙⠒⠒⢶⠶⣞⣀     
-        Zard Kuh 4548▲⡥⣠⢍⠛⢌⣳⠑Birjand   ⢈⠆ ⠈JP▸  
-          ⢀⠬⠂   Hezar 4465▲⠑⢝⢻Zahedan ⢀⠔⠁       
+          ⠛⢚⡳⠐⠂⠊⠂ ⠛⣵⡛⢧⡥⣠⢍⠛⢌⣳⠑Birjand   ⢈⠆ ⠈JP▸  
+          ⢀⠬⠂      ⡸⠷⢿⡟⡉⢳⡉⠠⠑⢝⢻Zahedan ⢀⠔⠁       
          ⠘⡅        ⠸⡀⠈⠿⣕⣁⣳⡧⡀⠟▾AU    ⡠⠒⠃         
           ⠘⡄Persian Gulf⠙⣺⠛⢿⣧⣥⡴⠿⠤⠤⡀ ⠱⡀          
  ◆ this server  ● servers it federates with  ⠒… 

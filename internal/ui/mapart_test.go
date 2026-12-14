@@ -62,15 +62,13 @@ func TestReplayScrub(t *testing.T) {
 	}
 }
 
-// Close up, Iran's map names its peaks and smaller towns.
+// Close up, Iran's map names smaller towns, and marks no peaks.
 func TestRelief(t *testing.T) {
 	a := demoApp(t, 150, 48)
 	a.Update(gotoMsg("Live"))
 	got := ansi.Strip(a.frame())
-	for _, want := range []string{"▲", "Dinar 4409", "Kashan"} {
-		if !strings.Contains(got, want) {
-			t.Errorf("no %q on the map:\n%s", want, got)
-		}
+	if !strings.Contains(got, "Kashan") || strings.Contains(got, "▲") {
+		t.Errorf("no town, or a peak, on the map:\n%s", got)
 	}
 }
 

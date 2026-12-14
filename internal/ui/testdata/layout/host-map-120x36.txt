@@ -9,20 +9,20 @@
     · Repositories       │     ⢩ ⠁⠹⠢⠤⢤⢛⠃⠒⢗⣰⠉           ⢸                          ↓ ▁▅█                  195 KB/s       
     · Mirrors            │     ⠐⠇⢐⡏⢀⢡Tabriz⣇           ⢸  ⢀⢀⡤⢤⠦⠤⣆                 ↑ ▃█▆                  2.9 MB/s       
     · Images             │     ⠈⠰⡡Urmia⠉⢠⢥⠁⡽⠶Rasht⠢⡀   ⢸⢔⡤⠏⠁⢈⠑⠑⠓⠱⠡⡳⠂⠒⢄            in all ↓ 6.0 GB  ↑ 40.0 GB            
-   ▾ TEST                │    ⠒⠂⠒▲⠁⣀⣡⣐⣧⣄⡍ ⡙⢡⢧⢂⣉⡒⠤⣀⣀⣈⣢⢤Sari⠥⠠⠁⠭⣡⠐⠁⢀⣓⠉⠁⠈⢑⢂⢀⣀        swarm gave 38.0 GB, got 1.0 GB        
-    · Test servers       │    [◂]⠿⣿←⠛⠟⠻⣛⣿⢿⡿⢷⣶⣧[●]⣥⢀▲Damavand 5610⠁ ⠁ ⠁Mashhad     disk 19.0 GB used, 80.0 GB free       
+   ▾ TEST                │    ⠒⠂⠒⢇⠁⣀⣡⣐⣧⣄⡍ ⡙⢡⢧⢂⣉⡒⠤⣀⣀⣈⣢⢤Sari⠥⠠⠁⠭⣡⠐⠁⢀⣓⠉⠁⠈⢑⢂⢀⣀        swarm gave 38.0 GB, got 1.0 GB        
+    · Test servers       │    [◂]⠿⣿←⠛⠟⠻⣛⣿⢿⡿⢷⣶⣧[●]⣥⢀⠁⣰⡁⢀⡱⠁⠁⠈Shahrud ⠁ ⠁Mashhad     disk 19.0 GB used, 80.0 GB free       
    ▾ HOST                │    DE⠴⠊ ⢈⣏⠁⠋ ⠑⠓⠻⠲⣡⠍⠙⠛⣿◆you⠩⠑Semnan⠠⠁⡐⠁ ⠁ ⠁ ⠁ ⠁⢀⡇ ⡠⡀    published 0000-00-00 00:00:00 UTC     
   ▌ · Host for IPFS      │       ⠈⢀⡜⠋⠡⠠⠉⡴⡛⠄Hamadan⢳⠋ ⠁⢀⠁  ⠄ ⡈⠐⠃⠉⠁⠃ ⠁ ⠁ ⠁ ⡩  ⠈     ✓images ✓packages ✓git ✓programs      
                          │        ⢈⢢⠁⡀⠑Kermanshah⡁⠁⢣⠉⠂⠂⠒⠂⠃⠂⢔⠉⠂⠉⢈⠁ ⠁⠠⠅⠐⠡ ⠝⠂                                              
   ▾ Servers              │         ⠱⢔⠋Ilam ⠉⠁⠑⠄⠁⠉⠋ ⠉⢇⠁ ⠁ ⠁⢀⠑ ⠁ ⠑⠄⠃ ⠑⠄⠁ ⢁⢇⠂        ◆ 4 peers ────────────────────────    
     ● example.org        │    ⠆     ⠛⠿⣁ ⢓⠎⠉⠊⠳⢻⠁⡀⡅⢈⡁⠠⠙⡆⠅⡠⠁⠐⠃ ⠁ ⢀⠐ ⠨⡕⠁⠁Birjand      place    network      ms now          
-                         │       Zard Kuh 4548▲⠁⠈⠅⠄⠁ ⢹ ⠁ Yazd⠁⠠⡀⠐⠄⠘⠁ ⠁ ⠁⠈⡆        Tehran   Respina      41 1.9 MB/s     
+                         │            ⠈⠹⡔⢹⡁Dezful⠅⠄⠁ ⢹ ⠁ Yazd⠁⠠⡀⠐⠄⠘⠁ ⠁ ⠁⠈⡆        Tehran   Respina      41 1.9 MB/s     
                          │              ⡜⠒⠫Ahvaz⠁⡁⠳⠑⠋⠓⣇ ⠁ ⠁ ⠃ ⠁ ⠊⠈⠦⠁⡀ ⠁ ⠁⠳⠤⡄      DE       abroad      120 977 KB/s     
-                         │            ⠐Dinar 4409▲⡔⡁ ⠁⢸⠅ ⠅⠁⠉⠁⠁ ⠁ ⠐⢀ ⠌⢁ ⠑⠠⠉⢀⠕      local ne…              – idle         
+                         │            ⠐ ⠁⣇⠁⣡⡀⠁⢂⠅⠈⠍⡔⡁ ⠁⢸⠅ ⠅⠁⠉⠁⠁ ⠁ ⠐⢀ ⠌⢁ ⠑⠠⠉⢀⠕      local ne…              – idle         
                          │    ⡠⡀        ⠠⣚⠿⠯⠗⠞⢣⠳⡃⡁⠁⠠⠁ ⠁⡧⡇⣈⢅ ⠁ ⠁⠈Kerman⠁ ⠁⡹⠁       Tehran   TCI          18 idle         
-                         │    ⠈     ⡠⢄  ⠪⡁   ⠂ ⢱⡀⠋⠆⠁⠒⠁ ⢣ ⠑⠄⠁ ⠁ ⠁▲⠁ ⠁ ⠡ ⠁ Zahedan                                        
-                         │          ⠈⠁   ⢱    ⠁⡀⢳⡐⠑⠔⢅ ⢁⢼⠁⡠⡉Hezar 4465⠅⠁ ⠁▲⠙⢃⣀⡀    ◆ Comings and goings ─────────────    
-                         │                ⢇     ⠄⠳⣤⣕⡀⠅⢀⢽ ⠁ ⢩⣀⢕⠂⠩⡀⠁ ⠁Taftan 3941   14:06 − left US abroad                
+                         │    ⠈     ⡠⢄  ⠪⡁   ⠂ ⢱⡀⠋⠆⠁⠒⠁ ⢣ ⠑⠄⠁⠂Sirjan⠁ ⠡ ⠁ Zahedan                                        
+                         │          ⠈⠁   ⢱    ⠁⡀⢳⡐⠑⠔⢅ ⢁⢼⠁⡠⡉⠄⡅⡁⠁ ⠁ ⠁ ⡁⠅⠁ ⠁ ⠙⢃⣀⡀    ◆ Comings and goings ─────────────    
+                         │                ⢇     ⠄⠳⣤⣕⡀⠅⢀⢽ ⠁ ⢩⣀⢕⠂⠩⡀⠁ ⠁⠎⠁ ⠁ ⠁ ⠁⠈⢺    14:06 − left US abroad                
                          │           Persian Gulf⠐ ⠈⠹⡴⣁⢸⠇ ⠓⢁⢁⣤Bandar Abbas⠁ ⠁⠠⡣⡀  14:05 + came Tehran TCI               
                          │                   ⠱⡀   ⠈⢀ ⠈⡈⢿⠲⢧⡖⠷⠿⠈ ⢹⠈⠑⠓⠁⠆⠁ ⠁ ⠁ ⠁⢀⠥⠴⠂                                        
                          │                   ⠐⡅⠃⡰⡆  ⠠ ⠠⢸    ⢀⡆ ⠈⡧⣀⣉⣂⢇ ⠁ ⠁ ⠁⡨⠉                                           

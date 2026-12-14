@@ -69,24 +69,6 @@ var Deserts = []Shape{
 	{"Dasht-e Lut", [][2]float64{{59.62, 29.82}, {58.95, 29.86}, {58.43, 30.01}, {56.96, 31.17}, {56.51, 31.79}, {56.31, 32.49}, {56.35, 33.19}, {56.62, 33.62}, {56.92, 33.65}, {57.74, 33.26}, {59.33, 31.33}, {59.87, 30.79}, {59.93, 30.20}, {59.77, 29.90}, {59.62, 29.82}}},
 }
 
-// Peaks are the mountains of 3500 m or more, highest first.
-var Peaks = []Peak{
-	{Label{"Damavand", 35.96, 52.11}, 5610},
-	{Label{"Ararat", 39.70, 44.30}, 5137},
-	{Label{"Sabalan", 38.26, 47.82}, 4814},
-	{Label{"Zard Kuh", 32.37, 50.09}, 4548},
-	{Label{"Bazar Dyuzi", 41.21, 47.86}, 4466},
-	{Label{"Kuh-e Hezar", 29.51, 57.27}, 4465},
-	{Label{"Kuh-e Dinar", 30.95, 51.44}, 4409},
-	{Label{"Kuh-e Jang Qal'eh", 33.12, 64.19}, 4171},
-	{Label{"Aragats Lerr", 40.53, 44.20}, 4090},
-	{Label{"Kuh-e Taftan", 28.63, 61.13}, 3941},
-	{Label{"Kackar Dagi", 40.84, 41.13}, 3931},
-	{Label{"Kuh-e Garin", 33.96, 48.48}, 3630},
-	{Label{"Cheekha Dar", 36.78, 44.92}, 3611},
-	{Label{"Kuh-e Haji Ebrahim", 36.55, 45.01}, 3587},
-}
-
 // Towns are Iran's towns of 120000 people or more, biggest first.
 var Towns = []Label{
 	{"Tehran", 35.67, 51.42},

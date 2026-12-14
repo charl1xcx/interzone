@@ -93,33 +93,9 @@ func chevron(x, y int) bool {
 	return v == 0 && u == 1 || v == 1 && (u == 0 || u == 2)
 }
 
-// relief names what's on Iran's map close up, where there's room, after
-// the cities: its peaks with their heights and smaller towns.
+// relief names Iran's smaller towns close up, where there's room after
+// the cities.
 func (c *mapCanvas) relief() {
-	var iran [][][2]float64
-	for _, s := range geo.Shapes {
-		if s.Country == "IR" {
-			iran = append(iran, s.Ring)
-		}
-	}
-	inIran := func(lon, lat float64) bool {
-		return slices.ContainsFunc(iran, func(r [][2]float64) bool { return inside(lon, lat, r) })
-	}
-	peak := c.style(mix(cAmber, cPink, 0.4), false)
-	high := c.style(mix(cAmber, cFaint, 0.45), false)
-	n := 0
-	for _, p := range geo.Peaks {
-		if n == 6 || !inIran(p.Lon, p.Lat) {
-			continue
-		}
-		x, y := c.project(p.Lon, p.Lat)
-		cx, cy := int(x)/2, int(y)/4
-		if c.put(cx, cy, "▲", layerGuess, peak) {
-			n++
-			name := fmt.Sprintf("%s %d", strings.TrimPrefix(p.Name, "Kuh-e "), p.M)
-			_ = c.put(cx+1, cy, name, layerGuess, high) || c.put(cx-len(name), cy, name, layerGuess, high) || c.put(cx-len(name)/2, cy+1, name, layerGuess, high)
-		}
-	}
 	town, townText := c.style(mix(cMuted, cFaint, 0.5), false), c.style(mix(cFaint, cPanel, 0.1), false)
 	for _, t := range geo.Towns {
 		if slices.ContainsFunc(geo.Cities, func(l geo.Label) bool { return math.Hypot(l.Lat-t.Lat, l.Lon-t.Lon) < 0.35 }) {

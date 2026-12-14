@@ -1,8 +1,8 @@
 # relief.py NE_DIR
 #     Writes internal/geo/relief.go, the detail on Iran's map, from Natural
-#     Earth's 1:10m rivers, lakes, regions, elevation points and populated
-#     places (public domain), in the box the map can show. Run it from the
-#     repository's root.
+#     Earth's 1:10m rivers, lakes, regions and populated places (public
+#     domain), in the box the map can show. Run it from the repository's
+#     root.
 import json, math, sys
 
 BOX = (40.0, 22.0, 67.0, 42.0)
@@ -52,7 +52,7 @@ def ring(pts, tol):
     return [(round(x, 2), round(y, 2)) for x, y in simplify([tuple(p[:2]) for p in pts], tol)]
 
 
-rivers, lakes, ranges, deserts, peaks, towns = [], [], [], [], [], []
+rivers, lakes, ranges, deserts, towns = [], [], [], [], []
 for f in load("ne_10m_rivers_lake_centerlines"):
     for l in lines(f["geometry"]):
         if inbox(l) and len(r := ring(l, 0.03)) >= 2:
@@ -68,18 +68,12 @@ for f in load("ne_10m_geography_regions_polys"):
         for l in lines(f["geometry"]):
             if len(r := ring(l, 0.05)) >= 4:
                 (ranges if kind == "range" else deserts).append((show, r))
-for f in load("ne_10m_geography_regions_elevation_points"):
-    p = f["properties"]
-    x, y = f["geometry"]["coordinates"][:2]
-    if p.get("featurecla") == "mountain" and inbox([(x, y)]) and (p.get("elevation") or 0) >= 3500:
-        peaks.append((p["name"].replace("Sabalon Kuh", "Sabalan").replace("Mount ", ""), round(y, 2), round(x, 2), p["elevation"]))
 for f in load("ne_10m_populated_places_simple"):
     p = f["properties"]
     if p["adm0name"] == "Iran" and p["pop_max"] >= TOWN_MIN:
         towns.append((p["name"].replace("Sabzewar", "Sabzevar").replace("Khvoy", "Khoy"), round(p["latitude"], 2), round(p["longitude"], 2), p["pop_max"]))
 for xs in (rivers, lakes, ranges, deserts):
     xs.sort()
-peaks.sort(key=lambda p: -p[3])
 towns.sort(key=lambda t: -t[3])
 
 
@@ -96,11 +90,8 @@ with open("internal/geo/relief.go", "w") as f:
     f.write(shapes("Lakes", "Lakes are rings, by name.", lakes))
     f.write(shapes("Ranges", "Ranges are the mountain ranges' rings, by name.", ranges))
     f.write(shapes("Deserts", "Deserts are rings, by name.", deserts))
-    f.write("// Peaks are the mountains of 3500 m or more, highest first.\nvar Peaks = []Peak{\n")
-    for n, la, lo, m in peaks:
-        f.write('\t{Label{"%s", %.2f, %.2f}, %d},\n' % (n, la, lo, m))
-    f.write("}\n\n// Towns are Iran's towns of %d people or more, biggest first.\nvar Towns = []Label{\n" % TOWN_MIN)
+    f.write("// Towns are Iran's towns of %d people or more, biggest first.\nvar Towns = []Label{\n" % TOWN_MIN)
     for n, la, lo, _ in towns:
         f.write('\t{"%s", %.2f, %.2f},\n' % (n, la, lo))
     f.write("}\n")
-print(f"{len(rivers)} rivers, {len(lakes)} lakes, {len(ranges)} ranges, {len(deserts)} deserts, {len(peaks)} peaks, {len(towns)} towns", file=sys.stderr)
+print(f"{len(rivers)} rivers, {len(lakes)} lakes, {len(ranges)} ranges, {len(deserts)} deserts, {len(towns)} towns", file=sys.stderr)
