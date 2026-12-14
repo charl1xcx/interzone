@@ -97,9 +97,6 @@ func (a *App) statusText() string {
 		return sBad.Render("● recording a recipe") + sMuted.Render(" · ctrl+k saves it")
 	}
 	if h == nil {
-		if a.status == "" && a.hover != "" {
-			return sMuted.Render("ⓘ " + a.hover)
-		}
 		return a.status
 	}
 	when := fmt.Sprintf("in %ds", max(1, int(time.Until(h.at).Seconds()+0.99)))

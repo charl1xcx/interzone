@@ -695,35 +695,6 @@ func TestWhatsNew(t *testing.T) {
 	}
 }
 
-// The mouse resting on a header badge or a column's title explains it in
-// the status line; a key clears it.
-func TestHoverHelp(t *testing.T) {
-	a := demoApp(t, 160, 40)
-	deploy.ReadOnly = true
-	defer func() { deploy.ReadOnly = false }()
-	x, y, ok := zoneAt(a, "tip:READ-ONLY#")
-	if !ok {
-		t.Fatal("no READ-ONLY zone")
-	}
-	a.Update(tea.MouseMotionMsg{Button: tea.MouseNone, X: x + 1, Y: y})
-	if f := ansi.Strip(a.frame()); !strings.Contains(f, "interzone changes nothing on the server") {
-		t.Fatalf("no tip:\n%s", f)
-	}
-	openFederations(a)
-	x, y, ok = zoneAt(a, "col:")
-	if !ok {
-		t.Fatal("no column titles")
-	}
-	a.Update(tea.MouseMotionMsg{Button: tea.MouseNone, X: x, Y: y})
-	if !strings.HasPrefix(a.hover, "click sorts by ") {
-		t.Errorf("column hover: %q", a.hover)
-	}
-	a.Update(runes("j"))
-	if a.hover != "" {
-		t.Error("a key didn't clear it")
-	}
-}
-
 // The header has a dot for each other server checked; a click on them
 // opens alt+s.
 func TestOtherServersStrip(t *testing.T) {
@@ -775,8 +746,7 @@ func TestConfirmNames(t *testing.T) {
 	}
 }
 
-// A mouse move over nothing new reuses the last frame; one onto a tip
-// draws it.
+// A mouse move with no button held reuses the last frame.
 func TestIdleMoveSameFrame(t *testing.T) {
 	a := demoApp(t, 160, 40)
 	deploy.ReadOnly = true
@@ -786,11 +756,6 @@ func TestIdleMoveSameFrame(t *testing.T) {
 	a.Update(tea.MouseMotionMsg{Button: tea.MouseNone, X: 80, Y: 39})
 	if v := a.View(); v.Content != "kept" {
 		t.Fatal("an idle move drew the frame again")
-	}
-	x, y, _ := zoneAt(a, "tip:READ-ONLY#")
-	a.Update(tea.MouseMotionMsg{Button: tea.MouseNone, X: x + 1, Y: y})
-	if v := a.View(); !strings.Contains(ansi.Strip(v.Content), "interzone changes nothing on the server") {
-		t.Fatal("a move onto a tip didn't draw it")
 	}
 }
 

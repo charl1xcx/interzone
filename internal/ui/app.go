@@ -89,7 +89,6 @@ type App struct {
 	gotoOpen      bool            // ctrl+k's go-to box is up (goto.go)
 	colsOpen      bool            // C's column picker is up (colpick.go)
 	saidOpen      bool            // alt+m's messages are up (msglog.go)
-	hover         string          // what the mouse rests on is (hover.go)
 	lastView      tea.View        // the frame drawn last, for a move that changes nothing
 	timing        frameTiming     // ctrl+f: how long frames take, shown in the header
 	heading       int             // 1 down the list, -1 up: the way the cursor last moved (ahead)
@@ -295,13 +294,10 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if _, ok := msg.(tea.KeyPressMsg); ok {
 		a.lastKey = time.Now()
 	}
-	// The terminal sends every move of the mouse; drawing a frame for each
-	// one that only crosses blank space kept a core busy.
+	// A move with no button held changes nothing: no frame for it.
 	if mm, ok := msg.(tea.MouseMotionMsg); ok && mm.Button == tea.MouseNone && !a.dragging && a.lastView.Content != "" {
-		if a.hoverText(hits(mm)) == a.hover {
-			a.sameView = true
-			return a, nil
-		}
+		a.sameView = true
+		return a, nil
 	}
 	if m, ok := msg.(restMsg); ok && m.id != a.resting {
 		a.sameView = true // the cursor moved on: nothing to do or draw
@@ -513,7 +509,7 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return a.Update(r)
 			}
 		}
-		a.bootAt, a.hover = time.Time{}, "" // a key: straight in
+		a.bootAt = time.Time{} // a key: straight in
 		a.noteRecipe(m)
 		a.status = ""
 		if !a.cur().typing() && !a.gotoOpen {
@@ -788,7 +784,7 @@ func (a *App) View() tea.View {
 		v.WindowTitle = a.windowTitle()
 	}
 	if mouseOn {
-		v.MouseMode = tea.MouseModeAllMotion // hover help (hover.go) needs moves without a button
+		v.MouseMode = tea.MouseModeCellMotion // moves only while a button's held: drags
 	}
 	a.lastView, a.drawnAt = v, time.Now()
 	return v
@@ -917,20 +913,20 @@ func (a *App) header(w int) string {
 		tag = "  " + s
 	}
 	brand := brandMark() + " " + brandName() + tag
-	mode := hoverTip("ONLINE", badge("ONLINE", cMint))
+	mode := badge("ONLINE", cMint)
 	if a.cfg.Sources.Blackout {
-		mode = hoverTip("BLACKOUT-READY", badge("BLACKOUT-READY", cAmber))
+		mode = badge("BLACKOUT-READY", cAmber)
 	} else if a.cfg.Sources.IPFS {
-		mode = hoverTip("IPFS", badge("IPFS", cPurple))
+		mode = badge("IPFS", cPurple)
 	}
 	if deploy.ReadOnly {
-		mode = hoverTip("READ-ONLY", badge("READ-ONLY", cRed)) + " " + mode
+		mode = badge("READ-ONLY", cRed) + " " + mode
 	}
 	if sharing {
-		mode = hoverTip("SHARING", badge("SHARING", cPink)) + " " + mode
+		mode = badge("SHARING", cPink) + " " + mode
 	}
 	if hb := a.healthBadge(false); hb != "" {
-		mode = hoverTip("health", hb) + "   " + mode
+		mode = hb + "   " + mode
 	}
 	if od := a.otherDots(); od != "" {
 		mode = mark("tip:others", od) + "  " + mode // a click: alt+s
@@ -939,10 +935,10 @@ func (a *App) header(w int) string {
 		mode = sFaint.Render(fmt.Sprintf("%.1fms · %d/s", a.timing.avg.Seconds()*1000, a.timing.fps)) + "  " + mode
 	}
 	if sky := a.weather(time.Now()); sky != "" {
-		mode = hoverTip("weather", sky) + "  " + mode
+		mode = sky + "  " + mode
 	}
 	if v := vitalSigns(time.Now()); v != "" && lipgloss.Width(brand+v+mode)+6 <= w { // only where it fits
-		mode = hoverTip("vitals", v) + "   " + mode
+		mode = v + "   " + mode
 	}
 	gap := w - lipgloss.Width(brand) - lipgloss.Width(mode) - 2
 	return " " + brand + strings.Repeat(" ", max(1, gap)) + mode
