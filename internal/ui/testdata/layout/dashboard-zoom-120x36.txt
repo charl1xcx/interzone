@@ -1,12 +1,12 @@
  ▀▀ interzone  matrix, deployed anywhere                                                                        ONLINE  
 ╭────────────────────────╮╭────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▸ Setup                ││                                                                                            │
-│                        ││   How example.org is doing                                                                 │
-│ ▾ Manage example.org   ││                                                                                            │
-│   ⌂ Overview           ││   ● example.org (vps1)  ·  Debian GNU/Linux 12 (bookworm)  ·  kernel 6.1.0-26-amd64        │
-│  ▾ Community           ││     Docker 27.3.1  ·  up 3d 8h                                                             │
-│   @ Users              ││   ● live · every 5s · last at 00:00:00                                                     │
-│   # Rooms              ││   CPU  ·  tab next  ·  esc all panels                                                      │
+│   ▲ more               ││                                                                                            │
+│ ▾ Manage example.org   ││   How example.org is doing                                                                 │
+│   ⌂ Overview           ││                                                                                            │
+│  ▾ Community           ││   ● example.org (vps1)  ·  Debian GNU/Linux 12 (bookworm)  ·  kernel 6.1.0-26-amd64        │
+│   @ Users              ││     Docker 27.3.1  ·  up 3d 8h                                                             │
+│   # Rooms              ││   ● live · every 5s · last at 00:00:00                                                     │
+│   ◇ Spaces             ││   CPU  ·  tab next  ·  esc all panels                                                      │
 │   ⚐ Reports            ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
 │  ▾ Network             ││   │ CPU                                                                                │   │
 │   ⇄ Federations        ││   │ 30%  load 1.20 on 4 cores                                                          │   │

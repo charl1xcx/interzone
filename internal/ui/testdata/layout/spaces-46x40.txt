@@ -1,0 +1,40 @@
+ ▀▀ ◆ Manage › Spaces                         
+ Spaces on example.org                        
+                                              
+  /  search   2 spaces · 2.0 MB on disk    o  
+                                              
+   name              rooms  members      size 
+ ╭──────────────────────────────────────────╮ 
+ │ #  Readers                               │ 
+ │                                          │ 
+ │ Holds      2 rooms, enter shows them     │ 
+ │ Members    31  29 from here              │ 
+ │ Size       2.0 MB on disk                │ 
+ │ History    2.0 MB in the database        │ 
+ │            public                        │ 
+ │ ID         !club:example.org             │ 
+ │                                          │ 
+ │  b  block    h  old history    x  delete │ 
+ ╰──────────────────────────────────────────╯ 
+   #  Empty space        0        1         ? 
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+    ‹ back       ≡ menu    its rooms ›    ⋯  

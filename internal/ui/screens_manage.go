@@ -431,7 +431,7 @@ func (s *manageScreen) update(msg tea.Msg) tea.Cmd {
 }
 
 // actionScreens are the actions that open a screen of the Manage menu.
-var actionScreens = map[string]string{"alerts": "Alerts", "users": "Users", "rooms": "Rooms", "federations": "Federations", "live": "Live", "media": "Media", "reports": "Reports", "outside": "Outside", "tokens": "Tokens", "dashboard": "Dashboard", "trends": "Trends", "audit": "Audit", "changes": "Updates", "schedule": "Backups",
+var actionScreens = map[string]string{"alerts": "Alerts", "users": "Users", "rooms": "Rooms", "spaces": "Spaces", "federations": "Federations", "live": "Live", "media": "Media", "reports": "Reports", "outside": "Outside", "tokens": "Tokens", "dashboard": "Dashboard", "trends": "Trends", "audit": "Audit", "changes": "Updates", "schedule": "Backups",
 	"restore": "Restore", "rollback": "Rollback", "tuning": "Tuning", "servers": "Servers", "migrate": "Move"}
 
 func run(opts deploy.Options) tea.Cmd { return func() tea.Msg { return runActionMsg{opts} } }

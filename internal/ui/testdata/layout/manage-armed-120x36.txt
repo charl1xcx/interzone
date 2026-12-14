@@ -7,27 +7,27 @@
 │  ▾ Community           ││     ↻  Update the server                                                            u      │
 │   @ Users              ││     ✓  Check services                                                               c      │
 │   # Rooms              ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
-│   ⚐ Reports            ││   │ ↯  Restart all services                                                         r  │   │
-│  ▾ Network             ││   │    press r again to run                                                            │   │
-│   ⇄ Federations        ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
-│   ◉ Live map           ││     ±  What's new                                                                   n      │
-│   ◎ Seen from outside  ││     ▣  Check container images                                                       i      │
-│   ⇋ Reachability       ││     ⚑  Alerts                                                                       A      │
-│  ▾ Insights            ││     ⏻  Start, stop or reinstall services                                            p      │
-│   ▦ Dashboard          ││     ⇪  Update interzone                                                             U      │
-│   ∿ Trends             ││                                                                                            │
-│   ☷ Audit log         ││   People ───────────────────────────────────────────────────────────────────────────────   │
-│   ≣ Logs               ││     +  Add a user                                                                   a      │
-│  ▾ Safety              ││     ✉  Invite card                                                                  I      │
-│   ◷ Backups            ││     @  Manage users                                                                 m      │
-│   ↺ Restore            ││     #  Manage rooms                                                                 R      │
-│   ↶ Roll back          ││     ⇄  Federations                                                                  F      │
-│   ⚑ Alerts             ││     ◉  Live map                                                                     L      │
-│  ▾ Server              ││     ⚐  Reports                                                                      !      │
-│   ↻ What's new         ││                                                                                            │
-│   ▧ Media              ││   Data ─────────────────────────────────────────────────────────────────────────────────   │
-│   ✎ Fine-tune          ││     ▧  Media                                                                        M      │
-│   ⚒ Maintenance        ││     ⇩  Back up the database                                                         b      │
+│   ◇ Spaces             ││   │ ↯  Restart all services                                                         r  │   │
+│   ⚐ Reports            ││   │    press r again to run                                                            │   │
+│  ▾ Network             ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │
+│   ⇄ Federations        ││     ±  What's new                                                                   n      │
+│   ◉ Live map           ││     ▣  Check container images                                                       i      │
+│   ◎ Seen from outside  ││     ⚑  Alerts                                                                       A      │
+│   ⇋ Reachability       ││     ⏻  Start, stop or reinstall services                                            p      │
+│  ▾ Insights            ││     ⇪  Update interzone                                                             U      │
+│   ▦ Dashboard          ││                                                                                            │
+│   ∿ Trends             ││   People ───────────────────────────────────────────────────────────────────────────────   │
+│   ☷ Audit log         ││     +  Add a user                                                                   a      │
+│   ≣ Logs               ││     ✉  Invite card                                                                  I      │
+│  ▾ Safety              ││     @  Manage users                                                                 m      │
+│   ◷ Backups            ││     #  Manage rooms                                                                 R      │
+│   ↺ Restore            ││     ⇄  Federations                                                                  F      │
+│   ↶ Roll back          ││     ◉  Live map                                                                     L      │
+│   ⚑ Alerts             ││     ⚐  Reports                                                                      !      │
+│  ▾ Server              ││                                                                                            │
+│   ↻ What's new         ││   Data ─────────────────────────────────────────────────────────────────────────────────   │
+│   ▧ Media              ││     ▧  Media                                                                        M      │
+│   ✎ Fine-tune          ││     ⇩  Back up the database                                                         b      │
 │   ▼ more               ││     ◷  Backups                                                                      s      │
 │ ◫ auto (wide)  ctrl+l  ││     ↺  Restore a backup                                                             e      │
 │ ◐ interzone  ctrl+y    ││     ▼ more below                                                                           │

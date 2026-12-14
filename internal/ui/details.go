@@ -40,12 +40,12 @@ type userDetailsMsg struct {
 func (userDetailsMsg) owner() string { return "Users" }
 
 type roomDetailsMsg struct {
-	server, id, token string
-	d                 *deploy.RoomDetails
-	err               error
+	to, server, id, token string
+	d                     *deploy.RoomDetails
+	err                   error
 }
 
-func (roomDetailsMsg) owner() string { return "Rooms" }
+func (m roomDetailsMsg) owner() string { return cmp.Or(m.to, "Rooms") }
 
 func (s *usersScreen) asked(id string) bool { return s.details[id] != nil }
 func (s *roomsScreen) asked(id string) bool { return s.details[id] != nil }
@@ -92,12 +92,12 @@ func (s *roomsScreen) loadDetails(id string) tea.Cmd {
 	if old != nil {
 		s.details[id].d = old.d
 	}
-	cfg, login, srv := *s.cfg.Clone(), s.login(), s.server
+	cfg, login, srv, to := *s.cfg.Clone(), s.login(), s.server, s.name()
 	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 		defer cancel()
 		d, err := deploy.ReadRoomDetails(ctx, &cfg, &login, id)
-		return roomDetailsMsg{srv, id, login.Token, d, err}
+		return roomDetailsMsg{to, srv, id, login.Token, d, err}
 	}
 }
 

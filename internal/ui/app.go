@@ -145,6 +145,7 @@ func New(cfg *config.Config, loaded bool) *App {
 		newAlertsScreen(),
 		newUsersScreen(),
 		newRoomsScreen(),
+		newSpacesScreen(),
 		newFedScreen(),
 		newLiveScreen(),
 		newMediaScreen(),
@@ -312,6 +313,15 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	case navMsg:
 		return a, a.go_(int(m))
+	case spaceRoomsMsg:
+		cmd := a.jump(a.index("Rooms"))
+		if rs, ok := a.cur().(*roomsScreen); ok && !rs.spaces {
+			rs.within, rs.inSpace = append([]string{}, m.space.Children...), m.space.Title()
+			rs.search.SetValue("")
+			rs.cursor, rs.shape = 0, 0
+			rs.sortRooms("")
+		}
+		return a, cmd
 	case formDoneMsg:
 		if _, ok := a.cur().(*manageScreen); ok {
 			return a, a.cur().update(m)

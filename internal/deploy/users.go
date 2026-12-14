@@ -583,9 +583,17 @@ def run(tok):
                 r["blocked"] = call("GET", "/_synapse/admin/v1/rooms/%s/block" % urllib.parse.quote(r["room_id"]), token=tok).get("block", False)
             except Failed:
                 pass
+        def children(r):
+            # A space's rooms: its m.space.child events still pointing somewhere.
+            try:
+                state = call("GET", "/_synapse/admin/v1/rooms/%s/state" % urllib.parse.quote(r["room_id"]), token=tok).get("state", [])
+                r["children"] = [e["state_key"] for e in state if e.get("type") == "m.space.child" and (e.get("content") or {}).get("via")]
+            except Failed:
+                pass
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(8) as pool:
             list(pool.map(blocked, rooms[:300]))
+            list(pool.map(children, [r for r in rooms if r.get("room_type") == "m.space"][:300]))
         try:
             stats = part("room_stats", room_stats)
             for r in rooms:

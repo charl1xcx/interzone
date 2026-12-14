@@ -124,12 +124,12 @@ func (a *App) toggleSection(sec sideSection) {
 }
 
 // apiOnlyScreens are what a server reached by its admin API only has.
-var apiOnlyScreens = map[string]bool{"Manage": true, "Users": true, "Rooms": true, "Federations": true, "Reports": true, "Audit": true, "Logs": true}
+var apiOnlyScreens = map[string]bool{"Manage": true, "Users": true, "Rooms": true, "Spaces": true, "Federations": true, "Reports": true, "Audit": true, "Logs": true}
 
 // manageHidden is whether Manage leaves screen out for c's server.
 func manageHidden(c *config.Config, screen string) bool {
 	return c.APIOnly && !apiOnlyScreens[screen] ||
-		(screen == "Users" || screen == "Rooms") && !deploy.HasAdminAPI(c) && !deploy.RoomAdmin(c) ||
+		(screen == "Users" || screen == "Rooms" || screen == "Spaces") && !deploy.HasAdminAPI(c) && !deploy.RoomAdmin(c) ||
 		screen == "Federations" && !deploy.HasAdminAPI(c) ||
 		(screen == "Live" || screen == "Media" || screen == "Reports") && c.Homeserver != "synapse" ||
 		screen == "Tokens" && !c.UsesMAS()
@@ -140,6 +140,7 @@ var manageMenu = []struct{ screen, label, icon, group string }{
 	{"Manage", "Overview", "⌂", ""},
 	{"Users", "Users", "@", "community"},
 	{"Rooms", "Rooms", "#", "community"},
+	{"Spaces", "Spaces", "◇", "community"},
 	{"Reports", "Reports", "⚐", "community"},
 	{"Tokens", "Sign-up tokens", "⚿", "community"},
 	{"Federations", "Federations", "⇄", "network"},

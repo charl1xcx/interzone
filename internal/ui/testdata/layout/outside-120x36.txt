@@ -7,13 +7,14 @@
 │  ▾ Community           ││                                                                                            │
 │   @ Users              ││     ✓  Synapse      matrix.example.org  203.0.113.7                                        │
 │   # Rooms              ││     ✓  1 ports get through  (v for details)                                                │
-│   ⚐ Reports            ││     ✓  1 federation checks passed  (v for details)                                         │
-│  ▾ Network             ││     ✓  1 certificates good  (v for details)                                                │
-│   ⇄ Federations        ││     !  element.example…  11 days left, until 0000-00-00 (R11): it should have been         │
-│   ◉ Live map           ││                          renewed by now                                                    │
-│ ▌ ◎ Seen from outside  ││     ✓  1 hostnames not seen blocked  (v for details)                                       │
-│   ⇋ Reachability       ││     !  matrix.example.…  blocked in IR: 12 of 20 tests blocked, since 0000-00-00. Change   │
-│  ▾ Insights            ││                          the address in Manage to give apps a new one.                     │
+│   ◇ Spaces             ││     ✓  1 federation checks passed  (v for details)                                         │
+│   ⚐ Reports            ││     ✓  1 certificates good  (v for details)                                                │
+│  ▾ Network             ││     !  element.example…  11 days left, until 0000-00-00 (R11): it should have been         │
+│   ⇄ Federations        ││                          renewed by now                                                    │
+│   ◉ Live map           ││     ✓  1 hostnames not seen blocked  (v for details)                                       │
+│ ▌ ◎ Seen from outside  ││     !  matrix.example.…  blocked in IR: 12 of 20 tests blocked, since 0000-00-00. Change   │
+│   ⇋ Reachability       ││                          the address in Manage to give apps a new one.                     │
+│  ▾ Insights            ││                                                                                            │
 │   ▦ Dashboard          ││                                                                                            │
 │   ∿ Trends             ││                                                                                            │
 │   ☷ Audit log         ││                                                                                            │
@@ -27,7 +28,6 @@
 │   ↻ What's new         ││                                                                                            │
 │   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
-│   ⚒ Maintenance        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

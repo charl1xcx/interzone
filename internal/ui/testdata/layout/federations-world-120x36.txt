@@ -7,27 +7,27 @@
 │  ▾ Community           ││                ⠓⠥⠓⠉⠓⠣⡁⠁⠁⠁⠁⠁⠫⣀⣀⢀⠖⠣⢄⡀⠈⢉⣀⣀⡠⠤⠤⣀⣀⣤⠔⢻⠧⣇•FI⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁⢁⠕⠓⠓⢫⡵⠋⠉⠉             │
 │   @ Users              ││                      ⠈⡱⠁⠁⠁⠁⠁⠁⠉⠊⣁⡯⠟⠓⠉⠁      NL◉◉]⣿⣷⣷⣕⣕⣧⢧⠁⠁⠁⠁⣁⡡⠥⠥⠥⠥⠥⠥⣁⡁⣁⠏⡄ ⠈                 │
 │   # Rooms              ││                       ⠑⢅⡁⠁⠁⠁⢁●US           ⢘⠝DE⡌⠊⠋⡟[●]⣮⢷⡥⠓⠉⠁⠁⠁⠁⠁⠁⠁⢫⠉⠏⠱•JP                  │
-│   ⚐ Reports            ││                         ⠊⢇⢱⠉⠁⠈⢂           ⡔⠁⠁⠁⠁⠉⠉⠉⠙⢷⡥⠝◆you⡣⠥⢥⣥⣁⠁⢁⡡⠕⠅                       │
-│  ▾ Network             ││                           ⠉⠓⠺⠄ ⣈⡁         ⢇⠁⠁⠁⠁⠁⢁⢅⠁⠙⢌⢗⡋⠁  ⠸⡕⠁ ⠉⠿⣷⢅⡀⠂                       │
-│ ▌ ⇄ Federations        ││                               ⢩⠃⠉⠉⠒⢆      ⠈⠓⠓⠉⢓⠅⠁⠁⠁⠁⢁⠝     ⠈   ⢵ ⡠⡟⠪⡀                      │
-│   ◉ Live map           ││                               ⢪⠁⠁⠁⠁⠁⠉⠑⡆        ⢣⠁⠁⠁⠱⡁          ⠈⠃⠩⠁⠁⠘⢇⠽⠖⠐ ⠄                │
-│   ◎ Seen from outside  ││                                ⠑⡅⠁⠁⠁⢁⡝         ⢪⠁⠁⠁⡕⠃⣶            ⣀⠔⠒⠉⢣⠣⡀                  │
-│   ⇋ Reachability       ││                                 ⡇⠁⢁⡱⠁          ⠈⢇⣁⠕⠁ ⠁            ⣇⣁⠥⢅⡁•AU                 │
-│  ▾ Insights            ││                                ⢸⢁⠕⠃                                   ⠈⠓⠁   ⡀⠆             │
-│   ▦ Dashboard          ││                                ⠣⣇                        ⠐                                 │
-│   ∿ Trends             ││   ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users             │
-│   ☷ Audit log         ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
-│   ≣ Logs               ││                                                                                            │
-│  ▾ Safety              ││   7 servers of 7    /  search                                                              │
-│   ◷ Backups            ││    s  status any   c  country any                                                          │
-│   ↺ Restore            ││    v  software any   o  by users   g  map                                                  │
-│   ↶ Roll back          ││    1  sweep   2  sonar   3  blips   4  grid   w  Iran map                                  │
-│   ⚑ Alerts             ││                                                                                            │
-│  ▾ Server              ││   name                     users   rooms  req/min  software            where  15 min       │
-│   ↻ What's new         ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ▧ Media              ││   ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁     │
-│   ✎ Fine-tune          ││                                                                                            │
-│   ⚒ Maintenance        ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
+│   ◇ Spaces             ││                         ⠊⢇⢱⠉⠁⠈⢂           ⡔⠁⠁⠁⠁⠉⠉⠉⠙⢷⡥⠝◆you⡣⠥⢥⣥⣁⠁⢁⡡⠕⠅                       │
+│   ⚐ Reports            ││                           ⠉⠓⠺⠄ ⣈⡁         ⢇⠁⠁⠁⠁⠁⢁⢅⠁⠙⢌⢗⡋⠁  ⠸⡕⠁ ⠉⠿⣷⢅⡀⠂                       │
+│  ▾ Network             ││                               ⢩⠃⠉⠉⠒⢆      ⠈⠓⠓⠉⢓⠅⠁⠁⠁⠁⢁⠝     ⠈   ⢵ ⡠⡟⠪⡀                      │
+│ ▌ ⇄ Federations        ││                               ⢪⠁⠁⠁⠁⠁⠉⠑⡆        ⢣⠁⠁⠁⠱⡁          ⠈⠃⠩⠁⠁⠘⢇⠽⠖⠐ ⠄                │
+│   ◉ Live map           ││                                ⠑⡅⠁⠁⠁⢁⡝         ⢪⠁⠁⠁⡕⠃⣶            ⣀⠔⠒⠉⢣⠣⡀                  │
+│   ◎ Seen from outside  ││                                 ⡇⠁⢁⡱⠁          ⠈⢇⣁⠕⠁ ⠁            ⣇⣁⠥⢅⡁•AU                 │
+│   ⇋ Reachability       ││                                ⢸⢁⠕⠃                                   ⠈⠓⠁   ⡀⠆             │
+│  ▾ Insights            ││                                ⠣⣇                        ⠐                                 │
+│   ▦ Dashboard          ││   ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users             │
+│   ∿ Trends             ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
+│   ☷ Audit log         ││                                                                                            │
+│   ≣ Logs               ││   7 servers of 7    /  search                                                              │
+│  ▾ Safety              ││    s  status any   c  country any                                                          │
+│   ◷ Backups            ││    v  software any   o  by users   g  map                                                  │
+│   ↺ Restore            ││    1  sweep   2  sonar   3  blips   4  grid   w  Iran map                                  │
+│   ↶ Roll back          ││                                                                                            │
+│   ⚑ Alerts             ││   name                     users   rooms  req/min  software            where  15 min       │
+│  ▾ Server              ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ↻ What's new         ││   ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁     │
+│   ▧ Media              ││                                                                                            │
+│   ✎ Fine-tune          ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
 │   ▼ more               ││   │ ●  matrix.example.de                                                               │   │
 │ ◫ auto (wide)  ctrl+l  ││   │ Sending   works                                                                    │   │
 │ ◐ interzone  ctrl+y    ││   │ Shares    12 rooms, 340 users of theirs                                            │   │

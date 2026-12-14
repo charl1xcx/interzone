@@ -7,17 +7,18 @@
 │  ▾ Community           ││                                                                                            │
 │   @ Users              ││   when       room                 reason                    sent by                        │
 │   # Rooms              ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│ ▌ ⚐ Reports            ││   2h ago       Lounge             spam links                @spammer:example.org           │
-│  ▾ Network             ││   2d ago       Matrix HQ                                    @troll:matrix.org              │
-│   ⇄ Federations        ││                                                                                            │
-│   ◉ Live map           ││   Report ─────────────────────────────────────────────────────────────────                 │
-│   ◎ Seen from outside  ││   Room      Lounge  !kQx:example.org                                                       │
-│   ⇋ Reachability       ││   Sent by   @spammer:example.org                                                           │
-│  ▾ Insights            ││   Reported  @bob:example.org  2h ago                                                       │
-│   ▦ Dashboard          ││   Reason    spam links                                                                     │
-│   ∿ Trends             ││   Message                                                                                  │
-│   ☷ Audit log         ││     Free crypto for everyone who clicks https://example.com/claim before                   │
-│   ≣ Logs               ││     midnight!                                                                              │
+│   ◇ Spaces             ││   2h ago       Lounge             spam links                @spammer:example.org           │
+│ ▌ ⚐ Reports            ││   2d ago       Matrix HQ                                    @troll:matrix.org              │
+│  ▾ Network             ││                                                                                            │
+│   ⇄ Federations        ││   Report ─────────────────────────────────────────────────────────────────                 │
+│   ◉ Live map           ││   Room      Lounge  !kQx:example.org                                                       │
+│   ◎ Seen from outside  ││   Sent by   @spammer:example.org                                                           │
+│   ⇋ Reachability       ││   Reported  @bob:example.org  2h ago                                                       │
+│  ▾ Insights            ││   Reason    spam links                                                                     │
+│   ▦ Dashboard          ││   Message                                                                                  │
+│   ∿ Trends             ││     Free crypto for everyone who clicks https://example.com/claim before                   │
+│   ☷ Audit log         ││     midnight!                                                                              │
+│   ≣ Logs               ││                                                                                            │
 │  ▾ Safety              ││                                                                                            │
 │   ◷ Backups            ││                                                                                            │
 │   ↺ Restore            ││                                                                                            │
@@ -27,7 +28,6 @@
 │   ↻ What's new         ││                                                                                            │
 │   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
-│   ⚒ Maintenance        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

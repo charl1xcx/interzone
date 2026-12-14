@@ -7,9 +7,10 @@
 │  ▾ Community           ││   ──────────────────────────────────────────────────────────────────────────────────────   │
 │   @ Users              ││   matrix-synapse                                                                           │
 │   # Rooms              ││   matrix-postgres                                                                          │
-│   ⚐ Reports            ││   matrix-traefik                                                                           │
-│  ▾ Network             ││   matrix-client-element                                                                    │
-│   ⇄ Federations        ││   matrix-coturn                                                                            │
+│   ◇ Spaces             ││   matrix-traefik                                                                           │
+│   ⚐ Reports            ││   matrix-client-element                                                                    │
+│  ▾ Network             ││   matrix-coturn                                                                            │
+│   ⇄ Federations        ││                                                                                            │
 │   ◉ Live map           ││                                                                                            │
 │   ◎ Seen from outside  ││                                                                                            │
 │   ⇋ Reachability       ││                                                                                            │
@@ -27,7 +28,6 @@
 │   ↻ What's new         ││                                                                                            │
 │   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
-│   ⚒ Maintenance        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

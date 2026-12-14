@@ -7,27 +7,27 @@
 │  ▾ Community           ││                         ⠈⠒⠤⠔⠢⠤⠒⣣ [▴]⣵⣾FI▴●]⣬TehranMashhad⠊⠣⠔⠒⢤                             │
 │   @ Users              ││    ◂US⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢼⠦DE⢤⠴⠥⢭⣿⣿→⣿◆you⢾⢧⣤⡽⠥⠤⠤⠤⠤⠤⠤⠤⠤⡴⠶⠧⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤JP▸    │
 │   # Rooms              ││                                ⠘⢊⡱     ⠛⢵⠛⢧⣗⣸⢷⣇⡉⡻⠋Birjand   ⢱                              │
-│   ⚐ Reports            ││                               ⢀⢀⠬⠂      ⡸⠷⢿⣟⡉⢶⡉⠱⢅⣑⢫Zahedan ⡠⠊                              │
-│  ▾ Network             ││                               ⠘⢅        ⠘⢄⠈⠷⣄⡁⡿⣷ ⡟▾AU   ⢀⠔⠚                                │
-│ ▌ ⇄ Federations        ││                                ⠈⢢Persian Gulf⠙⣻⠹⠿⣧⣥⡾⠭⠤⠤⡀ ⢣                                 │
-│   ◉ Live map           ││   ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users             │
-│   ◎ Seen from outside  ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
-│   ⇋ Reachability       ││                                                                                            │
-│  ▾ Insights            ││   7 servers of 7    /  search                                                              │
-│   ▦ Dashboard          ││    s  status any   c  country any                                                          │
-│   ∿ Trends             ││    v  software any   o  by users   g  map                                                  │
-│   ☷ Audit log         ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
-│   ≣ Logs               ││                                                                                            │
-│  ▾ Safety              ││   name                     users   rooms  req/min  software            where  15 min       │
-│   ◷ Backups            ││   ──────────────────────────────────────────────────────────────────────────────────────   │
-│   ↺ Restore            ││   ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁     │
-│   ↶ Roll back          ││                                                                                            │
-│   ⚑ Alerts             ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
-│  ▾ Server              ││   │ ●  matrix.example.de                                                               │   │
-│   ↻ What's new         ││   │ Sending   works                                                                    │   │
-│   ▧ Media              ││   │ Shares    12 rooms, 340 users of theirs                                            │   │
-│   ✎ Fine-tune          ││   │ Runs      Synapse 1.142.0                                                          │   │
-│   ⚒ Maintenance        ││   │ To us     40 requests a minute                                                     │   │
+│   ◇ Spaces             ││                               ⢀⢀⠬⠂      ⡸⠷⢿⣟⡉⢶⡉⠱⢅⣑⢫Zahedan ⡠⠊                              │
+│   ⚐ Reports            ││                               ⠘⢅        ⠘⢄⠈⠷⣄⡁⡿⣷ ⡟▾AU   ⢀⠔⠚                                │
+│  ▾ Network             ││                                ⠈⢢Persian Gulf⠙⣻⠹⠿⣧⣥⡾⠭⠤⠤⡀ ⢣                                 │
+│ ▌ ⇄ Federations        ││   ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users             │
+│   ◉ Live map           ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
+│   ◎ Seen from outside  ││                                                                                            │
+│   ⇋ Reachability       ││   7 servers of 7    /  search                                                              │
+│  ▾ Insights            ││    s  status any   c  country any                                                          │
+│   ▦ Dashboard          ││    v  software any   o  by users   g  map                                                  │
+│   ∿ Trends             ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
+│   ☷ Audit log         ││                                                                                            │
+│   ≣ Logs               ││   name                     users   rooms  req/min  software            where  15 min       │
+│  ▾ Safety              ││   ──────────────────────────────────────────────────────────────────────────────────────   │
+│   ◷ Backups            ││   ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁     │
+│   ↺ Restore            ││                                                                                            │
+│   ↶ Roll back          ││   ╭────────────────────────────────────────────────────────────────────────────────────╮   │
+│   ⚑ Alerts             ││   │ ●  matrix.example.de                                                               │   │
+│  ▾ Server              ││   │ Sending   works                                                                    │   │
+│   ↻ What's new         ││   │ Shares    12 rooms, 340 users of theirs                                            │   │
+│   ▧ Media              ││   │ Runs      Synapse 1.142.0                                                          │   │
+│   ✎ Fine-tune          ││   │ To us     40 requests a minute                                                     │   │
 │   ▼ more               ││   │ Last hour ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁                                           │   │
 │ ◫ auto (wide)  ctrl+l  ││   │ Address   5.9.10.1  DE                                                             │   │
 │ ◐ interzone  ctrl+y    ││   ╰────────────────────────────────────────────────────────────────────────────────────╯   │

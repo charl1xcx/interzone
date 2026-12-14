@@ -387,6 +387,10 @@ The short list is in the [README](../README.md).
     its reports and interzone's changes. The activity, the power in each
     room and the spaces listing a room are read from the database, over
     SSH: with the admin API alone they're left out.
+    **Spaces** lists the server's spaces as Rooms lists rooms, with how
+    many rooms each holds; `enter` on one shows its rooms in Rooms, and
+    `esc` all of them again. Rooms and Spaces open on the list they last
+    loaded while the fresh one comes.
     Bridges' puppets and bots are folded into a group per bridge. `/`
     searches, `f` filters (admins, active, inactive, deactivated) and `o`
     sorts (last seen, name, joined, media, rooms, devices), as does a click

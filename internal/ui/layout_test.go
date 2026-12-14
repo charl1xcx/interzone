@@ -171,6 +171,7 @@ func TestLayout(t *testing.T) {
 		{"users", openUsers},
 		{"tokens", openTokens},
 		{"rooms", openRooms},
+		{"spaces", openSpaces},
 		{"federations", openFederations},
 		{"live", openLive},
 		{"media", openMedia},
@@ -306,6 +307,19 @@ func openRooms(a *App) {
 			Created: day(2021, 2, 1), Active: day(2023, 5, 4)},
 	}
 	rs.sortRooms("") // as loading does
+}
+
+// openSpaces opens Spaces on openRooms' rooms and two spaces.
+func openSpaces(a *App) {
+	openRooms(a)
+	rooms := append(a.cur().(*roomsScreen).all,
+		deploy.Room{ID: "!club:example.org", Name: "Readers", Type: "m.space", Members: 31, Local: 29, Public: true, Federated: true,
+			Children: []string{"!p0d:example.org", "!kQx:example.org"}, MediaCount: -1, DataBytes: 2 << 20},
+		deploy.Room{ID: "!emp:example.org", Name: "Empty space", Type: "m.space", Members: 1, Local: 1, MediaCount: -1, DataBytes: -1})
+	a.jump(a.index("Spaces"))
+	ss := a.cur().(*roomsScreen)
+	ss.busy, ss.loaded, ss.all = false, true, rooms
+	ss.sortRooms("")
 }
 
 func openFederations(a *App) {

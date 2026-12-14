@@ -22,6 +22,7 @@ var tips = map[string]tip{
 	"Manage":      {"ctrl+k", "ctrl+k finds any screen, person or room · alt+s switches server"},
 	"Users":       {"space", "space marks people, to act on several at once"},
 	"Rooms":       {"g", "g shows the rooms as pictures · space marks several"},
+	"Spaces":      {"enter", "enter shows a space's rooms in Rooms"},
 	"Federations": {"g", "g shows the servers as a graph, then as charts"},
 	"Live":        {"g", "g shows charts of who's using it"},
 	"Trends":      {"+", "+ and - plan for more people"},

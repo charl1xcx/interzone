@@ -7,27 +7,27 @@
 │  ▾ Community           ││   │ 4       │ │ 2       │ │ 1       │ │ 1       │ │ 31      │ │ 396 MB  │ │ 4          │   │
 │ ▌ @ Users              ││   │ people  │ │ active  │ │ admin   │ │ new     │ │ rooms   │ │ media   │ │ bridged    │   │
 │   # Rooms              ││   ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰────────────╯   │
-│   ⚐ Reports            ││    /  search    f  everyone    o  by last seen                                             │
-│  ▾ Network             ││                                                                                            │
-│   ⇄ Federations        ││   name                       last seen    ╭────────────────────────────────────────────╮   │
-│   ◉ Live map           ││   ──────────────────────────────────────  │ ⇄  Telegram  bridge                        │   │
-│   ◎ Seen from outside  ││   ●  Alice Liddell  admin    2h ago       │                                            │   │
-│   ⇋ Reachability       ││   ●  Bob                     3d ago       │ Accounts   3  1 active this month          │   │
-│  ▾ Insights            ││   ●  Carol                   45d ago      │ Bot        @telegrambot:example.org        │   │
-│   ▦ Dashboard          ││   ○  eve                     never        │ Media      4.0 MB                          │   │
-│   ∿ Trends             ││   ⊘  dave                    gone         │                                            │   │
-│   ☷ Audit log         ││   ▾ ⇄  Telegram  3 accounts               │ Puppets stand in for people on the other n │   │
-│   ≣ Logs               ││      ●  Telegram bri…  bot   1h ago       │ the bridge creates and manages them.       │   │
-│  ▾ Safety              ││      ○  Nikolai (Telegram)   never        ╰────────────────────────────────────────────╯   │
-│   ◷ Backups            ││      ○  Pavel (Telegram)     never                                                         │
-│   ↺ Restore            ││   ▸ ⇄  WhatsApp  1 account                                                                 │
+│   ◇ Spaces             ││    /  search    f  everyone    o  by last seen                                             │
+│   ⚐ Reports            ││                                                                                            │
+│  ▾ Network             ││   name                       last seen    ╭────────────────────────────────────────────╮   │
+│   ⇄ Federations        ││   ──────────────────────────────────────  │ ⇄  Telegram  bridge                        │   │
+│   ◉ Live map           ││   ●  Alice Liddell  admin    2h ago       │                                            │   │
+│   ◎ Seen from outside  ││   ●  Bob                     3d ago       │ Accounts   3  1 active this month          │   │
+│   ⇋ Reachability       ││   ●  Carol                   45d ago      │ Bot        @telegrambot:example.org        │   │
+│  ▾ Insights            ││   ○  eve                     never        │ Media      4.0 MB                          │   │
+│   ▦ Dashboard          ││   ⊘  dave                    gone         │                                            │   │
+│   ∿ Trends             ││   ▾ ⇄  Telegram  3 accounts               │ Puppets stand in for people on the other n │   │
+│   ☷ Audit log         ││      ●  Telegram bri…  bot   1h ago       │ the bridge creates and manages them.       │   │
+│   ≣ Logs               ││      ○  Nikolai (Telegram)   never        ╰────────────────────────────────────────────╯   │
+│  ▾ Safety              ││      ○  Pavel (Telegram)     never                                                         │
+│   ◷ Backups            ││   ▸ ⇄  WhatsApp  1 account                                                                 │
+│   ↺ Restore            ││                                                                                            │
 │   ↶ Roll back          ││                                                                                            │
 │   ⚑ Alerts             ││                                                                                            │
 │  ▾ Server              ││                                                                                            │
 │   ↻ What's new         ││                                                                                            │
 │   ▧ Media              ││                                                                                            │
 │   ✎ Fine-tune          ││                                                                                            │
-│   ⚒ Maintenance        ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

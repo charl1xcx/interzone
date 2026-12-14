@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"slices"
@@ -18,7 +19,10 @@ import (
 	"interzone/internal/deploy"
 )
 
-// ── Rooms ──────────────────────────────────────────────────────────
+// ── Rooms and Spaces ───────────────────────────────────────────────
+//
+// Spaces is this screen again, showing only spaces; enter on one shows
+// its rooms in Rooms.
 //
 // Every room Synapse knows of, biggest first, with who's in it. A room can
 // be blocked, deleted from the server, or have its old history deleted.
@@ -28,9 +32,10 @@ import (
 // roomSorts are what o steps through. Size is all a room takes on disk;
 // without it, rooms stay in Synapse's order (by state events).
 var roomSorts = []string{"size", "members", "newest", "media", "quietest", "name", // new ones last: the saved sort is an index
-	"local", "servers", "events", "files", "kind", "creator", "alias", "id"}
+	"local", "servers", "events", "files", "kind", "creator", "alias", "id", "rooms"}
 
 type roomsMsg struct {
+	to     string // the screen: Rooms or Spaces
 	server string
 	gen    int
 	list   []deploy.Room
@@ -39,16 +44,23 @@ type roomsMsg struct {
 	err    error
 }
 
-func (roomsMsg) owner() string { return "Rooms" }
+func (m roomsMsg) owner() string { return cmp.Or(m.to, "Rooms") }
 
 type roomOpMsg struct {
-	info, token string
-	err         error
+	to, info, token string
+	err             error
 }
 
-func (roomOpMsg) owner() string { return "Rooms" }
+func (m roomOpMsg) owner() string { return cmp.Or(m.to, "Rooms") }
+
+// spaceRoomsMsg asks Rooms to show only a space's rooms.
+type spaceRoomsMsg struct{ space deploy.Room }
 
 type roomsScreen struct {
+	spaces  bool     // the Spaces screen: only spaces
+	within  []string // Rooms: only these, a space's rooms
+	inSpace string   // that space's name
+	syncing bool     // the list shown is the last run's, the fresh one coming
 	cfg     *config.Config
 	server  string
 	all     []deploy.Room
@@ -88,12 +100,21 @@ func newRoomsScreen() *roomsScreen {
 	return &roomsScreen{spin: newSpinner(), search: in}
 }
 
+func newSpacesScreen() *roomsScreen {
+	s := newRoomsScreen()
+	s.spaces = true
+	return s
+}
+
+// kind is what the screen lists: "room" or "space".
+func (s *roomsScreen) kind() string { return map[bool]string{true: "space", false: "room"}[s.spaces] }
+
 func (s *roomsScreen) tool()         {}
-func (s *roomsScreen) name() string  { return "Rooms" }
-func (s *roomsScreen) title() string { return "Rooms on " + s.cfg.Domain }
+func (s *roomsScreen) name() string  { return map[bool]string{true: "Spaces", false: "Rooms"}[s.spaces] }
+func (s *roomsScreen) title() string { return s.name() + " on " + s.cfg.Domain }
 func (s *roomsScreen) typing() bool  { return s.searching || s.form != nil && s.form.typing() }
 func (s *roomsScreen) handlesEsc() bool {
-	return s.form != nil || s.confirm != "" || s.searching || s.search.Value() != "" || len(s.picked) > 0
+	return s.form != nil || s.confirm != "" || s.searching || s.search.Value() != "" || len(s.picked) > 0 || s.within != nil
 }
 
 // pickedRooms are the marked rooms, in the list's order.
@@ -120,7 +141,8 @@ func roomNames(rs []deploy.Room) string {
 	return out
 }
 func (s *roomsScreen) leave(*config.Config) {
-	saveViewPrefs(map[string]int{"rooms.sort": s.sortBy, "rooms.rev": map[bool]int{true: 1}[s.rev], "rooms.view": s.shape, "rooms.care": map[bool]int{true: 1}[s.care]})
+	p := strings.ToLower(s.name())
+	saveViewPrefs(map[string]int{p + ".sort": s.sortBy, p + ".rev": map[bool]int{true: 1}[s.rev], p + ".view": s.shape, p + ".care": map[bool]int{true: 1}[s.care]})
 }
 func (s *roomsScreen) setCompact(on bool) { s.narrow = on }
 func (s *roomsScreen) activeForm() *form  { return s.form }
@@ -143,6 +165,9 @@ func (s *roomsScreen) keys() [][2]string {
 		return [][2]string{{"enter", "done"}, {"esc", "clear"}}
 	}
 	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}}
+	if s.spaces {
+		keys = append(keys, [2]string{"enter", "its rooms"})
+	}
 	if n := len(s.pickedRooms()); n > 0 {
 		keys = append(keys, [2]string{"b", "block the " + plural(n, "marked")}, [2]string{"x", "delete the " + plural(n, "marked")})
 	} else if r, ok := s.current(); ok {
@@ -155,17 +180,28 @@ func (s *roomsScreen) keys() [][2]string {
 	if r, ok := s.current(); ok {
 		keys = append(keys, [2]string{"space", map[bool]string{true: "unmark", false: "mark"}[s.picked[r.ID]]})
 	}
-	keys = append(keys, [2]string{"f", map[bool]string{true: "all rooms", false: "needing care"}[s.care]}, [2]string{"T", "import from Telegram"})
+	keys = append(keys, [2]string{"f", map[bool]string{true: "all " + s.kind() + "s", false: "needing care"}[s.care]})
+	if !s.spaces {
+		keys = append(keys, [2]string{"T", "import from Telegram"})
+	}
 	if len(s.abandoned()) > 0 {
 		keys = append(keys, [2]string{"X", "delete rooms none of yours are in"})
 	}
 	keys = append(append(keys, [2]string{"o", "sort"}, [2]string{"g", roomViews[(s.shape+1)%len(roomViews)]}, [2]string{"r", "reload"}), viaKeys(s.cfg, s.name())...)
 	if s.search.Value() != "" {
 		keys = append(keys, [2]string{"esc", "clear search"})
+	} else if s.within != nil {
+		keys = append(keys, [2]string{"esc", "all rooms"})
 	} else if len(s.picked) > 0 {
 		keys = append(keys, [2]string{"esc", "unmark all"})
 	}
 	return keys
+}
+
+// shows is whether the room is the screen's kind: a space on Spaces, and
+// on Rooms one of the space it's narrowed to.
+func (s *roomsScreen) shows(r deploy.Room) bool {
+	return (!s.spaces || r.Space()) && (s.within == nil || slices.Contains(s.within, r.ID))
 }
 
 // abandoned are the rooms none of this server's people are in, which
@@ -173,7 +209,7 @@ func (s *roomsScreen) keys() [][2]string {
 func (s *roomsScreen) abandoned() []deploy.Room {
 	var out []deploy.Room
 	for _, r := range s.all {
-		if r.Local == 0 && !r.Blocked {
+		if r.Local == 0 && !r.Blocked && s.shows(r) {
 			out = append(out, r)
 		}
 	}
@@ -183,11 +219,19 @@ func (s *roomsScreen) abandoned() []deploy.Room {
 func (s *roomsScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg = c
 	s.form, s.confirm, s.info = nil, "", ""
+	if s.within != nil { // opened afresh: every room, not a space's
+		s.within, s.inSpace = nil, ""
+		s.sortRooms("")
+	}
 	if srv := config.Active(); srv != s.server {
-		s.server, s.all, s.list, s.loaded, s.cursor, s.picked, s.details = srv, nil, nil, false, 0, nil, nil
-		p := viewPrefs()
-		s.sortBy, s.shape, s.care = pref(p, "rooms.sort", len(roomSorts)), pref(p, "rooms.view", len(roomViews)), p["rooms.care"] == 1
-		s.rev = p["rooms.rev"] == 1
+		s.server, s.all, s.list, s.loaded, s.cursor, s.picked, s.details, s.within = srv, nil, nil, false, 0, nil, nil, nil
+		p, n := viewPrefs(), strings.ToLower(s.name())
+		s.sortBy, s.shape, s.care = pref(p, n+".sort", len(roomSorts)), pref(p, n+".view", len(roomViews)), p[n+".care"] == 1
+		s.rev = p[n+".rev"] == 1
+		if rooms, _, ok := loadCache[[]deploy.Room]("rooms"); ok {
+			s.all, s.loaded = rooms, true // shown while the fresh list loads
+			s.sortRooms("")
+		}
 	}
 	if !deploy.HasAdminAPI(c) && !deploy.RoomAdmin(c) {
 		return nil
@@ -208,9 +252,14 @@ func (s *roomsScreen) saveToken(t string) {
 }
 
 func (s *roomsScreen) reload() tea.Cmd {
-	s.busy, s.err = true, nil
+	s.err = nil
+	if s.loaded {
+		s.syncing = true
+	} else {
+		s.busy = true
+	}
 	s.gen++
-	cfg, login, srv, gen := *s.cfg.Clone(), s.login(), s.server, s.gen
+	cfg, login, srv, gen, to := *s.cfg.Clone(), s.login(), s.server, s.gen, s.name()
 	return tea.Batch(s.spin.Tick, func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 		defer cancel()
@@ -225,7 +274,7 @@ func (s *roomsScreen) reload() tea.Cmd {
 		}()
 		list, err := deploy.ListRooms(ctx, &cfg, &login)
 		<-done
-		return roomsMsg{srv, gen, list, db, login.Token, err}
+		return roomsMsg{to, srv, gen, list, db, login.Token, err}
 	})
 }
 
@@ -233,12 +282,12 @@ func (s *roomsScreen) reload() tea.Cmd {
 func (s *roomsScreen) do(info string, fn func(ctx context.Context, c *config.Config, login *deploy.AdminLogin) error) tea.Cmd {
 	s.busy, s.err, s.info = true, nil, ""
 	changeStarted(s.name())
-	cfg, login := *s.cfg.Clone(), s.login()
+	cfg, login, to := *s.cfg.Clone(), s.login(), s.name()
 	return tea.Batch(s.spin.Tick, func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 		defer cancel()
 		err := fn(ctx, &cfg, &login)
-		return roomOpMsg{info, login.Token, err}
+		return roomOpMsg{to, info, login.Token, err}
 	})
 }
 
@@ -310,7 +359,7 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		if m.server != s.server || m.gen != s.gen {
 			return nil
 		}
-		s.busy, s.err = false, m.err
+		s.busy, s.syncing, s.err = false, false, m.err
 		s.saveToken(m.token)
 		if m.err == nil {
 			s.all, s.loaded, s.db = m.list, true, m.db
@@ -335,7 +384,7 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		s.info = "✓ " + m.info
 		return s.reload()
 	case spinner.TickMsg:
-		return spinning(s.busy || s.tg != nil, &s.spin, m)
+		return spinning(s.busy || s.syncing || s.tg != nil, &s.spin, m)
 	case tgProgressMsg, tgDoneMsg:
 		return s.tgUpdate(msg)
 	case formDoneMsg:
@@ -433,6 +482,12 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		return nil
 	case "esc":
+		if s.search.Value() == "" && s.within != nil && len(s.picked) == 0 {
+			r, _ := s.current()
+			s.within, s.inSpace = nil, ""
+			s.sortRooms(r.ID)
+			return nil
+		}
 		if s.search.Value() == "" {
 			s.picked = nil
 			return nil
@@ -506,8 +561,12 @@ func (s *roomsScreen) update(msg tea.Msg) tea.Cmd {
 			sure.required = true
 			s.form, s.confirm = newForm(sure), "abandoned"
 		}
+	case "enter":
+		if r, ok := s.current(); ok && s.spaces {
+			return func() tea.Msg { return spaceRoomsMsg{r} }
+		}
 	case "T":
-		if s.tg == nil {
+		if s.tg == nil && !s.spaces {
 			s.tgForm()
 		}
 		return nil
@@ -561,6 +620,8 @@ func (s *roomsScreen) sortRooms(keep string) {
 			return textOrder(a.Alias, b.Alias) < 0
 		case "id":
 			return textOrder(a.ID, b.ID) < 0
+		case "rooms":
+			return len(a.Children) > len(b.Children)
 		}
 		return a.Bytes() > b.Bytes()
 	})
@@ -569,7 +630,7 @@ func (s *roomsScreen) sortRooms(keep string) {
 	}
 	now, q := time.Now(), strings.ToLower(strings.TrimSpace(s.search.Value()))
 	s.list = slices.DeleteFunc(slices.Clone(s.all), func(r deploy.Room) bool {
-		return s.care && len(r.Problems(now)) == 0 ||
+		return !s.shows(r) || s.care && len(r.Problems(now)) == 0 ||
 			q != "" && !strings.Contains(strings.ToLower(r.Name+" "+r.Alias+" "+r.ID), q)
 	})
 	s.cursor = min(s.cursor, max(0, len(s.list)-1))
@@ -631,7 +692,10 @@ func (s *roomsScreen) view(w, h int) string {
 		s.search.SetWidth(max(8, min(30, w/3)))
 		search = s.search.View()
 	}
-	top := search + "   " + sMuted.Render(plural(len(s.list), "room"))
+	top := search + "   " + sMuted.Render(plural(len(s.list), s.kind()))
+	if s.within != nil {
+		top += sMuted.Render(" in ") + sTitle.Render(s.inSpace)
+	}
 	var total int64
 	for _, r := range s.list {
 		total += r.Bytes()
@@ -643,7 +707,7 @@ func (s *roomsScreen) view(w, h int) string {
 		"   " + mark("key:g", keyChip("g")+sMuted.Render(" ")+sMuted.Render("view ")+sAccent.Render(roomViews[s.shape]))
 	now, care := time.Now(), 0
 	for _, r := range s.all {
-		if len(r.Problems(now)) > 0 {
+		if len(r.Problems(now)) > 0 && s.shows(r) {
 			care++
 		}
 	}
@@ -667,6 +731,10 @@ func (s *roomsScreen) view(w, h int) string {
 		body = sMuted.Render("No room matches " + strings.TrimSpace(s.search.Value()) + ".")
 	case len(s.list) == 0 && s.care:
 		body = sGood.Render("✓ No room needs care.")
+	case len(s.list) == 0 && s.spaces:
+		body = sMuted.Render("There are no spaces on the server yet. A space gathers rooms under one name; create one in Element with + › New space.")
+	case len(s.list) == 0 && s.within != nil:
+		body = sMuted.Render(s.inSpace + " holds no rooms this server knows of.")
 	case len(s.list) == 0:
 		body = sMuted.Render("The server isn't in any rooms yet.")
 	case s.shape > 0:
@@ -715,6 +783,8 @@ func (s *roomsScreen) footer(w int) string {
 		status = s.tgStatus(w)
 	case s.busy:
 		status = s.spin.View() + sMuted.Render(" talking to Synapse on the server…")
+	case s.syncing:
+		status = s.spin.View() + sFaint.Render(" updating the list")
 	case s.err != nil:
 		status = sBad.Render("✗ " + s.err.Error())
 		if _, bad := s.err.(deploy.ErrAdminLogin); bad || s.cfg.AdminUser == "" {
@@ -809,7 +879,7 @@ func (s *roomsScreen) cols(w int) []col {
 }
 
 func (s *roomsScreen) allCols() []col {
-	return []col{{title: "name"}, {title: "members", w: 7, right: true}, {title: "size", w: 8, right: true},
+	return []col{{title: "name"}, {title: "rooms", w: 5, right: true, off: !s.spaces}, {title: "members", w: 7, right: true}, {title: "size", w: 8, right: true},
 		{title: "media", w: 9, right: true}, {title: "created", w: 10}, {title: "active", w: 10},
 		{title: "local", w: 5, right: true, off: true}, {title: "servers", w: 7, right: true, off: true},
 		{title: "events", w: 7, right: true, off: true}, {title: "files", w: 6, right: true, off: true},
@@ -857,7 +927,7 @@ func (s *roomsScreen) rowCells(r deploy.Room, cols []col, on bool) []string {
 		}
 		return sMuted.Render(v)
 	}
-	return []string{roomDot(r) + tick + name.Render(truncate(r.Title(), max(1, cols[0].w-3))),
+	return []string{roomDot(r) + tick + name.Render(truncate(r.Title(), max(1, cols[0].w-3))), sMuted.Render(fmt.Sprint(len(r.Children))),
 		sMuted.Render(fmt.Sprint(r.Members)), size, sMuted.Render(roomMedia(r, true)), date(r.Created), date(r.Active),
 		sMuted.Render(fmt.Sprint(r.Local)), servers, sMuted.Render(fmt.Sprint(r.Events)), files,
 		sMuted.Render(roomKind(r)), orDash(r.Creator), orDash(r.Alias), sMuted.Render(r.ID)}
@@ -916,6 +986,9 @@ func (s *roomsScreen) card(r deploy.Room, w, h int) string {
 	here := sMuted.Render(fmt.Sprintf("  %d from here", r.Local))
 	if r.Local < 0 {
 		here = ""
+	}
+	if r.Space() {
+		kv("Holds", sTitle.Render(plural(len(r.Children), "room"))+sMuted.Render(", enter shows them"))
 	}
 	kv("Members", sTitle.Render(fmt.Sprint(r.Members))+here)
 	if r.DataBytes >= 0 {

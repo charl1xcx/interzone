@@ -7,15 +7,16 @@
 │  ▾ Community           ││                                                                                            │
 │   @ Users              ││   token                           used    ╭────────────────────────────────────────────╮   │
 │   # Rooms              ││   ──────────────────────────────────────  │ ●  q7KzR2mWx9PtL4vNb8Hc                    │   │
-│   ⚐ Reports            ││   ●  q7KzR2mWx…  interzone     14 used    │    the token interzone made for sign-up    │   │
-│ ▌ ⚿ Sign-up tokens     ││   ●  book-club               4/10 used    │                                            │   │
-│  ▾ Network             ││   ⊘  family2025               5/5 used    │ Used       14  no limit                    │   │
-│   ⇄ Federations        ││   ⊘  old-link                   2 used    │ Last used  3h ago                          │   │
-│   ◉ Live map           ││                                           │ Made       0000-00-00  40d ago             │   │
-│   ◎ Seen from outside  ││                                           │ Expires    never                           │   │
-│   ⇋ Reachability       ││                                           │                                            │   │
-│  ▾ Insights            ││                                           │  x  revoke    n  new token                 │   │
-│   ▦ Dashboard          ││                                           ╰────────────────────────────────────────────╯   │
+│   ◇ Spaces             ││   ●  q7KzR2mWx…  interzone     14 used    │    the token interzone made for sign-up    │   │
+│   ⚐ Reports            ││   ●  book-club               4/10 used    │                                            │   │
+│ ▌ ⚿ Sign-up tokens     ││   ⊘  family2025               5/5 used    │ Used       14  no limit                    │   │
+│  ▾ Network             ││   ⊘  old-link                   2 used    │ Last used  3h ago                          │   │
+│   ⇄ Federations        ││                                           │ Made       0000-00-00  40d ago             │   │
+│   ◉ Live map           ││                                           │ Expires    never                           │   │
+│   ◎ Seen from outside  ││                                           │                                            │   │
+│   ⇋ Reachability       ││                                           │  x  revoke    n  new token                 │   │
+│  ▾ Insights            ││                                           ╰────────────────────────────────────────────╯   │
+│   ▦ Dashboard          ││                                                                                            │
 │   ∿ Trends             ││                                                                                            │
 │   ☷ Audit log         ││                                                                                            │
 │   ≣ Logs               ││                                                                                            │
@@ -27,7 +28,6 @@
 │  ▾ Server              ││                                                                                            │
 │   ↻ What's new         ││                                                                                            │
 │   ▧ Media              ││                                                                                            │
-│   ✎ Fine-tune          ││                                                                                            │
 │   ▼ more               ││                                                                                            │
 │ ◫ auto (wide)  ctrl+l  ││                                                                                            │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

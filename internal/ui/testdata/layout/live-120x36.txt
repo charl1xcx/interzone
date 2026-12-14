@@ -7,27 +7,27 @@
 │  ▾ Community           ││          ⠒⡅         ⢰  [▴]⢄⣀⣆   ⢘⡣⠇⠍Tabriz⢄  ⡇⢀⡤⡤⢠⣀⣀           ⡸  ⢠⠲⡀                      │
 │   @ Users              ││           ⠘⠒⠢⣀⡔⠒⢄⡀⣀⠤⠲⢔@tom⢀⠔⠁⠉⠉⠒⠺⢻⡧⣔⣥⣪→[◉]⣀⣧⡤Sari⡤⢙⡅⠙Mashhad   ⠣⠒⠊⠁⠘⠤⠔⠊⠊⠢⢄                 │
 │   # Rooms              ││                  ⠈   ⢸ ⣉⣐⣁⣁⣀⣀⣀⣀⣀⣠⠤⠷⣷⠬⣽⠽⣯⠾⣿◆you ⠁⢀⣣ ⠁⠈⠁⢐⠇                 ⠈⠒⡄               │
-│   ⚐ Reports            ││    ◂@ana⠒⠒⠒⠒⠒⠋⠉⠉⠉⠉⠉⠉⠉⠉⡹⠁          ⣾⢉⢫⠿⣑⣛⠫⢳Qom⠠⠅⠤⠉⡐⠁⠠⡡⡀⡿                ⡎⠉⠉⠉                │
-│  ▾ Network             ││                      ⠸⣀⡠⠒⢱        ⠈⠧⠁⢥⠌⢩⣅⡁⢀Isfahan⢡⡍⠄Birjand           ⠣⡀                  │
-│   ⇄ Federations        ││                        ⢠⠤⠒⠁         ⠈⡣⢁Ahvaz⣅ Yazd⠡⡁⠁ ⣋⣀               ⢠⠊                  │
-│ ▌ ◉ Live map           ││                        ⣀⠕            ⢩⣴⣥⣗⣹⠗⠁ ⢣⠇⠉ ⠡Kerman              ⡠⠎                   │
-│   ◎ Seen from outside  ││                     ⡰⠤⠊              ⢣  ⠈⣯⠃⠐Shiraz⠁ ⢹ ⠙Zahedan      ⢀⠴⠁                    │
-│   ⇋ Reachability       ││                     ⠉⢆               ⠈⢆  ⠈⠶⢧⡀⢁⢀⢯⣓⠳ ⠙⠁⠁ ⠉⠙⡆       ⢀⠎⠒⠊                      │
-│  ▾ Insights            ││                      ⠈⢢       Persian Gulf ⠈⠙⠛⠷⠗⡛Bandar Abbas    ⠑⡄                        │
-│   ▦ Dashboard          ││                        ⢣                ⠣⢺    ⢠⠔⡇⠈⠛⠛⠷⠷⠖⡿⠒⠒⠒⠒⠒⠑⢄   ⠑⡄                       │
-│   ∿ Trends             ││   ◆ this server  ● people, where they last connected from  ⠒ requests to it  •●◉ more r…   │
-│   ☷ Audit log         ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
-│   ≣ Logs               ││                                                                                            │
-│  ▾ Safety              ││   3 active of 6 this week · 154 requests a minute                                          │
-│   ◷ Backups            ││   who's who guessed from nginx's log and the addresses Synapse saw them at                 │
-│   ↺ Restore            ││    n  hide names   e  access log                                                           │
-│   ↶ Roll back          ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
-│   ⚑ Alerts             ││                                                                                            │
-│  ▾ Server              ││     name                                                 req/min  where         15 min     │
-│   ↻ What's new         ││   ● @sara                                                    120  Tehran        ▁▁▁▁▁▁▁▁   │
-│   ▧ Media              ││   ● @reza                                                     30  Tehran        ▁▁▁▁▁▁▁▁   │
-│   ✎ Fine-tune          ││   ● @tom                                                       4  DE            ▁▁▁▁▁▁▁▁   │
-│   ⚒ Maintenance        ││   ○ @ana                                                    idle  US            ▁▁▁▁▁▁▁▁   │
+│   ◇ Spaces             ││    ◂@ana⠒⠒⠒⠒⠒⠋⠉⠉⠉⠉⠉⠉⠉⠉⡹⠁          ⣾⢉⢫⠿⣑⣛⠫⢳Qom⠠⠅⠤⠉⡐⠁⠠⡡⡀⡿                ⡎⠉⠉⠉                │
+│   ⚐ Reports            ││                      ⠸⣀⡠⠒⢱        ⠈⠧⠁⢥⠌⢩⣅⡁⢀Isfahan⢡⡍⠄Birjand           ⠣⡀                  │
+│  ▾ Network             ││                        ⢠⠤⠒⠁         ⠈⡣⢁Ahvaz⣅ Yazd⠡⡁⠁ ⣋⣀               ⢠⠊                  │
+│   ⇄ Federations        ││                        ⣀⠕            ⢩⣴⣥⣗⣹⠗⠁ ⢣⠇⠉ ⠡Kerman              ⡠⠎                   │
+│ ▌ ◉ Live map           ││                     ⡰⠤⠊              ⢣  ⠈⣯⠃⠐Shiraz⠁ ⢹ ⠙Zahedan      ⢀⠴⠁                    │
+│   ◎ Seen from outside  ││                     ⠉⢆               ⠈⢆  ⠈⠶⢧⡀⢁⢀⢯⣓⠳ ⠙⠁⠁ ⠉⠙⡆       ⢀⠎⠒⠊                      │
+│   ⇋ Reachability       ││                      ⠈⢢       Persian Gulf ⠈⠙⠛⠷⠗⡛Bandar Abbas    ⠑⡄                        │
+│  ▾ Insights            ││                        ⢣                ⠣⢺    ⢠⠔⡇⠈⠛⠛⠷⠷⠖⡿⠒⠒⠒⠒⠒⠑⢄   ⠑⡄                       │
+│   ▦ Dashboard          ││   ◆ this server  ● people, where they last connected from  ⠒ requests to it  •●◉ more r…   │
+│   ∿ Trends             ││   IP locations by DB-IP.com · borders by Natural Earth                                     │
+│   ☷ Audit log         ││                                                                                            │
+│   ≣ Logs               ││   3 active of 6 this week · 154 requests a minute                                          │
+│  ▾ Safety              ││   who's who guessed from nginx's log and the addresses Synapse saw them at                 │
+│   ◷ Backups            ││    n  hide names   e  access log                                                           │
+│   ↺ Restore            ││    1  sweep   2  sonar   3  blips   4  grid   w  world map                                 │
+│   ↶ Roll back          ││                                                                                            │
+│   ⚑ Alerts             ││     name                                                 req/min  where         15 min     │
+│  ▾ Server              ││   ● @sara                                                    120  Tehran        ▁▁▁▁▁▁▁▁   │
+│   ↻ What's new         ││   ● @reza                                                     30  Tehran        ▁▁▁▁▁▁▁▁   │
+│   ▧ Media              ││   ● @tom                                                       4  DE            ▁▁▁▁▁▁▁▁   │
+│   ✎ Fine-tune          ││   ○ @ana                                                    idle  US            ▁▁▁▁▁▁▁▁   │
 │   ▼ more               ││   ○ @nika                                                   idle  Tehran        ▁▁▁▁▁▁▁▁   │
 │ ◫ auto (wide)  ctrl+l  ││   ○ @telegram_42                                            idle  local netwo…  ▁▁▁▁▁▁▁▁   │
 │ ◐ interzone  ctrl+y    ││                                                                                            │

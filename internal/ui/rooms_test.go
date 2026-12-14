@@ -305,7 +305,7 @@ func TestAPIOnlyServer(t *testing.T) {
 		for _, it := range sec.items {
 			got = append(got, strings.TrimPrefix(it.id, "side:manage:"))
 		}
-		if strings.Join(got, ",") != "Manage,side:group:community,Users,Rooms,Reports,side:group:network,Federations,side:group:insights,Audit,Logs" {
+		if strings.Join(got, ",") != "Manage,side:group:community,Users,Rooms,Spaces,Reports,side:group:network,Federations,side:group:insights,Audit,Logs" {
 			t.Errorf("Manage lists %v", got)
 		}
 	}
@@ -364,5 +364,45 @@ func TestPaste(t *testing.T) {
 	a.Update(tea.PasteMsg{Content: "Matrix HQ"})
 	if len(rs.list) != 1 {
 		t.Errorf("pasted search shows %d rooms", len(rs.list))
+	}
+}
+
+func TestSpaces(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	openSpaces(a)
+	ss := a.cur().(*roomsScreen)
+	if ss.name() != "Spaces" || len(ss.list) != 2 || !ss.list[0].Space() {
+		t.Fatalf("Spaces lists %v", ss.list)
+	}
+	ss.cursor = slices.IndexFunc(ss.list, func(r deploy.Room) bool { return r.Name == "Readers" })
+	_, cmd := a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	for _, m := range quick(cmd) {
+		if _, ok := m.(spaceRoomsMsg); ok {
+			a.Update(m)
+		}
+	}
+	rs, ok := a.cur().(*roomsScreen)
+	if !ok || rs.spaces || len(rs.list) != 2 || rs.inSpace != "Readers" || !strings.Contains(ansi.Strip(a.frame()), "in Readers") {
+		t.Fatalf("enter on a space: %T %v", a.cur(), rs.list)
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	if rs.within != nil || len(rs.list) < 5 {
+		t.Errorf("esc keeps %v", rs.list)
+	}
+}
+
+// Rooms opens on the last list at once, and says the fresh one is coming.
+func TestRoomsFromCache(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	saveCache("rooms", []deploy.Room{{ID: "!a:example.org", Name: "Kept from last time", Members: 3, MediaCount: -1, DataBytes: -1}})
+	a.jump(a.index("Rooms"))
+	rs := a.cur().(*roomsScreen)
+	frame := ansi.Strip(a.frame())
+	if !rs.loaded || rs.busy || !rs.syncing || !strings.Contains(frame, "Kept from last time") || !strings.Contains(frame, "updating the list") {
+		t.Errorf("loaded %v busy %v syncing %v\n%s", rs.loaded, rs.busy, rs.syncing, frame)
+	}
+	rs.update(roomsMsg{server: rs.server, gen: rs.gen, list: []deploy.Room{{ID: "!b:example.org", Name: "Fresh", MediaCount: -1, DataBytes: -1}}})
+	if rs.syncing || len(rs.list) != 1 || rs.list[0].Name != "Fresh" {
+		t.Errorf("after loading: syncing %v, %v", rs.syncing, rs.list)
 	}
 }

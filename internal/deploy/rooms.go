@@ -25,7 +25,12 @@ type Room struct {
 	DataBytes                int64          // its share of the database; -1 if unknown
 	Active                   time.Time      // its newest event; zero if unknown
 	Servers                  map[string]int // members joined from each server; nil if unknown
+	Type                     string         // "m.space" for a space
+	Children                 []string       // a space's rooms
 }
+
+// Space is whether the room is a space, holding other rooms.
+func (r Room) Space() bool { return r.Type == "m.space" }
 
 // Room health: what makes a room worth a look.
 const (
@@ -115,6 +120,8 @@ func parseRooms(out []byte) ([]Room, error) {
 			Data      *int64         `json:"data"`
 			Active    int64          `json:"active"`
 			Servers   map[string]int `json:"servers"`
+			Type      *string        `json:"room_type"`
+			Children  []string       `json:"children"`
 		} `json:"rooms"`
 	}
 	if err := json.Unmarshal(out, &v); err != nil {
@@ -130,7 +137,8 @@ func parseRooms(out []byte) ([]Room, error) {
 	for _, r := range v.Rooms {
 		rooms = append(rooms, Room{ID: r.ID, Name: Printable(str(r.Name)), Alias: Printable(str(r.Alias)), Creator: Printable(r.Creator),
 			Members: r.Members, Local: r.Local, Events: r.Events, Public: r.Public,
-			Encrypted: str(r.Encrypted) != "", Federated: r.Federated, Blocked: r.Blocked, MediaCount: -1, DataBytes: -1, Servers: r.Servers})
+			Encrypted: str(r.Encrypted) != "", Federated: r.Federated, Blocked: r.Blocked, MediaCount: -1, DataBytes: -1, Servers: r.Servers,
+			Type: str(r.Type), Children: r.Children})
 		if rm := &rooms[len(rooms)-1]; len(r.Media) == 2 {
 			rm.Created, rm.MediaCount, rm.MediaBytes = msTime(r.Created), int(r.Media[0]), r.Media[1]
 		}
