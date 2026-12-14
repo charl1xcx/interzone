@@ -38,6 +38,31 @@ func cheer(key, text string) string {
 	return gradient("✦ ") + sTitle.Render(text) + gradient(" ✦")
 }
 
+// milestones are the shelf's, in the order they usually come.
+var milestones = []struct{ key, icon, name string }{
+	{"deploy1", "◆", "first deploy"}, {"update1", "↻", "a clean update"}, {"deploy10", "✦", "ten deploys"},
+	{"people100", "☺", "100 people"}, {"people1000", "☻", "1000 people"}, {"year1", "✿", "a year online"},
+}
+
+// shelf is Overview's line of milestones: those reached lit and named,
+// the rest faint; "" before the first.
+func shelf(w int) string {
+	st, _, _ := loadCache[cheerState]("cheers")
+	got, parts := 0, []string{}
+	for _, m := range milestones {
+		if slices.Contains(st.Shown, m.key) {
+			got++
+			parts = append(parts, gradient(m.icon)+" "+sMuted.Render(m.name))
+		} else {
+			parts = append(parts, sFaint.Render(m.icon))
+		}
+	}
+	if got == 0 {
+		return ""
+	}
+	return truncateANSI(sSection.Render("Shelf")+sFaint.Render(fmt.Sprintf("  %d of %d  ", got, len(milestones)))+strings.Join(parts, "  "), w)
+}
+
 // deployCheer counts a good install or update and tells its milestone.
 func deployCheer() string {
 	st, _, _ := loadCache[cheerState]("cheers")

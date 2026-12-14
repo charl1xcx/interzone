@@ -240,3 +240,18 @@ func TestWeather(t *testing.T) {
 		}
 	}
 }
+
+// Overview's shelf lights the milestones reached, and isn't there before
+// the first.
+func TestShelf(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	a.jump(a.index("Manage"))
+	if f := ansi.Strip(a.frame()); strings.Contains(f, "Shelf") {
+		t.Fatalf("a shelf with nothing on it:\n%s", f)
+	}
+	saveCache("cheers", cheerState{Shown: []string{"deploy1", "people100"}})
+	f := ansi.Strip(a.frame())
+	if !strings.Contains(f, "Shelf  2 of 6") || !strings.Contains(f, "◆ first deploy") || strings.Contains(f, "ten deploys") {
+		t.Errorf("shelf:\n%s", f)
+	}
+}

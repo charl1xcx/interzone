@@ -337,7 +337,8 @@ The short list is in the [README](../README.md).
   messages beside the last changes made.
   Milestones get one line in the status bar, once each and gone at the
   next key: the first deploy and the tenth, the first clean update, the
-  100th and 1000th person, a year online. On the server's birthday (the
+  100th and 1000th person, a year online; Overview keeps them on a
+  shelf, those reached lit and named, the rest faint. On the server's birthday (the
   day of its first deploy, each year after) Overview says how old it is,
   how many people are on it and its busiest room this week, and the
   header turns candle-coloured; in December it's frosty instead. On
