@@ -213,3 +213,11 @@ func Countries() []Place {
 
 // AllCountries are the countries as placed, unnamed: for scripts/geo/names.
 func AllCountries() []Place { return slices.Clone(load().countries) }
+
+// CountryName is a country's English name, its code if it has none.
+func CountryName(code string) string {
+	if n := countryNames[code]; n != "" {
+		return n
+	}
+	return code
+}

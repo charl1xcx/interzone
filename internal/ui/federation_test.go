@@ -30,8 +30,6 @@ func TestFederationFilters(t *testing.T) {
 		{"s", "gone"},                          // backing off
 		{"s", "old"},                           // failing
 		{"s", "matrix,chat,talk,tuwunel,home,gone,old"},
-		{"c", "old"}, // AU: one server in each country, so by name
-		{"ccccccc", "matrix,chat,talk,tuwunel,home,gone,old"}, // back to any
 		{"v", "matrix,chat"}, // Synapse, the most common
 		{"v", "home"},
 		{"vvv", "matrix,chat,talk,tuwunel,home,gone,old"},

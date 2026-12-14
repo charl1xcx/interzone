@@ -551,8 +551,10 @@ The short list is in the [README](../README.md).
     rooms and users of theirs it shares with this server's people (read
     from the database), and its software and version, which the server
     asks the 400 working servers sharing the most users for, following
-    `.well-known` delegation. `/` searches the names, `s`, `c` and `v`
-    filter by status, country and software, `o` sorts by users, rooms,
+    `.well-known` delegation. `/` searches the names, `s` and `v`
+    filter by status and software, `c` searches the servers' countries
+    (`space` shows only those marked, `tab` hides them, `ctrl+r` clears,
+    kept in saved views), `o` sorts by users, rooms,
     name, software, country or requests a minute to this server, and `t` has Synapse try a failing server again at once.
     `d` **diagnoses** the chosen server from yours, the way Synapse
     reaches it: its `.well-known` delegation, DNS, the port, the

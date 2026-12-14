@@ -70,8 +70,9 @@ type fedScreen struct {
 
 	search    textinput.Model
 	searching bool
-	status    int    // into fedStatuses
-	country   string // "" for all
+	status    int           // into fedStatuses
+	countries countryFilter // c: countries shown only, or hidden
+	cpick     countryPick
 	software  string // "" for all
 	sortBy    int
 	rev       bool // O: sortBy the other way round
@@ -92,15 +93,15 @@ func newFedScreen() *fedScreen {
 	in.Prompt = "/ "
 	inputStyles(&in, sAccent, lipgloss.NewStyle(), sFaint)
 	in.Placeholder = "server name…"
-	return &fedScreen{spin: newSpinner(), search: in, live: live{to: "Federations"}, picker: newPlacePicker()}
+	return &fedScreen{spin: newSpinner(), search: in, live: live{to: "Federations"}, picker: newPlacePicker(), cpick: newCountryPick(), countries: countryFilter{}}
 }
 
 func (s *fedScreen) tool()         {}
 func (s *fedScreen) name() string  { return "Federations" }
 func (s *fedScreen) title() string { return "Servers " + s.cfg.Domain + " federates with" }
-func (s *fedScreen) typing() bool  { return s.searching || s.picker.on }
+func (s *fedScreen) typing() bool  { return s.searching || s.picker.on || s.cpick.on }
 func (s *fedScreen) handlesEsc() bool {
-	return s.searching || s.picker.on || s.search.Value() != "" || s.live.replay != nil
+	return s.searching || s.picker.on || s.cpick.on || s.search.Value() != "" || s.live.replay != nil
 }
 func (s *fedScreen) leave(*config.Config) {
 	s.live.close()
@@ -115,6 +116,9 @@ func (s *fedScreen) keys() [][2]string {
 	}
 	if s.picker.on {
 		return placeKeys
+	}
+	if s.cpick.on {
+		return countryPickKeys
 	}
 	if s.live.replay != nil {
 		return s.live.replayKeys()
@@ -141,7 +145,7 @@ func (s *fedScreen) enter(c *config.Config) tea.Cmd {
 	s.info = ""
 	s.shown = time.Now()
 	if srv := config.Active(); srv != s.server {
-		s.server, s.fed, s.cursor, s.country, s.software = srv, nil, 0, "", ""
+		s.server, s.fed, s.cursor, s.countries, s.software = srv, nil, 0, countryFilter{}, ""
 		p := viewPrefs()
 		s.sortBy, s.status, s.pic = pref(p, "fed.sort", len(fedSorts)), pref(p, "fed.status", len(fedStatuses)), pref(p, "fed.graph", len(fedPics))
 		s.rev, s.cables = p["fed.rev"] == 1, p["fed.cables"] == 1
@@ -261,7 +265,7 @@ func (s *fedScreen) sortedRows() []deploy.FedServer {
 	for _, r := range s.fed.Servers {
 		if q != "" && !strings.Contains(strings.ToLower(r.Name), q) ||
 			fedStatuses[s.status] != "" && r.Status(now) != fedStatuses[s.status] ||
-			s.country != "" && fedCountry(r) != s.country ||
+			!s.countries.keeps(fedCountry(r)) ||
 			s.software != "" && r.Software != s.software {
 			continue
 		}
@@ -418,6 +422,9 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 	if s.picker.on {
 		return s.picker.pickServer(k, s.cfg.Domain, &s.place)
 	}
+	if s.cpick.on {
+		return s.countryKey(k)
+	}
 	if s.searching {
 		switch k.String() {
 		case "enter", "esc", "up", "down":
@@ -453,7 +460,12 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 	case "s":
 		s.status, s.cursor = (s.status+1)%len(fedStatuses), 0
 	case "c":
-		s.country, s.cursor = s.next(s.country, fedCountry), 0
+		if mapFull == s.name() {
+			mapFull = ""
+		}
+		s.cpick.on, s.cpick.sel = true, 0
+		s.cpick.in.SetValue("")
+		return s.cpick.in.Focus()
 	case "v":
 		s.software, s.cursor = s.next(s.software, func(r deploy.FedServer) string { return r.Software }), 0
 	case "o", "O":
@@ -570,6 +582,9 @@ func (s *fedScreen) body(w, h int) string {
 		if s.picker.on {
 			side = s.picker.rows("Where is "+s.cfg.Domain+"?", sw)
 		}
+		if s.cpick.on {
+			side = s.countryRows(sw, h)
+		}
 		mapRows := s.picture(sc, rows, w-sw-2, h)
 		for i := range mapRows {
 			mapRows[i] += "  "
@@ -585,6 +600,9 @@ func (s *fedScreen) body(w, h int) string {
 	}
 	if s.picker.on {
 		return join(s.picture(sc, rows, w, mh)) + "\n\n" + join(s.picker.rows("Where is "+s.cfg.Domain+"?", w))
+	}
+	if s.cpick.on {
+		return join(s.picture(sc, rows, w, mh)) + "\n\n" + join(s.countryRows(w, h-mh-1))
 	}
 	return join(s.picture(sc, rows, w, mh)) + "\n\n" + join(s.side(rows, w, h-mh-1, foot))
 }
@@ -642,7 +660,7 @@ func (s *fedScreen) side(rows []deploy.FedServer, w, h int, foot string) []strin
 	}
 	head := []string{
 		sTitle.Render(plural(len(rows), "server")) + sMuted.Render(fmt.Sprintf(" of %d", len(s.fed.Servers))) + "   " + search,
-		chip("s", "status", fedStatuses[s.status]) + "  " + chip("c", "country", s.country),
+		chip("s", "status", fedStatuses[s.status]) + "  " + chip("c", "country", s.countries.chip()),
 		chip("v", "software", s.software) + "  " + mark("key:o", keyChip("o")+sMuted.Render(" by ")+sAccent.Render(fedSorts[s.sortBy])) +
 			"  " + mark("key:g", keyChip("g")+sMuted.Render(" ")+sAccent.Render(fedPics[s.pic])),
 		fxChips("Federations"),

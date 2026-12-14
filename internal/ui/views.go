@@ -187,12 +187,12 @@ func (s *roomsScreen) useView(v map[string]string) {
 
 func (s *fedScreen) viewState() map[string]string {
 	return map[string]string{"sort": fedSorts[s.sortBy], "reversed": strconv.FormatBool(s.rev), "status": fedStatuses[s.status],
-		"country": s.country, "software": s.software, "picture": fedPics[s.pic]}
+		"country": s.countries.String(), "software": s.software, "picture": fedPics[s.pic]}
 }
 
 func (s *fedScreen) useView(v map[string]string) {
 	s.sortBy, s.rev = max(0, slices.Index(fedSorts, v["sort"])), v["reversed"] == "true"
-	s.status, s.country, s.software = max(0, slices.Index(fedStatuses, v["status"])), v["country"], v["software"]
+	s.status, s.countries, s.software = max(0, slices.Index(fedStatuses, v["status"])), parseCountries(v["country"]), v["software"]
 	s.pic, s.cursor = max(0, slices.Index(fedPics, v["picture"])), 0
 }
 

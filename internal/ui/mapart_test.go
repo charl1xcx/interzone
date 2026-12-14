@@ -2,6 +2,7 @@ package ui
 
 import (
 	tea "charm.land/bubbletea/v2"
+	"interzone/internal/deploy"
 	"slices"
 	"strings"
 	"testing"
@@ -150,5 +151,54 @@ func TestServerPlaceCountry(t *testing.T) {
 	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	if p := loadPlace(serverPlaceFile(), "example.org"); p == nil || p.Country != "DE" || p.Town != "Germany" {
 		t.Errorf("kept %+v", p)
+	}
+}
+
+// c searches the servers' countries: space shows only the marked, tab
+// hides them, ctrl+r clears, and enter leaves the marks on.
+func TestCountryFilter(t *testing.T) {
+	a := demoApp(t, 150, 48)
+	openFederations(a)
+	fs := a.cur().(*fedScreen)
+	all := len(fs.rows())
+	key := func(ks ...string) {
+		for _, k := range ks {
+			switch k {
+			case "space":
+				a.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
+			case "tab":
+				a.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+			case "enter":
+				a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+			case "ctrl+r":
+				a.Update(tea.KeyPressMsg{Code: 'r', Mod: tea.ModCtrl})
+			default:
+				a.Update(runes(k))
+			}
+		}
+	}
+	key("c", "g", "e", "r")
+	if got := ansi.Strip(a.frame()); !strings.Contains(got, "Germany") || !strings.Contains(got, "Countries") {
+		t.Fatalf("no search:\n%s", got)
+	}
+	key("space")
+	for _, r := range fs.rows() {
+		if fedCountry(r) != "DE" {
+			t.Errorf("only Germany, but %s in %s", r.Name, fedCountry(r))
+		}
+	}
+	key("space", "tab", "enter")
+	if fs.cpick.on || len(fs.rows()) == all || slices.ContainsFunc(fs.rows(), func(r deploy.FedServer) bool { return fedCountry(r) == "DE" }) {
+		t.Errorf("Germany not hidden: %d of %d, picking %v", len(fs.rows()), all, fs.cpick.on)
+	}
+	if got := ansi.Strip(a.frame()); !strings.Contains(got, "country not DE") {
+		t.Errorf("chip doesn't say so:\n%s", got)
+	}
+	key("c", "ctrl+r", "enter")
+	if len(fs.rows()) != all {
+		t.Errorf("not cleared: %d of %d", len(fs.rows()), all)
+	}
+	if f := parseCountries(countryFilter{"DE": 1, "US": -1}.String()); f["DE"] != 1 || f["US"] != -1 || len(f) != 2 {
+		t.Errorf("saved views lose it: %v", f)
 	}
 }
