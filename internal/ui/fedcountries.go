@@ -10,6 +10,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
+	"interzone/internal/deploy"
 	"interzone/internal/geo"
 )
 
@@ -182,4 +183,37 @@ func mapClickCountry(id string) string {
 		return ""
 	}
 	return lastMap.countryAt(col, row)
+}
+
+// routeOf is the way to a server over the cables, from where this one is.
+func (s *fedScreen) routeOf(r deploy.FedServer) ([]routePt, bool) {
+	to, ok := locate(r.Addr)
+	if !ok {
+		return nil, false
+	}
+	from := [2]float64{iranLon, iranLat}
+	if s.place != nil {
+		from = [2]float64{s.place.Lon, s.place.Lat}
+	} else if p, ok := locate(s.fed.Self); ok {
+		from = [2]float64{p.Lon, p.Lat}
+	}
+	return cableRoute(from, [2]float64{to.Lon, to.Lat}), true
+}
+
+// cutNext cuts the first cable on the way to r, to see where it would go
+// then; with none left, every cable is mended. It says what changed.
+func (s *fedScreen) cutNext(r deploy.FedServer) string {
+	route, ok := s.routeOf(r)
+	if !ok {
+		return "✗ " + r.Name + " can't be placed"
+	}
+	was, names := routeKm(route)
+	if len(names) == 0 {
+		cutCable("")
+		return "✓ Every cable mended"
+	}
+	cutCable(names[0])
+	route, _ = s.routeOf(r)
+	now, _ := routeKm(route)
+	return fmt.Sprintf("✂ %s cut: the way to %s is %.0f km, was %.0f · K cuts the next", names[0], r.Name, now, was)
 }

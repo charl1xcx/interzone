@@ -135,6 +135,9 @@ func (s *fedScreen) keys() [][2]string {
 	keys = append(keys, [2]string{"F", map[bool]string{true: "unfocus", false: "focus"}[s.focus]})
 	if fedPics[s.pic] == "map" {
 		keys = append(keys, [2]string{"x", map[bool]string{true: "arcs", false: "cables"}[s.cables]}, [2]string{"l", "location"})
+		if s.cables {
+			keys = append(keys, [2]string{"K", "cut its cable"})
+		}
 	}
 	return append(append(keys, fxKeys("Federations")...), viaKeys(s.cfg, s.name())...)
 }
@@ -486,6 +489,10 @@ func (s *fedScreen) update(msg tea.Msg) tea.Cmd {
 		s.focus = !s.focus
 	case "x":
 		s.cables = !s.cables
+	case "K":
+		if r, ok := s.current(); ok && s.cables {
+			s.info = s.cutNext(r)
+		}
 	case "l":
 		return s.picker.openFor(s.name())
 	case "ctrl+t":
@@ -791,6 +798,14 @@ func (s *fedScreen) card(r deploy.FedServer, w int) string {
 		}
 		kv("To us", v)
 		kv("Last hour", trend(s.live.series(r.Name, historyMins, time.Now()), min(30, inner-10)))
+	}
+	if route, ok := s.routeOf(r); ok && s.cables {
+		d, names := routeKm(route)
+		over := sFaint.Render("land only")
+		if len(names) > 0 {
+			over = strings.Join(names, ", ")
+		}
+		kv("Way", sTitle.Render(fmt.Sprintf("%.0f km", d))+sMuted.Render(" · ")+over)
 	}
 	if r.Addr.IsValid() {
 		where, isp := peerWhere(r.Addr)

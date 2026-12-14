@@ -264,3 +264,37 @@ func TestOutageWeather(t *testing.T) {
 		t.Errorf("want one cloud of two:\n%s", ansi.Strip(got))
 	}
 }
+
+// K cuts the first cable on the way to the server, the way goes round,
+// longer or as long, and K with none left mends them all.
+func TestCableCut(t *testing.T) {
+	defer cutCable("")
+	a := demoApp(t, 150, 48)
+	openFederations(a)
+	fs := a.cur().(*fedScreen)
+	fs.cables = true
+	for fs.cursor = range fs.rows() {
+		if r, _ := fs.current(); r.Addr.IsValid() {
+			if route, ok := fs.routeOf(r); ok {
+				if _, names := routeKm(route); len(names) > 0 {
+					break
+				}
+			}
+		}
+	}
+	r, _ := fs.current()
+	route, _ := fs.routeOf(r)
+	was, names := routeKm(route)
+	a.Update(runes("K"))
+	if !cutCables[names[0]] || !strings.Contains(fs.info, names[0]+" cut") {
+		t.Fatalf("K didn't cut %s: %q", names[0], fs.info)
+	}
+	route, _ = fs.routeOf(r)
+	now, after := routeKm(route)
+	if slices.Contains(after, names[0]) || now < was-1 {
+		t.Errorf("the way still takes %s, or got shorter: %v %.0f < %.0f", names[0], after, now, was)
+	}
+	if !strings.Contains(ansi.Strip(a.frame()), "Way") {
+		t.Error("the card doesn't show the way")
+	}
+}

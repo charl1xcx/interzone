@@ -142,7 +142,10 @@ The short list is in the [README](../README.md).
   Pakistan, dashed, as those fibres are guessed) or from its Gulf
   landings. No one can know the way traffic really takes; this is the
   shortest over the cables (TeleGeography's map, built offline by
-  `scripts/geo/cables.py`). During a replay the map
+  `scripts/geo/cables.py`). The card says how long that way is and which
+  cables it takes; `K` cuts the first of them, drawn red, and says how
+  much longer the way around is, then the next, until none are left and
+  `K` mends them all. During a replay the map
   shows its time in the corner, and a click on the timeline goes there.
   Only `3` is on until they're switched, to keep the map calm. `+` and
   `-` zoom any of these maps in on this server and back out, and a click

@@ -3,6 +3,7 @@ package ui
 import (
 	"container/heap"
 	"math"
+	"slices"
 	"sync"
 
 	"interzone/internal/geo"
@@ -32,6 +33,7 @@ type cableEdge struct {
 	to   int
 	km   float64
 	land bool
+	name string // the cable's
 }
 
 // cableNet is the cables and land links as a graph, built once.
@@ -46,7 +48,32 @@ var (
 	cables     cableNet
 	routes     = map[[4]float64][]routePt{}
 	fromSrc    = map[[2]float64]*cableTree{}
+	cutCables  = map[string]bool{} // cut, by name: routes go around them
 )
+
+// cutCable cuts a cable, or with "" mends them all; routes are worked out
+// again.
+func cutCable(name string) {
+	if name == "" {
+		clear(cutCables)
+	} else {
+		cutCables[name] = true
+	}
+	clear(routes)
+	clear(fromSrc)
+}
+
+// routeKm is a route's length, and the cables it takes in order.
+func routeKm(r []routePt) (float64, []string) {
+	d, names := 0.0, []string(nil)
+	for i := 1; i < len(r); i++ {
+		d += km(r[i-1].p, r[i].p)
+		if c := r[i].cable; c != "" && !slices.Contains(names, c) {
+			names = append(names, c)
+		}
+	}
+	return d, names
+}
 
 func km(a, b [2]float64) float64 {
 	la, lb := a[1]*math.Pi/180, b[1]*math.Pi/180
@@ -69,18 +96,18 @@ func cableGraph() *cableNet {
 			n.adj = append(n.adj, nil)
 			return at[k]
 		}
-		link := func(a, b int, land bool) {
+		link := func(a, b int, land bool, name string) {
 			d := km(n.pts[a], n.pts[b])
-			n.adj[a] = append(n.adj[a], cableEdge{b, d, land})
-			n.adj[b] = append(n.adj[b], cableEdge{a, d, land})
+			n.adj[a] = append(n.adj[a], cableEdge{b, d, land, name})
+			n.adj[b] = append(n.adj[b], cableEdge{a, d, land, name})
 		}
 		ends := map[int]bool{}
-		add := func(line [][2]float64, land bool) {
+		add := func(line [][2]float64, land bool, name string) {
 			prev := node(line[0])
 			ends[prev] = true
 			for _, p := range line[1:] {
 				i := node(p)
-				link(prev, i, land)
+				link(prev, i, land, name)
 				prev = i
 				if land {
 					ends[i] = true
@@ -89,10 +116,10 @@ func cableGraph() *cableNet {
 			ends[prev] = true
 		}
 		for _, s := range geo.Cables {
-			add(s.Ring, false)
+			add(s.Ring, false, s.Country)
 		}
 		for _, l := range landLinks {
-			add(l, true)
+			add(l, true, "")
 		}
 		for i := range ends {
 			n.access = append(n.access, i)
@@ -101,7 +128,7 @@ func cableGraph() *cableNet {
 		for x, a := range n.access {
 			for _, b := range n.access[x+1:] {
 				if math.Abs(n.pts[a][1]-n.pts[b][1]) < 1.4 && km(n.pts[a], n.pts[b]) < 150 { // 150 km is 1.35° north or south
-					link(a, b, true)
+					link(a, b, true, "")
 				}
 			}
 		}
@@ -114,6 +141,7 @@ type cableTree struct {
 	cost []float64
 	prev []int // -1: joined from the place itself
 	land []bool
+	via  []string // the cable to each point, "" over land
 }
 
 type qItem struct {
@@ -134,7 +162,7 @@ func treeFrom(src [2]float64) *cableTree {
 		return t
 	}
 	n := cableGraph()
-	t := &cableTree{cost: make([]float64, len(n.pts)), prev: make([]int, len(n.pts)), land: make([]bool, len(n.pts))}
+	t := &cableTree{cost: make([]float64, len(n.pts)), prev: make([]int, len(n.pts)), land: make([]bool, len(n.pts)), via: make([]string, len(n.pts))}
 	q := &pq{}
 	for i := range t.cost {
 		t.cost[i], t.prev[i] = math.Inf(1), -1
@@ -149,12 +177,15 @@ func treeFrom(src [2]float64) *cableTree {
 			continue
 		}
 		for _, e := range n.adj[x.i] {
+			if !e.land && cutCables[e.name] {
+				continue
+			}
 			d := x.d + e.km
 			if e.land {
 				d = x.d + e.km*overLand
 			}
 			if d < t.cost[e.to] {
-				t.cost[e.to], t.prev[e.to], t.land[e.to] = d, x.i, e.land
+				t.cost[e.to], t.prev[e.to], t.land[e.to], t.via[e.to] = d, x.i, e.land, e.name
 				heap.Push(q, qItem{e.to, d})
 			}
 		}
@@ -168,8 +199,9 @@ func treeFrom(src [2]float64) *cableTree {
 
 // routePt is a point of a route; land: the way to it is over land, a guess.
 type routePt struct {
-	p    [2]float64
-	land bool
+	p     [2]float64
+	land  bool
+	cable string // its name, "" over land
 }
 
 // cableRoute is the likeliest way between two places over the cables and
@@ -186,17 +218,17 @@ func cableRoute(from, to [2]float64) []routePt {
 			best, cost = i, c
 		}
 	}
-	r := []routePt{{to, true}}
+	r := []routePt{{to, true, ""}}
 	for i := best; i >= 0; i = t.prev[i] {
-		r = append(r, routePt{n.pts[i], t.land[i]})
+		r = append(r, routePt{n.pts[i], t.land[i], t.via[i]})
 	}
-	r = append(r, routePt{from, false})
+	r = append(r, routePt{from, false, ""})
 	for a, b := 0, len(r)-1; a < b; a, b = a+1, b-1 {
 		r[a], r[b] = r[b], r[a]
 	}
 	// each point says how the way to it went: shift the flags one along
 	for i := len(r) - 1; i > 0; i-- {
-		r[i].land = r[i-1].land
+		r[i].land, r[i].cable = r[i-1].land, r[i-1].cable
 	}
 	if len(routes) > 4000 {
 		clear(routes)
@@ -264,7 +296,12 @@ func (c *mapCanvas) drawTrace(t *trace, thick, layer, style int) {
 // drawCables draws every cable faintly, and the land links dashed.
 func (c *mapCanvas) drawCables() {
 	sea, land := c.style(mix(cPurple, cPanel, 0.55), false), c.style(mix(cAmber, cPanel, 0.6), false)
+	cut := c.style(mix(cRed, cPanel, 0.2), true)
 	for _, s := range geo.Cables {
+		st, layer := sea, layerNeighbour
+		if cutCables[s.Country] {
+			st, layer = cut, layerLink // cut: red, over what's around it
+		}
 		for i := 1; i < len(s.Ring); i++ {
 			a, b := s.Ring[i-1], s.Ring[i]
 			if math.Abs(a[0]-b[0]) > 180 {
@@ -272,7 +309,7 @@ func (c *mapCanvas) drawCables() {
 			}
 			x0, y0 := c.project(a[0], a[1])
 			x1, y1 := c.project(b[0], b[1])
-			c.line(x0, y0, x1, y1, 2, layerNeighbour, sea)
+			c.line(x0, y0, x1, y1, 2, layer, st)
 		}
 	}
 	for _, l := range landLinks {

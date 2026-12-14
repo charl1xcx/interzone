@@ -484,7 +484,7 @@ var land struct {
 // landCanvas is a canvas with the land drawn, which doesn't move: it is
 // drawn once for a size and theme and copied for each frame.
 func landCanvas(w, h int, big, world, cables bool, zoom float64, at [2]float64) *mapCanvas {
-	key := fmt.Sprint(w, h, big, world, cables, zoom, at, cFaint, cMuted, cPurple, cPink, cMint, cAmber, cPanel)
+	key := fmt.Sprint(w, h, big, world, cables, zoom, at, cutCables, cFaint, cMuted, cPurple, cPink, cMint, cAmber, cPanel)
 	if land.key != key {
 		land.key, land.c = key, drawLand(w, h, big, world, zoom, at)
 		if cables {
