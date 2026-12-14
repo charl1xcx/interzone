@@ -1127,3 +1127,21 @@ func TestScrollbarDrag(t *testing.T) {
 		t.Errorf("dragged to the top: row %d, dragging %v", rs.cursor, a.dragging)
 	}
 }
+
+// Left alone, the header's colours drift; a key stops them.
+func TestDrift(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	hueDrift = 0
+	t.Cleanup(func() { hueDrift = 0 })
+	a.lastKey = time.Now().Add(-time.Minute)
+	if a.Update(hueMsg{}); hueDrift != 1 {
+		t.Fatalf("hueDrift %d after a quiet minute", hueDrift)
+	}
+	a.Update(runes("j"))
+	if a.Update(hueMsg{}); hueDrift != 1 {
+		t.Errorf("drifted on after a key: %d", hueDrift)
+	}
+	if brandName() == gradient("interzone") {
+		t.Error("the name didn't move")
+	}
+}

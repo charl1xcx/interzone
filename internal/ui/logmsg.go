@@ -32,7 +32,7 @@ func (a *App) logMsg(msg tea.Msg) {
 	case tea.MouseWheelMsg:
 		slog.Debug("wheel", "screen", screen)
 		return
-	case tea.MouseMotionMsg, tea.MouseReleaseMsg, spinner.TickMsg, animTickMsg, tea.KeyReleaseMsg, tea.PasteMsg, noteMsg, failNoteMsg, logsFollowMsg:
+	case tea.MouseMotionMsg, tea.MouseReleaseMsg, spinner.TickMsg, animTickMsg, hueMsg, tea.KeyReleaseMsg, tea.PasteMsg, noteMsg, failNoteMsg, logsFollowMsg:
 		return // many a second, told key by key, or logged where handled
 	case tea.WindowSizeMsg:
 		slog.Debug("window", "size", fmt.Sprintf("%dx%d", m.Width, m.Height))

@@ -137,3 +137,41 @@ func swing(phase, every float64) float64 {
 	}
 	return 1 - ease(f-1)
 }
+
+// ── A living header ────────────────────────────────────────────────
+//
+// Left alone for a while, the header's name lets its colours hueDrift along
+// it, slowly; a key stops it where it is. Not in plain mode or with
+// INTERZONE_MOTION=off.
+
+const (
+	hueEvery = 300 * time.Millisecond
+	hueAfter = 15 * time.Second // of no keys
+)
+
+type hueMsg struct{}
+
+var hueDrift int // steps drifted so far
+
+func hueTick() tea.Cmd {
+	return tea.Tick(hueEvery, func(time.Time) tea.Msg { return hueMsg{} })
+}
+
+// onHue moves the colours a step when it's been quiet, and ticks on.
+func (a *App) onHue() tea.Cmd {
+	if plain || os.Getenv("INTERZONE_MOTION") == "off" {
+		return nil // and no more ticks
+	}
+	if !a.lastKey.IsZero() && time.Since(a.lastKey) > hueAfter {
+		hueDrift++
+	}
+	return hueTick()
+}
+
+// brandName is "interzone" in the ramp, drifted as far as it has.
+func brandName() string {
+	if hueDrift == 0 {
+		return gradient("interzone")
+	}
+	return gradientLinesAt("interzone", float64(hueDrift)/50)
+}

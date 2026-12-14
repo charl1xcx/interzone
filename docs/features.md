@@ -306,7 +306,9 @@ The short list is in the [README](../README.md).
   how many people are on it and its busiest room this week, and the
   header turns candle-coloured; in December it's frosty instead. The rest
   of the year the header follows the light: rose at dawn, amber at dusk,
-  blue at night. A theme
+  blue at night. Left alone for 15 seconds, the header's colours drift
+  slowly along its name, and a key stops them (`INTERZONE_MOTION=off`
+  keeps them still). A theme
   chosen with `--theme` keeps its own colours, and `--plain` has none of
   this. Also:
   - **Sign-up tokens** (Synapse with MAS, `t`): every registration token

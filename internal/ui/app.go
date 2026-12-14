@@ -71,6 +71,7 @@ type App struct {
 	undo          undoBar              // the change u undoes now (undobar.go)
 	beats         []time.Duration      // the header check's last answer times (health.go)
 	dragging      bool                 // the scrollbar's thumb is held (mouse.go)
+	lastKey       time.Time            // the header's colours drift once it's a while ago (anim.go)
 	dragY         int                  // and the bar's top line
 	recording     *[]recipeKey         // a recipe's keys, while one's recorded (recipes.go)
 	replaying     bool
@@ -203,7 +204,8 @@ func (a *App) index(name string) int {
 func (a *App) wizard() []screen { return a.screens[1:a.index("Manage")] }
 
 func (a *App) Init() tea.Cmd {
-	return tea.Batch(a.resume(), a.checkHealth(), a.animate(), tea.RequestBackgroundColor, sendIcon())
+	a.lastKey = time.Now() // the drift waits for a quiet spell from the start
+	return tea.Batch(a.resume(), a.checkHealth(), a.animate(), tea.RequestBackgroundColor, sendIcon(), hueTick())
 }
 
 func (a *App) cur() screen { return a.screens[a.step] }
@@ -263,6 +265,12 @@ func (a *App) jump(n int) tea.Cmd {
 type ownedMsg interface{ owner() string }
 
 func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if _, ok := msg.(hueMsg); ok {
+		return a, a.onHue()
+	}
+	if _, ok := msg.(tea.KeyPressMsg); ok {
+		a.lastKey = time.Now()
+	}
 	if _, ok := msg.(animTickMsg); ok {
 		animFrame++
 		a.animOn = false
@@ -727,7 +735,7 @@ func (a *App) frame() (out string) {
 }
 
 func (a *App) header(w int) string {
-	brand := brandMark() + " " + gradient("interzone") + sMuted.Render("  matrix, deployed anywhere")
+	brand := brandMark() + " " + brandName() + sMuted.Render("  matrix, deployed anywhere")
 	mode := badge("ONLINE", cMint)
 	if a.cfg.Sources.Blackout {
 		mode = badge("BLACKOUT-READY", cAmber)
