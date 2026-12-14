@@ -393,3 +393,24 @@ func TestPicture(t *testing.T) {
 		t.Error("the card doesn't draw it")
 	}
 }
+
+// Switching to another server and back comes back to the row and the
+// list's settings, not only the screen.
+func TestPlaceAcrossSwitch(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	a.cfg.APIOnly = true
+	home, back := config.Active(), *a.cfg.Clone()
+	openRooms(a)
+	a.Update(runes("o"))
+	sorted := a.cur().(*roomsScreen).sortBy
+	a.cur().(*roomsScreen).cursor = 2
+	other := config.Default()
+	other.Domain, other.APIOnly = "other.org", true
+	a.switchServer(switchServerMsg{name: "other", cfg: other})
+	a.jump(a.index("Rooms")) // its own rooms, there
+	a.switchServer(switchServerMsg{name: home, cfg: &back})
+	rs, ok := a.cur().(*roomsScreen)
+	if !ok || rs.sortBy != sorted || rs.cursor != 2 {
+		t.Fatalf("at %s", a.cur().name())
+	}
+}

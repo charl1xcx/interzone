@@ -910,5 +910,9 @@ func (a *App) switchServer(m switchServerMsg) tea.Cmd {
 		target = a.index("Manage")
 	}
 	a.step = target
-	return a.cur().enter(a.cfg)
+	cmd := a.cur().enter(a.cfg)
+	if p, _, ok := loadCache[place]("place"); ok && back != "" { // now the server switched to's
+		a.usePlace(p)
+	}
+	return cmd
 }

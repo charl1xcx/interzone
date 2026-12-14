@@ -73,11 +73,20 @@ func (a *App) resume() tea.Cmd {
 	a.step, a.tabs = a.index(p.Screen), p.Tabs
 	a.openSection(a.section())
 	cmd := a.cur().enter(a.cfg)
+	a.usePlace(p)
+	return cmd
+}
+
+// usePlace puts the screen just entered back as p left it: its list's
+// settings and selected row.
+func (a *App) usePlace(p place) {
+	if a.cur().name() != p.Screen {
+		return
+	}
 	if v, ok := a.cur().(viewable); ok && p.View != nil {
 		v.useView(p.View)
 	}
 	if c := cursorOf(a.cur()); c != nil {
 		*c = p.Cursor // lists clamp it to what they hold when they load
 	}
-	return cmd
 }
