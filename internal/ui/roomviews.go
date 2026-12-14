@@ -403,6 +403,21 @@ func roomConstellation(rooms []deploy.Room, cursor, w, h int) []string {
 			p.line(sx, sy, pos[c][0], pos[c][1], 2, mix(cPurple, cFaint, 0.6))
 		}
 	}
+	var loose []int // the rooms in no space: the 300 most lately active drawn, like bubbles' 200
+	for i := range rooms {
+		if !placed[i] {
+			loose = append(loose, i)
+		}
+	}
+	slices.SortStableFunc(loose, func(a, b int) int { return rooms[b].Active.Compare(rooms[a].Active) })
+	drawn := make([]bool, len(rooms))
+	copy(drawn, placed)
+	for _, i := range loose[:min(len(loose), 300)] {
+		drawn[i] = true
+	}
+	if cursor >= 0 && cursor < len(rooms) {
+		drawn[cursor] = true
+	}
 	for i, r := range rooms {
 		if !placed[i] {
 			hsh := fnv.New32a()
@@ -413,6 +428,9 @@ func roomConstellation(rooms []deploy.Room, cursor, w, h int) []string {
 	}
 	now := time.Now()
 	for i, r := range rooms {
+		if !drawn[i] {
+			continue
+		}
 		size := 0.8 + 0.25*math.Log1p(float64(r.Members))
 		if r.Space() {
 			size += 0.6

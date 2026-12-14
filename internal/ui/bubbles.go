@@ -18,10 +18,62 @@ func roomBubbles(rooms []deploy.Room, cursor, w, h int) []string {
 	order := heaviest(rooms)
 	order = order[:min(len(order), 200)] // shortcut: the 200 biggest, enough for a screen
 	radii := bubbleRadii(rooms, order, W, H)
-	type circle struct{ x, y, r float64 }
+	key := fmt.Sprint(w, h, radii) // the layout is only these
+	if bubbleMemo.key != key {
+		bubbleMemo.key, bubbleMemo.at = key, bubbleLayout(order, radii, W, H)
+	}
+	now := time.Now()
+	shown := 0
+	for k, i := range order {
+		at := bubbleMemo.at[k]
+		if at.r == 0 {
+			continue // no room left on screen
+		}
+		shown++
+		r := rooms[i]
+		c := heat(r, now)
+		if i == cursor {
+			c = cPink
+		}
+		p.disc(at.x, at.y, at.r, c, "row:"+fmt.Sprint(i))
+		if name := r.Title(); at.r >= 4 { // name the ones big enough to hold it
+			name = truncate(name, int(at.r))
+			p.label(int(at.x/2)-len([]rune(name))/2, int(at.y/4), name, cText)
+		}
+	}
+	legend := sMuted.Render("size: disk use, log scale   ") + heatLegend() + sMuted.Render(fmt.Sprintf("   %d of %d shown · click one to pick it", shown, len(rooms)))
+	return append(strings.Split(p.String(), "\n"), truncateANSI(legend, w))
+}
+
+type circle struct{ x, y, r float64 }
+
+// bubbleMemo is the last layout, so moving the cursor doesn't redo it.
+var bubbleMemo struct {
+	key string
+	at  []circle
+}
+
+// bubbleLayout packs circles of radii, biggest first, as near the middle
+// of W×H as they fit; r 0 for one that doesn't.
+func bubbleLayout(order []int, radii []float64, W, H float64) []circle {
+	out := make([]circle, len(order))
 	var placed []circle
+	// gap is, at each dot, how far the nearest bubble's edge is (exact
+	// within reach of the biggest), so most spots are turned down at a look.
+	gw, gh := int(W)+1, int(H)+1
+	gap := make([]float64, gw*gh)
+	for i := range gap {
+		gap[i] = math.Inf(1)
+	}
+	reach := 3.0
+	if len(radii) > 0 {
+		reach += radii[0]
+	}
 	fits := func(c circle) bool {
 		if c.x-c.r < 0 || c.x+c.r > W-1 || c.y-c.r < 0 || c.y+c.r > H-1 {
+			return false
+		}
+		if gap[int(c.y+0.5)*gw+int(c.x+0.5)] < c.r+1.5-0.71 { // a dot's half-diagonal off at most
 			return false
 		}
 		for _, o := range placed {
@@ -31,10 +83,12 @@ func roomBubbles(rooms []deploy.Room, cursor, w, h int) []string {
 		}
 		return true
 	}
-	now := time.Now()
-	for k, i := range order {
-		r := rooms[i]
+	failed := math.Inf(1) // the smallest radius that found no place: none as big will
+	for k := range order {
 		rad := radii[k]
+		if rad >= failed {
+			continue
+		}
 		var at *circle
 		for d := 0.0; d < math.Max(W, H) && at == nil; d += 1 {
 			n := max(1, int(2*math.Pi*d/1.5))
@@ -48,21 +102,18 @@ func roomBubbles(rooms []deploy.Room, cursor, w, h int) []string {
 			}
 		}
 		if at == nil {
-			continue // no room left on screen
+			failed = rad
+			continue
 		}
 		placed = append(placed, *at)
-		c := heat(r, now)
-		if i == cursor {
-			c = cPink
-		}
-		p.disc(at.x, at.y, at.r, c, "row:"+fmt.Sprint(i))
-		if name := r.Title(); at.r >= 4 { // name the ones big enough to hold it
-			name = truncate(name, int(at.r))
-			p.label(int(at.x/2)-len([]rune(name))/2, int(at.y/4), name, cText)
+		out[k] = *at
+		for y := max(0, int(at.y-at.r-reach)); y < min(gh, int(at.y+at.r+reach)+1); y++ {
+			for x := max(0, int(at.x-at.r-reach)); x < min(gw, int(at.x+at.r+reach)+1); x++ {
+				gap[y*gw+x] = math.Min(gap[y*gw+x], math.Hypot(float64(x)-at.x, float64(y)-at.y)-at.r)
+			}
 		}
 	}
-	legend := sMuted.Render("size: disk use, log scale   ") + heatLegend() + sMuted.Render(fmt.Sprintf("   %d of %d shown · click one to pick it", len(placed), len(rooms)))
-	return append(strings.Split(p.String(), "\n"), truncateANSI(legend, w))
+	return out
 }
 
 // bubbleRadii is each ordered room's radius in dots, on a log scale of its
