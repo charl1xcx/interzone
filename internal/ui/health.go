@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"slices"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -45,7 +46,7 @@ func (a *App) checkHealth() tea.Cmd {
 // restartHealth forgets the last result and checks again now.
 func (a *App) restartHealth() tea.Cmd {
 	a.healthGen++
-	a.health, healthNow = nil, nil
+	a.health, healthNow, a.beats = nil, nil, nil
 	return a.checkHealth()
 }
 
@@ -57,6 +58,9 @@ func (a *App) onHealth(msg tea.Msg) tea.Cmd {
 		}
 		a.health = m.h
 		healthNow = m.h
+		if m.h != nil && m.h.Up && m.h.Took > 0 {
+			a.beats = append(a.beats, m.h.Took)[max(0, len(a.beats)+1-beatsKept):]
+		}
 		return tea.Tick(healthEvery, func(time.Time) tea.Msg { return healthTickMsg{m.gen} })
 	case healthTickMsg:
 		if m.gen == a.healthGen {
@@ -84,7 +88,7 @@ func (a *App) healthBadge(short bool) string {
 	}
 	out := sGood.Render("●")
 	if !short {
-		out += sMuted.Render(" up")
+		out += sMuted.Render(" up") + a.heartbeat()
 	}
 	if h.CertLeft != 0 {
 		days := int(h.CertLeft.Hours() / 24)
@@ -111,4 +115,22 @@ func (a *App) healthBadge(short bool) string {
 		out += sFaint.Render(" · ") + style.Render(label)
 	}
 	return out
+}
+
+// beatsKept is how many answers the heartbeat shows: the last quarter hour's
+// at healthEvery.
+const beatsKept = 15
+
+// heartbeat is the last answers' times as a sparkline, and the newest's.
+func (a *App) heartbeat() string {
+	if len(a.beats) < 2 {
+		return ""
+	}
+	top := slices.Max(a.beats)
+	vals := make([]float64, len(a.beats))
+	for i, b := range a.beats {
+		vals[i] = float64(b) / float64(top)
+	}
+	last := a.beats[len(a.beats)-1]
+	return " " + sAccent.Render(sparkline(vals, len(vals))) + sFaint.Render(fmt.Sprintf(" %dms", last.Milliseconds()))
 }

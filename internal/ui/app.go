@@ -69,6 +69,7 @@ type App struct {
 	sheetWhy      string               // opened by this key, which does nothing here
 	pop           popup                // a right click's menu
 	undo          undoBar              // the change u undoes now (undobar.go)
+	beats         []time.Duration      // the header check's last answer times (health.go)
 	gotoOpen      bool                 // ctrl+k's go-to box is up (goto.go)
 	colsOpen      bool                 // C's column picker is up (colpick.go)
 	views         viewsPick            // V's saved views (views.go)

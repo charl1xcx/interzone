@@ -21,6 +21,7 @@ type Health struct {
 	Err      string        // why it isn't up
 	CertLeft time.Duration // until the certificate expires
 	Trusted  bool          // the certificate verifies against the system roots
+	Took     time.Duration // how long it took to answer
 }
 
 // CheckHealth asks https://<host>/_matrix/client/versions. Certificates
@@ -38,12 +39,13 @@ func CheckHealth(ctx context.Context, host string) Health {
 	if err != nil {
 		return Health{Err: err.Error()}
 	}
+	start := time.Now()
 	resp, err := client.Do(req)
 	if err != nil {
 		return Health{Err: netReason(err)}
 	}
 	resp.Body.Close()
-	var h Health
+	h := Health{Took: time.Since(start)}
 	if cs := resp.TLS; cs != nil && len(cs.PeerCertificates) > 0 {
 		leaf := cs.PeerCertificates[0]
 		h.CertLeft = time.Until(leaf.NotAfter)

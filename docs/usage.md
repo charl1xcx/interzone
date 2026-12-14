@@ -99,6 +99,9 @@ has a light and a dark variant that follows the terminal's background.
 | `?` | every key of the screen you're on, and the ones that work anywhere (not while typing). A letter that does nothing on a screen shows them too |
 | `esc` | back |
 
+The header checks the server every minute; beside "up", a sparkline
+shows how long its last answers took, and the newest in milliseconds.
+
 When Users, Rooms or Spaces read their list again, the rows that are new
 or changed are lit pink for three seconds.
 

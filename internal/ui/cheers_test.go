@@ -96,3 +96,20 @@ func TestDigest(t *testing.T) {
 		}
 	}
 }
+
+// The header draws the last answers' times beside "up".
+func TestHeartbeat(t *testing.T) {
+	a := demoApp(t, 160, 36)
+	for _, ms := range []int{80, 120, 90} {
+		a.Update(healthMsg{a.healthGen, &deploy.Health{Up: true, Took: time.Duration(ms) * time.Millisecond}})
+	}
+	if b := ansi.Strip(a.healthBadge(false)); !strings.Contains(b, "up ") || !strings.Contains(b, " 90ms") || len(a.beats) != 3 {
+		t.Errorf("badge %q", b)
+	}
+	for range beatsKept + 5 {
+		a.Update(healthMsg{a.healthGen, &deploy.Health{Up: true, Took: time.Millisecond}})
+	}
+	if len(a.beats) != beatsKept {
+		t.Errorf("kept %d", len(a.beats))
+	}
+}
