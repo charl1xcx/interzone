@@ -494,7 +494,8 @@ The short list is in the [README](../README.md).
     a CSV and a JSON file in the home folder. `V` keeps the list's
     filters, sort, its direction and columns as a named view (enter on
     "save this view", then a name), to bring back with enter; `x`
-    forgets one. Views are kept per screen and server. Reset passwords, grant or
+    forgets one. Views are kept per screen and server, and `ctrl+k`
+    lists them too ("Users › view: …"), opening the screen with it on. Reset passwords, grant or
     remove admin rights, sign someone out everywhere, deactivate and
     reactivate, through the admin API from inside the Synapse container.
     Nothing needs to be exposed publicly.

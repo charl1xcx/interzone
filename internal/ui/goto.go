@@ -51,6 +51,7 @@ type gotoEntry struct {
 	room   string             // or a room, shown in Rooms
 	key    string             // then pressed there, on it
 	recipe string             // or a recipe's verb and name (recipes.go)
+	view   string             // or a saved view of the screen (views.go)
 	pu     *deploy.MatrixUser // the person or room, for the preview
 	pr     *deploy.Room
 }
@@ -141,6 +142,7 @@ func (a *App) gotoEntries() []gotoEntry {
 	} else {
 		es = append(es, a.recipeEntries()...)
 	}
+	es = append(es, viewEntries()...)
 	es = append(es, gotoEntry{label: "Test servers", id: "side:test:"})
 	es = append(es, gotoEntry{label: "Host for IPFS", id: "side:host:"})
 	for _, p := range config.Profiles() {
@@ -257,6 +259,15 @@ func (a *App) gotoKey(m tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		switch {
 		case e.recipe != "":
 			return a.runRecipeEntry(e)
+		case e.view != "":
+			cmd := a.sideClick(e.id)
+			screen := strings.TrimPrefix(e.id, "side:manage:")
+			if v, ok := a.cur().(viewable); ok && a.cur().name() == screen {
+				if i := slices.IndexFunc(loadViews()[screen], func(s savedView) bool { return s.Name == e.view }); i >= 0 {
+					a.useSaved(v, loadViews()[screen][i])
+				}
+			}
+			return a, cmd
 		case e.user != "":
 			return a.press(a.showPerson(e.user), e.key, e.user)
 		case e.room != "":

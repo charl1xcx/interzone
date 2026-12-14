@@ -575,6 +575,18 @@ func TestSavedViews(t *testing.T) {
 	if fedSorts[fs.sortBy] != "users" || !fs.rev || !colShown("Federations", col{title: "status", off: true}) {
 		t.Errorf("not brought back: sort %s rev %v", fedSorts[fs.sortBy], fs.rev)
 	}
+	// From anywhere, ctrl+k opens the screen with the view on.
+	a.cfg.APIOnly = true // as if installed: the menu opens Federations
+	a.Update(runes("o"))
+	a.jump(a.index("Users"))
+	a.Update(tea.KeyPressMsg{Code: 'k', Mod: tea.ModCtrl})
+	for _, r := range "view: big" {
+		a.Update(tea.KeyPressMsg{Code: r, Text: string(r)})
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if a.cur().name() != "Federations" || fedSorts[fs.sortBy] != "users" || !fs.rev {
+		t.Errorf("ctrl+k didn't open the view: %s, sort %s rev %v", a.cur().name(), fedSorts[fs.sortBy], fs.rev)
+	}
 	a.Update(runes("V"))
 	a.Update(tea.KeyPressMsg{Code: tea.KeyDown})
 	a.Update(runes("x"))

@@ -105,17 +105,32 @@ func (a *App) viewsKey(m tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			a.views.naming = true
 			return a, a.views.name.Focus()
 		}
-		sv := all[screen][a.views.cur-1]
-		set := map[string]int{}
-		for _, c := range v.allCols()[1:] {
-			set["col:"+screen+":"+c.title] = sv.Cols[c.title]
-		}
-		saveViewPrefs(set)
-		v.useView(sv.State)
+		a.useSaved(v, all[screen][a.views.cur-1])
 		a.views.open = false
-		a.status = sGood.Render("✓ " + sv.Name)
 	}
 	return a, nil
+}
+
+// useSaved puts a saved view on the current screen, v.
+func (a *App) useSaved(v viewable, sv savedView) {
+	set := map[string]int{}
+	for _, c := range v.allCols()[1:] {
+		set["col:"+a.cur().name()+":"+c.title] = sv.Cols[c.title]
+	}
+	saveViewPrefs(set)
+	v.useView(sv.State)
+	a.status = sGood.Render("✓ " + sv.Name)
+}
+
+// viewEntries are ctrl+k's saved views: the screen opens with it.
+func viewEntries() (es []gotoEntry) {
+	all := loadViews()
+	for _, screen := range slices.Sorted(maps.Keys(all)) {
+		for _, sv := range all[screen] {
+			es = append(es, gotoEntry{label: screen + " › view: " + sv.Name, id: "side:manage:" + screen, view: sv.Name})
+		}
+	}
+	return es
 }
 
 func (a *App) viewsView(w, h int) string {
