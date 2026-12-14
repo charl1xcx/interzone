@@ -91,6 +91,7 @@ type App struct {
 	saidOpen      bool            // alt+m's messages are up (msglog.go)
 	hover         string          // what the mouse rests on is (hover.go)
 	lastView      tea.View        // the frame drawn last, for a move that changes nothing
+	heading       int             // 1 down the list, -1 up: the way the cursor last moved (ahead)
 	footerMemo    drawnOnce       // the key hints, drawn again as they change
 	sideMemo      drawnOnce       // the menu's box around its lines
 	sameView      bool            // the next View is lastView again
@@ -319,6 +320,7 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return a, tea.Batch(cmd, a.animate())
 	}
 	k, isKey := msg.(tea.KeyPressMsg)
+	a.noteHeading(msg)
 	if isKey && k.String() == "." && a.idle() {
 		return a, a.repeat()
 	}

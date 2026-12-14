@@ -2,6 +2,7 @@ package ui
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/base64"
@@ -121,6 +122,11 @@ func (a *App) onPicture(msg tea.Msg) tea.Cmd {
 		var details tea.Cmd
 		if !s.asked(m.id) {
 			details = s.loadDetails(m.id)
+		}
+		if r, ok := s.(interface{ ahead(dir int) string }); ok {
+			if next := r.ahead(cmp.Or(a.heading, 1)); next != "" && !s.asked(next) {
+				details = tea.Batch(details, s.loadDetails(next)) // there by the time the cursor is
+			}
 		}
 		if !a.wantsPicture(s, m.id) {
 			return details

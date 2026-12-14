@@ -43,6 +43,40 @@ func (s *usersScreen) pictureOf() (string, deploy.AdminLogin) {
 
 func (s *roomsScreen) pictureOf() (string, deploy.AdminLogin) { return s.selectedID(), s.login() }
 
+// ahead is the next row with a card the way the cursor moves (dir 1 or
+// -1), whose card is read while the selected one's shows.
+func (s *usersScreen) ahead(dir int) string {
+	rows := s.rows()
+	for i := s.cursor + dir; i >= 0 && i < len(rows); i += dir {
+		if rows[i].u != nil {
+			return rows[i].u.ID
+		}
+	}
+	return ""
+}
+
+func (s *roomsScreen) ahead(dir int) string {
+	if i := s.cursor + dir; i >= 0 && i < len(s.list) {
+		return s.list[i].ID
+	}
+	return ""
+}
+
+// noteHeading keeps which way the cursor last moved, for ahead.
+func (a *App) noteHeading(msg tea.Msg) {
+	switch m := msg.(type) {
+	case tea.KeyPressMsg:
+		switch m.String() {
+		case "down", "j", "pgdown", "ctrl+d", "home":
+			a.heading = 1
+		case "up", "k", "pgup", "ctrl+u", "end":
+			a.heading = -1
+		}
+	case tea.MouseWheelMsg:
+		a.heading = map[bool]int{true: 1, false: -1}[m.Button == tea.MouseWheelDown]
+	}
+}
+
 func (s *roomsScreen) selectedID() string {
 	if r, ok := s.current(); ok {
 		return r.ID

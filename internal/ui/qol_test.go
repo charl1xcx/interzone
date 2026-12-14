@@ -859,3 +859,31 @@ func TestDrawnOnceKeepsClicks(t *testing.T) {
 		t.Errorf("the kept menu: %d,%d %v, was %d,%d", x, y, ok, sx, sy)
 	}
 }
+
+// Resting on a row reads the card of the next one the way the cursor
+// moves, so it's there when the cursor gets to it.
+func TestCardAhead(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	a.cfg.Homeserver = "synapse"
+	openUsers(a)
+	us := a.cur().(*usersScreen)
+	us.cursor = 1
+	rows := us.rows()
+	at, below, above := rows[1].u.ID, rows[2].u.ID, rows[0].u.ID
+	a.resting = at
+	a.Update(restMsg{at})
+	if !us.asked(at) || !us.asked(below) || us.asked(above) {
+		t.Fatalf("going down: here %v, below %v, above %v", us.asked(at), us.asked(below), us.asked(above))
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+	a.Update(tea.KeyPressMsg{Code: tea.KeyUp}) // on the second row again, going up
+	if us.selectedID() != at {
+		t.Fatalf("on %s, not %s", us.selectedID(), at)
+	}
+	delete(us.details, at)
+	a.resting = at
+	a.Update(restMsg{at})
+	if !us.asked(above) {
+		t.Errorf("going up: the row above wasn't read ahead")
+	}
+}
