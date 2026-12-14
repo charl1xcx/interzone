@@ -768,6 +768,9 @@ func (a *App) header(w int) string {
 	if sky := a.weather(time.Now()); sky != "" {
 		mode = sky + "  " + mode
 	}
+	if v := vitalSigns(time.Now()); v != "" && lipgloss.Width(brand+v+mode)+6 <= w { // only where it fits
+		mode = v + "   " + mode
+	}
 	gap := w - lipgloss.Width(brand) - lipgloss.Width(mode) - 2
 	return " " + brand + strings.Repeat(" ", max(1, gap)) + mode
 }

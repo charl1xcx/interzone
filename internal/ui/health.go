@@ -3,12 +3,14 @@ package ui
 import (
 	"context"
 	"fmt"
+	"math"
 	"os"
 	"slices"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
 
+	"interzone/internal/config"
 	"interzone/internal/deploy"
 )
 
@@ -181,4 +183,48 @@ func feast(t time.Time) string {
 		return sBad.Render("●") + sMuted.Render(" shab-e yalda, the longest night")
 	}
 	return ""
+}
+
+// vitals is the Dashboard's last reading of the host, for the header.
+var vitals struct {
+	server string
+	st     *deploy.ServerStatus
+}
+
+// vitalSigns is the header's strip of the host's CPU, memory and fullest
+// disk, a tick each, and a face for how it's doing overall; "" unless the
+// Dashboard read this server in the last 10 minutes.
+func vitalSigns(now time.Time) string {
+	st := vitals.st
+	if st == nil || vitals.server != config.Active() || now.Sub(st.Taken) > 10*time.Minute {
+		return ""
+	}
+	d := &dashboardScreen{st: st}
+	_, disk := d.rootDisk()
+	const ticks = "▁▂▃▄▅▆▇█"
+	worst, out := 0.0, ""
+	for _, v := range []struct {
+		name string
+		f    float64
+	}{{"cpu", d.cpuFrac()}, {"mem", d.memFrac()}, {"disk", disk}} {
+		f := math.Min(1, math.Max(0, v.f))
+		worst = math.Max(worst, f)
+		tick := string([]rune(ticks)[int(f*7+0.5)])
+		style := sGood
+		switch {
+		case f >= 0.9:
+			style = sBad
+		case f >= 0.75:
+			style = sWarn
+		}
+		out += sFaint.Render(v.name) + style.Render(tick) + " "
+	}
+	face := sGood.Render("◡‿◡")
+	switch {
+	case worst >= 0.9:
+		face = sBad.Render("×_×")
+	case worst >= 0.75:
+		face = sWarn.Render("•_•")
+	}
+	return out + face
 }

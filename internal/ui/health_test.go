@@ -8,6 +8,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
+	"interzone/internal/config"
 	"interzone/internal/deploy"
 )
 
@@ -38,5 +39,26 @@ func TestLoudBell(t *testing.T) {
 		if down != (want == "loud") || a.ringsFor(&deploy.Health{Up: true}) {
 			t.Errorf("%s: rings when down %v", want, down)
 		}
+	}
+}
+
+// Once the Dashboard has read the host, the header shows its vital signs
+// and a face; full disks frown, and old readings go.
+func TestVitalSigns(t *testing.T) {
+	defer func() { vitals.st = nil }()
+	a := demoApp(t, 140, 30)
+	vitals.server = config.Active()
+	vitals.st = &deploy.ServerStatus{Taken: time.Now(), CPUs: 4, Load: [3]float64{1}, MemTotal: 100, MemAvail: 60,
+		Disks: []deploy.Disk{{Total: 100, Used: 40}}}
+	if h := ansi.Strip(a.header(140)); !strings.Contains(h, "cpu▃") || !strings.Contains(h, "◡‿◡") {
+		t.Errorf("header %q", h)
+	}
+	vitals.st.Disks[0].Used = 95
+	if h := ansi.Strip(a.header(140)); !strings.Contains(h, "disk█") || !strings.Contains(h, "×_×") {
+		t.Errorf("a full disk: %q", h)
+	}
+	vitals.st.Taken = time.Now().Add(-time.Hour)
+	if h := ansi.Strip(a.header(140)); strings.Contains(h, "cpu") {
+		t.Errorf("an hour-old reading shown: %q", h)
 	}
 }

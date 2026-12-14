@@ -345,7 +345,10 @@ The short list is in the [README](../README.md).
   slowly along its name, and a key stops them (`INTERZONE_MOTION=off`
   keeps them still). Beside the server's health in the header is its
   sky: ☀ (☾ at night) while it answers quickly, ☁ when it's slow or its
-  certificate ends within a week, ☂ while it's down. A theme
+  certificate ends within a week, ☂ while it's down. For 10 minutes
+  after the Dashboard has read the host, the header also shows its CPU,
+  memory and fullest disk as a tick each and a face: ◡‿◡ while all are
+  under 75%, •_• above, ×_× at 90%. A theme
   chosen with `--theme` keeps its own colours, and `--plain` has none of
   this. Also:
   - **Sign-up tokens** (Synapse with MAS, `t`): every registration token

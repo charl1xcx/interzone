@@ -147,6 +147,7 @@ func (s *dashboardScreen) update(msg tea.Msg) tea.Cmd {
 			s.st = m.st
 			s.aim()
 			saveCache("status", *m.st)
+			vitals.server, vitals.st = s.server, m.st
 		}
 		return s.next()
 	case dashTickMsg:
