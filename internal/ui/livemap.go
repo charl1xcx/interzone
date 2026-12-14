@@ -3,6 +3,7 @@ package ui
 import (
 	"cmp"
 	"fmt"
+	"github.com/charmbracelet/x/ansi"
 	"math"
 	"net/netip"
 	"slices"
@@ -260,9 +261,10 @@ func (s *liveScreen) body(w, h int) string {
 		if s.picker.on {
 			side = s.picker.rows("Where is "+s.cfg.Domain+"?", sw)
 		}
-		rows := s.picture(sc, users, w-sw-2, h)
+		pw := w - sw - 2
+		rows := s.picture(sc, users, pw, h)
 		for i := range rows {
-			rows[i] += "  "
+			rows[i] += strings.Repeat(" ", max(0, pw-ansi.StringWidth(rows[i]))) + "  " // a short row (the graph's legend) pulled the side's line left
 			if i < len(side) {
 				rows[i] += side[i]
 			}

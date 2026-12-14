@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"github.com/charmbracelet/x/ansi"
 	"maps"
 	"math"
 	"net/netip"
@@ -617,9 +618,11 @@ func (s *fedScreen) body(w, h int) string {
 		if s.cpick.on {
 			side = s.countryRows(sw, h)
 		}
-		mapRows := s.picture(sc, rows, w-sw-2, h)
+		pw := w - sw - 2
+		mapRows := s.picture(sc, rows, pw, h)
 		for i := range mapRows {
-			mapRows[i] += "  "
+			// padded out: a short row (the graph's legend) pulled the side's line left
+			mapRows[i] += strings.Repeat(" ", max(0, pw-ansi.StringWidth(mapRows[i]))) + "  "
 			if i < len(side) {
 				mapRows[i] += side[i]
 			}

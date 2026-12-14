@@ -2,12 +2,14 @@ package ui
 
 import (
 	"context"
+	"fmt"
 	"interzone/internal/config"
 	"interzone/internal/deploy"
 	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 func TestFederationFilters(t *testing.T) {
@@ -88,5 +90,30 @@ func TestFederationCache(t *testing.T) {
 	}
 	if f, _, _ := loadCache[deploy.Federation]("federation"); len(f.Servers) != 2 {
 		t.Errorf("fresh list not saved: %+v", f)
+	}
+}
+
+// Beside the graph, the card's bottom edge starts where its top does:
+// the graph's legend, its last row and shorter than the rest, pulled it
+// left.
+func TestGraphCardLinedUp(t *testing.T) {
+	a := demoApp(t, 171, 39)
+	openFederations(a)
+	fs := a.cur().(*fedScreen)
+	for i := range 300 { // enough that the card sits at the foot, beside the legend
+		fs.fed.Servers = append(fs.fed.Servers, deploy.FedServer{Name: fmt.Sprintf("s%d.example", i), Users: 300 - i})
+	}
+	fs.pic = 1 // the graph
+	top, bottom := -1, -1
+	for _, l := range strings.Split(ansi.Strip(fs.body(140, 31)), "\n") {
+		if i := strings.LastIndex(l, "╭─"); i >= 0 {
+			top = ansi.StringWidth(l[:i])
+		}
+		if i := strings.LastIndex(l, "╰─"); i >= 0 {
+			bottom = ansi.StringWidth(l[:i])
+		}
+	}
+	if top < 0 || top != bottom {
+		t.Fatalf("the card's top edge at %d, its bottom at %d", top, bottom)
 	}
 }
