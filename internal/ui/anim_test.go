@@ -169,3 +169,24 @@ func TestBoot(t *testing.T) {
 		t.Error("boots with motion off")
 	}
 }
+
+// A run shows how long that kind usually takes on this server, from the
+// last ones, and about how long is left.
+func TestRunETA(t *testing.T) {
+	demoApp(t, 140, 40)
+	s := &deployScreen{opts: deploy.Options{Action: deploy.ActionInstall}, running: true}
+	if s.eta() != "" {
+		t.Error("an estimate with no run before")
+	}
+	for _, d := range []time.Duration{5 * time.Minute, 7 * time.Minute, 6 * time.Minute} {
+		noteRunTime(s.runKey(), d)
+	}
+	s.elapsed = 2 * time.Minute
+	if got := ansi.Strip(s.eta()); !strings.Contains(got, "usually 6m 00s here · about 4 min left") {
+		t.Errorf("eta %q", got)
+	}
+	s.elapsed = 9 * time.Minute
+	if got := ansi.Strip(s.eta()); !strings.Contains(got, "longer than usual") {
+		t.Errorf("eta %q", got)
+	}
+}

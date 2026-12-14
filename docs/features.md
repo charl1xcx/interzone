@@ -257,6 +257,10 @@ The short list is in the [README](../README.md).
 - **A run's line of stations.** Under the progress bar, every step of a
   run is a stop on a line, the track solid as far as it's come and a car
   rolling in to the step running, ✗ where one failed.
+- **How long it usually takes here.** Beside the elapsed time, a run says
+  how long that kind of run usually takes on this server (the middle of
+  its last five good ones) and about how long is left, or that it's taking
+  longer than usual.
 - **Checks after deploying.** The playbook's self-check runs at the end and
   lists which services answer and which don't.
 - **Checks images before installing.** The install asks the playbook which

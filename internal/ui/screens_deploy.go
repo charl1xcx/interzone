@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -894,6 +895,7 @@ func (s *deployScreen) handle(ev deploy.Event) {
 		s.result = ev.Result
 		s.elapsed = time.Since(s.started)
 		s.finishActive(done)
+		noteRunTime(s.runKey(), s.elapsed)
 		switch s.opts.Action {
 		case deploy.ActionInstall, deploy.ActionMigrate:
 			s.cfg.MarkDeployed() // from now on the setup keeps what can't change
@@ -1066,7 +1068,7 @@ func (s *deployScreen) view(w, h int) string {
 		flowBar(float64(nDone)/float64(len(s.plan)), barW, s.running),
 		s.stations(barW),
 		"",
-		sMuted.Render("elapsed  ") + sTitle.Render(s.elapsed.Round(time.Second).String()),
+		sMuted.Render("elapsed  ") + sTitle.Render(s.elapsed.Round(time.Second).String()) + s.eta(),
 		sMuted.Render("tasks    ") + sTitle.Render(fmt.Sprint(s.tasks)),
 	}
 	if s.fails > 0 {
@@ -1303,4 +1305,50 @@ func hostList(c *config.Config) string {
 		parts = append(parts, h)
 	}
 	return strings.Join(parts, "; ")
+}
+
+// ── How long a run usually takes here ──
+
+// runKey is which kind of run this is, for its usual time.
+func (s *deployScreen) runKey() string { return fmt.Sprint(s.opts.Action) + " " + s.opts.Tags }
+
+// noteRunTime keeps a good run's time, the last five of each kind, per server.
+func noteRunTime(key string, d time.Duration) {
+	times, _, _ := loadCache[map[string][]time.Duration]("run-times")
+	if times == nil {
+		times = map[string][]time.Duration{}
+	}
+	times[key] = append(times[key], d.Round(time.Second))
+	times[key] = times[key][max(0, len(times[key])-5):]
+	saveCache("run-times", times)
+}
+
+// usualRunTime is the middle of the kind's last runs here, 0 before any.
+func usualRunTime(key string) time.Duration {
+	times, _, _ := loadCache[map[string][]time.Duration]("run-times")
+	ts := slices.Clone(times[key])
+	if len(ts) == 0 {
+		return 0
+	}
+	slices.Sort(ts)
+	return ts[len(ts)/2]
+}
+
+// eta is, beside a running run's elapsed time, how long it usually takes
+// on this server and about how long is left.
+func (s *deployScreen) eta() string {
+	u := usualRunTime(s.runKey())
+	if u == 0 || !s.running {
+		return ""
+	}
+	out := sMuted.Render(fmt.Sprintf("   usually %dm %02ds here", int(u.Minutes()), int(u.Seconds())%60))
+	switch left := u - s.elapsed; {
+	case left > 30*time.Second:
+		out += sMuted.Render(" · about ") + sTitle.Render(fmt.Sprintf("%d min", max(1, int(left.Round(time.Minute).Minutes())))) + sMuted.Render(" left")
+	case left > 0:
+		out += sMuted.Render(" · nearly done")
+	default:
+		out += sWarn.Render(" · longer than usual")
+	}
+	return out
 }
