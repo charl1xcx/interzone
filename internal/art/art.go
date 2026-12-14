@@ -1,5 +1,5 @@
 // Package art is interzone's pictures: its icon, and the photo Welcome
-// draws in half blocks, faded into the terminal.
+// draws in detailed coloured ASCII.
 package art
 
 import (
