@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -46,9 +47,10 @@ type tokensScreen struct {
 	list    []deploy.RegToken
 	loaded  bool
 	cursor  int
-	form    *form // a new token
-	confirm bool  // revoking or restoring the one under the cursor
-	qr      bool  // Q: the token's invite as a QR code
+	form    *form  // a new token
+	confirm bool   // revoking or restoring the one under the cursor
+	qr      bool   // Q: the token's invite as a QR code
+	qrFor   string // i: the token just made, whose QR opens once it's listed
 	style   qrStyle
 	pngForm bool // the form is the PNG export's size
 	narrow  bool
@@ -83,7 +85,7 @@ func (s *tokensScreen) keys() [][2]string {
 		return [][2]string{{"c", qrPalettes[(s.style.palette+1)%len(qrPalettes)].name}, {"s", qrShapes[(s.style.shape+1)%len(qrShapes)]},
 			{"l", map[bool]string{true: "no logo", false: "logo"}[s.style.logo]}, {"p", "save as PNG"}, {"↑↓", "another token"}, {"Q/esc", "close"}}
 	}
-	keys := [][2]string{{"↑↓", "select"}, {"n", "new"}}
+	keys := [][2]string{{"↑↓", "select"}, {"n", "new"}, {"i", "invite one person"}}
 	if t, ok := s.current(); ok {
 		keys = append(keys, [2]string{"x", map[bool]string{true: "restore", false: "revoke"}[t.RevokedAt != nil]}, [2]string{"Q", "QR invite"})
 	}
@@ -177,6 +179,11 @@ func (s *tokensScreen) update(msg tea.Msg) tea.Cmd {
 		if m.err == nil {
 			s.list, s.loaded = m.list, true
 			s.cursor = min(s.cursor, max(0, len(s.list)-1))
+			if i := slices.IndexFunc(s.list, func(t deploy.RegToken) bool { return t.Token == s.qrFor }); i >= 0 {
+				s.cursor = i
+				s.openQR()
+			}
+			s.qrFor = ""
 		}
 		return nil
 	case tokenOpMsg:
@@ -253,8 +260,7 @@ func (s *tokensScreen) update(msg tea.Msg) tea.Cmd {
 		return nil
 	}
 	if k.String() == "Q" && len(s.list) > 0 {
-		p := viewPrefs()
-		s.qr, s.style = true, qrStyle{pref(p, "qr.palette", len(qrPalettes)), pref(p, "qr.shape", len(qrShapes)), p["qr.logo"] == 1}
+		s.openQR()
 		return nil
 	}
 	if s.busy || !deploy.UsesMAS(s.cfg) {
@@ -266,12 +272,23 @@ func (s *tokensScreen) update(msg tea.Msg) tea.Cmd {
 	case "n":
 		s.err, s.info = nil, ""
 		s.newForm()
+	case "i": // an invite for one person, its QR at once
+		tok := config.RandomPassword(12)
+		s.err, s.info, s.qrFor = nil, "", tok
+		return s.do("invite "+tok+" made: one sign-up, for a week", func(ctx context.Context, c *config.Config) error {
+			return deploy.CreateToken(ctx, c, tok, 1, 7*24*time.Hour)
+		})
 	case "x":
 		if _, ok := s.current(); ok {
 			s.confirm = true
 		}
 	}
 	return nil
+}
+
+func (s *tokensScreen) openQR() {
+	p := viewPrefs()
+	s.qr, s.style = true, qrStyle{pref(p, "qr.palette", len(qrPalettes)), pref(p, "qr.shape", len(qrShapes)), p["qr.logo"] == 1}
 }
 
 func (s *tokensScreen) pickRow(id string) bool {

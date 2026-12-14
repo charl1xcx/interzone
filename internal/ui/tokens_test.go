@@ -1,10 +1,13 @@
 package ui
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+
+	"interzone/internal/deploy"
 )
 
 // The screen's commands reach MAS, so these tests only look at what the
@@ -74,5 +77,20 @@ func TestReviewToggleImported(t *testing.T) {
 	s.update(runes("x"))
 	if s.showDiff {
 		t.Error("x didn't switch to the whole vars.yml")
+	}
+}
+
+// i makes a one-use token, and its QR opens once the list has it.
+func TestInviteOneKey(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	openTokens(a)
+	ts := a.cur().(*tokensScreen)
+	if cmd := ts.update(runes("i")); cmd == nil || ts.qrFor == "" {
+		t.Fatal("i made nothing")
+	}
+	list := append(slices.Clone(ts.list), deploy.RegToken{Token: ts.qrFor})
+	ts.update(tokensMsg{server: ts.server, gen: ts.gen, list: list})
+	if !ts.qr || ts.list[ts.cursor].Token != list[len(list)-1].Token {
+		t.Errorf("qr %v at %d", ts.qr, ts.cursor)
 	}
 }

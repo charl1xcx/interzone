@@ -303,7 +303,8 @@ The short list is in the [README](../README.md).
   - **Sign-up tokens** (Synapse with MAS, `t`): every registration token
     with how many accounts it has made, when it was last used and when it
     runs out. Make new ones limited to some uses or days, and revoke or
-    restore them. `Q` shows the selected token's invite in the terminal,
+    restore them. `i` makes a token for one person (one sign-up, for a
+    week) and shows its QR at once. `Q` shows the selected token's invite in the terminal,
     the printable card's steps beside a QR code a phone scans to install
     an app from the mirror, to show someone sitting next to you. The code
     is **holographic**: its colours shift across it like foil and slowly
