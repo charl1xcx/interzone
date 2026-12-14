@@ -332,7 +332,7 @@ func (a *App) sheetView(inner, h int) string {
 func (a *App) sheetLines(inner int) ([]string, int) {
 	spaced := a.compact() && !tight // a row each to tap
 	row := func(key, desc string) []string {
-		label := sKey.Render(fmt.Sprintf("%-8s", key)) + " " + sTitle.Render(desc)
+		label := sKey.Render(fmt.Sprintf("%-8s", shownKey(key))) + " " + sTitle.Render(desc)
 		if _, ok := keyMsg(key); !ok {
 			return []string{"  " + sFaint.Render(fmt.Sprintf("%-8s", key)) + " " + sMuted.Render(desc)}
 		}

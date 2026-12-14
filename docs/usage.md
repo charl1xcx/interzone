@@ -117,6 +117,12 @@ has a light and a dark variant that follows the terminal's background.
 The header checks the server every minute; beside "up", a sparkline
 shows how long its last answers took, and the newest in milliseconds.
 
+**Your own keys**: a `keys.json` in the config folder
+(`~/.config/interzone`) moves keys, interzone's key first and yours
+second: `{"x": "d", "?": "h"}` makes `d` do what `x` does and `h` open
+the keys. They work wherever a key isn't typed into a field, and `?`
+and the key bar show yours. Read when interzone starts.
+
 **Paste to jump**: paste a person's or room's ID, an alias or a
 matrix.to link anywhere nothing's being typed, and Users or Rooms opens
 on it. On Users, paste a list of people (one a line, or a column copied

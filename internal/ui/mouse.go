@@ -143,7 +143,7 @@ func keyLink(name string) string {
 	if _, ok := keyMsg(name); !ok {
 		return sKey.Render(name)
 	}
-	return mark("key:"+name, sKey.Render(name))
+	return mark("key:"+name, sKey.Render(shownKey(name)))
 }
 
 // rowClick handles a click on a list row id "<prefix><n>": it moves the

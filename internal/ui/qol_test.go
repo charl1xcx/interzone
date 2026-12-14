@@ -614,3 +614,22 @@ func TestShiftClickRange(t *testing.T) {
 		t.Errorf("marked %v (want %d), cursor %d", us.picked, want, us.cursor)
 	}
 }
+
+// keys.json moves a key: the new one acts and is what ? shows; a swap
+// doesn't loop.
+func TestMyKeys(t *testing.T) {
+	a := demoApp(t, 160, 40)
+	myKeys, fromMine = map[string]string{"?": "h", "h": "?"}, map[string]string{"h": "?", "?": "h"}
+	defer func() { myKeys, fromMine = map[string]string{}, map[string]string{} }()
+	a.jump(a.index("Manage"))
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "h all keys") {
+		t.Errorf("the key bar doesn't show h:\n%s", f)
+	}
+	a.Update(runes("h"))
+	if !a.sheetOpen {
+		t.Fatal("h didn't open the key sheet")
+	}
+	if loadKeys() == nil {
+		t.Error("no keys.json is no moves, not nil")
+	}
+}

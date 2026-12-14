@@ -433,6 +433,13 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return a, tea.Batch(cmd, func() tea.Msg { return startDeployMsg{m.opts} })
 	case tea.KeyPressMsg:
+		if !a.cur().typing() && !a.gotoOpen && !remapped {
+			if r := remap(m); r.String() != m.String() {
+				remapped = true // once: a swap mustn't swap back
+				defer func() { remapped = false }()
+				return a.Update(r)
+			}
+		}
 		a.bootAt = time.Time{} // a key: straight in
 		a.noteRecipe(m)
 		a.status = ""
@@ -1002,7 +1009,7 @@ func (a *App) footer(w int) string {
 // hint is a footer key hint; a one-key hint is clickable as a whole.
 func hint(key, desc string) string {
 	if _, ok := keyMsg(key); ok {
-		return mark("key:"+key, sKey.Render(key)+" "+sMuted.Render(desc))
+		return mark("key:"+key, sKey.Render(shownKey(key))+" "+sMuted.Render(desc))
 	}
 	return keyLink(key) + " " + sMuted.Render(desc)
 }
