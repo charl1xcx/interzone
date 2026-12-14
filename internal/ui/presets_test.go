@@ -1,8 +1,10 @@
 package ui
 
 import (
+	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -118,5 +120,35 @@ func TestManageSignup(t *testing.T) {
 	a.cfg.FillGenerated()
 	if act := find(); act.title != "Close registration" || !strings.Contains(act.desc, a.cfg.SignupToken) {
 		t.Errorf("got %q: %q", act.title, act.desc)
+	}
+}
+
+// Enter held on a "Type x to confirm" field fills x and goes on; a press
+// alone, or presses with a pause between, don't.
+func TestHoldToConfirm(t *testing.T) {
+	demoApp(t, 80, 24) // the zone manager, for View
+	now := time.Unix(1000, 0)
+	holdNow = func() time.Time { return now }
+	defer func() { holdNow = time.Now }()
+	f := newForm(textField("sure", "Type delete to confirm", "", "", ""))
+	press := func() bool {
+		cmd := f.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+		return cmd != nil && fmt.Sprint(cmd()) == fmt.Sprint(formDoneMsg{})
+	}
+	if press() {
+		t.Fatal("one press confirmed")
+	}
+	if !strings.Contains(ansi.Strip(f.View(80, 10)), "keep holding") {
+		t.Error("no progress while held")
+	}
+	now = now.Add(2 * time.Second) // let go, then press again: starts over
+	for range 10 {                 // 0 to 0.9 s
+		if press() {
+			t.Fatal("confirmed before a second")
+		}
+		now = now.Add(100 * time.Millisecond)
+	}
+	if !press() || f.value("sure") != "delete" {
+		t.Errorf("a second held didn't confirm: %q", f.value("sure"))
 	}
 }

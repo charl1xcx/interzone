@@ -129,6 +129,10 @@ type. "forget" removes one.
 When Users, Rooms or Spaces read their list again, the rows that are new
 or changed are lit pink for three seconds.
 
+Where a change asks for a word typed to confirm it (`deactivate`,
+`delete`, the server's name), holding `enter` for a second does too: a
+bar fills while it's held, and letting go early cancels it.
+
 Right after a change that can be put back (an admin made, a room
 blocked, a token revoked, a rename…), the status line offers it: `u`, as
 the next key, undoes it.

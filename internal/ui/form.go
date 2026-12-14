@@ -2,8 +2,10 @@ package ui
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"charm.land/bubbles/v2/textarea"
 	"charm.land/bubbles/v2/textinput"
@@ -37,6 +39,7 @@ type field struct {
 
 	required bool
 	hidden   func() bool
+	held     [2]time.Time // a "Type x to confirm" field's enter held: since, and the last repeat
 	// locked, when set, says why the field can't be changed; it's shown
 	// in place of the help.
 	locked string
@@ -255,6 +258,9 @@ func (f *form) Update(msg tea.Msg) tea.Cmd {
 				}
 			}
 		} else {
+			if k.String() == "enter" && c.holding() {
+				return nil
+			}
 			switch k.String() {
 			case "up":
 				f.move(-1)
@@ -487,12 +493,66 @@ func (f *form) renderField(fl *field, idx int, focused bool, width int) string {
 			v = sBad.Render("required")
 		}
 		body = prompt + v
+		if w := fl.confirmWord(); w != "" && focused && fl.input.Value() == "" {
+			hint := sFaint.Render("or hold enter")
+			if t := holdNow(); t.Sub(fl.held[1]) < holdGap {
+				hint = holdBar(float64(fl.held[1].Sub(fl.held[0]))/float64(holdNeed)) + sWarn.Render(" keep holding")
+			}
+			body += "   " + hint
+		}
 	}
 	out := bar + label + "\n"
 	for _, l := range strings.Split(body, "\n") {
 		out += bar + l + "\n"
 	}
 	return strings.TrimRight(out, "\n") + helpLine(fl, focused, bar, inner)
+}
+
+// ── Hold enter to confirm ──
+//
+// A field asking for a word typed to confirm (deactivate, delete, the
+// domain) takes enter held for a second instead: a terminal repeats a held
+// key, so presses close together for that long are a hold.
+
+var (
+	confirmAsk = regexp.MustCompile(`^Type (\S+) to confirm`)
+	holdNow    = time.Now
+)
+
+const (
+	holdGap  = 700 * time.Millisecond // longer between presses: let go (the first repeat can take ~600ms)
+	holdNeed = time.Second
+)
+
+func holdBar(f float64) string { return bar(f, 12, sWarn) }
+
+// confirmWord is the word the field asks for, "" if it doesn't.
+func (fl *field) confirmWord() string {
+	if m := confirmAsk.FindStringSubmatch(fl.label); m != nil && fl.kind == fText {
+		return m[1]
+	}
+	return ""
+}
+
+// holding takes an enter on a confirm field left empty: true while it's
+// being held, until it has been long enough, when the word is filled in
+// and the enter goes on as one.
+func (fl *field) holding() bool {
+	w := fl.confirmWord()
+	if w == "" || strings.TrimSpace(fl.input.Value()) != "" {
+		return false
+	}
+	now := holdNow()
+	if now.Sub(fl.held[1]) > holdGap {
+		fl.held[0] = now
+	}
+	fl.held[1] = now
+	if now.Sub(fl.held[0]) < holdNeed {
+		return true
+	}
+	fl.input.SetValue(w)
+	fl.held = [2]time.Time{}
+	return false
 }
 
 // helpLine wraps the focused field's help text under it.
