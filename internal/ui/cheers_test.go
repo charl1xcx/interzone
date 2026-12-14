@@ -1,12 +1,16 @@
 package ui
 
 import (
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/charmbracelet/x/ansi"
 
+	"interzone/internal/config"
 	"interzone/internal/deploy"
 )
 
@@ -51,5 +55,28 @@ func TestGreeting(t *testing.T) {
 	st := sinceState{prev: time.Now().Add(-3 * time.Hour)}
 	if c := ansi.Strip(st.card(80)); !strings.Contains(c, "Nothing new since 3h ago, all healthy.") {
 		t.Errorf("quiet card %q", c)
+	}
+}
+
+// Right after a change that can be undone, u undoes it; another key lets it go.
+func TestUndoBar(t *testing.T) {
+	a := demoApp(t, 120, 36)
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	openRooms(a)
+	b, _ := json.Marshal(deploy.AuditEntry{At: time.Now(), Server: config.Active(), What: "blocked the room !a:example.org"})
+	if os.MkdirAll(filepath.Dir(deploy.AuditFile()), 0o700) != nil || os.WriteFile(deploy.AuditFile(), append(b, '\n'), 0o600) != nil {
+		t.Fatal("no audit file")
+	}
+	a.Update(roomOpMsg{to: "Rooms", info: "Lounge blocked"})
+	if a.undo.what == "" || !strings.Contains(ansi.Strip(a.footer(120)), "u undoes it") {
+		t.Fatalf("no offer: %q", ansi.Strip(a.footer(120)))
+	}
+	if _, cmd := a.Update(runes("u")); cmd == nil || a.undo.what != "" {
+		t.Error("u didn't undo")
+	}
+	a.Update(roomOpMsg{to: "Rooms", info: "Lounge blocked"})
+	a.Update(runes("j"))
+	if a.undo.what != "" {
+		t.Error("another key kept the offer")
 	}
 }

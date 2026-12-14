@@ -68,6 +68,7 @@ type App struct {
 	sheetOpen     bool                 // the compact layout lists every key (⋯)
 	sheetWhy      string               // opened by this key, which does nothing here
 	pop           popup                // a right click's menu
+	undo          undoBar              // the change u undoes now (undobar.go)
 	gotoOpen      bool                 // ctrl+k's go-to box is up (goto.go)
 	colsOpen      bool                 // C's column picker is up (colpick.go)
 	views         viewsPick            // V's saved views (views.go)
@@ -305,6 +306,7 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case ownedMsg:
 		if r, ok := m.(opResult); ok {
 			a.endChange(r)
+			a.offerUndo(r)
 		}
 		// A screen's result reaches it even when another one is showing by
 		// now, or the screen would wait for it forever.
@@ -348,6 +350,16 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case cheerMsg:
 		a.status = string(m)
 		return a, nil
+	case undoBarMsg:
+		if m.token != "" && a.cfg.AdminToken != m.token {
+			a.cfg.AdminToken = m.token
+			_ = a.cfg.Save()
+		}
+		a.status = sGood.Render(m.info)
+		if m.err != nil {
+			a.status = sBad.Render("✗ " + m.err.Error())
+		}
+		return a, nil
 	case healthMsg, healthTickMsg:
 		return a, a.onHealth(m)
 	case gotoMsg:
@@ -387,6 +399,11 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if m.String() == "ctrl+z" && a.callOff() {
 			return a, nil
+		}
+		if a.undo.what != "" && !a.cur().typing() && !a.gotoOpen {
+			if cmd := a.undoKey(m.String()); cmd != nil {
+				return a, cmd
+			}
 		}
 		if a.gotoOpen {
 			return a.gotoKey(m)

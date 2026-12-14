@@ -96,6 +96,10 @@ has a light and a dark variant that follows the terminal's background.
 | `?` | every key of the screen you're on, and the ones that work anywhere (not while typing). A letter that does nothing on a screen shows them too |
 | `esc` | back |
 
+Right after a change that can be put back (an admin made, a room
+blocked, a token revoked, a rename…), the status line offers it: `u`, as
+the next key, undoes it.
+
 A right click on a row in Users, Rooms, Spaces, Reports, Sign-up tokens
 or Federations selects it and opens a menu of what can be done to it,
 each beside its key; `enter` or a click runs one.
