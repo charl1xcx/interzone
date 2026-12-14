@@ -211,6 +211,13 @@ func (a *App) section() sideSection {
 	return sideSetup
 }
 
+// newser is a screen that knows it has something new: Reports waiting,
+// servers met today.
+type newser interface{ news() bool }
+
+func (s *reportsScreen) news() bool { return len(s.all) > 0 }
+func (s *fedScreen) news() bool     { return len(s.fresh) > 0 }
+
 func (a *App) isTool(i int) bool { _, ok := a.screens[i].(toolScreen); return ok }
 
 // manageCurrent is the Manage entry to highlight: the screen itself, or
@@ -273,7 +280,7 @@ func (a *App) sidebar(h int) string {
 // coloured, its label, a note under it, and whether it's where you are.
 type menuItem struct {
 	id, icon, label, sub string
-	on                   bool
+	on, news             bool   // news: its screen has something new, a dot in the margin
 	group                string // the group it's in, or that it heads
 	head                 bool   // a group's heading
 }
@@ -334,6 +341,9 @@ func (a *App) menu() []menuSection {
 				continue
 			}
 			it := menuItem{id: "side:manage:" + m.screen, icon: sMuted.Render(m.icon), label: m.label, on: m.screen == cur, group: m.group}
+			if n, ok := a.screens[a.index(m.screen)].(newser); ok && m.screen != cur {
+				it.news = n.news()
+			}
 			if it.on {
 				it.icon = sAccent.Render(m.icon)
 				if a.cur().name() == "Deploy" {
@@ -460,6 +470,9 @@ func (a *App) menuLines(inner int) (lines []string, here int) {
 				if here < 0 || !a.menuKeys {
 					here = len(lines)
 				}
+			}
+			if it.news {
+				line += strings.Repeat(" ", max(1, inner-1-lipgloss.Width(line))) + sPink.Render("•")
 			}
 			lines = append(lines, markRow(it.id, line, inner))
 			if it.sub != "" {

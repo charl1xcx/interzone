@@ -201,3 +201,27 @@ func TestQuestionMarkSheet(t *testing.T) {
 		t.Error("a key left the sheet open")
 	}
 }
+
+// A screen with something new has a dot in the sidebar's margin, until
+// it's the one open.
+func TestSidebarNews(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	a.jump(a.index("Federations"))
+	a.cur().(*fedScreen).fresh = map[string]bool{"home.example.fi": true}
+	a.jump(a.index("Users"))
+	dot := func(label string) bool {
+		for _, l := range strings.Split(ansi.Strip(a.frame()), "\n") {
+			if side, _, _ := strings.Cut(l, "│"); strings.Contains(side, label) {
+				return strings.HasSuffix(strings.TrimRight(side, " "), "•")
+			}
+		}
+		return false
+	}
+	if !dot("Federations") || dot("Users") {
+		t.Error("the dot isn't on Federations alone")
+	}
+	a.jump(a.index("Federations"))
+	if dot("Federations") {
+		t.Error("the dot stays while Federations is open")
+	}
+}
