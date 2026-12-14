@@ -152,3 +152,37 @@ func TestHoldToConfirm(t *testing.T) {
 		t.Errorf("a second held didn't confirm: %q", f.value("sure"))
 	}
 }
+
+// A form's text is kept as it's sent; alt+↑ brings it back, newest
+// first, alt+↓ goes forward and past the newest empties the field.
+func TestFieldRecall(t *testing.T) {
+	demoApp(t, 80, 24)
+	send := func(v string) {
+		f := newForm(textField("reason", "Reason", "", "", ""))
+		for _, r := range v {
+			f.Update(tea.KeyPressMsg{Code: r, Text: string(r)})
+		}
+		f.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	}
+	send("spam")
+	send("abuse")
+	f := newForm(textField("reason", "Reason", "", "", ""), textField("sure", "Type delete to confirm", "", "", ""))
+	up, down := tea.KeyPressMsg{Code: tea.KeyUp, Mod: tea.ModAlt}, tea.KeyPressMsg{Code: tea.KeyDown, Mod: tea.ModAlt}
+	f.Update(up)
+	if got := f.value("reason"); got != "abuse" {
+		t.Fatalf("alt+↑ gave %q", got)
+	}
+	f.Update(up)
+	f.Update(up) // no further back than kept
+	if got := f.value("reason"); got != "spam" {
+		t.Errorf("second alt+↑ gave %q", got)
+	}
+	f.Update(down)
+	f.Update(down)
+	if got := f.value("reason"); got != "" {
+		t.Errorf("past the newest: %q", got)
+	}
+	if _, ok := loadRecall()["sure"]; ok {
+		t.Error("a confirm field was kept")
+	}
+}

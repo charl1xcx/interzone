@@ -40,6 +40,7 @@ type field struct {
 	required bool
 	hidden   func() bool
 	held     [2]time.Time // a "Type x to confirm" field's enter held: since, and the last repeat
+	recalled int          // which past text alt+↑ put in, 0 the newest; -1 none (recall.go)
 	// locked, when set, says why the field can't be changed; it's shown
 	// in place of the help.
 	locked string
@@ -86,7 +87,7 @@ func newInput(value, placeholder string, secret bool) textinput.Model {
 }
 
 func textField(key, label, value, placeholder, help string) *field {
-	return &field{key: key, label: label, help: help, kind: fText, input: newInput(value, placeholder, false)}
+	return &field{key: key, label: label, help: help, kind: fText, input: newInput(value, placeholder, false), recalled: -1}
 }
 
 func secretField(key, label, value, help string) *field {
@@ -220,9 +221,14 @@ func (f *form) Update(msg tea.Msg) tea.Cmd {
 	}
 	done := func() tea.Msg { return formDoneMsg{} }
 	if k, ok := msg.(tea.KeyPressMsg); ok {
+		if c.kind == fText && c.locked == "" && (k.String() == "alt+up" || k.String() == "alt+down") {
+			c.recall(map[string]int{"alt+up": 1, "alt+down": -1}[k.String()])
+			return nil
+		}
 		switch k.String() {
 		case "tab":
 			if !f.move(1) {
+				f.keepRecall()
 				return done
 			}
 			return nil
@@ -267,6 +273,7 @@ func (f *form) Update(msg tea.Msg) tea.Cmd {
 				return nil
 			case "down", "enter":
 				if !f.move(1) && k.String() == "enter" {
+					f.keepRecall()
 					return done
 				}
 				return nil

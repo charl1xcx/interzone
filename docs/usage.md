@@ -118,6 +118,11 @@ has a light and a dark variant that follows the terminal's background.
 The header checks the server every minute; beside "up", a sparkline
 shows how long its last answers took, and the newest in milliseconds.
 
+**Past text**: a form's text fields keep what they held when it was
+sent, the last 10 each, per server; `alt+↑` in a field brings the last
+back and goes further back, `alt+↓` forward. Passwords and "Type … to
+confirm" fields aren't kept.
+
 **Your own keys**: a `keys.json` in the config folder
 (`~/.config/interzone`) moves keys, interzone's key first and yours
 second: `{"x": "d", "?": "h"}` makes `d` do what `x` does and `h` open
