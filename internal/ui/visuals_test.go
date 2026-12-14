@@ -1079,7 +1079,7 @@ func TestWheelScrollsCard(t *testing.T) {
 		t.Fatal("no card zone")
 	}
 	deliver(a, tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: x + 2, Y: y + 2})
-	a.frame()
+	zoneAt(a, "card:") // drawn again, and its zones recorded
 	if us.cardTop == 0 || us.cursor != 0 {
 		t.Fatalf("card at %d, cursor %d", us.cardTop, us.cursor)
 	}

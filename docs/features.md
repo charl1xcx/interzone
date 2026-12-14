@@ -304,7 +304,9 @@ The short list is in the [README](../README.md).
   100th and 1000th person, a year online. On the server's birthday (the
   day of its first deploy, each year after) Overview says how old it is,
   how many people are on it and its busiest room this week, and the
-  header turns candle-coloured; in December it's frosty instead. A theme
+  header turns candle-coloured; in December it's frosty instead. The rest
+  of the year the header follows the light: rose at dawn, amber at dusk,
+  blue at night. A theme
   chosen with `--theme` keeps its own colours, and `--plain` has none of
   this. Also:
   - **Sign-up tokens** (Synapse with MAS, `t`): every registration token
