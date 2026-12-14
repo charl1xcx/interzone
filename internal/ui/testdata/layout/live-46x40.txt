@@ -1,21 +1,24 @@
  ▀▀ ◆ Manage › Live                           
  Who's using example.org, live                
                                               
-       ⣀⢦⡀ ⡀⣠⢤⡀Caspian Sea                    
- ⠐⠂⠒⢔⠪⠁⢘⣁⡸⠛Tabriz⠐⠂⠢⡀⡀ ⡇   ⣀⣀                 
- [◂]⢒⠗⠒⠲⢦⢷⢧⣉⣱⡻⣜⡳⣤Rasht⡀⢓⠴⠋⢙⡇⠒⠗⣲⡐⢄             
- @tom   ▲⠆⠡⠹⣻⢩⡓↘[◉]⡢⠖⠒Sari⠃⠓⡏⠐⠛⠈⢁Mashhad      
-         ⢉⣲⡿⢼⢽⡿⢻⡶⠛⣿◆you⠁ ⠁⢀⢁⡑⡁ ⠁ ⠁ ⡫ ⢔⠄       
-    ⢀⣠⠔⠒⠉⢱⠋⠚⢯⡿▲⣞⠧⢣⢵Qom⠅⠤⠌⠢⠠⠁⠡⠈⠁⣀⢁⡀⡡⠃          
-  ◂@ana  Garin 3630⠁ ⠁ ⠁ ⠕⠂⠁⠘⣑⢀⠣Birjand       
-    Zard Kuh 4548▲⠳⡐Isfahan⢀⠂ ⣫ ⠁ ⠹           
-             ⣜⠳Ahvaz⠞⠛⠢⠁⢁⠁⡐⠁⠐⢐⠈⠠⡀⠁⠘⡆⠄         
-            ⠈⡸⢷⡷⡥⡭⡥⠞⠅ ⠉⢣⠡ ⠁ ⠡Kerman⡤⠃         
-         ⠠⡢  ⢪   ⠈⣇⠡⡀⠃Shiraz▲⠁ ⠁⡡⠁⠘Zahedan    
-              ⢇   ⠘⣮⣩ ⠁Hezar 4465 ⠁▲⠑⠢⡀       
-       Persian Gulf ⠁⠓⢤⣷⣀⣋⣕⡷Bandar Abbas      
-                ⢸⠠⢠⡀   ⠁⠑⠉⢉⠂⠸⣀⣭⣬⠁ ⠁ ⡕⠃⠉       
-                 ⢣⢇⡇    ⢀⠔⠉⡆ ⠈⠉⠘⠛⠛⠓⠷⠗⠒⠒⠉⠑⠉⠉⠉⠦ 
+   ⢀⢰⢢   ⡀⣠⠴⣀Caspian Sea                      
+ ⢤⠂ ⢓ ⢙⠐⠚⠮⢃⡑⢳⣇         ⢸                      
+ ⠐⠂⠒⢝⡁⢇⡡⠒Tabriz⠂⠒⠐⠢⢀   ⢸⡀⢀⠔⠲⣞⡉⣳⡤⣀⣀            
+ [◂]⢒⢷⠿⠥⢥⢤⣁⣎⠿⠖⣭Rasht⠱⣀⣀⣸⡊⢉⢁⠐⡅⡠⠅⠩⡡⠦⠙⢤⠄         
+ @tom⠈⢃⡁⠂⠑⣒⢱⡍⠙↘[◉]⣩▲⢉⡅Sari ⠁⠈⡍ ⠉⠁⠁ Mashhad    
+       ⢙⣍⠚⣃⠐⣗⣓⣣⠤⠿⢿◆you⠓Semnan⠠⡃ ⠁ ⠁ ⠁ ⡕ ⢔⠄    
+      ⠠⣏⡵⠗⣚⣯⣑⣱⠟⠧⢦⡕Qom⢁ ⣁⠁⡀⣂⡠⠁ ⠄⠁ ⠁⢀⠁ ⣕⠃       
+  ⢃ ⡠⠖⠛⢭⠑⢲⡿⢀▲Garin 3630 ⠁ ⠠ ⠁⠐⡅⠄⠁⢍⠁⠈⢩⢆        
+  ◂@ana⠐⠗⡁⠈⢇⠇⠃⢠⣋⢀⢁ ⡁Isfahan⠁⠐⢀⠈⠐⡖⠁⠄Birjand    
+  Zard Kuh 4548▲⠕⠌⢡ ⡅⢀⠁ ⠡Yazd⠄ ⡈⠃ ⠁ ⠁⢱        
+           ⣋⠉⠃Ahvaz⠙⠉⠉⢑⢅ ⡁ ⠅  ⢄⠉⠂⠨⠄⠁ ⢉⠓⢆      
+           ⡸⢧⣾⣧⣴⡭⣁⠅⠋⠁ ⠁⠡⡉⠤⠁ ⠁ Kerman⠉⠱⡣⠁      
+      ⢀⢄   ⢪⠁⠁  ⠙⡗⠁⡅ Shiraz⠁ ⠁▲⠁ ⠁⠰⠁ ⠩Zahedan 
+       ⠁   ⠈⢆    ⠘BushehrHezar 4465 ⠁▲⠉⠢⣠⡀    
+            ⠘⢄    ⠘⠷⢧⡁ ⠋⡂⢁⡴⠇⠉⠙⠠⠁Taftan 3941   
+        Persian Gulf ⠙⠳⣼⣅⡠⣕⣾⠿Bandar Abbas⢑⡗   
+               ⢸⠰⢠⡄      ⠉⠈⢀⡆ ⢧⣁⣒⣧ ⠁ ⠁ ⡑⠊     
+                ⢣⢪⢱      ⢀⠔⠁⡇  ⠉⠉⠘⠛⠛⠻⠖⢗⠗⠒⠒⠒⠉⠒ 
  ⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠔⠒⠒⠢⠤⠤⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠤⠒⠒⠢⠤⠤⠔⠒⠒⠢⠤⠤⠒⠒⠒⠤ 
  ◆ this server  ● people, where they last co… 
  IP locations by DB-IP.com · borders by Natu… 
@@ -33,8 +36,5 @@
  ○ @ana                    idle  US           
  ○ @nika                   idle  Tehran       
  ○ @telegram_42            idle  local netwo… 
-                                              
-                                              
-                                              
                                               
        ‹ back             ≡ menu          ⋯  

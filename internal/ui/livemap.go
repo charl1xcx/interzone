@@ -241,7 +241,7 @@ func (s *liveScreen) body(w, h int) string {
 		return join(s.picture(sc, users, w, h))
 	}
 	if mapBeside("Live", w >= 100 && (!sc.world || s.pic != 0)) { // the world is wide: above the list, not beside it
-		sw := clampInt(w*36/100, 38, 56)
+		sw := clampInt(w*32/100, 38, 50)
 		side := s.side(users, sw, h)
 		rows := s.picture(sc, users, w-sw-2, h)
 		for i := range rows {
@@ -252,7 +252,7 @@ func (s *liveScreen) body(w, h int) string {
 		}
 		return join(rows)
 	}
-	mh := clampInt(h/2, 9, 18)
+	mh := clampInt(h*3/5, 9, 26)
 	if sc.world {
 		mh = worldHeight(w, h)
 	}

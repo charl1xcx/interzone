@@ -1,25 +1,25 @@
  ▀▀ ◈ Tools › Host                            
  interzone-mirror's IPFS swarm                
                                               
-    ⣴⡄    ⡀⡄Caspian SeaK O P E T   D A G      
- ⡠ ⢳⠁⠑⡤⠤⢤⡺⠑⠼⢵⠉        ⠈⢢                      
- ⠁ ⢸⠂⢳⠁⡡Tabriz⠂⠉⠈⠁⠑⠢⢀  ⢸  ⣠⡤⡴⠲⢦⣀              
- ⠒⠂⠒⢯⡘Urmia⠶⢇⢝⡲Rasht⠈⢂ ⢸⠵⠋⠁⠠⡁⠉⠉⢛⢏⣉⠰⢀⡀         
- [◂]⠿←⡿⠿⠿⢿⠿⡿⣷⣿⣯[●]⡖⠒⠒⢺Sari⠐⠉⠓⡏⠁⠑⠃⠁ Mashhad    
- DE⠴⠊⠈⠛⡖⠣⠒⠃⠿⡵⢔⣉⠩⠿⡿◆you⠟Semnan⠁⠅ ⠁ ⠁ ⠁⠈⢻       
-    ⠈⢀⣠⠞⠱⠕⢣⡻⡨⣣⢧⣁⢤⣉⡡⣷⠊⠁ ⢁  ⠂ ⠜⡉⠁⠇ ⠁ ⠁ ⣁⠇       
- ⠧Garin 3630▲⣖⣁ ⠋⡸⠁⠈⢇⠈⠐⠉ ⠉⠨⠉ ⠠⠁ ⠁⠒⠁⠢⠁⡍        
-  ⡀   ⠈⢧⡂⠃⢤⣁⢁⠉⢨⠍ ⠁⠂⠁⠘⡅ ⠁ ⡑⠈ ⠐⢀⠁⡁⡠⠉⡀Birjand    
-  Zard Kuh 4548▲⠗⠣⢙⠐⠅⢳⠁⠂⠁ ⠁ ⠁⡄ ⡈⡇ ⠁ ⠁⠱        
-          ⢀⠯⢕Ahvaz⠣⡕⠤⠯⣆⠁⠈Yazd ⢄⠒⠂⡀ ⠁ ⠹⣄⣀      
-        Dinar 4409▲⠔⠁ ⢧⠄⠱ ⠁⠁⠁  ⢀⠐⠈⠁⠄⠡⠄⣃⠕      
- ⠐⠕       ⢐⠭⠻⠋⠛⡻⣕⠿ ⠉⣀⠁⢸⠻⢨⢅⢄⠁ ⠁Kerman ⠩Zahedan 
-     ⠪⠂    ⢇    ⠼⣄⠉⠄⠡ ⢹ ⠉⠈⠅⢀⠁ ⠁ ⠁ ⠱ ⠁⠈⢉⣄      
-           ⠈⡆    ⠘⣄⣑⠄⠃⢸⠋⠂⠁⢑Taftan 3941▲⠉⠐⢤    
-      Persian Gulf⠈⢈⠹⢥⣹⣠⠁⠰⢉⡠⣥Bandar Abbas⢨⣀   
-              ⠈⡆    ⠠ ⢽⠛⠲⠷⠷⠛⡁⠘⡎⠛⠂⠑ ⠁ ⠁ ⡡⣠⠥⠼   
-               ⢣ ⡜⡆   ▾?  ⢀⠴⡃ ⠱⡶⣭⢽⢥⣀⣁⡀⠁⡬   ⣀⣀ 
-                ⠣⢃⠇   Gulf of Oman⠉⠉⠉⠙⠛⠋⠉⠉⠉   
+  ⢀⢰⢷    ⣀⠤⢆Caspian Sea⡀                      
+ ⠂ ⡇⠁⢹⠒⠾⡞⡓⢓⢟⣸          ⢸                      
+   ⡙⡀⢗⣠⠱Tabriz⠂⠉⠈⠁⠑⠢⢀  ⢸ ⢀⠤⢒⢴⢒⠒⢄⣀             
+ ⠒⠂⢖⢷Urmia⢱⠵⢥⢎⡱Rasht⠈⢂ ⣸⡒⠊⠁⠐⡩ ⣁⠓⣙⠭⠍⢥⢄         
+ [◂]⠿←⠿⠿⠿⠿⠿⣿⣷⣿⣧[●]⡖⠒⠒⢹Sari⠁⠁⠉⢛ ⠁⠒⠁ ⢁Mashhad   
+ DE⠴⠊⠈⠑⡖⠱⠐⠡⠯⡱⢆⣉⠩⠿⡿◆you⠻Semnan⠈⡕ ⠁ ⠁ ⠁ ⠁⡇      
+    ⠈ ⡔⠙⠵⠕⣷⡻⡌⣳⢷⣡⢀⣋⡡⣫⠊⠁ ⢁  ⠂ ⠐⡁⠈⠱ ⠁ ⠁ ⠁⣨⠂      
+ ⠄   ⠨⠣⠤⢁⣱Kermanshah⢣⠈⠐⠉ ⠉⠨⠈⠂ ⠍ ⠁⠐⠃⠐⠅⢠⠉       
+ ⢒    ⠘⣧⡘⠣⣀⢁⢁⠉⢨⠕ ⠁⠐⠁ ⢇ ⠁ ⢁⠊  ⢀⠈⢉⢀⠍⠂Birjand    
+ ⠈Zard Kuh 4548▲⠇⠢⠉⡒⠅⠘⡇⠂⠁ ⠁ ⠁⠄ ⡈⢸ ⠁⠁⠁ ⡆       
+          ⢰⢹⣦Ahvaz⠇⡥⠦⠱⢧⠁⠐Yazd⠈⢅⠠⠆⠈ ⠁ ⠁⣃⣀⡀     
+        Dinar 4409▲⡄⠃ ⠙⡄⢁⠂⠁⠈⠁   ⠐⠈⠉⢄⠁⢄⠑ ⡇     
+          ⢠⡛⠾⠟⠺⢳⡲⣓⠂⠁⢈⠁ ⡧⢆⣃⢄⠁ ⠁⠂Kerman⠁⡩⠊      
+      ⠠⣒⠄ ⠑⡄    ⠹⣄⠑⠄⠉⠄⠁⢹⠁⠒⡁ ⡁ ▲ ⠁ ⠁⡃⠁ Zahedan 
+           ⠸⡀    ⠙⡆⠑⡀⠑ ⢻⠂Hezar 4465⠁ ⠁▲⠉⠑⢴⡄   
+            ⠑⢄    ⠘⠙⢳⣄⢁⢸⡁⢀⠝⠂⣁⡀⠑ ⠁Taftan 3941  
+        Persian Gulf ⠨⠻⢿⢢⣥⢲⠿⡛Bandar Abbas⢁⣉⡯  
+               ⢇ ⡠⡄    ▾?⠈ ⢀⡆ ⢸⣄⣑⣲⢅ ⠁ ⠁ ⡑⠉    
+               ⠈⢆⠇⡇      ⢀⠔⠁⢇  ⠈⠉⠁⠙⠛⠛⠻⠶⢗⠖⠒⠒⠒⠉ 
  ◆ this node  ● peer  ⠒ coming in  ⠒ going o… 
  IP locations by DB-IP.com · borders by Natu… 
                                               

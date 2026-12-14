@@ -95,8 +95,7 @@ func chevron(x, y int) bool {
 }
 
 // relief names what's on Iran's map close up, where there's room, after
-// the cities: its peaks with their heights, smaller towns, and its
-// mountain ranges and deserts, spaced out.
+// the cities: its peaks with their heights and smaller towns.
 func (c *mapCanvas) relief() {
 	var iran [][][2]float64
 	for _, s := range geo.Shapes {
@@ -130,28 +129,6 @@ func (c *mapCanvas) relief() {
 		x, y := c.project(t.Lon, t.Lat)
 		if cx, cy := int(x)/2, int(y)/4; c.free(cx, cy, layerProvince) && c.put(cx+1, cy, t.Name, layerProvince, townText) {
 			c.dotf(x, y, layerCity, town)
-		}
-	}
-	area := c.style(mix(mix(cAmber, cPink, 0.3), cFaint, 0.55), false)
-	done := map[string]bool{}
-	for _, s := range append(slices.Clone(geo.Ranges), geo.Deserts...) {
-		if done[s.Country] {
-			continue
-		}
-		done[s.Country] = true
-		var lon, lat float64
-		for _, p := range s.Ring {
-			lon, lat = lon+p[0]/float64(len(s.Ring)), lat+p[1]/float64(len(s.Ring))
-		}
-		if !inIran(lon, lat) {
-			continue
-		}
-		name := strings.Join(strings.Split(strings.ToUpper(s.Country), ""), " ")
-		x, y := c.project(lon, lat)
-		for _, dy := range []int{0, 1, -1, 2, -2} {
-			if c.put(int(x)/2-len(name)/2, int(y)/4+dy, name, layerProvince, area) {
-				break
-			}
 		}
 	}
 }

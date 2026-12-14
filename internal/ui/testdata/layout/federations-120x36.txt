@@ -3,34 +3,34 @@
   ▸ Setup                │                                                                                              
                          │    Servers example.org federates with   ✦ g shows the servers as a graph, then as charts     
   ▾ Manage example.org   │                                                                                              
-    ⌂ Overview           │                    ⢀⣀⣀⣀⣀⣀⣱⣀⣀⣀⡀  ⢀▴NL⠬⣢⣰⣦⣤Tabriz ⣀       ⢪⠁⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀                   
-   ▾ COMMUNITY           │        ⢀⣀⣀⠤⠤⠔⠒⠒⠉⠉⠉⠉⠁     ⠈⠒⠤⠔⠪⠭⠛⣫⠉[▴]⠶⢾FI▴●]▲⡦⣗⢿⣯⡿⢷⢤⠒⠒⠊⠉⠉⠛⠊⠣⠔⠒⢤           ⠉⠉⠉⠑⠒⠒⠤⠤⢄⣀⡀        
-    @ Users              │     ◂US⠉                        ⢘⠦DE⢀⠔⠁⢨⣿⣿⣽⣿◆you⢺⢃⣀⡹⠁        ⡔⠒⠃                    ⠉JP▸     
-    # Rooms              │                               Zard Kuh 4548▲⣗⣰⢍⢓⣎⡻⠋Birjand   ⢱                               
-    ◇ Spaces             │                                ⢀⢀⠬⠂   Hezar 4465▲⠑⣕⢫Zahedan ⡠⠊                               
-    ⚐ Reports            │                                ⠘⢅        ⠘⢄⠈⠷⣄⡁⡿⣷ ⡟▾AU   ⢀⠔⠚                                 
-   ▾ NETWORK             │                                 ⠈⢢Persian Gulf⠙⣻⠹⠿⣧⣥⡾⠭⠤⠤⡀ ⢣                                  
-  ▌ ⇄ Federations        │    ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users              
-    ◉ Live map           │    IP locations by DB-IP.com · borders by Natural Earth                                      
-    ◎ Seen from outside  │                                                                                              
-    ⇋ Reachability       │    7 servers of 7    /  search                                                               
-   ▾ INSIGHTS            │     s  status any   c  country any                                                           
-    ▦ Dashboard          │     v  software any   o  by users   g  map                                                   
-    ∿ Trends             │     1  sweep   2  sonar   3  blips   4  grid   w  world map                                  
+    ⌂ Overview           │          ⠘⢕          ⡔⠁▴NL⠤⠤⠤⢧⣄⣀⡀⢴⢶⣄⢄⣠⣲⡴⠁Caspian Sea            ⢎⡉                           
+   ▾ COMMUNITY           │          ⠘⢚⠄        ⠨⡀  [▴]⠶⠶⢾⠶⠿⠾⣽⣵⣷⣭▴FI⡐⠂⠒⢄  ⢸⢀⠤⣰⡰⣄⣀⡀          ⢀⠇  ⡔⢆                       
+    @ Users              │            ⠉⠒⢄⣠⣒⣢⣄⣤⣤⠴⢧⢲⠒DE⠒⠒⠒⡚⠒⠒⠤⠤⣿⡯⣝⣿⣿→[●]⣀⡦⡤⢼⡉⢤⣷⣤⣁⣗⠿⠴⣤⡤⠤⠤⠤⠤⠤⠤⠤⠼⠴⣖⣉⣀⣑⠤⠒⠑⠉⠢⡄                 
+    # Rooms              │        ⢀⣀⠤⠴⠒⠊⠉⠉       ⢫⠑⠂⠤⠐⠂⠉     ⠈⠲⣇⢞⣽⠽⣯⠽⣿◆you⠉⠉ ⣣⡀⠁ ⠁ ⡇             ⠉⠉⠉⠒⠒⠳⢦⣄⣀              
+    ◇ Spaces             │     ◂US⠁              ⠈⡆     Garin 3630▲⣛⠫⢱⠙ ⠍⠲⣌⠠⠜⢐⠉⠠⡁⡄⡱⠁               ⠰⡉⠉⠉⠁  ⠉⠑⠒⠤⢄⣀        
+    ⚐ Reports            │                       ⢪⣀⠤⠒⢢        ⠸⡧⠛⢥⠌⢩⡇⣉⢐⠅⢀⡁⠠⠛⢄⡈⡨⡭⢂Birjand           ⠐⢅           JP▸     
+   ▾ NETWORK             │                         ⡠⠤⠒⠁         ⠈⣮⣧Ahvaz⣅ ⠅ ⡁⠛⢦⡃⡁ ⢩⣀⡀               ⢰⠉                  
+  ▌ ⇄ Federations        │                         ⢨⠂       Dinar 4409▲⡁⠈⢃⢂⡉ ⢁ ⠳⣍⠅⠢⡭⠃              ⡠⠊                   
+    ◉ Live map           │                      ⡤⠤⠊⠁          ⠠⣒⠔⢍⠉⠈⠈⣯⠅⠐Shiraz⠁ ⢹⢆▲Zahedan       ⢀⠜                     
+    ◎ Seen from outside  │                     ⠐⠣⡀               ⠈⢆  ⠈⠶⢇⠊⠃ ⡹⢳⠷⡀⠁⠏⠁⢣⠉⠑⡆        ⡠⠢⠔⠃                      
+    ⇋ Reachability       │                       ⠑⡄       Persian Gulf ⠈⠛⠞⢽⠾⠟⢳⠳⢆⠇ ⠁▾AU⠃      ⠐⢥                         
+   ▾ INSIGHTS            │                        ⠘⡄                ⠣⢺    ⢀⠔⡇ ⠛⠟⠷⠷⢦⢵⠦⠤⠒⠢⠒⠒⢢   ⠈⢢                        
+    ▦ Dashboard          │    ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users              
+    ∿ Trends             │    IP locations by DB-IP.com · borders by Natural Earth                                      
     ☷ Audit log         │                                                                                              
-    ≣ Logs               │    name                     users   rooms  req/min  software            where  15 min        
-   ▾ SAFETY              │    ──────────────────────────────────────────────────────────────────────────────────────    
-    ◷ Backups            │    ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁      
-    ↺ Restore            │                                                                                              
-    ↶ Roll back          │    ╭────────────────────────────────────────────────────────────────────────────────────╮    
-    ⚑ Alerts             │    │ ●  matrix.example.de                                                               │    
-   ▾ SERVER              │    │ Sending   works                                                                    │    
-    ↻ What's new         │    │ Shares    12 rooms, 340 users of theirs                                            │    
-    ▧ Media              │    │ Runs      Synapse 1.142.0                                                          │    
-    ✎ Fine-tune          │    │ To us     40 requests a minute                                                     │    
-    ▼ more               │    │ Last hour ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁                                           │    
-  ◫ auto (wide)  ctrl+l  │    │ Address   5.9.10.1  DE                                                             │    
-  ◐ interzone  ctrl+y    │    ╰────────────────────────────────────────────────────────────────────────────────────╯    
+    ≣ Logs               │    7 servers of 7    /  search                                                               
+   ▾ SAFETY              │     s  status any   c  country any                                                           
+    ◷ Backups            │     v  software any   o  by users   g  map                                                   
+    ↺ Restore            │     1  sweep   2  sonar   3  blips   4  grid   w  world map                                  
+    ↶ Roll back          │                                                                                              
+    ⚑ Alerts             │    name                     users   rooms  req/min  software            where  15 min        
+   ▾ SERVER              │    ──────────────────────────────────────────────────────────────────────────────────────    
+    ↻ What's new         │    ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁      
+    ▧ Media              │                                                                                              
+    ✎ Fine-tune          │    ╭────────────────────────────────────────────────────────────────────────────────────╮    
+    ▼ more               │    │ ●  matrix.example.de                                                               │    
+  ◫ auto (wide)  ctrl+l  │    │ Sending   works                                                                    │    
+  ◐ interzone  ctrl+y    │    │ Shares    12 rooms, 340 users of theirs                                            │    
   ◂ fold   ctrl+b menu   │                                                                                              
                                                                                                                         
  / search · s status · c country · v software · o sort · g graph · d diagnose · r reload · p replay the day · ? all keys

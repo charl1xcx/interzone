@@ -3,34 +3,34 @@
   ▸ Setup                │                                                                                              
                          │    Who's using example.org, live   ✦ g shows who's using it as a graph, then as charts       
   ▾ Manage example.org   │                                                                                              
-    ⌂ Overview           │              ⠣⡀        ⢀⠔⠁   ⠈⠢⡀ ⡀⢠⢶⡄⣀⣤⣦⠎Caspian Sea          ⢎⠉                             
-   ▾ COMMUNITY           │              ⠐⢅        ⢰  [▴]⠒⠒⡦⠬⠥⢾⣒⣥⠭Tabriz  ⡇⣠⠤⣆⢢⣄⣀         ⢨⠂ ⡠⠒⡄                         
-    @ Users              │               ⠘⣊⣢⣤⠮⠵⠤⠤⠖⠓⢾@tom⢒⠖⠓⠤⠤⠬⠿⣅⣿⣿↘[◉]⡤▲⠖Sari⠂⠿⠁⡑Mashhad ⠈⠊⠉ ⠈⠒⠒⠉⠉⠒⡄                    
-    # Rooms              │        ⢀⣀⠤⠴⠒⠊⠉⠉         ⢸⡀⠉⠐⠁⠁      ⢹⢝⣭⣿⢿⡿⣻◆you ⠃⡬⢇ ⠁ ⢁⡇             ⢀⠤⢄⣈⠕                   
-    ◇ Spaces             │     ◂@ana               ⢀⠎ ⣀     ⢃  ⢻⣣Kermanshah⠍⠁⢧⠁⡆⠣⣮              ⠈⡆                      
-    ⚐ Reports            │                         ⠈⠒⠉⢀Zard Kuh 4548▲⠳⡐Isfahan⡻⠑Birjand          ⢑⠄                     
-   ▾ NETWORK             │                           ⠙⡅          ⠰⣍Ahvaz⠹⡀⡅⠨⠁Kerman             ⢀⠜                      
-    ⇄ Federations        │                        ⢀⣀⠔⠊          ⢀⢴⡙⠋⠛⢻⡣⡡Shiraz ⠠⡀⠹Zahedan      ⣠⠊                       
-  ▌ ◉ Live map           │                        ⠚⡄             ⠁⠱⡀ ⠈⣧⣄⠁ ⢉⡟⠷⡄⠁⠞⠁▲Taftan 3941⠤⠜                         
-    ◎ Seen from outside  │                         ⠘⢄     Persian Gulf ⠈⠙⠿⡾⠵⠛Bandar Abbas  ⠘⡄                           
-    ⇋ Reachability       │                          ⠈⡆              ⠱⡸⡇   ⡠⠺⡀⠘⠛⠳⠷⠶⡻⠒⠒⠒⠒⠒⠢⡀  ⠑⡆                          
-   ▾ INSIGHTS            │    ⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠔⠒⠒⠢⠤⠤⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠤⠒⠒⠢⠤⠤⠔⠒⠒⠢⠤⠤⠒⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠔⠒⠒⠢⠤⠤⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠤⠒⠒⠢⠤⠤⠔⠒⠒⠢⠤⠤⠒⠒⠒⠤⠤⠤    
-    ▦ Dashboard          │    ◆ this server  ● people, where they last connected from  ⠒ requests to it  •●◉ more r…    
-    ∿ Trends             │    IP locations by DB-IP.com · borders by Natural Earth                                      
-    ☷ Audit log         │                                                                                              
-    ≣ Logs               │    3 active of 6 this week · 154 requests a minute                                           
-   ▾ SAFETY              │    who's who guessed from nginx's log and the addresses Synapse saw them at                  
-    ◷ Backups            │     n  hide names   e  access log                                                            
-    ↺ Restore            │     1  sweep   2  sonar   3  blips   4  grid   w  world map                                  
-    ↶ Roll back          │                                                                                              
-    ⚑ Alerts             │      name                                                 req/min  where         15 min      
-   ▾ SERVER              │    ● @sara                                                    120  Tehran        ▁▁▁▁▁▁▁▁    
-    ↻ What's new         │    ● @reza                                                     30  Tehran        ▁▁▁▁▁▁▁▁    
-    ▧ Media              │    ● @tom                                                       4  DE            ▁▁▁▁▁▁▁▁    
-    ✎ Fine-tune          │    ○ @ana                                                    idle  US            ▁▁▁▁▁▁▁▁    
-    ▼ more               │    ○ @nika                                                   idle  Tehran        ▁▁▁▁▁▁▁▁    
-  ◫ auto (wide)  ctrl+l  │    ○ @telegram_42                                            idle  local netwo…  ▁▁▁▁▁▁▁▁    
-  ◐ interzone  ctrl+y    │                                                                                              
+    ⌂ Overview           │       ⠚⡄           ⢀⠔⠁   ⠈⠢⡀   ⡀⣴⢖⡄ ⣠⡔⣦Caspian Sea               ⠰⡉⠁                         
+   ▾ COMMUNITY           │       ⠐⠱⡀          ⢰  [▴]⠤⠤⡦⠤⠤⣝⣀⣨⠠⢇⣩Tabriz    ⢸ ⣀⣄⡤⢤⣀             ⢸   ⡤⢄                     
+    @ Users              │         ⠓⠤⢄ ⡠⠤⣀  ⢀⠤⢔⢄@tom⢀⠔⠁    ⠈⣯⠛⢳⣤⣵⡳⣿⡗RashtSari⢉⠝⣸⠭⠳⢤⣀⡀        ⠣⠔⠒⠉ ⠪⣀⠔⠒⠒⠤⣀               
+    # Rooms              │           ⠈⠉⠁  ⣉⣉⣁⠤⠤⢼⠤⠛⠒⠓⠓⠒⠒⠒⠒⠒⠒⠤⠬⠥⡥⣝⣽⣯↘[◉]⣩⡇⡥⠏⠁⠁ ⠹⡀⠁ ⠑Mashhad               ⠘⠤⡄             
+    ◇ Spaces             │        ⢀⣀⠤⠴⠒⠊⠉⠉     ⠘⢄        ⢀   ⣰⠓⢤⣷⣧⡽⠏⡵⣿◆you⡉⢀⡐⠊⡁⠆⠁ ⠁⣠⠃                ⢀⠔⠒⠤⠔⠃             
+    ⚐ Reports            │     ◂@ana           ⢰⠁ ⣀⢄     ⠈⠂  ⠫⡔⢿⠓▲Garin 3630⠂⠁⡦⠁⠭⠉⠁⡧                  ⡇                 
+   ▾ NETWORK             │                     ⠘⠒⠊ ⢈⡢ Zard Kuh 4548▲⠡⢆⠃Isfahan ⢹⡁⠁Birjand             ⠈⡢                
+    ⇄ Federations        │                       ⠲⡉⠁            ⢸⡛Ahvaz⠓⠣⠁⢁⠁⠆⠁ ⠒⠠⡅⢀⢙⠲⡀                ⢸                 
+  ▌ ◉ Live map           │                      ⣀⠤⠊             ⢠⠲⠿⠖⢿⣜⠉ ShirazKermanZahedan          ⡔⠃                 
+    ◎ Seen from outside  │                   ⢀⠖⠒⠁             ⠐⠕⠘⡄  ⠘Bushehr⡡Sirjan▲Taftan 3941    ⡠⠚                   
+    ⇋ Reachability       │                   ⠈⠑⡄                 ⠑⡄  ⠘⠷⢣⡁⣠⡁⡼⣋Bandar Abbas      ⢀⠔⠑⠒⠁                    
+   ▾ INSIGHTS            │                     ⠘⢄           Persian Gulf⠙⠋⠶⠽⢻⠛⡏⢓⡸⠁ ⠁ ⣡⠯⠃       ⠘⢤                       
+    ▦ Dashboard          │                      ⠈⢆                 ⠘⡄⣿     ⡠⢺ ⠘⠛⠛⠶⠷⢦⣽⠤⠤⠒⠢⠒⠒⠑⡄   ⠈⢆                      
+    ∿ Trends             │    ⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠔⠒⠒⠢⠤⠤⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠤⠒⠒⠢⠤⠤⠔⠒⠒⠢⠤⠤⠒⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠔⠒⠒⠢⠤⠤⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠤⠒⠒⠢⠤⠤⠔⠒⠒⠢⠤⠤⠒⠒⠒⠤⠤⠤    
+    ☷ Audit log         │    ◆ this server  ● people, where they last connected from  ⠒ requests to it  •●◉ more r…    
+    ≣ Logs               │    IP locations by DB-IP.com · borders by Natural Earth                                      
+   ▾ SAFETY              │                                                                                              
+    ◷ Backups            │    3 active of 6 this week · 154 requests a minute                                           
+    ↺ Restore            │    who's who guessed from nginx's log and the addresses Synapse saw them at                  
+    ↶ Roll back          │     n  hide names   e  access log                                                            
+    ⚑ Alerts             │     1  sweep   2  sonar   3  blips   4  grid   w  world map                                  
+   ▾ SERVER              │                                                                                              
+    ↻ What's new         │      name                                                 req/min  where         15 min      
+    ▧ Media              │    ● @sara                                                    120  Tehran        ▁▁▁▁▁▁▁▁    
+    ✎ Fine-tune          │    ● @reza                                                     30  Tehran        ▁▁▁▁▁▁▁▁    
+    ▼ more               │    ● @tom                                                       4  DE            ▁▁▁▁▁▁▁▁    
+  ◫ auto (wide)  ctrl+l  │    ○ @ana                                                    idle  US            ▁▁▁▁▁▁▁▁    
+  ◐ interzone  ctrl+y    │      … 2 more                                                                                
   ◂ fold   ctrl+b menu   │                                                                                              
                                                                                                                         
  n hide names · g graph · o sort: name · e Synapse's access log · p replay the day · w world map · ? all keys           

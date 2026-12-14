@@ -1,11 +1,12 @@
  ▀▀ ◆ Manage › Live                             
  Who's using example.org, live                  
-      ⢱    ⢨  [▴]⣴⣶⣷Tabriz⣀     ⠐⡅ ⡀            
-      ⢀⣉⣒⣑⠶⠮⢷@tom⣀⡿[◉]⣶Tehran⡦⡀ ⠈⠊⠉⠑⠊⣑⢆         
-  ◂@ana     ⢸⡠⢍⠘⢍⠆⠘⡿⣟⣿◆you⢯⣷Birjand ⠈⡆⠁         
-             ⢲⠁  ⠑⠠⠬⣿Ahvaz⡑Kerman   ⢀⠎          
-           ⠰⡊⠁     ⠈⢎⠉⢿⣅Shiraz⠄   ⡠⠴⠁           
-          Persian Gulf⡄⠉⢛⡛Bandar Abbas          
+  ⠈⡆      ⡔⠁   ⠨⣺⣳⢤Tabriz⣀⣀⡀      ⠪⡁ ⡀          
+   ⠘⠒⠤⢒⣤⣤⣚⡦⠤[▴]⣺⣪⣿⣽[◉]⣤TehranMashhad⠊⠘⠔⠒⠢⡄      
+  ◂@ana  ⠈⢣@tom⢘⢔⢩⣿⣿⣽⣿◆you⢺⠃⣀⣡⠇        ⢔⠒⠚      
+        Zard Kuh 4548▲⡵Isfahan         ⢈⠆       
+          ⢀⠬Dinar 4409▲⡉ShirazZahedan ⢀⠔⠁       
+         ⠘⡅        ⠸⡀⠈⠿⣕⣁⣳⡧Bandar Abbas         
+          ⠘⡄Persian Gulf⠙⣺⠛⢿⣧⣥⡴⠿⠤⠤⡀ ⠱⡀          
  ⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠔⠒⠒⠢⠤⠤⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠤⠒⠒⠢⠤⠤⠔⠒⠒⠢⠤⠤⠒⠒⠒⠤⠤⠤ 
  ◆ this server  ● people, where they last conn… 
  IP locations by DB-IP.com · borders by Natura… 
@@ -16,5 +17,4 @@
   n  hide names   e  access log                 
   1  sweep   2  sonar   3  blips   4  grid   w… 
                                                 
-   name                   req/min  where        
        ‹ back               ≡ menu          ⋯  

@@ -35,8 +35,8 @@ import (
 // The part of the world Iran is fitted into, in degrees, and its middle.
 // A box of another shape shows more of the region around it.
 const (
-	mapLonMin, mapLonMax = 43.0, 64.5
-	mapLatMin, mapLatMax = 24.6, 40.1
+	mapLonMin, mapLonMax = 43.6, 63.7 // Iran, 44.0 to 63.3, and a little room
+	mapLatMin, mapLatMax = 24.8, 40.0
 	iranLon, iranLat     = 53.7, 32.4
 )
 

@@ -31,7 +31,7 @@ func (s *hostScreen) mapView(w, h int) string {
 		return join(swarmMap(sc, w, h))
 	}
 	if mapBeside("Host", w >= 84) {
-		sw := clampInt(w*38/100, 34, 50)
+		sw := clampInt(w*33/100, 34, 46)
 		node := s.nodeRows(st, sw)
 		rows, side := swarmMap(sc, w-sw-2, h), append(node, s.peerRows(st, sw, h-len(node))...)
 		for i := range min(len(rows), len(side)) { // the map's rows are all its width

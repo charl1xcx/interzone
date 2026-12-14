@@ -514,7 +514,7 @@ func (s *fedScreen) body(w, h int) string {
 		return join(s.picture(sc, rows, w, h))
 	}
 	if mapBeside("Federations", w >= 100 && !s.narrow && (!sc.world || s.pic != 0)) { // the world is wide: above the list, not beside it
-		sw := clampInt(w*40/100, 40, 60)
+		sw := clampInt(w*38/100, 40, 56)
 		side := s.side(rows, sw, h, foot)
 		mapRows := s.picture(sc, rows, w-sw-2, h)
 		for i := range mapRows {
@@ -525,7 +525,7 @@ func (s *fedScreen) body(w, h int) string {
 		}
 		return join(mapRows)
 	}
-	mh := clampInt(h/3, 9, 18)
+	mh := clampInt(h/2, 9, 26)
 	if sc.world {
 		mh = worldHeight(w, h)
 	}
