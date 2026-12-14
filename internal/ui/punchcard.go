@@ -79,6 +79,15 @@ func punchcard(hours map[time.Time]int) string {
 // quietest names the hour of the day with the fewest requests over the
 // week, the best for downtime; "" without any.
 func quietest(hours map[time.Time]int) string {
+	q, share := quietHour(hours)
+	if q < 0 {
+		return ""
+	}
+	return fmt.Sprintf("The quietest hour is %02d:00, with %.0f%% of the week's requests.", q, 100*share)
+}
+
+// quietHour is the hour with the fewest requests, and its share; -1 with none.
+func quietHour(hours map[time.Time]int) (int, float64) {
 	var by [24]int
 	total := 0
 	for at, n := range hours {
@@ -86,7 +95,7 @@ func quietest(hours map[time.Time]int) string {
 		total += n
 	}
 	if total == 0 {
-		return ""
+		return -1, 0
 	}
 	q := 0
 	for h, n := range by {
@@ -94,5 +103,20 @@ func quietest(hours map[time.Time]int) string {
 			q = h
 		}
 	}
-	return fmt.Sprintf("The quietest hour is %02d:00, with %.0f%% of the week's requests.", q, 100*float64(by[q])/float64(total))
+	return q, float64(by[q]) / float64(total)
+}
+
+// quietAt is when the next quiet hour starts: Trends' quietest, else 04:00.
+func quietAt(now time.Time) time.Time {
+	h := 4
+	if hours, _, ok := loadCache[map[time.Time]int]("punch"); ok {
+		if q, _ := quietHour(hours); q >= 0 {
+			h = q
+		}
+	}
+	at := time.Date(now.Year(), now.Month(), now.Day(), h, 0, 0, 0, now.Location())
+	if !at.After(now) {
+		at = at.AddDate(0, 0, 1)
+	}
+	return at
 }

@@ -76,6 +76,10 @@ var actionIcons = map[string]string{
 var runsAtOnce = map[string]bool{"update": true, "check": true, "restart": true, "backup": true,
 	"registration": true, "images": true, "selfupdate": true}
 
+// waitable are the actions W holds until the quiet hour: those that
+// interrupt people.
+var waitable = map[string]bool{"update": true, "restart": true}
+
 // hotkeys run Manage actions from the list with one key; the runsAtOnce
 // ones need it pressed twice.
 var hotkeys = map[string]string{"update": "u", "check": "c", "restart": "r", "user": "a", "registration": "g",
@@ -423,6 +427,10 @@ func (s *manageScreen) update(msg tea.Msg) tea.Cmd {
 			return nil
 		}
 		return s.choose(a.id)
+	case "W":
+		if a := acts[s.cursor]; waitable[a.id] && a.disabled == "" {
+			return plan(s.name(), a.title, quietAt(time.Now()), func() tea.Cmd { return s.choose(a.id) })
+		}
 	}
 	for i, a := range acts {
 		if hotkeys[a.id] != k.String() || a.disabled != "" {
@@ -615,6 +623,9 @@ func (s *manageScreen) listView(w, h int) string {
 			body = []string{sWarn.Render("press " + s.armedKey + " again to run")}
 		case s.armed && a.disabled == "":
 			body = []string{sWarn.Render("click again to run")}
+		case waitable[a.id] && a.disabled == "" && !tight:
+			body = append(strings.Split(sSub.Width(inner-3).Render(desc), "\n"),
+				mark("key:W", keyChip("W")+sMuted.Render(" runs it at the quiet hour, "+quietAt(time.Now()).Format("15:04"))))
 		case tight:
 			body = []string{sSub.Render(truncate(desc, inner-3))}
 		default:

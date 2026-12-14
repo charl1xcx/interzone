@@ -44,41 +44,64 @@ func hold(screen, what string, run func() tea.Cmd) tea.Cmd {
 	return tea.Batch(now, heldTick(heldID))
 }
 
+// planned is a run W put off to the quiet hour: apart from held, so a
+// change confirmed meanwhile doesn't start it early. A new plan replaces it.
+var planned *heldChange
+
+// plan runs run at at, unless it's called off first.
+func plan(screen, what string, at time.Time, run func() tea.Cmd) tea.Cmd {
+	heldID++
+	planned = &heldChange{heldID, screen, what, at, run}
+	return heldTick(heldID)
+}
+
 func heldTick(id int) tea.Cmd {
 	return tea.Tick(time.Second, func(time.Time) tea.Msg { return heldMsg{id} })
 }
 
 // onHeld runs the change once its time is up, or ticks on.
 func onHeld(m heldMsg) tea.Cmd {
-	if held == nil || held.id != m.id {
-		return nil // called off
+	for _, h := range []**heldChange{&held, &planned} {
+		if *h == nil || (*h).id != m.id {
+			continue
+		}
+		if time.Now().Before((*h).at) {
+			return heldTick(m.id)
+		}
+		p := *h
+		*h = nil
+		return p.run()
 	}
-	if time.Now().Before(held.at) {
-		return heldTick(m.id)
-	}
-	p := held
-	held = nil
-	return p.run()
+	return nil // called off
 }
 
 // callOff drops the waiting change and says so; false with none waiting.
 func (a *App) callOff() bool {
-	if held == nil {
-		return false
+	for _, h := range []**heldChange{&held, &planned} { // the one about to happen first
+		if *h != nil {
+			a.status = sGood.Render("✓ called off: " + (*h).what)
+			*h = nil
+			return true
+		}
 	}
-	a.status = sGood.Render("✓ called off: " + held.what)
-	held = nil
-	return true
+	return false
 }
 
 // statusText is the waiting change's countdown, or the status.
 func (a *App) statusText() string {
+	h := held
+	if h == nil && a.status == "" {
+		h = planned // the plan shows while nothing else is said
+	}
 	if a.recording != nil && a.status == "" && held == nil {
 		return sBad.Render("● recording a recipe") + sMuted.Render(" · ctrl+k saves it")
 	}
-	if held == nil {
+	if h == nil {
 		return a.status
 	}
-	left := max(1, int(time.Until(held.at).Seconds()+0.99))
-	return mark("key:ctrl+z", sWarn.Render(fmt.Sprintf("%s in %ds", held.what, left))+sMuted.Render(" · ")+sKey.Render("ctrl+z")+sMuted.Render(" calls it off"))
+	when := fmt.Sprintf("in %ds", max(1, int(time.Until(h.at).Seconds()+0.99)))
+	if h == planned {
+		when = "at " + h.at.Format("15:04")
+	}
+	return mark("key:ctrl+z", sWarn.Render(h.what+" "+when)+sMuted.Render(" · ")+sKey.Render("ctrl+z")+sMuted.Render(" calls it off"))
 }

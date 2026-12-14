@@ -890,8 +890,8 @@ func (a *App) switchServer(m switchServerMsg) tea.Cmd {
 		return nil
 	}
 	from := config.Active()
-	a.SavePlace() // before the switch: it's kept under the server being left
-	held = nil    // it was for the server being left
+	a.SavePlace()            // before the switch: it's kept under the server being left
+	held, planned = nil, nil // they were for the server being left
 	if err := config.SetActive(m.name); err != nil {
 		a.status = sBad.Render("couldn't switch: " + err.Error())
 		return nil

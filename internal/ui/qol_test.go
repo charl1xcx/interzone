@@ -423,3 +423,31 @@ func TestPlaceAcrossSwitch(t *testing.T) {
 		t.Fatalf("at %s", a.cur().name())
 	}
 }
+
+// W puts an update off to the quiet hour; a change confirmed meanwhile
+// doesn't start it, ctrl+z calls it off.
+func TestQuietHour(t *testing.T) {
+	now := time.Date(2026, 3, 1, 22, 0, 0, 0, time.Local)
+	if at := quietAt(now); at.Hour() != 4 || at.Day() != 2 {
+		t.Errorf("no Trends: %v", at)
+	}
+	a := demoApp(t, 140, 40)
+	a.jump(a.index("Manage"))
+	ms := a.cur().(*manageScreen)
+	ms.cursor = slices.IndexFunc(ms.actions(), func(x manageAction) bool { return x.id == "update" })
+	a.Update(runes("W"))
+	if planned == nil || !strings.Contains(ansi.Strip(a.footer(140)), "at 04:00") {
+		t.Fatalf("no plan: %q", ansi.Strip(a.footer(140)))
+	}
+	ran := false
+	hold("Rooms", "Deleting a room", func() tea.Cmd { return nil })
+	hold("Rooms", "Deleting another", func() tea.Cmd { ran = true; return nil })
+	if planned == nil || ran {
+		t.Error("a held change disturbed the plan")
+	}
+	held = nil
+	a.Update(tea.KeyPressMsg{Code: 'z', Mod: tea.ModCtrl})
+	if planned != nil {
+		t.Error("ctrl+z didn't call it off")
+	}
+}

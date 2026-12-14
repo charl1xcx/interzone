@@ -288,7 +288,11 @@ The short list is in the [README](../README.md).
   three times the usual). `Z` **snoozes** a problem for an hour, a day,
   or until it changes (a certificate expiring becoming expired, a
   different error); snoozed, it leaves the card, and the header and the
-  terminal's title stop shouting about it. `0` wakes it. The card greets
+  terminal's title stop shouting about it. `0` wakes it. On **Update**
+  and **Restart**, `W` runs it at the quiet hour instead (the hour with
+  the fewest requests, once Trends has read them, else 04:00), counting
+  down on the status line; `ctrl+z` calls it off, and switching servers
+  or quitting does too: interzone has to be left open. The card greets
   by the time of day, and with nothing to tell says so in one quiet line.
   Under it, **this week** in a line: new people, rooms active, messages
   a day as a sparkline (once Trends has read them), changes made and

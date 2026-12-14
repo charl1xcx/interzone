@@ -8,6 +8,7 @@
  │    then re-run the install with your     │ 
  │    saved answers. Also applies any       │ 
  │    changes you made in the setup.        │ 
+ │     W  runs it at the quiet hour, 04:00  │ 
  ╰──────────────────────────────────────────╯ 
    ✓  Check services                     c    
    ↯  Restart all services               r    
@@ -35,6 +36,5 @@
    ◔  Disk space                         D    
    ⌫  Vacuum the database                V    
    ⇡  Upgrade Postgres                   P    
-   ⇲  Compress Synapse's state           C    
    ▼ more below                               
     ‹ back       ≡ menu       run ›       ⋯  
