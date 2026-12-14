@@ -12,7 +12,7 @@
    alt+←→ c back · forward · copy screen        
    alt+1…9  go to a tab; ctrl+w closes it       
    ctrl+l   layout: auto (compact)              
-   ctrl+y   theme: interzone                    
+   ctrl+y ctrl+a theme: interzone · motion: on  
    q        quit, when not typing (ctrl+c too)  
                                                 
                                                 

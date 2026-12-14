@@ -3,8 +3,10 @@ package ui
 import (
 	"math"
 	"slices"
+	"strings"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/harmonica"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -105,5 +107,22 @@ func TestHostMapTicks(t *testing.T) {
 	a.animOn = false
 	if a.animate() == nil {
 		t.Error("Host's map doesn't ask for frames")
+	}
+}
+
+// ctrl+a calms everything: no ticks until it's pressed again, and it's
+// remembered.
+func TestCalm(t *testing.T) {
+	a := demoApp(t, 100, 30)
+	a.step, a.animOn = a.index("Welcome"), false
+	a.Update(tea.KeyPressMsg{Code: 'a', Mod: tea.ModCtrl})
+	a.animOn = false
+	if !calm() || a.animate() != nil || !strings.Contains(ansi.Strip(a.status), "calm") {
+		t.Fatalf("ctrl+a didn't calm it: %q", a.status)
+	}
+	a.Update(tea.KeyPressMsg{Code: 'a', Mod: tea.ModCtrl})
+	a.animOn = false
+	if calm() || a.animate() == nil {
+		t.Error("ctrl+a again didn't move it")
 	}
 }

@@ -463,6 +463,10 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return a, a.jump(a.index("Deploy"))
 		}
+		if m.String() == "ctrl+a" && !a.cur().typing() {
+			a.status = sMuted.Render(toggleCalm())
+			return a, a.animate()
+		}
 		if m.String() == "ctrl+k" {
 			a.openGoto()
 			return a, nil

@@ -22,7 +22,7 @@
                                               
    ctrl+l   layout: auto (compact)            
                                               
-   ctrl+y   theme: interzone                  
+   ctrl+y ctrl+a theme: interzone · motion: o 
                                               
    q        quit, when not typing (ctrl+c too 
                                               

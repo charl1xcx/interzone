@@ -3,6 +3,7 @@ package ui
 import (
 	"math"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -10,6 +11,8 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/harmonica"
 	"github.com/lucasb-eyer/go-colorful"
+
+	"interzone/internal/config"
 )
 
 // ── Motion ─────────────────────────────────────────────────────────
@@ -34,7 +37,7 @@ type animator interface{ animating() bool }
 func (a *App) animate() tea.Cmd {
 	an, ok := a.cur().(animator)
 	moving := ok && an.animating() || a.changeTicks()
-	if a.animOn || plain || !moving || a.away || os.Getenv("INTERZONE_MOTION") == "off" { // away: nobody's looking
+	if a.animOn || plain || !moving || a.away || calm() || os.Getenv("INTERZONE_MOTION") == "off" { // away: nobody's looking
 		return nil
 	}
 	a.animOn = true
@@ -42,6 +45,24 @@ func (a *App) animate() tea.Cmd {
 }
 
 func (s *welcomeScreen) animating() bool { return true }
+
+// calmFile, there, stops everything moving: ctrl+a.
+func calmFile() string { return filepath.Join(config.Dir(), "calm") }
+
+func calm() bool { _, err := os.Stat(calmFile()); return err == nil }
+
+// toggleCalm is ctrl+a: nothing moves, the pictures still at their first
+// frame, or everything moves again.
+func toggleCalm() string {
+	if calm() {
+		_ = os.Remove(calmFile())
+		return "motion: on"
+	}
+	_ = os.MkdirAll(config.Dir(), 0o700)
+	_ = os.WriteFile(calmFile(), nil, 0o600)
+	animFrame = 0
+	return "motion: calm (ctrl+a moves it again)"
+}
 
 // flowBar is a progress bar w wide in the theme's ramp; while running, a
 // highlight sweeps along its filled part.
