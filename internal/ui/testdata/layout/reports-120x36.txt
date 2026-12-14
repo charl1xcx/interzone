@@ -33,4 +33,4 @@
 │ ◐ interzone  ctrl+y    ││                                                                                            │
 │ ◂ fold   ctrl+b menu   ││                                                                                            │
 ╰────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────────────╯
- / search · x dismiss · m delete their messages here · d deactivate sender · b block room · space mark · ? all keys     
+ / search · enter one by one · x dismiss · m delete their messages here · d deactivate sender · ? all keys              

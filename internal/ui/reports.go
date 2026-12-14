@@ -49,6 +49,7 @@ type reportsScreen struct {
 	cursor  int
 	confirm string         // "redact", "deactivate" or "block", for the marked reports or the one under the cursor
 	picked  map[int64]bool // space: reports marked for x, m, d and b
+	queue   bool           // enter: one report at a time, each dealt with in turn
 
 	busy bool
 	gen  int
@@ -73,7 +74,7 @@ func (s *reportsScreen) name() string  { return "Reports" }
 func (s *reportsScreen) title() string { return "Reports on " + s.cfg.Domain }
 func (s *reportsScreen) typing() bool  { return s.find.on }
 func (s *reportsScreen) handlesEsc() bool {
-	return s.confirm != "" || s.find.active() || len(s.picked) > 0
+	return s.confirm != "" || s.find.active() || len(s.picked) > 0 || s.queue
 }
 
 // targets are the marked reports, in the list's order, or else the one
@@ -143,7 +144,14 @@ func (s *reportsScreen) keys() [][2]string {
 	if s.find.on {
 		return s.find.keys()
 	}
-	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}}
+	if r, ok := s.current(); ok && s.queue {
+		keys := [][2]string{{"x", "dismiss"}}
+		if s.local(r) {
+			keys = append(keys, [2]string{"m", "delete their messages"}, [2]string{"d", "deactivate sender"})
+		}
+		return append(keys, [2]string{"b", "block room"}, [2]string{"n", "skip"}, [2]string{"esc", "back to the list"})
+	}
+	keys := [][2]string{{"↑↓", "select"}, {"/", "search"}, {"enter", "one by one"}}
 	if s.find.active() {
 		keys = append(keys, s.find.keys()...)
 	}
@@ -225,6 +233,7 @@ func (s *reportsScreen) update(msg tea.Msg) tea.Cmd {
 		if m.err == nil {
 			s.all, s.loaded = m.reports, true
 			s.refilter()
+			s.queue = s.queue && len(s.reports) > 0
 		}
 		return nil
 	case reportOpMsg:
@@ -259,6 +268,9 @@ func (s *reportsScreen) update(msg tea.Msg) tea.Cmd {
 		}
 		ts, senders, rooms := s.targets(), s.senders(), s.rooms()
 		s.picked = nil
+		if s.queue { // dealt with: on to the next (a dismissed one leaves the list by itself)
+			s.cursor = min(s.cursor+1, len(s.reports)-1)
+		}
 		var names []string
 		for _, r := range rooms {
 			names = append(names, roomLabel(r))
@@ -297,6 +309,22 @@ func (s *reportsScreen) update(msg tea.Msg) tea.Cmd {
 				return nil
 			})
 		}
+		return nil
+	}
+	if s.queue {
+		switch k.String() {
+		case "esc":
+			s.queue = false
+			return nil
+		case "n", "right":
+			s.cursor = min(s.cursor+1, len(s.reports)-1)
+			return nil
+		case "x", "m", "d", "b", "r":
+		default:
+			return nil
+		}
+	} else if k.String() == "enter" && has && len(s.picked) == 0 {
+		s.queue = true
 		return nil
 	}
 	s.cursor = cursorKey(k.String(), s.cursor, len(s.reports))
@@ -395,6 +423,13 @@ func (s *reportsScreen) view(w, h int) string {
 		return top + "\n\n" + sMuted.Render("No report matches "+strings.TrimSpace(s.find.in.Value())+".")
 	}
 	card := s.card(w)
+	if s.queue {
+		out := sTitle.Render(fmt.Sprintf("Report %d of %d", s.cursor+1, len(s.reports))) + "\n\n" + card
+		if foot != "" {
+			out += "\n\n" + foot
+		}
+		return out
+	}
 	listH := max(3, h-2-lipgloss.Height(card)-lipgloss.Height(foot)-3)
 	cols := fitCols(w-colGap, "", col{title: "when", w: 9}, col{title: "room"}, col{title: "reason", w: 24}, col{title: "sent by", w: 26})
 	row := func(i int) []string {
@@ -440,7 +475,11 @@ func (s *reportsScreen) card(w int) string {
 	}
 	lines = append(lines, sMuted.Render("Message"))
 	wrapped := strings.Split(lipgloss.NewStyle().Width(max(16, min(w, 72)-2)).Render(body), "\n")
-	for _, l := range wrapped[:min(4, len(wrapped))] { // the start of a long one
+	shown := 4
+	if s.queue {
+		shown = 16 // the whole of it, or near: it's what's being judged
+	}
+	for _, l := range wrapped[:min(shown, len(wrapped))] { // the start of a long one
 		lines = append(lines, "  "+sTitle.Render(l))
 	}
 	if !s.local(r) {

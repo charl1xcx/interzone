@@ -451,3 +451,33 @@ func TestQuietHour(t *testing.T) {
 		t.Error("ctrl+z didn't call it off")
 	}
 }
+
+// enter in Reports goes through them one at a time; dealing with one
+// moves on to the next, esc goes back to the list.
+func TestReportQueue(t *testing.T) {
+	a := demoApp(t, 140, 40)
+	a.cfg.Homeserver = "synapse"
+	openReports(a)
+	rs := a.cur().(*reportsScreen)
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if v := ansi.Strip(a.frame()); !rs.queue || !strings.Contains(v, "Report 1 of") {
+		t.Fatalf("no queue:\n%s", v)
+	}
+	a.Update(runes("n"))
+	if rs.cursor != 1 {
+		t.Fatalf("n didn't skip: %d", rs.cursor)
+	}
+	rs.cursor = 0
+	a.Update(runes("b"))
+	if !strings.Contains(ansi.Strip(a.frame()), "Block ") {
+		t.Fatalf("no confirm:\n%s", ansi.Strip(a.frame()))
+	}
+	a.Update(runes("y"))
+	if rs.cursor != 1 {
+		t.Errorf("after block, at %d of %d, confirm %q busy %v", rs.cursor, len(rs.reports), rs.confirm, rs.busy)
+	}
+	a.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	if rs.queue {
+		t.Error("esc stayed in the queue")
+	}
+}

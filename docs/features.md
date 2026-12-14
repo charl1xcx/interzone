@@ -573,7 +573,9 @@ The short list is in the [README](../README.md).
     take everyone marked, and `esc` unmarks.
   - **Reports** (Synapse, key `!`): the messages people reported to the
     admins, newest first, with the room, who sent and who reported it, the
-    reason and what the message said. `x` dismisses a report; for a sender
+    reason and what the message said. `enter` goes through them one at a
+    time, the whole message shown: each one dealt with (or skipped with
+    `n`) brings up the next, `esc` goes back to the list. `x` dismisses a report; for a sender
     of this server's, `m` deletes their messages in that room and `d`
     deactivates them; `b` blocks the room. `space` marks reports; `x`,
     `m`, `d` and `b` then take all marked (each sender and room once), and
