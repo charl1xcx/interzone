@@ -476,12 +476,33 @@ func drawLand(w, h int, big, world bool) *mapCanvas {
 	at := func(m []bool, x, y int) bool { return x < 0 || y < 0 || x >= dw || y >= dh || m[y*dw+x] }
 	fill, home := c.style(mix(cFaint, cMuted, 0.1), false), c.style(mix(cFaint, cPurple, 0.3), false)
 	coast := c.style(mix(cFaint, cMuted, 0.55), false)
+	// Close up, Iran's relief: lakes, mountain ridges and desert sand.
+	detail := big && !world
+	var lake, ridge, sand []bool
+	if detail {
+		lake, ridge, sand = landMask(c, geo.Lakes), landMask(c, geo.Ranges), landMask(c, geo.Deserts)
+	}
+	water, shore := c.style(mix(cMint, cPurple, 0.5), false), c.style(mix(cMint, cFaint, 0.3), false)
+	peak, dune := c.style(mix(mix(cAmber, cPink, 0.5), cFaint, 0.35), false), c.style(mix(cAmber, cFaint, 0.5), false)
 	for y := range dh {
 		for x := range dw {
+			i := y*dw + x
 			switch {
-			case !onLand[y*dw+x]:
+			case !onLand[i]:
 			case !at(onLand, x-1, y) || !at(onLand, x+1, y) || !at(onLand, x, y-1) || !at(onLand, x, y+1):
 				c.dot(x, y, layerNeighbour, coast)
+			case detail && lake[i]:
+				if !at(lake, x-1, y) || !at(lake, x+1, y) || !at(lake, x, y-1) || !at(lake, x, y+1) {
+					c.dot(x, y, layerNeighbour, shore)
+				} else if (x+2*y)%3 == 0 {
+					c.dot(x, y, layerFill, water)
+				}
+			case detail && inIR[i] && ridge[i] && chevron(x, y):
+				c.dot(x, y, layerFill, peak)
+			case detail && inIR[i] && sand[i]:
+				if (x*7+y*13+x*y)%11 == 0 { // sand, scattered
+					c.dot(x, y, layerFill, dune)
+				}
 			case x%2 != 0 || y%4 != 0: // one dot a cell at most: an even, quiet texture
 			case inIR[y*dw+x] && (world || (x/2+y/4)%2 == 0): // close up, every other cell
 				c.dot(x, y, layerFill, home)
@@ -498,10 +519,24 @@ func drawLand(w, h int, big, world bool) *mapCanvas {
 			c.line(x0, y0, x1, y1, step, layer, col(float64(i)/float64(len(r))))
 		}
 	}
-	if big && !world {
+	if detail {
 		prov := c.style(mix(cFaint, cMuted, 0.25), false)
 		for _, p := range geo.Provinces {
 			ring(p.Ring, 4, layerProvince, func(float64) int { return prov })
+		}
+		river := c.style(mix(cMint, cPurple, 0.35), false)
+		for _, r := range geo.Rivers { // lines, not rings: no closing segment
+			for i := 1; i < len(r.Ring); i++ {
+				x0, y0 := c.project(r.Ring[i-1][0], r.Ring[i-1][1])
+				x1, y1 := c.project(r.Ring[i][0], r.Ring[i][1])
+				n := int(max(math.Abs(x1-x0), math.Abs(y1-y0)))
+				for k := 0; k <= n; k++ { // Iran's stretch only: abroad they'd read as borders
+					t := float64(k) / float64(max(1, n))
+					if x, y := int(x0+(x1-x0)*t+0.5), int(y0+(y1-y0)*t+0.5); x >= 0 && y >= 0 && x < dw && y < dh && inIR[y*dw+x] {
+						c.dot(x, y, layerProvince, river)
+					}
+				}
+			}
 		}
 	}
 	for _, s := range iran {
@@ -620,9 +655,6 @@ func swarmMap(sc mapScene, w, h int) []string {
 	c.shade(nodes)
 	if c.world {
 		c.night(now)
-	}
-	if sc.big {
-		c.shimmer(sc.phase)
 	}
 	if sc.fx&fxGrid != 0 {
 		c.radarGrid(self.x, self.y, sc.phase)
@@ -848,6 +880,7 @@ func swarmMap(sc mapScene, w, h int) []string {
 			x, y := c.project(l.Lon, l.Lat)
 			c.put(int(x)/2+1, int(y)/4, l.Name, layerGuess, cityText)
 		}
+		c.relief()
 		sea := c.style(mix(cPurple, cFaint, 0.5), false)
 		for _, l := range geo.Seas {
 			x, y := c.project(l.Lon, l.Lat)

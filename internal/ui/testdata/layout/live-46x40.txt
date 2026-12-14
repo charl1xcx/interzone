@@ -1,19 +1,19 @@
  ▀▀ ◆ Manage › Live                           
  Who's using example.org, live                
                                               
-       ⣀⠦⡀ ⡀⣀⢤⡀Caspian Sea                    
- ⠐⠂⠒⢄  ⢘⡁⡸⠙Tabriz⠐⠂⠢⡀⡀ ⡇   ⣀⣀                 
- [◂]⢒⠗⠒⠲⢦⢥⢤⣁⣠⡻⣜⡳⡤Rasht⡀⢓⠤⠋⢉⡇ ⠓⠲⠐⢄             
- @tom   ⠸⠆⠡⠹⣻⢩⠓↘[◉]⡢⠖⠒Sari⠃⠓⡏⠐⠛ ⢁Mashhad      
-         ⢉⣲⡧⢴⢽⡾⢻⡶⠛⣿◆you⠁ ⠁ ⢁⡑⡁ ⠁ ⠁ ⡩ ⢔⠄       
-    ⢀⡠⠔⠒⠉⢱⠃⠘⢏⡿⣑⢞⠧⢣⢵Qom⠅⠠⠅⠠⠡⠁⠡⠈⠁⣀⢁⡀⡡⠃          
-  ◂@ana  ⠈⢧⠙⠊⡁⣀⠛⢓⠅⠈⠁ ⠁ ⠁ ⠕ ⠁⠘⢑⢀⠣Birjand       
-          ⠈⠑⠥⡑⠁ ⠻⠒⠳⡐Isfahan⢀⠁ ⢫ ⠁ ⠹           
-             ⣌⠠Ahvaz⠞⠛⠢⠁⢁⠁⡐⠁ ⠑ ⠡⡀⠁⠘⡆⠄         
-             ⡸⢵⡷⡥⡭⡥⠞⠁ ⠁⢡⠡ ⠁ ⠡Kerman⡤⠃         
-         ⠠⡢  ⢪   ⠈⣇⠡ ⠃Shiraz ⠁ ⠁⡡⠁⠘Zahedan    
-              ⢇   ⠘⣦⣡ ⠁ ⠁⢈⡓⠦⢥ ⠁⠰⠁ ⠁ ⠑⠢⡀       
-       Persian Gulf ⠁⠓⢤⣵⣀⣋⣕⡷Bandar Abbas      
+       ⣀⢦⡀ ⡀⣠⢤⡀Caspian Sea                    
+ ⠐⠂⠒⢔⠪⠁⢘⣁⡸⠛Tabriz⠐⠂⠢⡀⡀ ⡇   ⣀⣀                 
+ [◂]⢒⠗⠒⠲⢦⢷⢧⣉⣱⡻⣜⡳⣤Rasht⡀⢓⠴⠋⢙⡇⠒⠗⣲⡐⢄             
+ @tom   ▲⠆⠡⠹⣻⢩⡓↘[◉]⡢⠖⠒Sari⠃⠓⡏⠐⠛⠈⢁Mashhad      
+         ⢉⣲⡿⢼⢽⡿⢻⡶⠛⣿◆you⠁ ⠁⢀⢁⡑⡁ ⠁ ⠁ ⡫ ⢔⠄       
+    ⢀⣠⠔⠒⠉⢱⠋⠚⢯⡿▲⣞⠧⢣⢵Qom⠅⠤⠌⠢⠠⠁⠡⠈⠁⣀⢁⡀⡡⠃          
+  ◂@ana  Garin 3630⠁ ⠁ ⠁ ⠕⠂⠁⠘⣑⢀⠣Birjand       
+    Zard Kuh 4548▲⠳⡐Isfahan⢀⠂ ⣫ ⠁ ⠹           
+             ⣜⠳Ahvaz⠞⠛⠢⠁⢁⠁⡐⠁⠐⢐⠈⠠⡀⠁⠘⡆⠄         
+            ⠈⡸⢷⡷⡥⡭⡥⠞⠅ ⠉⢣⠡ ⠁ ⠡Kerman⡤⠃         
+         ⠠⡢  ⢪   ⠈⣇⠡⡀⠃Shiraz▲⠁ ⠁⡡⠁⠘Zahedan    
+              ⢇   ⠘⣮⣩ ⠁Hezar 4465 ⠁▲⠑⠢⡀       
+       Persian Gulf ⠁⠓⢤⣷⣀⣋⣕⡷Bandar Abbas      
                 ⢸⠠⢠⡀   ⠁⠑⠉⢉⠂⠸⣀⣭⣬⠁ ⠁ ⡕⠃⠉       
                  ⢣⢇⡇    ⢀⠔⠉⡆ ⠈⠉⠘⠛⠛⠓⠷⠗⠒⠒⠉⠑⠉⠉⠉⠦ 
  ⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠔⠒⠒⠢⠤⠤⠔⠒⠒⠤⠤⠤⠒⠒⠒⠤⠤⠤⠒⠒⠢⠤⠤⠔⠒⠒⠢⠤⠤⠒⠒⠒⠤ 

@@ -1,13 +1,13 @@
  ▀▀ ◈ Tools › Host                              
  interzone-mirror's IPFS swarm                  
-   ⡰⠁     ⠑⢄ ⢠⠶⣤⣢⣞⡼⠁Caspian Sea       ⠰⡉⠁       
-   ⡆⢀ [▴]⢶←⣾⣶⣮⣿⣁⡋⢻⣿⣄Rasht⡤⢲⠖⠦⡤⡀        ⡇⣀⣀⠞⡄ ⣀⡀ 
- ⠒⠊⠪⣱⠁DE ⠁⣠⠊ ⠈⡻⣛⡻⢿[●]⣶Tehran⠘⠃⠠Mashhad ⠈   ⠑⠉ ⠈ 
-    ⠘⡆⠒⠐⠂⠊  ⠂ ⠣⡜⢣⣺⠫⡿⢿◆you⡀⣑⢊⠓⢀⢁⢠⡇            ⢠⠒ 
-    ⠸⣀⠤⠒⡄    ⠈ ⣽⡿⢡⡭⣻⣎⣡⢧⢋⡀⠕⠂⠙⢢⡕Birjand        ⠘⢄ 
-      ⢤⠒⠁       ⠘⢻⢁⠈⡭⣵⡽⣧⠑Yazd⢁⡁⠨⢤             ⡎ 
-     ⡠⠜         ⡀⡸⠿⢷⢿⡟⢃⢣⢹⡇ ⠑ ⠁⡈⢹Zahedan     ⢀⠜  
-   ⠼⡉          ⠈⠊⠘⡄ ⠈⢏⣉⣸⠁⠘⣷⣠⠁⢠⠇ ⠻⢦⡀      ⢀⢄⡰⠉   
+   ⡰⠁     ⠑⢄⡀⢠⠶⣤⣢⣞⡼⠁Caspian Sea       ⠰⡉⠁       
+   ⡆⢀ [▴]⢶←⣾⣷⣮⣿⣥⡛▲⣿⣄Rasht⡤⢶⠖⣦⡤⡀        ⡇⣀⣀⠞⡄ ⣀⡀ 
+ ⠒⠊⠪⣱⠁DE ⠁⣠⠊ ⠈⡻⣛⣻⣿[●]⣶Tehran⠘⠋⠠Mashhad ⠈   ⠑⠉ ⠈ 
+    ⠘⡆⠒⠐⠂⠊  ⠂ ⠣⡜⢫⣾⣫⡿⢿◆you⡀⣔⢊⠓⢀⢁⢠⡇            ⢠⠒ 
+    ⠸⣀⠤Zard Kuh 4548▲⣡⢧⢋⡀⠕⠂⠙⢦⡕Birjand        ⠘⢄ 
+      ⢤⠒⠁  Dinar 4409▲⡽⣧⠑Yazd⢁⡁⠨⢤             ⡎ 
+     ⡠⠜         ⡀⡸⠿⢷⢿⡟⢃⢣⢹⡧ ▲ ⠈⡈⢹Zahedan     ⢀⠜  
+   ⠼⡉          ⠈⠊⠘⡄ ⠈⢏⣉⣸⠁⠘⣷⣠⠁⢠⠇ ▲Taftan 3941⠉   
     ⠑⡄   Persian Gulf⠈⠙▾?⣽⣿Bandar Abbas ⠰⣁      
      ⠘⡄            ⠈⢆⡇   ⡠⢺ ⠛⠿⠷⠶⢵⠓⠒⠒⠒⠒⢄  ⠈⢆     
  ◆ this node  ● peer  ⠒ coming in  ⠒ going out… 

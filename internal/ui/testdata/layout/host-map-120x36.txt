@@ -3,26 +3,26 @@
   ▸ Setup                │                                                                                              
                          │    interzone-mirror's IPFS swarm                                                             
   ▸ Manage example.org   │                                                                                              
-                         │    ⡢            ⠣⡀       ⠹  ⠈⠢⡀                        ◆ The node ───────────────────────    
-  ▾ Tools                │          ⢀       ⠑⢤⣀     ⢀⠗⠒⠤⠔⠁                        in Tehran TCI, by its address · l…    
-   ▾ MIRRORS             │       ⢀⢄ ⠑⠁   ⢀  ⢰⠁      ⠈⠖⢢                           ● sharing · 4 peers, 1 came to it     
-    · Repositories       │      ⢰⠊⠙⠤⡀  ⣤⣂⠉⢔⢀Caspian Sea⡄                          ↓ ▁▅█                  195 KB/s       
-    · Mirrors            │      ⠈⣃⠁⡨⠉⠉⠙⠑⡥⠈⢰Ardabil     ⢸     ⢀ ⡀                  ↑ ▃█▆                  2.9 MB/s       
-    · Images             │       ⢧ ⡁ ⠉Tabriz⣒⠊⠈⠁⠉⠈⠢⡀   ⢸ ⠠⠂⠋⠩⡁⠉⠙⡒⣤⣀⣀⡀             in all ↓ 6.0 GB  ↑ 40.0 GB            
-   ▾ TEST                │    ⠒⠂⠒⢮⣧⣐⣁⣀⣡⣄⡑ ⡙⠞⢡⠙Rasht⠈⢢⢀⣀⣰⠋⠉⠁ ⢣ ⣁⡀⠁⢌⠁ ⠑⢤            swarm gave 38.0 GB, got 1.0 GB        
-    · Test servers       │    [◂]⠿⡿←⠛⠟⠻⠻⠿⢿⡿⢷⣷⣧[●]⣍⠑⠉⢹⠙Sari⠁⠁⠈⠉⠇⠁⠈⠉ ⠁⠠Mashhad      disk 19.0 GB used, 80.0 GB free       
-   ▾ HOST                │    DE⠴⠊ ⠈⠑⡖⠁ ⠁⠼⠧⠦⡅⣉⠩⠿⢿◆you⠲⠉ ⠁ ⠁ ⠁ ⠡⠄⠁ ⠁ ⠁ ⠁ ⢹         published 0000-00-00 00:00:00 UTC     
-  ▌ · Host for IPFS      │       ⠈⢀ ⡤⠛⢢⡁⢚⡵⠇Hamadan⢫⠋⠈⠁ ⠁ ⠁ ⠁⠠⠋⠁⠁⠆⠁ ⠁ ⠁ ⢁⠏         ✓images ✓packages ✓git ✓programs      
-                         │         ⢸⢏ ⡁⢐Kermanshah⠉⢇⠑⠒⠁⠒⠁⠒⠁⠒⠃ ⢁⠁⠁ ⠡⠄⠑⡀⠡⠓                                                
-  ▾ Servers              │          ⠱⢅⠈⠋⠉⠁ ⠉⠚⠙⠢⠁⠈⠃ ⠉⡆⠁ ⠁ ⠁⡐⠁ ⠁ ⠃⠂⠁⠐⠅ ⠁⠐⢣          ◆ 4 peers ────────────────────────    
-    ● example.org        │           ⠛⢷⢄⡉⢂⠃⠁⠁⢾⡁⡀⠥⢁⠅ ⢹⡀⠅⡠⠁⠒⠁ ⠁ ⠁ ⠉⡔⠁⠐Birjand       place    network      ms now          
-                         │             ⠠⠑⣃ ⠁ ⠉ ⠁⠈⢡ ⠁ ⣇ ⠁⠠Yazd⠡⠠⠁ ⠙ ⠁ ⠁ ⢱          Tehran   Respina      41 1.9 MB/s     
-                         │              ⠐⣇⠁⠄Ahvaz⣡⠫⠈⠃⠹⡅ ⠁⢀⠁⣈⠁ ⠁ ⠉⠁⠃⢄⠁ ⠁⠘⡒⢰        DE       abroad      120 977 KB/s     
-                         │              ⢀⠸⣀⣡⣦⢁⡉⠃ ⡋⢞⠁ ⠁⡗⠁⠐⡁ ⠁ ⠁⢀Kerman⠁⠂⢃⣀⠝        local ne…              – idle         
-                         │              ⠑⡫⠝⠳⠋⠃⠙⣌⠍⠄⠁⠄⢁ ⢹⠘⠡⠄⠁ ⠁ ⠁ ⠁ ⠁ ⡅ ⠁⠠Zahedan   Tehran   TCI          18 idle         
-                         │        ⠪⠂     ⠱⡀ ⠐   ⣧⠁⢁⠑ ⠁⢸⠁ ⠉⡀⠁⢀⠁ ⠁ ⠁ ⠁⡂⠁ ⠉⠈⣂                                              
-                         │                ⢣  ⠈⢀ ⠈⢇⠁⢊⡁ ⠉⡆⠁ ⠉⠌⢱⣀⠥ ⠁ ⠁⡢⠁ ⠁ ⠁⠙⠓⢔⡄     ◆ Comings and goings ─────────────    
-                         │                 ⠣⡄  ⠠ ⠈⠛⠳⢦⡁ ⣇ ⠁⡠⠃ ⡁⠈⠃ ⠁ ⠁ ⠁ ⠁ ⠁ ⠁⡇     14:06 − left US abroad                
+                         │    ⡢            ⠣⡀       ⠹  ⠈⠢⡀    ⠈⠉⠁                 ◆ The node ───────────────────────    
+  ▾ Tools                │         ⡀⢀ ⠁     ⠑⢤⣀     ⢀⠗⠒⠤⠔⠁                        in Tehran TCI, by its address · l…    
+   ▾ MIRRORS             │       ⢀⢄⠉⠑⠁   ⢀  ⢰⠁      ⠈⠖⢢                           ● sharing · 4 peers, 1 came to it     
+    · Repositories       │    ⢀⡀⢰⠊⠙⢤⡀  ⣤⣊⠉⢔⢀Caspian Sea⡄K O P E T   D A G         ↓ ▁▅█                  195 KB/s       
+    · Mirrors            │    ⠅ ⠈⣃⠁⡨⠉⠉⠙⠑⡥▲⢰Ardabil     ⢸     ⢀ ⡀                  ↑ ▃█▆                  2.9 MB/s       
+    · Images             │       ⢧ ⣫⡤⠏Tabriz⣒⠊⠈⠁⠉⠈⠢⡀   ⢸ ⢠⠂⠫⠹⡣⢍⣙⡒⣤⣀⣀⡀             in all ↓ 6.0 GB  ↑ 40.0 GB            
+   ▾ TEST                │    ⠒⠂⠒⢮▲⣘⣁⣀⣡⣄⣑⠍⡙⠾⣡⡹Rasht⠈⢢⢀⣀⣰⠋⠉⠁ ⢣ ⣁⡀⠉⢍⠵⠕⠑⢤            swarm gave 38.0 GB, got 1.0 GB        
+    · Test servers       │    [◂]⠿⡿←⠛⠟⠻⠻⠿⢿⡿⢷⣷⣯[●]⣍⠑⠉⣹⠙Sari⠁⠁⠈⠉⠇⠁⠈⠉ ⠁⠠Mashhad      disk 19.0 GB used, 80.0 GB free       
+   ▾ HOST                │    DE⠴⠊ ⠈⠑⡖⠡⠆⠉⠼⠧⠦⡅⣉⠩⠿⢿◆you⠲⠍Semnan ⠡⠄⠁ ⠁ ⠁ ⠁ ⢹         published 0000-00-00 00:00:00 UTC     
+  ▌ · Host for IPFS      │       ⠈⢀ ⡤⠛⢢⡁⢚⡵⠇Hamadan⢫⠋⠈⠁⢀⠁  ⠄ ⡨⠊⠁⠁⠆⠁ ⠁ ⠁ ⢁⠏         ✓images ✓packages ✓git ✓programs      
+                         │    ⢦    ⢸⢏ ⡁⢐Kermanshah⠉⢇⠑⠲ ⠒ ⠓ ⢖⠂ ⢀⠁⠁ ⠡⠄⠑⡀⠡⠓                                                
+  ▾ Servers              │     ⠄    ⠱⢅⠈⠻⡉⠁ ⠉⠚⠙⠢⠁⠈⠋ ⠉⡆⠁ ⠁ ⠁⡐  ⠑ ⠃⠂⠁⠐⠅ ⠁⠐⢣          ◆ 4 peers ────────────────────────    
+    ● example.org        │     ⠧ Zard Kuh 4548▲⡀⠥⢁⠅⠠⢹⡀⠅⡠⠁⠒⠁ ⠁ ⢀⠐⠈⡔⠁⠐Birjand       place    network      ms now          
+                         │             ⠠⠑⣃⣥⠁ ⠉ ⠁⠈⢡ ⠁ ⣇ ⠁⠠Yazd⠡⠠⡀⠐⠜ ⠁ ⠁ ⢱          Tehran   Respina      41 1.9 MB/s     
+                         │              ⠐⣇⠓⠅Ahvaz▲⠫⠈⠋⠻⡅ ⠁⢀⠁⣈⠁   ⠋⠁⠆⢅⠁ ⠁⠘⡒⢰        DE       abroad      120 977 KB/s     
+                         │             ⠁⢁⠸⣄⣡Dinar 4409⡗⠁⠐⡁ ⠁ ⠁⢀Kerman⠁⠂⢃⣀⠝        local ne…              – idle         
+                         │              ⠑⡫⠝⠳⠋⠃⠙⣌⠍⠄⠁⠄⢁ ⢹⠸⠡⢄⢅ ⠁ ⠁▲⠁   ⡄ ⠁⠠Zahedan   Tehran   TCI          18 idle         
+                         │        ⠪⠂     ⠱⡀ ⠐   ⣧⠋⢃⠑ ⠁⢸⠁ ⠉Hezar 4465⡂⠁ ⠉⠈⣂                                              
+                         │                ⢣  ⠈⢀ ⠈⢇⠁⢞⡅ ⢉⣆⠁⡠⡉⠌⣱Taftan 3941▲⠙⠓⢔⡄     ◆ Comings and goings ─────────────    
+                         │                 ⠣⡄  ⠠ ⠈⠛⠳⢦⡁⢀⣇ ⠁⡠⠃ ⡁⠈⠃ ⠁ ⠁ ⠁ ⠁ ⠁ ⠁⡇     14:06 − left US abroad                
                          │                  ⠈⠢⡀ ⠐   ⠘⠙⠳⣯⣅⣀⢥⣺⡿Bandar Abbas ⠁ ⠉⡇    14:05 + came Tehran TCI               
                          │                    ⡇ ⢀⢌⢀  ⡁ ⡇⠈⠉⠈⠁⣠ ⠈⣇ ⠥⡄⡁ ⠁ ⠁ ⢁⠔⠃⠉⠁                                          
                          │            Persian Gulf ⠠ ⠠⢠⠃  ⢀⠔⢹  ⠈⠙⠛⠛⠺⠷⢢⣵⣤⣁⣼⠤⠤⠤⠤⠒⠤                                        

@@ -4,10 +4,13 @@ import (
 	"fmt"
 	"hash/fnv"
 	"math"
+	"slices"
 	"strings"
 	"time"
 
 	"charm.land/lipgloss/v2"
+
+	"interzone/internal/geo"
 )
 
 // ── The maps' finer touches ────────────────────────────────────────
@@ -78,21 +81,77 @@ func (c *mapCanvas) isNight(x, y float64, now time.Time) bool {
 	return daylight(lon, lat, sLon, sLat) < 0
 }
 
-// shimmer runs a soft light along the coasts and borders, west to east.
-func (c *mapCanvas) shimmer(phase float64) {
-	if still() {
-		return
+// chevron is whether a dot is on the little peaks drawn over mountains: a
+// ^ three dots wide in two of three tiles of 6×6, scattered in its tile
+// so they don't line up.
+func chevron(x, y int) bool {
+	h := uint32(x/6*73856093) ^ uint32(y/6*19349663)
+	h ^= h >> 13
+	if h%3 == 0 {
+		return false
 	}
-	span := float64(c.w + 30)
-	at := math.Mod(phase/14, 1)*span - 15 // a pass every 14 seconds
-	for i := range c.cells {
-		cell := &c.cells[i]
-		if cell.text != "" || cell.bits == 0 || cell.layer != layerNeighbour && cell.layer != layerBorder {
+	u, v := x%6-int(h>>4%3), y%6-int(h>>8%4)
+	return v == 0 && u == 1 || v == 1 && (u == 0 || u == 2)
+}
+
+// relief names what's on Iran's map close up, where there's room, after
+// the cities: its peaks with their heights, smaller towns, and its
+// mountain ranges and deserts, spaced out.
+func (c *mapCanvas) relief() {
+	var iran [][][2]float64
+	for _, s := range geo.Shapes {
+		if s.Country == "IR" {
+			iran = append(iran, s.Ring)
+		}
+	}
+	inIran := func(lon, lat float64) bool {
+		return slices.ContainsFunc(iran, func(r [][2]float64) bool { return inside(lon, lat, r) })
+	}
+	peak := c.style(mix(cAmber, cPink, 0.4), false)
+	high := c.style(mix(cAmber, cFaint, 0.45), false)
+	n := 0
+	for _, p := range geo.Peaks {
+		if n == 6 || !inIran(p.Lon, p.Lat) {
 			continue
 		}
-		x, y := float64(i%c.w), float64(i/c.w)
-		if d := math.Abs(x - at - y*0.6); d < 4 {
-			cell.style = c.style(mix(cMuted, cText, 0.55*(1-d/4)), false)
+		x, y := c.project(p.Lon, p.Lat)
+		cx, cy := int(x)/2, int(y)/4
+		if c.put(cx, cy, "▲", layerGuess, peak) {
+			n++
+			name := fmt.Sprintf("%s %d", strings.TrimPrefix(p.Name, "Kuh-e "), p.M)
+			_ = c.put(cx+1, cy, name, layerGuess, high) || c.put(cx-len(name), cy, name, layerGuess, high) || c.put(cx-len(name)/2, cy+1, name, layerGuess, high)
+		}
+	}
+	town, townText := c.style(mix(cMuted, cFaint, 0.5), false), c.style(mix(cFaint, cPanel, 0.1), false)
+	for _, t := range geo.Towns {
+		if slices.ContainsFunc(geo.Cities, func(l geo.Label) bool { return math.Hypot(l.Lat-t.Lat, l.Lon-t.Lon) < 0.35 }) {
+			continue // a city's already named there
+		}
+		x, y := c.project(t.Lon, t.Lat)
+		if cx, cy := int(x)/2, int(y)/4; c.free(cx, cy, layerProvince) && c.put(cx+1, cy, t.Name, layerProvince, townText) {
+			c.dotf(x, y, layerCity, town)
+		}
+	}
+	area := c.style(mix(mix(cAmber, cPink, 0.3), cFaint, 0.55), false)
+	done := map[string]bool{}
+	for _, s := range append(slices.Clone(geo.Ranges), geo.Deserts...) {
+		if done[s.Country] {
+			continue
+		}
+		done[s.Country] = true
+		var lon, lat float64
+		for _, p := range s.Ring {
+			lon, lat = lon+p[0]/float64(len(s.Ring)), lat+p[1]/float64(len(s.Ring))
+		}
+		if !inIran(lon, lat) {
+			continue
+		}
+		name := strings.Join(strings.Split(strings.ToUpper(s.Country), ""), " ")
+		x, y := c.project(lon, lat)
+		for _, dy := range []int{0, 1, -1, 2, -2} {
+			if c.put(int(x)/2-len(name)/2, int(y)/4+dy, name, layerProvince, area) {
+				break
+			}
 		}
 	}
 }

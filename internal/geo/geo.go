@@ -41,6 +41,12 @@ type Label struct {
 	Lat, Lon float64
 }
 
+// Peak is a mountain and its height in metres.
+type Peak struct {
+	Label
+	M int
+}
+
 // Cities are the biggest, so the map reads at a glance.
 var Cities = []Label{
 	{"Tehran", 35.69, 51.39}, {"Mashhad", 36.30, 59.61}, {"Isfahan", 32.65, 51.67}, {"Karaj", 35.83, 50.99},

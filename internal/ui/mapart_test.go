@@ -68,3 +68,15 @@ func TestReplayScrub(t *testing.T) {
 		t.Errorf("clock %q", l.clock())
 	}
 }
+
+// Close up, Iran's map names its peaks and smaller towns.
+func TestRelief(t *testing.T) {
+	a := demoApp(t, 150, 48)
+	a.Update(gotoMsg("Live"))
+	got := ansi.Strip(a.frame())
+	for _, want := range []string{"▲", "Dinar 4409", "Kashan"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("no %q on the map:\n%s", want, got)
+		}
+	}
+}

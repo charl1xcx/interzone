@@ -4,10 +4,10 @@
                          │    Servers example.org federates with   ✦ g shows the servers as a graph, then as charts     
   ▾ Manage example.org   │                                                                                              
     ⌂ Overview           │                    ⢀⣀⣀⣀⣀⣀⣱⣀⣀⣀⡀  ⢀▴NL⠬⣢⣰⣦⣤Tabriz ⣀       ⢪⠁⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀                   
-   ▾ COMMUNITY           │        ⢀⣀⣀⠤⠤⠔⠒⠒⠉⠉⠉⠉⠁     ⠈⠒⠤⠔⠪⠭⠛⣫⠉[▴]⠶⢾FI▴●]⣬⡦⣗⢿⣯⡿⢷⢤⠒⠒⠊⠉⠉⠛⠊⠣⠔⠒⢤           ⠉⠉⠉⠑⠒⠒⠤⠤⢄⣀⡀        
+   ▾ COMMUNITY           │        ⢀⣀⣀⠤⠤⠔⠒⠒⠉⠉⠉⠉⠁     ⠈⠒⠤⠔⠪⠭⠛⣫⠉[▴]⠶⢾FI▴●]▲⡦⣗⢿⣯⡿⢷⢤⠒⠒⠊⠉⠉⠛⠊⠣⠔⠒⢤           ⠉⠉⠉⠑⠒⠒⠤⠤⢄⣀⡀        
     @ Users              │     ◂US⠉                        ⢘⠦DE⢀⠔⠁⢨⣿⣿⣽⣿◆you⢺⢃⣀⡹⠁        ⡔⠒⠃                    ⠉JP▸     
-    # Rooms              │                                 ⠘⢊⡱     ⠛⢵⠛⢧⣗⣰⢍⢓⣍⡻⠋Birjand   ⢱                               
-    ◇ Spaces             │                                ⢀⢀⠬⠂      ⡸⠷⢿⣟⡉⢶⡉⠠⠑⣕⢫Zahedan ⡠⠊                               
+    # Rooms              │                               Zard Kuh 4548▲⣗⣰⢍⢓⣎⡻⠋Birjand   ⢱                               
+    ◇ Spaces             │                                ⢀⢀⠬⠂   Hezar 4465▲⠑⣕⢫Zahedan ⡠⠊                               
     ⚐ Reports            │                                ⠘⢅        ⠘⢄⠈⠷⣄⡁⡿⣷ ⡟▾AU   ⢀⠔⠚                                 
    ▾ NETWORK             │                                 ⠈⢢Persian Gulf⠙⣻⠹⠿⣧⣥⡾⠭⠤⠤⡀ ⢣                                  
   ▌ ⇄ Federations        │    ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users              

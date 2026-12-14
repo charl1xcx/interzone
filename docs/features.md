@@ -104,7 +104,11 @@ The short list is in the [README](../README.md).
   peers are a guess. A machine that runs
   [interzone-mirror](https://itsjustadream.g0th.ir/vvvomit/interzone-mirror)'s
   IPFS node needs no setting up, so on that machine Host is a big map
-  instead: provinces, cities and seas, sonar pings spreading from the node,
+  instead: provinces, cities, smaller towns and seas, rivers and Lake
+  Urmia, the Zagros and Alborz drawn as scattered peaks with the highest
+  mountains and their heights, the Kavir and Lut deserts' sand (Natural
+  Earth's 1:10m, built offline by `scripts/geo/relief.py`; the big maps on
+  Federations and Live show it too), sonar pings spreading from the node,
   comets along the links, and a ripple wherever a peer comes (mint) or goes
   (red). Beside it are the node's numbers, each peer's town, network
   (TCI, MCI, Irancell…), latency and traffic, and who came and went. `s`
@@ -121,8 +125,7 @@ The short list is in the [README](../README.md).
   The beam leaves a phosphor afterglow, and what it lit stays lit a
   while. Besides those: the world map shades the half of the Earth where
   it's night now (dusk faintly amber, the day side a little brighter), and
-  servers on the night side glow warmer; a light runs slowly along the
-  coasts; links bow like flight paths (gently, close up); this server's
+  servers on the night side glow warmer; links bow like flight paths (gently, close up); this server's
   beacon beats out in rings, faster the busier it is; a link to a server
   that sending fails to flickers with lightning, and its marker smoulders
   like an ember. Left alone for a minute, Live and Federations show the
