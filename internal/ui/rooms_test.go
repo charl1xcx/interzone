@@ -495,3 +495,19 @@ func TestFlashChanged(t *testing.T) {
 		t.Error("still lit")
 	}
 }
+
+// Sorted by week, the rooms growing most come first; the column says how
+// many messages and which way.
+func TestRoomPulse(t *testing.T) {
+	a := demoApp(t, 220, 40)
+	openRooms(a)
+	rs := a.cur().(*roomsScreen)
+	rs.sortBy = slices.Index(roomSorts, "week")
+	rs.sortRooms("")
+	if rs.list[0].Name != "Lounge" || rs.list[len(rs.list)-1].Week != -1 {
+		t.Errorf("first %s, last %d", rs.list[0].Name, rs.list[len(rs.list)-1].Week)
+	}
+	if f := ansi.Strip(a.frame()); !strings.Contains(f, "340 ↑") || !strings.Contains(f, "1200 ↓") {
+		t.Errorf("no week column:\n%s", f)
+	}
+}

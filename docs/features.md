@@ -465,7 +465,9 @@ The short list is in the [README](../README.md).
     from the database. An encrypted room's files are hidden from the
     server, so its media shows as hidden, or "at least" for files sent
     before it was encrypted. The total shows above the list, and `o`
-    sorts by size on disk, members, newest or media. `b` blocks a room so nobody here can join it (or unblocks
+    sorts by size on disk, members, newest or media, or by **week**: the
+    rooms whose messages grew most over the week before first, the
+    column showing this week's count with ↑ or ↓ (Synapse's database). `b` blocks a room so nobody here can join it (or unblocks
     it), `h` deletes its messages older than so many days from this
     server's database, keeping those sent from here, and `x` deletes the
     room: everyone here is made to leave, it's purged and blocked. That

@@ -17,6 +17,7 @@ type Room struct {
 	ID, Name, Alias, Creator string
 	Members, Local           int // joined, and of those on this server
 	Events                   int // state events: what Synapse sorts rooms by size with
+	Week, LastWeek           int // messages in the last seven days and the seven before; Week -1 if unknown
 	Public, Encrypted        bool
 	Federated, Blocked       bool
 	Created                  time.Time      // zero if the database couldn't say
@@ -122,6 +123,7 @@ func parseRooms(out []byte) ([]Room, error) {
 			Servers   map[string]int `json:"servers"`
 			Type      *string        `json:"room_type"`
 			Children  []string       `json:"children"`
+			Pulse     []int          `json:"pulse"`
 		} `json:"rooms"`
 	}
 	if err := json.Unmarshal(out, &v); err != nil {
@@ -147,6 +149,11 @@ func parseRooms(out []byte) ([]Room, error) {
 		}
 		if r.Active > 0 {
 			rooms[len(rooms)-1].Active = msTime(r.Active)
+		}
+		if len(r.Pulse) == 2 {
+			rooms[len(rooms)-1].Week, rooms[len(rooms)-1].LastWeek = r.Pulse[0], r.Pulse[1]
+		} else {
+			rooms[len(rooms)-1].Week = -1
 		}
 	}
 	return rooms, nil

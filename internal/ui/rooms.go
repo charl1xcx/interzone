@@ -32,7 +32,7 @@ import (
 // roomSorts are what o steps through. Size is all a room takes on disk;
 // without it, rooms stay in Synapse's order (by state events).
 var roomSorts = []string{"size", "members", "newest", "media", "quietest", "name", // new ones last: the saved sort is an index
-	"local", "servers", "events", "files", "kind", "creator", "alias", "id", "rooms"}
+	"local", "servers", "events", "files", "kind", "creator", "alias", "id", "rooms", "week"}
 
 type roomsMsg struct {
 	to     string // the screen: Rooms or Spaces
@@ -670,6 +670,11 @@ func (s *roomsScreen) sortRooms(keep string) {
 			return textOrder(a.ID, b.ID) < 0
 		case "rooms":
 			return len(a.Children) > len(b.Children)
+		case "week": // growing most first, unknown last
+			if (a.Week < 0) != (b.Week < 0) {
+				return b.Week < 0
+			}
+			return a.Week-a.LastWeek > b.Week-b.LastWeek
 		}
 		return a.Bytes() > b.Bytes()
 	})
@@ -944,7 +949,7 @@ func (s *roomsScreen) allCols() []col {
 		{title: "local", w: 5, right: true, off: true}, {title: "servers", w: 7, right: true, off: true},
 		{title: "events", w: 7, right: true, off: true}, {title: "files", w: 6, right: true, off: true},
 		{title: "kind", w: 18, off: true}, {title: "creator", w: 22, off: true}, {title: "alias", w: 22, off: true},
-		{title: "id", w: 24, off: true}}
+		{title: "id", w: 24, off: true}, {title: "week", w: 8, right: true}}
 }
 
 func (s *roomsScreen) rowLine(r deploy.Room, w int, on bool) string {
@@ -993,7 +998,20 @@ func (s *roomsScreen) rowCells(r deploy.Room, cols []col, on bool) []string {
 	return []string{roomDot(r) + tick + name.Render(truncate(r.Title(), max(1, cols[0].w-3))), sMuted.Render(fmt.Sprint(len(r.Children))),
 		sMuted.Render(fmt.Sprint(r.Members)), size, sMuted.Render(roomMedia(r, true)), date(r.Created), date(r.Active),
 		sMuted.Render(fmt.Sprint(r.Local)), servers, sMuted.Render(fmt.Sprint(r.Events)), files,
-		sMuted.Render(roomKind(r)), orDash(r.Creator), orDash(r.Alias), sMuted.Render(r.ID)}
+		sMuted.Render(roomKind(r)), orDash(r.Creator), orDash(r.Alias), sMuted.Render(r.ID), roomPulse(r)}
+}
+
+// roomPulse is the room's messages this week, and which way from the last.
+func roomPulse(r deploy.Room) string {
+	switch {
+	case r.Week < 0:
+		return sFaint.Render("?")
+	case r.Week > r.LastWeek*6/5 && r.Week > 2:
+		return sGood.Render(fmt.Sprintf("%d ↑", r.Week))
+	case r.Week < r.LastWeek*4/5:
+		return sFaint.Render(fmt.Sprintf("%d ↓", r.Week))
+	}
+	return sMuted.Render(fmt.Sprintf("%d  ", r.Week))
 }
 
 // roomFix is what helps with a room's problem.
