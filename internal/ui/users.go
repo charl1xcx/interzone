@@ -944,31 +944,38 @@ func (s *usersScreen) stats(w int) string {
 			fresh++
 		}
 	}
-	type stat struct{ value, label, short string }
-	stats := []stat{{fmt.Sprint(people), noun(people, "person", "people"), noun(people, "person", "people")},
-		{fmt.Sprint(active), "active (30 days)", "active"},
-		{fmt.Sprint(admins), noun(admins, "admin", "admins"), noun(admins, "admin", "admins")},
-		{fmt.Sprint(fresh), "new (30 days)", "new"}}
-	if s.list.Rooms >= 0 {
-		stats = append(stats, stat{fmt.Sprint(s.list.Rooms), noun(s.list.Rooms, "room", "rooms"), noun(s.list.Rooms, "room", "rooms")})
+	type stat struct {
+		value, label, short string
+		c                   ac        // what it means: the colour of its value and rule
+		spark               []float64 // sign-ups a week, the last twelve
 	}
-	stats = append(stats, stat{humanBytes(media), "media", "media"})
+	stats := []stat{{fmt.Sprint(people), noun(people, "person", "people"), noun(people, "person", "people"), cText, s.joinsByWeek(12)},
+		{fmt.Sprint(active), "active (30 days)", "active", cMint, nil},
+		{fmt.Sprint(admins), noun(admins, "admin", "admins"), noun(admins, "admin", "admins"), cPink, nil},
+		{fmt.Sprint(fresh), "new (30 days)", "new", cPurple, nil}}
+	if s.list.Rooms >= 0 {
+		stats = append(stats, stat{fmt.Sprint(s.list.Rooms), noun(s.list.Rooms, "room", "rooms"), noun(s.list.Rooms, "room", "rooms"), cText, nil})
+	}
+	stats = append(stats, stat{humanBytes(media), "media", "media", cAmber, nil})
 	if bridged > 0 {
-		stats = append(stats, stat{fmt.Sprint(bridged), "bridged", "bridged"})
+		stats = append(stats, stat{fmt.Sprint(bridged), "bridged", "bridged", cMuted, nil})
 	}
 	if w >= 84 && !s.narrow && !tight {
 		var tiles []func(w, h int) string
-		for i, st := range stats {
-			value := sTitle.Render(st.value)
-			if i == 1 && active > 0 {
-				value = sGood.Render(st.value)
-			}
+		for _, st := range stats {
 			tiles = append(tiles, func(w, h int) string {
 				label := st.label
 				if lipgloss.Width(label) > w-4 {
 					label = st.short
 				}
-				return card("", []string{value, sMuted.Render(label)}, w, h, cFaint)
+				value := lipgloss.NewStyle().Foreground(st.c).Bold(true).Render(st.value)
+				if room := w - 5 - lipgloss.Width(st.value); st.spark != nil && room >= 4 {
+					value += " " + sAccent.Render(sparkline(st.spark, min(12, room)))
+				}
+				b := lipgloss.HiddenBorder() // a rule on the left in its colour, not a box
+				b.Left = "▎"
+				return lipgloss.NewStyle().Border(b).BorderForeground(st.c).Padding(0, 1).Width(w).
+					Render(value + "\n" + sMuted.Render(label))
 			})
 		}
 		return columns(w, tiles...)
@@ -982,6 +989,29 @@ func (s *usersScreen) stats(w int) string {
 		return lines[0]
 	}
 	return strings.Join(lines, "\n")
+}
+
+// joinsByWeek is how many people signed up each of the last n weeks,
+// oldest first, scaled 0 to 1 for a sparkline; nil with none.
+func (s *usersScreen) joinsByWeek(n int) []float64 {
+	out := make([]float64, n)
+	top := 0.0
+	for _, u := range s.list.Users {
+		if !u.Person() || u.Bot || u.Created.IsZero() {
+			continue
+		}
+		if wk := int(time.Since(u.Created) / week); wk < n {
+			out[n-1-wk]++
+			top = max(top, out[n-1-wk])
+		}
+	}
+	if top == 0 {
+		return nil
+	}
+	for i := range out {
+		out[i] /= top
+	}
+	return out
 }
 
 // toolbar is the search box and what f and o switch.

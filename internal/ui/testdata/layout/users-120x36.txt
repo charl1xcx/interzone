@@ -3,10 +3,10 @@
   ▸ Setup                │                                                                                              
                          │    Users on example.org   ✦ space marks people, to act on several at once                    
   ▾ Manage example.org   │                                                                                              
-    ⌂ Overview           │    ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭─────────╮ ╭────────────╮    
-   ▾ Community           │    │ 4       │ │ 2       │ │ 1       │ │ 1       │ │ 31      │ │ 396 MB  │ │ 4          │    
-  ▌ @ Users              │    │ people  │ │ active  │ │ admin   │ │ new     │ │ rooms   │ │ media   │ │ bridged    │    
-    # Rooms              │    ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰─────────╯ ╰────────────╯    
+    ⌂ Overview           │                                                                                              
+   ▾ Community           │    ▎ 4 ▁▁▁▁█   ▎ 2         ▎ 1         ▎ 1         ▎ 31        ▎ 396 MB    ▎ 4               
+  ▌ @ Users              │    ▎ people    ▎ active    ▎ admin     ▎ new       ▎ rooms     ▎ media     ▎ bridged         
+    # Rooms              │                                                                                              
     ◇ Spaces             │     /  search    f  everyone    o  by last seen                                              
     ⚐ Reports            │                                                                                              
    ▾ Network             │    name                         last seen    ╭──────────────────────────────────────────╮    
