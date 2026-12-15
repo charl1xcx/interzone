@@ -465,10 +465,10 @@ func TestPlaceAcrossSwitch(t *testing.T) {
 // doesn't start it, ctrl+z calls it off.
 func TestQuietHour(t *testing.T) {
 	now := time.Date(2026, 3, 1, 22, 0, 0, 0, time.Local)
+	a := demoApp(t, 140, 40) // first: quietAt reads the config directory's Trends
 	if at := quietAt(now); at.Hour() != 4 || at.Day() != 2 {
 		t.Errorf("no Trends: %v", at)
 	}
-	a := demoApp(t, 140, 40)
 	a.jump(a.index("Manage"))
 	ms := a.cur().(*manageScreen)
 	ms.cursor = slices.IndexFunc(ms.actions(), func(x manageAction) bool { return x.id == "update" })
