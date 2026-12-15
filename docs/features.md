@@ -882,7 +882,8 @@ The short list is in the [README](../README.md).
     notes, once ("What's new in interzone"); any key closes them.
 - **Fully offline installs** with `interzone bundle` (see below).
 - **Certificates that work offline:** Let's Encrypt, a generated self-signed
-  wildcard certificate, your own certificate, or no HTTPS.
+  wildcard certificate, your own certificate (copied from this computer, or
+  already on the server), or no HTTPS.
 - **Install locally or over SSH.**
 - **Remembers your answers** in `~/.config/interzone/config.json` (mode
   `0600`; other servers in `servers/NAME.json`). Re-run interzone to change anything.

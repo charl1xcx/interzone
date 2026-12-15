@@ -293,7 +293,7 @@ func (c *Config) VarsYAML(migrationVersion, certPath, keyPath string) string {
 	case "none":
 		w.comment("No HTTPS: put your own TLS-terminating proxy in front of this server.")
 		w.raw("traefik_config_entrypoint_web_secure_enabled", "false")
-	case "selfsigned", "custom":
+	case "selfsigned", "custom", "server":
 		w.raw("traefik_config_certificatesResolvers_acme_enabled", "false")
 		w.raw("traefik_ssl_dir_enabled", "true")
 		w.block("traefik_provider_configuration_extension_yaml", strings.TrimSpace(`
@@ -306,6 +306,10 @@ tls:
       defaultCertificate:
         certFile: /ssl/cert.pem
         keyFile: /ssl/privkey.pem`))
+		if c.SSL.Mode == "server" {
+			w.comment("cert.pem and privkey.pem are put in /matrix/traefik/ssl by hand.")
+			break
+		}
 		w.block("aux_file_definitions", fmt.Sprintf(`- dest: "{{ traefik_ssl_dir_path }}/privkey.pem"
   src: %s
   mode: '0600'

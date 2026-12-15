@@ -142,7 +142,7 @@ const buddyHostPlay = `- name: Keep friends' Matrix backups
 // buddyHost starts, changes or stops keeping friends' backups.
 func (r *Runner) buddyHost(ctx context.Context) error {
 	c := r.cfg
-	if len(c.BuddyGuests) > 0 && c.SSL.Mode != "letsencrypt" && c.SSL.Mode != "custom" {
+	if len(c.BuddyGuests) > 0 && (c.SSL.Mode == "none" || c.SSL.Mode == "selfsigned") {
 		return fmt.Errorf("friends' restic needs a certificate it can trust: use Let's Encrypt or your own")
 	}
 	guests := map[string]string{}

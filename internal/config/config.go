@@ -57,7 +57,7 @@ type Sources struct {
 }
 
 type SSL struct {
-	Mode      string // "letsencrypt", "selfsigned", "custom", "none"
+	Mode      string // "letsencrypt", "selfsigned", "custom", "server" (already on it), "none"
 	ACMEEmail string
 	CertPath  string
 	KeyPath   string

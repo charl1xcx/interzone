@@ -299,3 +299,54 @@ func TestImportSignup(t *testing.T) {
 		t.Error("sign-up was closed by the import")
 	}
 }
+
+// Certificates put in Traefik's ssl folder by hand are recognised, with
+// nothing left over in the extra vars; ones copied there keep their paths.
+func TestImportOwnCertificate(t *testing.T) {
+	ssl := `traefik_config_certificatesResolvers_acme_enabled: false
+traefik_ssl_dir_enabled: true
+traefik_provider_configuration_extension_yaml:
+  tls:
+    certificates:
+      - certFile: /ssl/cert.pem
+        keyFile: /ssl/privkey.pem
+    stores:
+      default:
+        defaultCertificate:
+          certFile: /ssl/cert.pem
+          keyFile: /ssl/privkey.pem
+`
+	aux := `aux_file_definitions:
+  - dest: "{{ traefik_ssl_dir_path }}/privkey.pem"
+    src: /certs/key.pem
+    mode: '0600'
+  - dest: "{{ traefik_ssl_dir_path }}/cert.pem"
+    src: /certs/full.pem
+`
+	other := "aux_file_definitions:\n  - dest: /matrix/x\n    src: /y\n"
+	for _, tc := range []struct {
+		vars string
+		want SSL
+		kept []string
+	}{
+		{ssl, SSL{Mode: "server"}, nil},
+		{ssl + aux, SSL{Mode: "custom", CertPath: "/certs/full.pem", KeyPath: "/certs/key.pem"}, nil},
+		{ssl + other, SSL{Mode: "server"}, []string{"aux_file_definitions"}},
+	} {
+		vars := "matrix_domain: example.org\nmatrix_homeserver_generic_secret_key: g\npostgres_connection_password: p\n" + tc.vars
+		im, err := ImportMDAD(mdadLayout(t, vars, "matrix.example.org ansible_connection=local\n"), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c := im.Config
+		if c.SSL != tc.want || !slices.Equal(im.Kept, tc.kept) || len(im.Warnings) > 0 {
+			t.Errorf("got %+v, kept %v, warnings %v; want %+v", c.SSL, im.Kept, im.Warnings, tc.want)
+		}
+		got := renderedVars(c.VarsYAML("", c.SSL.CertPath, c.SSL.KeyPath))
+		for k, v := range renderedVars(vars) {
+			if !reflect.DeepEqual(got[k], v) {
+				t.Errorf("%s: want %#v, got %#v", k, v, got[k])
+			}
+		}
+	}
+}

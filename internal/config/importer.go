@@ -329,7 +329,14 @@ func (im *Import) mapVars(c *Config, v *varsFile) error {
 	}
 	c.SSL.ACMEEmail, _ = v.str("traefik_config_certificatesResolvers_acme_email")
 	if on, ok := v.boolean("traefik_config_certificatesResolvers_acme_enabled"); ok && !on && c.SSL.Mode != "none" {
-		im.Warnings = append(im.Warnings, "certificates are set up by hand (Let's Encrypt is off); that setup is kept as extra vars, so leave the HTTPS setting alone")
+		if dir, _ := v.boolean("traefik_ssl_dir_enabled"); dir {
+			c.SSL.Mode = "server"
+			if cert, key := auxCert(v); cert != "" && key != "" {
+				c.SSL.Mode, c.SSL.CertPath, c.SSL.KeyPath = "custom", cert, key
+			}
+		} else {
+			im.Warnings = append(im.Warnings, "certificates are set up by hand (Let's Encrypt is off); that setup is kept as extra vars, so leave the HTTPS setting alone")
+		}
 	}
 
 	prefix, ok := v.str("matrix_container_global_registry_prefix_override")
@@ -400,6 +407,26 @@ func (im *Import) mapVars(c *Config, v *varsFile) error {
 		}
 	}
 	return nil
+}
+
+// auxCert is the certificate and key the playbook copies to Traefik from
+// this computer, when they're all it copies, as interzone writes it.
+func auxCert(v *varsFile) (cert, key string) {
+	files, _ := v.value["aux_file_definitions"].([]any)
+	if len(files) != 2 {
+		return "", ""
+	}
+	for _, f := range files {
+		m, _ := f.(map[string]any)
+		src, _ := m["src"].(string)
+		switch m["dest"] {
+		case "{{ traefik_ssl_dir_path }}/cert.pem":
+			cert = src
+		case "{{ traefik_ssl_dir_path }}/privkey.pem":
+			key = src
+		}
+	}
+	return cert, key
 }
 
 // fieldValue is a variable as the component forms hold it.

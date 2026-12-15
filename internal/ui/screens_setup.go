@@ -177,12 +177,13 @@ func (s *serverScreen) keys() [][2]string {
 	return [][2]string{{"↑↓", "move"}, {"←→", "choose"}, {"space", "toggle"}, {"ctrl+t", "test sources"}, {"ctrl+r", "reveal"}, {"enter", "next"}}
 }
 
-var sslModes = []string{"letsencrypt", "selfsigned", "custom", "none"}
-var sslLabels = []string{"Let's Encrypt", "Self-signed", "My own certificate", "No HTTPS"}
+var sslModes = []string{"letsencrypt", "selfsigned", "custom", "server", "none"}
+var sslLabels = []string{"Let's Encrypt", "Self-signed", "My own certificate", "My own, already on the server", "No HTTPS"}
 var sslExplain = map[string]string{
 	"letsencrypt": "Free, trusted certificates issued automatically. Needs access to letsencrypt.org, so it won't work during a blackout.",
 	"selfsigned":  "interzone generates a 10-year wildcard certificate locally. Works fully offline; clients will have to trust it manually.",
 	"custom":      "Use a certificate you already have (e.g. from a national CA). Point to the PEM files on this machine.",
+	"server":      "You put the certificate on the server yourself, and renew it there: /matrix/traefik/ssl/cert.pem (the full chain) and privkey.pem. interzone doesn't touch them.",
 	"none":        "Plain HTTP. Only if another reverse proxy in front of this server terminates TLS.",
 }
 
