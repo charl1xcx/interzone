@@ -79,6 +79,10 @@ interzone servers over IPFS.
 
 ## In motion
 
+<p align="center"><a href="docs/screenshots/city.gif"><img src="docs/screenshots/city.gif" alt="The server as a city at night, a service going dark in a storm and coming back" width="100%"></a></p>
+
+**City:** your server at night: a building for each service, taller with memory, brighter with CPU. One that dies goes dark in a storm.
+
 <p align="center"><a href="docs/screenshots/dashboard.gif"><img src="docs/screenshots/dashboard.gif" alt="The Dashboard's heartbeat beating" width="100%"></a></p>
 
 **Heartbeat:** every health check is a beat on the Dashboard; a missed one is a flat line.

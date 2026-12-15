@@ -359,7 +359,17 @@ The short list is in the [README](../README.md).
   what's being read (the config, the server, its health), and a key goes
   straight in; calm and `INTERZONE_MOTION=off` skip it. Beside the server's health in the header is its
   sky: ☀ (☾ at night) while it answers quickly, ☁ when it's slow or its
-  certificate ends within a week, ☂ while it's down. For 10 minutes
+  certificate ends within a week, ☂ while it's down or overloaded, ↯ when
+  a service has just died. **The weather** reaches the whole app: a clear
+  sky draws nothing, but while the server doesn't answer, or its CPU or
+  memory is over 90%, rain falls in the empty space between the panels
+  (never over text, nor while you type), and a service dying brings
+  lightning for a few seconds. Services, CPU and memory are known from the
+  Dashboard's or the City's last reading, for 10 minutes; whether the
+  server answers is checked every minute. `ctrl+a` stills it, and snoozing
+  the server being down stops its rain. **The server's seal** is a wax
+  seal made from its domain, the same on every computer, on Welcome,
+  Backups and the invite cards. For 10 minutes
   after the Dashboard has read the host, the header also shows its CPU,
   memory and fullest disk as a tick each and a face: ◡‿◡ while all are
   under 75%, •_• above, ×_× at 90%. A theme
@@ -733,6 +743,13 @@ The short list is in the [README](../README.md).
     zooms it across the screen with what goes with it (CPU with the
     heaviest containers and the history, the containers tile with every
     container), and `esc` shows them all again.
+  - **City:** the Dashboard's containers as a skyline at night: a building
+    each, as tall as the memory it uses, more windows lit the more CPU it
+    takes, and the bridges to Telegram, Signal and the rest as bridges
+    over a river with their traffic crossing. A service that stopped goes
+    dark and stays in the picture until it's back, a deploy puts up cranes
+    and scaffolding, and the sky is the server's weather. `←→` or a click
+    picks one and says its state, memory and CPU; `r` refreshes.
   - **Trends** (`T`): messages this server's people sent each day over
     the last year, as a heatmap of weeks by weekday (counted in Synapse's
     database, encrypted ones included); **when it's busy**, the last
