@@ -263,11 +263,14 @@ func LoadFile(file string) (*Config, error) {
 		return nil, err
 	}
 	c := Default()
+	// Unmarshal adds to a map: one left out of the saved list would come back on.
+	defaults := c.Components
+	c.Components = nil
 	if err := json.Unmarshal(b, c); err != nil {
 		return nil, err
 	}
 	if c.Components == nil {
-		c.Components = map[string]bool{}
+		c.Components = defaults
 	}
 	if c.Values == nil {
 		c.Values = map[string]string{}

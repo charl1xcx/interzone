@@ -350,3 +350,27 @@ traefik_provider_configuration_extension_yaml:
 		}
 	}
 }
+
+// A component that's on by default and off in vars.yml is still off once
+// the import is saved and read back.
+func TestImportOffStaysOff(t *testing.T) {
+	vars := "matrix_domain: example.org\nmatrix_homeserver_generic_secret_key: g\npostgres_connection_password: p\ncoturn_enabled: false\nmatrix_client_element_enabled: false\n"
+	im, err := ImportMDAD(mdadLayout(t, vars, "matrix.example.org ansible_connection=local\n"), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(t.TempDir(), "config.json")
+	if err := im.Config.SaveFile(file); err != nil {
+		t.Fatal(err)
+	}
+	c, err := LoadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := renderedVars(c.VarsYAML("", "", ""))
+	for _, k := range []string{"coturn_enabled", "matrix_client_element_enabled"} {
+		if got[k] != false {
+			t.Errorf("%s: %v after loading", k, got[k])
+		}
+	}
+}
