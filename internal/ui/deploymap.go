@@ -251,12 +251,33 @@ func (m *metro) view(w, rows int, running bool) []string {
 
 // cellLine draws cells, a style a run of alike ones, the runs with an id
 // clickable.
+//
+// Neighbours with the same id are one mark whatever their colours: each
+// mark costs the frame's scan the whole frame again.
 func cellLine(cells []mcell) string {
 	var b strings.Builder
 	for i := 0; i < len(cells); {
 		j := i
+		for j < len(cells) && cells[j].id == cells[i].id {
+			j++
+		}
+		s := cellRuns(cells[i:j])
+		if id := cells[i].id; id != "" {
+			s = mark(id, s)
+		}
+		b.WriteString(s)
+		i = j
+	}
+	return b.String()
+}
+
+// cellRuns draws cells, a style for each run of one colour.
+func cellRuns(cells []mcell) string {
+	var b strings.Builder
+	for i := 0; i < len(cells); {
+		j := i
 		var run strings.Builder
-		for j < len(cells) && cells[j].c == cells[i].c && cells[j].bg == cells[i].bg && cells[j].bold == cells[i].bold && cells[j].id == cells[i].id {
+		for j < len(cells) && cells[j].c == cells[i].c && cells[j].bg == cells[i].bg && cells[j].bold == cells[i].bold {
 			run.WriteRune(cells[j].r)
 			j++
 		}
@@ -270,9 +291,6 @@ func cellLine(cells []mcell) string {
 				st = st.Background(c.bg)
 			}
 			s = st.Render(s)
-		}
-		if cells[i].id != "" {
-			s = mark(cells[i].id, s)
 		}
 		b.WriteString(s)
 		i = j

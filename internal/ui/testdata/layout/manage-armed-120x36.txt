@@ -16,18 +16,18 @@
     ⇋ Reachability       │      ⏻  Start, stop or reinstall services                                            p       
    ▾ INSIGHTS            │      ⇪  Update interzone                                                             U       
     ▦ Dashboard          │                                                                                              
-    ∿ Trends             │    People ───────────────────────────────────────────────────────────────────────────────    
-    ☷ Audit log         │      +  Add a user                                                                   a       
-    ≣ Logs               │      ✉  Invite card                                                                  I       
-   ▾ SAFETY              │      @  Manage users                                                                 m       
-    ◷ Backups            │      #  Manage rooms                                                                 R       
-    ↺ Restore            │      ⇄  Federations                                                                  F       
-    ↶ Roll back          │      ◉  Live map                                                                     L       
-    ⚑ Alerts             │      ⚐  Reports                                                                      !       
-   ▾ SERVER              │                                                                                              
-    ↻ What's new         │    Data ─────────────────────────────────────────────────────────────────────────────────    
-    ▧ Media              │      ▧  Media                                                                        M       
-    ✎ Fine-tune          │      ⇩  Back up the database                                                         b       
+    ▟ City               │    People ───────────────────────────────────────────────────────────────────────────────    
+    ∿ Trends             │      +  Add a user                                                                   a       
+    ▥ Audit log          │      ✉  Invite card                                                                  I       
+    ≣ Logs               │      @  Manage users                                                                 m       
+   ▾ SAFETY              │      #  Manage rooms                                                                 R       
+    ◷ Backups            │      ⇄  Federations                                                                  F       
+    ↺ Restore            │      ◉  Live map                                                                     L       
+    ↶ Roll back          │      ⚐  Reports                                                                      !       
+    ⚑ Alerts             │                                                                                              
+   ▾ SERVER              │    Data ─────────────────────────────────────────────────────────────────────────────────    
+    ↻ What's new         │      ▧  Media                                                                        M       
+    ▧ Media              │      ⇩  Back up the database                                                         b       
     ▼ more               │      ◷  Backups                                                                      s       
   ◫ auto (wide)  ctrl+l  │      ↺  Restore a backup                                                             e       
   ◐ interzone  ctrl+y    │      ▼ more below                                                                            

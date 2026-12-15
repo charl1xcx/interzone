@@ -1,15 +1,15 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
                                                                                                                         
     ▲ more               │                                                                                              
-   ▾ NETWORK             │    Media on example.org                                                                      
-    ⇄ Federations        │                                                                                              
-    ◉ Live map           │    Uploaded here  12.0 GB in 4512 files · 5.0 GB unopened 90 days                            
-    ◎ Seen from outside  │    Cached copies  31.0 GB in 90210 files · 22.0 GB unopened 90 days                          
-    ⇋ Reachability       │                                                                                              
-   ▾ INSIGHTS            │    ▸ Uploaders (3)     Cached from (2)    p  clear cached   o  delete old uploads            
-    ▦ Dashboard          │     /  search                                                                                
+    ⇄ Federations        │    Media on example.org                                                                      
+    ◉ Live map           │                                                                                              
+    ◎ Seen from outside  │    Uploaded here  12.0 GB in 4512 files · 5.0 GB unopened 90 days                            
+    ⇋ Reachability       │    Cached copies  31.0 GB in 90210 files · 22.0 GB unopened 90 days                          
+   ▾ INSIGHTS            │                                                                                              
+    ▦ Dashboard          │    ▸ Uploaders (3)     Cached from (2)    p  clear cached   o  delete old uploads            
+    ▟ City               │     /  search                                                                                
     ∿ Trends             │                                                                                              
-    ☷ Audit log         │    uploader                                                   size    files  share           
+    ▥ Audit log          │    uploader                                                   size    files  share           
     ≣ Logs               │    ──────────────────────────────────────────────────────────────────────────────────────    
    ▾ SAFETY              │    @alice:example.org                                       6.0 GB     1203  ▰▰▰▰▰▰▰▰▰▰      
     ◷ Backups            │    @telegram_88:example.org                                 4.0 GB     2890  ▰▰▰▰▰▰▰▱▱▱      

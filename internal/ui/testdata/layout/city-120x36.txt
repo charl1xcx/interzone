@@ -1,0 +1,36 @@
+ ◢◤ interzone  matrix, deployed anywhere                                                 cpu▃ mem▅ disk▆ •_•    ONLINE  
+                                                                                                                        
+    ▲ more               │                                                                                              
+    ⌂ Overview           │    1 Dashboard  │  2 City                                                                    
+   ▾ COMMUNITY           │                                                                                              
+    @ Users              │    example.org at night                                                                      
+    # Rooms              │                                                                                              
+    ◇ Spaces             │    ● 12 lit · clouds: something needs a look                                                 
+    ⚐ Reports            │                                                                                              
+   ▾ NETWORK             │    ▟██▙▄▖                                                              ▄▟█▙▄▟█▙▖             
+    ⇄ Federations        │    ███████▙▖                       ▗▟█▙▄                            ▄▟███████████▙▄          
+    ◉ Live map           │                                  ▗▟█████▙▖                                                   
+    ◎ Seen from outside  │                           ✦                                                                  
+    ⇋ Reachability       │                                                                                              
+   ▾ INSIGHTS            │                                                                                              
+    ▦ Dashboard          │                             ·                                                                
+  ▌ ▟ City               │                                         ▪ ▪                                                  
+    ∿ Trends             │              ·                          ▪ ▪                                                  
+    ▥ Audit log          │                                         ▪ ▪                                                  
+    ≣ Logs               │                               ▪ ▪       ▪ ▪                                                  
+   ▾ SAFETY              │                               ▪ ▪       ▪ ▪                                         ⋅        
+    ◷ Backups            │                               ▪ ▪       ▪ ▪               ┃⠄      ┃⢆       ┃⠄      ┃⢆        
+    ↺ Restore            │      ▄▄                       ▪ ▪       ▪ ▪              ⡜┃⢣     ⢠┃⠈⢆     ⡜┃⢣     ⢠┃⠈⢆       
+    ↶ Roll back          │                     ▪ ▪   •   ▪ ▪       ▪ ▪        •    ⡜ ┃ ⢣   ⢀⠎┃ ⠈⢆   ⡜ ┃ ⢣   ⢀⠎┃ ⠈⢆      
+    ⚑ Alerts             │      ▪ ▪            ▪ ▪   │   ▪ ▪       ▪ ▪        │   ⡜  ┃  ⠢⣀⡠⠂ ┃  ⠈⢆ ⡜  ┃  ⠢⣀⡠⠂ ┃  ⠈⢆     
+   ▾ SERVER              │      ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪ ⠜   ┃       ┃   ⠈⠜   ┃       ┃   ⠈     
+    ↻ What's new         │      ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪ •━━━┃━━━━━━━┃━━━━•━━━┃━━•━━━━┃━━━━     
+    ▧ Media              │                                                        ~ ~┃~~ ~ ~ ┃~       ┃   ~ ~~┃~  ~     
+    ✎ Fine-tune          │    ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ ~~ ~~     ~~    ~ ~ ~       ~~~       
+    ⚒ Maintenance        │    authent…  element    ntfy    static-…   traefik         signal                            
+    ▼ more               │          cinny   livekit…  postgres   synapse   valkey                     telegram          
+  ◫ auto (wide)  ctrl+l  │                                                                                              
+  ◐ interzone  ctrl+y    │    ▌ authentication-service  Up 3 days  memory 144MiB  cpu 1.00%                             
+  ◂ fold   ctrl+b menu   │                                                                                              
+                                                                                                                        
+ ←→ walk the street   ·   r refresh   ·   esc back   ·   ? all keys   ·   ctrl+c quit                                   

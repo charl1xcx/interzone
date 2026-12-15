@@ -16,18 +16,18 @@
     ⇋ Reachability       │                 ⢰⡉⠉                  ⢱   ⠘Bushehr⣓⡀⡁ ⠁⢄⠇ ⠁⠑⢄⡀           ⡀ ⡰⠉                 
    ▾ INSIGHTS            │                  ⠘⢄           Persian Gulf⠈⠛⢧⣄⢡⠠⠕⡣⡭Bandar Abbas       ⡠⠊⠈⠉                   
     ▦ Dashboard          │                   ⠈⢆                   ⠈⡆⡀⡀  ⠈⠋⠳⠽⢛⠁⢱⠉⣃⡃⠁ ⠁⢀⠥⠂⠃        ⠑⡆                     
-    ∿ Trends             │                     ⢣                   ⠱⡸⡣     ⡠⠺⡀⠈⠙⠛⠳⠶⠷⢦⣽⠤⠤⠒⠒⠒⠒⠊⢢    ⠈⢆                    
-    ☷ Audit log         │    ◆ this server  ● people, where they last connected from  ⠒ requests to it  •●◉ more r…    
-    ≣ Logs               │    IP locations by DB-IP.com · borders by Natural Earth                                      
-   ▾ SAFETY              │                                                                                              
-    ◷ Backups            │    3 active of 6 this week · 154 requests a minute                                           
-    ↺ Restore            │    who's who guessed from nginx's log and the addresses Synapse saw them at                  
-    ↶ Roll back          │     n  hide names   e  access log                                                            
-    ⚑ Alerts             │     1  sweep   2  sonar   3  blips   4  grid   5  ping   w  world map                        
-   ▾ SERVER              │                                                                                              
-    ↻ What's new         │      name                                                 req/min  where         15 min      
-    ▧ Media              │    ● @sara                                                    120  Tehran        ▁▁▁▁▁▁▁▁    
-    ✎ Fine-tune          │    ● @reza                                                     30  Tehran        ▁▁▁▁▁▁▁▁    
+    ▟ City               │                     ⢣                   ⠱⡸⡣     ⡠⠺⡀⠈⠙⠛⠳⠶⠷⢦⣽⠤⠤⠒⠒⠒⠒⠊⢢    ⠈⢆                    
+    ∿ Trends             │    ◆ this server  ● people, where they last connected from  ⠒ requests to it  •●◉ more r…    
+    ▥ Audit log          │    IP locations by DB-IP.com · borders by Natural Earth                                      
+    ≣ Logs               │                                                                                              
+   ▾ SAFETY              │    3 active of 6 this week · 154 requests a minute                                           
+    ◷ Backups            │    who's who guessed from nginx's log and the addresses Synapse saw them at                  
+    ↺ Restore            │     n  hide names   e  access log                                                            
+    ↶ Roll back          │     1  sweep   2  sonar   3  blips   4  grid   5  ping   w  world map                        
+    ⚑ Alerts             │                                                                                              
+   ▾ SERVER              │      name                                                 req/min  where         15 min      
+    ↻ What's new         │    ● @sara                                                    120  Tehran        ▁▁▁▁▁▁▁▁    
+    ▧ Media              │    ● @reza                                                     30  Tehran        ▁▁▁▁▁▁▁▁    
     ▼ more               │    ● @tom                                                       4  DE            ▁▁▁▁▁▁▁▁    
   ◫ auto (wide)  ctrl+l  │    ○ @ana                                                    idle  US            ▁▁▁▁▁▁▁▁    
   ◐ interzone  ctrl+y    │      … 2 more                                                                                

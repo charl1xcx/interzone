@@ -10,7 +10,6 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"interzone/internal/config"
 	"interzone/internal/deploy"
 )
 
@@ -49,6 +48,7 @@ func (a *App) checkHealth() tea.Cmd {
 func (a *App) restartHealth() tea.Cmd {
 	a.healthGen++
 	a.health, healthNow, a.beats, pulses = nil, nil, nil, nil
+	struckAt = time.Time{}
 	return a.checkHealth()
 }
 
@@ -61,6 +61,9 @@ func (a *App) onHealth(msg tea.Msg) tea.Cmd {
 		var ring tea.Cmd
 		if a.ringsFor(m.h) {
 			ring = tea.Raw("\a")
+		}
+		if a.health != nil && a.health.Up && m.h != nil && !m.h.Up && !snoozed("down", m.h.Err) {
+			struckAt = time.Now()
 		}
 		a.health = m.h
 		healthNow = m.h
@@ -149,8 +152,8 @@ func (a *App) heartbeat() string {
 }
 
 // weather is the server's state as the sky: sun (moon at night) while it
-// answers quickly, cloud when slow or its certificate is near its end,
-// rain while it's down. "" before the first check and under --plain.
+// answers quickly, cloud when slow, busy or its certificate is near its
+// end, rain while it's down or overloaded, lightning when a service died. "" before the first check and under --plain.
 func (a *App) weather(now time.Time) string {
 	h := a.health
 	switch {
@@ -158,7 +161,11 @@ func (a *App) weather(now time.Time) string {
 		return ""
 	case !h.Up:
 		return sBad.Render("☂")
-	case h.CertLeft != 0 && h.CertLeft < 7*24*time.Hour,
+	case skyNow(now) == skyStorm:
+		return sBad.Render("↯")
+	case skyNow(now) == skyRain:
+		return sWarn.Render("☂")
+	case skyNow(now) == skyCloud, h.CertLeft != 0 && h.CertLeft < 7*24*time.Hour,
 		len(a.beats) > 0 && a.beats[len(a.beats)-1] > 800*time.Millisecond:
 		return sMuted.Render("☁")
 	case now.Hour() >= 20 || now.Hour() < 6:
@@ -196,8 +203,8 @@ var vitals struct {
 // disk, a tick each, and a face for how it's doing overall; "" unless the
 // Dashboard read this server in the last 10 minutes.
 func vitalSigns(now time.Time) string {
-	st := vitals.st
-	if st == nil || vitals.server != config.Active() || now.Sub(st.Taken) > 10*time.Minute {
+	st := vitalsNow(now)
+	if st == nil {
 		return ""
 	}
 	d := &dashboardScreen{st: st}

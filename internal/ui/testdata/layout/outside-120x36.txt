@@ -16,8 +16,9 @@
     ⇋ Reachability       │                           the address in Manage to give apps a new one.                      
    ▾ INSIGHTS            │                                                                                              
     ▦ Dashboard          │                                                                                              
+    ▟ City               │                                                                                              
     ∿ Trends             │                                                                                              
-    ☷ Audit log         │                                                                                              
+    ▥ Audit log          │                                                                                              
     ≣ Logs               │                                                                                              
    ▾ SAFETY              │                                                                                              
     ◷ Backups            │                                                                                              
@@ -27,7 +28,6 @@
    ▾ SERVER              │                                                                                              
     ↻ What's new         │                                                                                              
     ▧ Media              │                                                                                              
-    ✎ Fine-tune          │                                                                                              
     ▼ more               │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              

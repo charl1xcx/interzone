@@ -73,6 +73,11 @@ type dashboardScreen struct {
 	drawn  []int
 	at     map[int][2]int // a panel's first line and height
 	bars   [4]springBar   // the meters' springs (dashsprings.go)
+
+	// What died since the last deploy (noteDeaths), for the City.
+	deploy *deployScreen
+	gone   map[string]deploy.Container
+	sites  bool // a deploy was at work in the last reading
 }
 
 func newDashboardScreen() *dashboardScreen { return &dashboardScreen{spin: newSpinner()} }
@@ -93,6 +98,7 @@ func (s *dashboardScreen) enter(c *config.Config) tea.Cmd {
 	s.cfg, s.shown = c, true
 	if srv := config.Active(); srv != s.server {
 		s.server, s.st, s.err, s.loading, s.scroll, s.certsAt = srv, nil, nil, false, 0, time.Time{}
+		s.gone, s.sites = nil, false
 		if st, _, ok := loadCache[deploy.ServerStatus]("status"); ok {
 			s.st = &st // shown while the fresh one loads
 			s.aim()
@@ -144,6 +150,7 @@ func (s *dashboardScreen) update(msg tea.Msg) tea.Cmd {
 			} else if s.st != nil {
 				m.st.Certs, m.st.History = s.st.Certs, s.st.History
 			}
+			s.noteDeaths(s.st, m.st)
 			s.st = m.st
 			s.aim()
 			saveCache("status", *m.st)
@@ -172,6 +179,64 @@ func (s *dashboardScreen) update(msg tea.Msg) tea.Cmd {
 		}
 	}
 	return nil
+}
+
+// building is whether a deploy is changing the server's services now.
+func (s *dashboardScreen) building() bool {
+	if s.deploy == nil || !s.deploy.running {
+		return false
+	}
+	switch s.deploy.opts.Action {
+	case deploy.ActionInstall, deploy.ActionRestart, deploy.ActionRollback, deploy.ActionRestore, deploy.ActionMigrate:
+		return true
+	}
+	return false
+}
+
+// working is the role the deploy is at, as the City's signs name it.
+func (s *dashboardScreen) working() string {
+	for r, st := range s.deploy.metro.state {
+		if st == active {
+			return roleLabel(r, 40)
+		}
+	}
+	return ""
+}
+
+// noteDeaths compares two readings. The playbook's containers are removed
+// when they stop, so one that died is only missing from the next reading:
+// it's kept in gone until it runs again. What a deploy takes down didn't
+// die, and what it left out is no longer missed once it ends.
+func (s *dashboardScreen) noteDeaths(old, new *deploy.ServerStatus) {
+	if old == nil || time.Since(old.Taken) > time.Hour {
+		return
+	}
+	building := s.building()
+	if !building && (s.sites || s.deploy != nil && s.deploy.started.After(old.Taken)) {
+		s.gone, s.sites = nil, false
+		return
+	}
+	s.sites = building
+	up := map[string]bool{}
+	for _, c := range new.Containers {
+		if c.State == "running" {
+			up[c.Name] = true
+			delete(s.gone, c.Name)
+		}
+	}
+	for _, c := range old.Containers {
+		// Up for seconds: a one-off, like a backup's dump.
+		if c.State != "running" || up[c.Name] || strings.Contains(c.Status, "second") {
+			continue
+		}
+		if s.gone == nil {
+			s.gone = map[string]deploy.Container{}
+		}
+		s.gone[c.Name] = c
+		if !building {
+			struckAt = time.Now()
+		}
+	}
 }
 
 // meter draws a usage bar, amber above 75% and red above 90%.

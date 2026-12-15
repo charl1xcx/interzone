@@ -1,15 +1,15 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
                                                                                                                         
     ▲ more               │                                                                                              
-   ▾ NETWORK             │    Roll back to an earlier deploy                                                            
-    ⇄ Federations        │                                                                                              
-    ◉ Live map           │    when              commit      playbook change                homeserver   components      
-    ◎ Seen from outside  │    ──────────────────────────────────────────────────────────────────────────────────────    
-    ⇋ Reachability       │    0000-00-00 00:00  4f1c2a9e0b  latest  Upgrade Synapse (v1.…  synapse               9      
-   ▾ INSIGHTS            │    0000-00-00 00:00  a03d77e1c2  Merge pull request #4120 fro…  synapse               8      
-    ▦ Dashboard          │                                                                                              
+    ⇄ Federations        │    Roll back to an earlier deploy                                                            
+    ◉ Live map           │                                                                                              
+    ◎ Seen from outside  │    when              commit      playbook change                homeserver   components      
+    ⇋ Reachability       │    ──────────────────────────────────────────────────────────────────────────────────────    
+   ▾ INSIGHTS            │    0000-00-00 00:00  4f1c2a9e0b  latest  Upgrade Synapse (v1.…  synapse               9      
+    ▦ Dashboard          │    0000-00-00 00:00  a03d77e1c2  Merge pull request #4120 fro…  synapse               8      
+    ▟ City               │                                                                                              
     ∿ Trends             │                                                                                              
-    ☷ Audit log         │                                                                                              
+    ▥ Audit log          │                                                                                              
     ≣ Logs               │                                                                                              
    ▾ SAFETY              │                                                                                              
     ◷ Backups            │                                                                                              

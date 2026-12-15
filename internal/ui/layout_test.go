@@ -41,8 +41,9 @@ func demoApp(t *testing.T, w, h int) *App {
 	t.Helper()
 	t.Setenv("HOME", "/home/demo")
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-	clear(fetchedAt) // each test loads its lists afresh (prefetch.go)
-	pulses = nil     // and has heard no heartbeat (ecg.go)
+	clear(fetchedAt)                                       // each test loads its lists afresh (prefetch.go)
+	pulses = nil                                           // and has heard no heartbeat (ecg.go)
+	vitals.st, healthNow, struckAt = nil, nil, time.Time{} // nor seen any weather (weather.go)
 	t.Setenv("XDG_DATA_HOME", "/home/demo/.local/share")
 	t.Setenv("INTERZONE_SERVER", "")
 	fxState.loaded, worldMaps = false, nil // read again, from the new config directory
@@ -171,6 +172,7 @@ func TestLayout(t *testing.T) {
 			a.sheetOpen = true
 		}},
 		{"dashboard", openDashboard},
+		{"city", openCity},
 		{"mirrors", openMirrors},
 		{"users", openUsers},
 		{"tokens", openTokens},

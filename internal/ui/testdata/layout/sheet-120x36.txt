@@ -16,18 +16,18 @@
     ⇋ Reachability       │      p        Start, stop or reinstall serv…    H        Change the address                  
    ▾ INSIGHTS            │      U        Update interzone                  v        Move to another server              
     ▦ Dashboard          │      a        Add a user                        o        Other servers                       
-    ∿ Trends             │      I        Invite card                       X        Uninstall everything                
-    ☷ Audit log         │      m        Manage users                                                                   
-    ≣ Logs               │      R        Manage rooms                    Anywhere                                       
-   ▾ SAFETY              │      F        Federations                       ctrl+k   go to a screen, action, perso…      
-    ◷ Backups            │      L        Live map                          ctrl+b   the menu                            
-    ↺ Restore            │      !        Reports                           esc      back                                
-    ↶ Roll back          │      M        Media                             ctrl+q   bell: on                            
-    ⚑ Alerts             │      b        Back up the database              ctrl+s   save answers                        
-   ▾ SERVER              │      s        Backups                           ctrl+g   simple or advanced mode             
-    ↻ What's new         │      e        Restore a backup                  alt+s    switch server                       
-    ▧ Media              │      z        Roll back                         alt+←→ c back · forward · copy screen        
-    ✎ Fine-tune          │      D        Disk space                        alt+1…9  go to a tab; ctrl+w closes it       
+    ▟ City               │      I        Invite card                       X        Uninstall everything                
+    ∿ Trends             │      m        Manage users                                                                   
+    ▥ Audit log          │      R        Manage rooms                    Anywhere                                       
+    ≣ Logs               │      F        Federations                       ctrl+k   go to a screen, action, perso…      
+   ▾ SAFETY              │      L        Live map                          ctrl+b   the menu                            
+    ◷ Backups            │      !        Reports                           esc      back                                
+    ↺ Restore            │      M        Media                             ctrl+q   bell: on                            
+    ↶ Roll back          │      b        Back up the database              ctrl+s   save answers                        
+    ⚑ Alerts             │      s        Backups                           ctrl+g   simple or advanced mode             
+   ▾ SERVER              │      e        Restore a backup                  alt+s    switch server                       
+    ↻ What's new         │      z        Roll back                         alt+←→ c back · forward · copy screen        
+    ▧ Media              │      D        Disk space                        alt+1…9  go to a tab; ctrl+w closes it       
     ▼ more               │      V        Vacuum the database               ctrl+l   layout: auto (wide)                 
   ◫ auto (wide)  ctrl+l  │      P        Upgrade Postgres                  ctrl+y ctrl+a theme: interzone · motio…      
   ◐ interzone  ctrl+y    │      C        Compress Synapse's state          q        quit, when not typing (ctrl+c…      

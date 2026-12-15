@@ -16,18 +16,18 @@
     ⇋ Reachability       │                       ⠑⡄       Persian Gulf ⠈⠛⠞⢽⠾⠟⢳⠳⢆⠇ ⠁▾AU⠃      ⠐⢥                         
    ▾ INSIGHTS            │                        ⠘⡄                ⠣⢺    ⢀⠔⡇ ⠛⠟⠷⠷⢦⢵⠦⠤⠒⠢⠒⠒⢢   ⠈⢢                        
     ▦ Dashboard          │    ◆ this server  ● servers it federates with  ⠒ requests to it  •●◉ more users              
-    ∿ Trends             │    IP locations by DB-IP.com · borders by Natural Earth                                      
-    ☷ Audit log         │                                                                                              
-    ≣ Logs               │    7 servers of 7    /  search                                                               
-   ▾ SAFETY              │     s  status any   c  country any                                                           
-    ◷ Backups            │     v  software any   o  by users   g  map                                                   
-    ↺ Restore            │     1  sweep   2  sonar   3  blips   4  grid   5  ping   w  world map                        
-    ↶ Roll back          │                                                                                              
-    ⚑ Alerts             │    name                     users   rooms  req/min  software            where  15 min        
-   ▾ SERVER              │    ──────────────────────────────────────────────────────────────────────────────────────    
-    ↻ What's new         │    ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁      
-    ▧ Media              │                                                                                              
-    ✎ Fine-tune          │    ╭────────────────────────────────────────────────────────────────────────────────────╮    
+    ▟ City               │    IP locations by DB-IP.com · borders by Natural Earth                                      
+    ∿ Trends             │                                                                                              
+    ▥ Audit log          │    7 servers of 7    /  search                                                               
+    ≣ Logs               │     s  status any   c  country any                                                           
+   ▾ SAFETY              │     v  software any   o  by users   g  map                                                   
+    ◷ Backups            │     1  sweep   2  sonar   3  blips   4  grid   5  ping   w  world map                        
+    ↺ Restore            │                                                                                              
+    ↶ Roll back          │    name                     users   rooms  req/min  software            where  15 min        
+    ⚑ Alerts             │    ──────────────────────────────────────────────────────────────────────────────────────    
+   ▾ SERVER              │    ● matrix.example.de        340      12       40  Synapse 1.142.0     DE     ▁▁▁▁▁▁▁▁      
+    ↻ What's new         │                                                                                              
+    ▧ Media              │    ╭────────────────────────────────────────────────────────────────────────────────────╮    
     ▼ more               │    │ ●  matrix.example.de                                                               │    
   ◫ auto (wide)  ctrl+l  │    │ Sending   works                                                                    │    
   ◐ interzone  ctrl+y    │    │ Shares    12 rooms, 340 users of theirs                                            │    

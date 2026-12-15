@@ -1,16 +1,16 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
                                                                                                                         
     ▲ more               │                                                                                              
-    ⚐ Reports            │    Restore a database backup                                                                 
-   ▾ NETWORK             │                                                                                              
-    ⇄ Federations        │    ~/.local/share/interzone/backups                                                          
-    ◉ Live map           │                                                                                              
-    ◎ Seen from outside  │    made                                                size  file                            
-    ⇋ Reachability       │    ──────────────────────────────────────────────────────────────────────────────────────    
-   ▾ INSIGHTS            │    0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz               
-    ▦ Dashboard          │    0000-00-00 00:00                                398.0 MB  0000-00-00.sql.gz               
+   ▾ NETWORK             │    Restore a database backup                                                                 
+    ⇄ Federations        │                                                                                              
+    ◉ Live map           │    ~/.local/share/interzone/backups                                                          
+    ◎ Seen from outside  │                                                                                              
+    ⇋ Reachability       │    made                                                size  file                            
+   ▾ INSIGHTS            │    ──────────────────────────────────────────────────────────────────────────────────────    
+    ▦ Dashboard          │    0000-00-00 00:00                                412.0 MB  0000-00-00.sql.gz               
+    ▟ City               │    0000-00-00 00:00                                398.0 MB  0000-00-00.sql.gz               
     ∿ Trends             │                                                                                              
-    ☷ Audit log         │                                                                                              
+    ▥ Audit log          │                                                                                              
     ≣ Logs               │                                                                                              
    ▾ SAFETY              │                                                                                              
     ◷ Backups            │                                                                                              

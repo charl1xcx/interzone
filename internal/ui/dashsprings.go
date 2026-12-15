@@ -33,6 +33,25 @@ func (s *dashboardScreen) aim() {
 
 func still() bool { return animFrame == 0 || plain || os.Getenv("INTERZONE_MOTION") == "off" }
 
+// ease is where the bar is drawn this frame on its way to target, caught up
+// when frames were skipped.
+func (b *springBar) ease(target float64) float64 {
+	if still() || calm() {
+		b.pos, b.vel, b.target = target, 0, target
+		return target
+	}
+	b.target = target
+	for range min(animFrame-b.frame, 25) {
+		b.pos, b.vel = meterSpring.Update(b.pos, b.vel, b.target)
+	}
+	b.frame = animFrame
+	return b.pos
+}
+
+func (b *springBar) moving() bool {
+	return math.Abs(b.pos-b.target) > 0.002 || math.Abs(b.vel) > 0.002
+}
+
 // eased is where meter i is drawn this frame.
 func (s *dashboardScreen) eased(i int, reading float64) float64 {
 	b := &s.bars[i]
@@ -56,7 +75,7 @@ func (s *dashboardScreen) animating() bool {
 		return true
 	}
 	for _, b := range s.bars {
-		if math.Abs(b.pos-b.target) > 0.002 || math.Abs(b.vel) > 0.002 {
+		if b.moving() {
 			return true
 		}
 	}

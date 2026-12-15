@@ -1,15 +1,15 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
                                                                                                                         
     ▲ more               │                                                                                              
-   ▾ NETWORK             │    Fine-tune Synapse (matrix-synapse)                                                        
-    ⇄ Federations        │                                                                                              
-    ◉ Live map           │    3 settings in the matrix-synapse role  ·  1 changed                                       
-    ◎ Seen from outside  │    / to filter                                                                               
-    ⇋ Reachability       │                                                                                              
-   ▾ INSIGHTS            │    setting                                      value                                        
-    ▦ Dashboard          │    ──────────────────────────────────────────────────────────────────────────────────────    
+    ⇄ Federations        │    Fine-tune Synapse (matrix-synapse)                                                        
+    ◉ Live map           │                                                                                              
+    ◎ Seen from outside  │    3 settings in the matrix-synapse role  ·  1 changed                                       
+    ⇋ Reachability       │    / to filter                                                                               
+   ▾ INSIGHTS            │                                                                                              
+    ▦ Dashboard          │    setting                                      value                                        
+    ▟ City               │    ──────────────────────────────────────────────────────────────────────────────────────    
     ∿ Trends             │    ● matrix_synapse_max_upload_size_mb          200                                          
-    ☷ Audit log         │      matrix_synapse_url_preview_enabled         true                                         
+    ▥ Audit log          │      matrix_synapse_url_preview_enabled         true                                         
     ≣ Logs               │      matrix_synapse_federation_domain_whiteli…  "{{ matrix_synapse_federation_domain_w…      
    ▾ SAFETY              │                                                                                              
     ◷ Backups            │    ╭────────────────────────────────────────────────────────────────────────────────────╮    

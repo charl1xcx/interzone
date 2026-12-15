@@ -16,16 +16,17 @@
     ⇋ Reachability       │    ●  CA Carol                            45d ago    0000-00-00         –      4        1    │ Last seen  2h ago  0000-00-00 00:00                  │    
    ▾ INSIGHTS            │    ○  EV eve  new                         never      0000-00-00         –      0        0    │ Joined     0000-00-00  1y ago                        │    
     ▦ Dashboard          │    ⊘  DA dave                             gone       0000-00-00         –      0        0    │ Sessions   3 devices                                 │    
-    ∿ Trends             │    ▸ ⇄  Telegram  3 accounts                                                                 │ Rooms      27                                        │    
-    ☷ Audit log         │    ▸ ⇄  WhatsApp  1 account                                                                  │ Media      380 MB  142 files                         │    
-    ≣ Logs               │                                                                                              │ Email      alice@example.org                         │    
-   ▾ SAFETY              │                                                                                              │ Picture    set                                       │    
-    ◷ Backups            │                                                                                              │                                                      │    
-    ↺ Restore            │                                                                                              │  p  new password    a  remove admin                  │    
-    ↶ Roll back          │                                                                                              │  s  sign out everywhere    d  deactivate             │    
-    ⚑ Alerts             │                                                                                              │                                                      │    
-   ▾ SERVER              │                                                                                              │ More comes once the cursor rests here.               │    
-    ↻ What's new         │                                                                                              ╰──────────────────────────────────────────────────────╯    
+    ▟ City               │    ▸ ⇄  Telegram  3 accounts                                                                 │ Rooms      27                                        │    
+    ∿ Trends             │    ▸ ⇄  WhatsApp  1 account                                                                  │ Media      380 MB  142 files                         │    
+    ▥ Audit log          │                                                                                              │ Email      alice@example.org                         │    
+    ≣ Logs               │                                                                                              │ Picture    set                                       │    
+   ▾ SAFETY              │                                                                                              │                                                      │    
+    ◷ Backups            │                                                                                              │  p  new password    a  remove admin                  │    
+    ↺ Restore            │                                                                                              │  s  sign out everywhere    d  deactivate             │    
+    ↶ Roll back          │                                                                                              │                                                      │    
+    ⚑ Alerts             │                                                                                              │ More comes once the cursor rests here.               │    
+   ▾ SERVER              │                                                                                              ╰──────────────────────────────────────────────────────╯    
+    ↻ What's new         │                                                                                                                                                          
     ▧ Media              │                                                                                                                                                          
     ✎ Fine-tune          │                                                                                                                                                          
     ⚒ Maintenance        │                                                                                                                                                          
@@ -37,7 +38,6 @@
                          │                                                                                                                                                          
   ▾ Servers              │                                                                                                                                                          
     ● example.org        │                                                                                                                                                          
-                         │                                                                                                                                                          
                          │                                                                                                                                                          
                          │                                                                                                                                                          
                          │                                                                                                                                                          

@@ -1,15 +1,15 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
                                                                                                                         
     ▲ more               │                                                                                              
-   ▾ NETWORK             │    Fine-tune the playbook's roles                                                            
-    ⇄ Federations        │                                                                                              
-    ◉ Live map           │    3 roles, 5 settings  ·  1 changed                                                         
-    ◎ Seen from outside  │    / to search every role's settings                                                         
-    ⇋ Reachability       │                                                                                              
-   ▾ INSIGHTS            │    role                          what it is            settings                              
-    ▦ Dashboard          │    ──────────────────────────────────────────────────────────────────────────────────────    
+    ⇄ Federations        │    Fine-tune the playbook's roles                                                            
+    ◉ Live map           │                                                                                              
+    ◎ Seen from outside  │    3 roles, 5 settings  ·  1 changed                                                         
+    ⇋ Reachability       │    / to search every role's settings                                                         
+   ▾ INSIGHTS            │                                                                                              
+    ▦ Dashboard          │    role                          what it is            settings                              
+    ▟ City               │    ──────────────────────────────────────────────────────────────────────────────────────    
     ∿ Trends             │    ● matrix-synapse              Synapse               3 settings    1 changed  in use       
-    ☷ Audit log         │      matrix-element-web          Element               1 setting     in use                  
+    ▥ Audit log          │      matrix-element-web          Element               1 setting     in use                  
     ≣ Logs               │      ntfy                        ntfy                  1 setting                             
    ▾ SAFETY              │                                                                                              
     ◷ Backups            │                                                                                              

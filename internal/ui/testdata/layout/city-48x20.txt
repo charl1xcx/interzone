@@ -1,0 +1,20 @@
+ ◢◤ ◆ Manage › City                             
+ example.org at night                           
+ ● 12 lit · clouds: something needs a look      
+ 9 of 12 in view: ←→ walks on                   
+                              ▄▟█▙▄▟█▙▖         
+ ▙▖       ▗▟█▙▄            ▄▟███████████▙▄      
+        ▗▟█████▙▖                               
+                        ✦                       
+                       •                        
+  ▄▄                   │                        
+  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪   
+  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪  ▪ ▪   
+                                                
+ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ 
+ authent… element    ntfy    static-…   traefik 
+      cinny   livekit…  postgres   synapse      
+                                                
+ ▌ authentication-service  Up 3 days            
+   memory 144MiB  cpu 1.00%                     
+       ‹ back               ≡ menu          ⋯  

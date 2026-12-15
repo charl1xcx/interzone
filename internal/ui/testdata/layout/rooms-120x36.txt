@@ -16,18 +16,18 @@
     ⇋ Reachability       │    ⊘  free crypto             3         ?    │ Size       2.3 GB on disk                │    
    ▾ INSIGHTS            │    !  Old bridge port…       40         ?    │ History    2.2 GB in the database        │    
     ▦ Dashboard          │                                              │ Created    0000-00-00                    │    
-    ∿ Trends             │                                              │ Active     0000-00-00                    │    
-    ☷ Audit log         │                                              │ Media      6.0 MB in 31 files            │    
-    ≣ Logs               │                                              │            public                        │    
-   ▾ SAFETY              │                                              │ ID         !Hw2:matrix.org               │    
-    ◷ Backups            │                                              │                                          │    
-    ↺ Restore            │                                              │ ! a big history in the database          │    
-    ↶ Roll back          │                                              │   h deletes old history                  │    
-    ⚑ Alerts             │                                              │                                          │    
-   ▾ SERVER              │                                              │  b  block    h  old history    x  delete │    
-    ↻ What's new         │                                              │                                          │    
-    ▧ Media              │                                              │ More comes once the cursor rests here.   │    
-    ✎ Fine-tune          │                                              ╰──────────────────────────────────────────╯    
+    ▟ City               │                                              │ Active     0000-00-00                    │    
+    ∿ Trends             │                                              │ Media      6.0 MB in 31 files            │    
+    ▥ Audit log          │                                              │            public                        │    
+    ≣ Logs               │                                              │ ID         !Hw2:matrix.org               │    
+   ▾ SAFETY              │                                              │                                          │    
+    ◷ Backups            │                                              │ ! a big history in the database          │    
+    ↺ Restore            │                                              │   h deletes old history                  │    
+    ↶ Roll back          │                                              │                                          │    
+    ⚑ Alerts             │                                              │  b  block    h  old history    x  delete │    
+   ▾ SERVER              │                                              │                                          │    
+    ↻ What's new         │                                              │ More comes once the cursor rests here.   │    
+    ▧ Media              │                                              ╰──────────────────────────────────────────╯    
     ▼ more               │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              

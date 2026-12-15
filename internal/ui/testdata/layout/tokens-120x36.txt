@@ -17,8 +17,9 @@
     ⇋ Reachability       │                                            │  x  revoke    n  new token                 │    
    ▾ INSIGHTS            │                                            ╰────────────────────────────────────────────╯    
     ▦ Dashboard          │                                                                                              
+    ▟ City               │                                                                                              
     ∿ Trends             │                                                                                              
-    ☷ Audit log         │                                                                                              
+    ▥ Audit log          │                                                                                              
     ≣ Logs               │                                                                                              
    ▾ SAFETY              │                                                                                              
     ◷ Backups            │                                                                                              
@@ -27,7 +28,6 @@
     ⚑ Alerts             │                                                                                              
    ▾ SERVER              │                                                                                              
     ↻ What's new         │                                                                                              
-    ▧ Media              │                                                                                              
     ▼ more               │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              

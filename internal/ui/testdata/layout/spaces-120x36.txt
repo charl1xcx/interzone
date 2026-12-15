@@ -16,18 +16,18 @@
     ⇋ Reachability       │                                              │ History    2.0 MB in the database        │    
    ▾ INSIGHTS            │                                              │            public                        │    
     ▦ Dashboard          │                                              │ ID         !club:example.org             │    
-    ∿ Trends             │                                              │                                          │    
-    ☷ Audit log         │                                              │  b  block    h  old history    x  delete │    
-    ≣ Logs               │                                              │                                          │    
-   ▾ SAFETY              │                                              │ More comes once the cursor rests here.   │    
-    ◷ Backups            │                                              ╰──────────────────────────────────────────╯    
+    ▟ City               │                                              │                                          │    
+    ∿ Trends             │                                              │  b  block    h  old history    x  delete │    
+    ▥ Audit log          │                                              │                                          │    
+    ≣ Logs               │                                              │ More comes once the cursor rests here.   │    
+   ▾ SAFETY              │                                              ╰──────────────────────────────────────────╯    
+    ◷ Backups            │                                                                                              
     ↺ Restore            │                                                                                              
     ↶ Roll back          │                                                                                              
     ⚑ Alerts             │                                                                                              
    ▾ SERVER              │                                                                                              
     ↻ What's new         │                                                                                              
     ▧ Media              │                                                                                              
-    ✎ Fine-tune          │                                                                                              
     ▼ more               │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              

@@ -16,18 +16,18 @@
     ⇋ Reachability       │      ▣  Check container images                                                       i       
    ▾ INSIGHTS            │      ⚑  Alerts                                                                       A       
     ▦ Dashboard          │      ⏻  Start, stop or reinstall services                                            p       
-    ∿ Trends             │      ⇪  Update interzone                                                             U       
-    ☷ Audit log         │                                                                                              
-    ≣ Logs               │    People ───────────────────────────────────────────────────────────────────────────────    
-   ▾ SAFETY              │      +  Add a user                                                                   a       
-    ◷ Backups            │      ✉  Invite card                                                                  I       
-    ↺ Restore            │      @  Manage users                                                                 m       
-    ↶ Roll back          │      #  Manage rooms                                                                 R       
-    ⚑ Alerts             │      ⇄  Federations                                                                  F       
-   ▾ SERVER              │      ◉  Live map                                                                     L       
-    ↻ What's new         │      ⚐  Reports                                                                      !       
-    ▧ Media              │                                                                                              
-    ✎ Fine-tune          │    Data ─────────────────────────────────────────────────────────────────────────────────    
+    ▟ City               │      ⇪  Update interzone                                                             U       
+    ∿ Trends             │                                                                                              
+    ▥ Audit log          │    People ───────────────────────────────────────────────────────────────────────────────    
+    ≣ Logs               │      +  Add a user                                                                   a       
+   ▾ SAFETY              │      ✉  Invite card                                                                  I       
+    ◷ Backups            │      @  Manage users                                                                 m       
+    ↺ Restore            │      #  Manage rooms                                                                 R       
+    ↶ Roll back          │      ⇄  Federations                                                                  F       
+    ⚑ Alerts             │      ◉  Live map                                                                     L       
+   ▾ SERVER              │      ⚐  Reports                                                                      !       
+    ↻ What's new         │                                                                                              
+    ▧ Media              │    Data ─────────────────────────────────────────────────────────────────────────────────    
     ▼ more               │      ▧  Media                                                                        M       
   ◫ auto (wide)  ctrl+l  │      ⇩  Back up the database                                                         b       
   ◐ interzone  ctrl+y    │      ▼ more below                                                                            

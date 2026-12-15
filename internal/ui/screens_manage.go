@@ -66,7 +66,7 @@ var actionIcons = map[string]string{
 	"update": "↻", "check": "✓", "alerts": "⚑", "restart": "↯", "changes": "±", "images": "▣", "selfupdate": "⇪",
 	"user": "+", "registration": "⊕", "invite": "✉", "users": "@", "rooms": "#", "federations": "⇄", "live": "◉", "media": "▧", "reports": "⚐", "outside": "◎", "tokens": "⚿",
 	"backup": "⇩", "schedule": "◷", "restore": "↺", "rollback": "↶",
-	"dashboard": "▦", "trends": "∿", "audit": "☷", "logs": "≡", "tuning": "✎",
+	"dashboard": "▦", "trends": "∿", "audit": "▥", "logs": "≡", "tuning": "✎",
 	"setup": "◇", "keepless": "◌", "address": "⌖", "migrate": "⇢", "servers": "▤",
 	"services": "⏻", "disk": "◔", "vacuum": "⌫", "pgupgrade": "⇡", "compress": "⇲", "psql": "$", "tags": "#", "uninstall": "✗",
 }

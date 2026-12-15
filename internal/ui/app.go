@@ -159,6 +159,8 @@ func New(cfg *config.Config, loaded bool) *App {
 	deploy.Backfill(cfg)
 	a := &App{cfg: cfg, loaded: loaded, sideCollapsed: loadSidebarCollapsed(), layout: loadLayout(), globeX: -1}
 	a.sideOpen, a.groupShut = loadSideOpen()
+	dash, dep := newDashboardScreen(), newDeployScreen()
+	dash.deploy = dep
 	a.screens = []screen{
 		&welcomeScreen{loaded: loaded},
 		newServerScreen(),
@@ -166,7 +168,7 @@ func New(cfg *config.Config, loaded bool) *App {
 		newComponentsScreen(),
 		&settingsScreen{},
 		newReviewScreen(),
-		newDeployScreen(),
+		dep,
 		newManageScreen(), // not a wizard step: reached from Welcome
 		// Reached from Manage:
 		newTuningScreen(),
@@ -186,7 +188,8 @@ func New(cfg *config.Config, loaded bool) *App {
 		newOutsideScreen(),
 		newReachScreen(),
 		newTokensScreen(),
-		newDashboardScreen(),
+		dash,
+		newCityScreen(dash),
 		newTrendsScreen(),
 		newAuditScreen(),
 		newLogsScreen(),
@@ -308,8 +311,8 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		a.redrawSet = false
 		return a, nil // its View draws what the keys before it did
 	}
-	if _, ok := msg.(animTickMsg); ok {
-		animFrame++
+	if m, ok := msg.(animTickMsg); ok {
+		animFrame += 1 + m.more
 		a.animOn = false
 		var cmd tea.Cmd
 		if f, ok := a.cur().(interface{ onFrame() tea.Cmd }); ok {
@@ -411,7 +414,7 @@ func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		default:
 			if a.background[m.owner()] {
 				next = a.fetched(m.owner()) // loaded ahead: no dot, nobody left it
-			} else if m.owner() != a.cur().name() {
+			} else if m.owner() != a.cur().name() && !(m.owner() == "Dashboard" && a.cur().name() == "City") { // the City shows the same reading
 				arrived[m.owner()] = true
 			}
 		}
@@ -799,7 +802,7 @@ func (a *App) frame() (out string) {
 	frameNo++
 	drawing = frameNo
 	defer func() { drawing = 0 }()
-	defer func() { out = share(visualRTL(out)) }()
+	defer func() { out = a.weathered(share(visualRTL(out))) }()
 	if plain {
 		defer func() { out = plainText.Replace(ansi.Strip(out)) }()
 	}

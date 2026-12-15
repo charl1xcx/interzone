@@ -16,18 +16,18 @@
     ⇋ Reachability       │    ●  CA Carol                  45d ago      │ Bot        @telegrambot:example.org      │    
    ▾ INSIGHTS            │    ○  EV eve  new               never        │ Media      4.0 MB                        │    
     ▦ Dashboard          │    ⊘  DA dave                   gone         │                                          │    
-    ∿ Trends             │    ▾ ⇄  Telegram  3 accounts                 │ Puppets stand in for people on the other │    
-    ☷ Audit log         │       ●  TB Telegram br…  bot   1h ago       │ the bridge creates and manages them.     │    
-    ≣ Logs               │       ○  NT Nikolai (Telegram)  never        ╰──────────────────────────────────────────╯    
-   ▾ SAFETY              │       ○  PT Pavel (Telegram)    never                                                        
-    ◷ Backups            │    ▸ ⇄  WhatsApp  1 account                                                                  
+    ▟ City               │    ▾ ⇄  Telegram  3 accounts                 │ Puppets stand in for people on the other │    
+    ∿ Trends             │       ●  TB Telegram br…  bot   1h ago       │ the bridge creates and manages them.     │    
+    ▥ Audit log          │       ○  NT Nikolai (Telegram)  never        ╰──────────────────────────────────────────╯    
+    ≣ Logs               │       ○  PT Pavel (Telegram)    never                                                        
+   ▾ SAFETY              │    ▸ ⇄  WhatsApp  1 account                                                                  
+    ◷ Backups            │                                                                                              
     ↺ Restore            │                                                                                              
     ↶ Roll back          │                                                                                              
     ⚑ Alerts             │                                                                                              
    ▾ SERVER              │                                                                                              
     ↻ What's new         │                                                                                              
     ▧ Media              │                                                                                              
-    ✎ Fine-tune          │                                                                                              
     ▼ more               │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              

@@ -25,7 +25,8 @@ import (
 
 var animFrame int
 
-type animTickMsg struct{}
+// animTickMsg is a tick; more is how many frames beyond one it stands for.
+type animTickMsg struct{ more int }
 
 // animEvery is 25 frames a second, so the maps and bars glide. Only a
 // screen that moves ticks, while the window has focus: Federations' map
@@ -61,11 +62,18 @@ type animator interface{ animating() bool }
 // is on its way already.
 func (a *App) animate() tea.Cmd {
 	an, ok := a.cur().(animator)
-	moving := ok && an.animating() || a.changeTicks() || a.booting()
-	if a.animOn || plain || !moving || a.away || calm() || motionOff() { // away: nobody's looking
+	moving := ok && an.animating()
+	quick := moving || a.changeTicks() || a.booting()
+	if c, ok := a.cur().(*cityScreen); ok && moving && !a.changeTicks() {
+		quick = c.hurried()
+	}
+	if a.animOn || plain || !quick && !moving && !a.raining() || a.away || calm() || motionOff() { // away: nobody's looking
 		return nil
 	}
 	a.animOn = true
+	if !quick { // the weather is slow: a third of the frames, as the server may be this computer
+		return tea.Tick(3*animEvery, func(time.Time) tea.Msg { return animTickMsg{more: 2} })
+	}
 	return tea.Tick(animEvery, func(time.Time) tea.Msg { return animTickMsg{} })
 }
 

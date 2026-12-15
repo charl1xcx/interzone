@@ -16,8 +16,9 @@
     ⇋ Reachability       │    Reported  @bob:example.org  2h ago                                                        
    ▾ INSIGHTS            │    Reason    spam links                                                                      
     ▦ Dashboard          │    Message                                                                                   
-    ∿ Trends             │      Free crypto for everyone who clicks https://example.com/claim before                    
-    ☷ Audit log         │      midnight!                                                                               
+    ▟ City               │      Free crypto for everyone who clicks https://example.com/claim before                    
+    ∿ Trends             │      midnight!                                                                               
+    ▥ Audit log          │                                                                                              
     ≣ Logs               │                                                                                              
    ▾ SAFETY              │                                                                                              
     ◷ Backups            │                                                                                              
@@ -27,7 +28,6 @@
    ▾ SERVER              │                                                                                              
     ↻ What's new         │                                                                                              
     ▧ Media              │                                                                                              
-    ✎ Fine-tune          │                                                                                              
     ▼ more               │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              
   ◐ interzone  ctrl+y    │                                                                                              

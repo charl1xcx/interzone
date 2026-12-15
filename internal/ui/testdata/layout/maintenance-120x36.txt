@@ -1,15 +1,15 @@
  ◢◤ interzone  matrix, deployed anywhere                                                                        ONLINE  
                                                                                                                         
     ▲ more               │                                                                                              
-   ▾ NETWORK             │    Maintenance                                                                               
-    ⇄ Federations        │                                                                                              
-    ◉ Live map           │    ▌  Task                                                                                   
-    ◎ Seen from outside  │    ▌   ○ Services    ○ Disk space    ◉ Vacuum    ○ Upgrade    ○ Compress    ○ Tags           
-    ⇋ Reachability       │    ▌   ○ Uninstall                                                                           
-   ▾ INSIGHTS            │    ▌  Give the disk space of deleted rows back (Postgres VACUUM). Do it after deleting       
-    ▦ Dashboard          │    ▌  a lot, e.g. after compressing Synapse's state.                                         
+    ⇄ Federations        │    Maintenance                                                                               
+    ◉ Live map           │                                                                                              
+    ◎ Seen from outside  │    ▌  Task                                                                                   
+    ⇋ Reachability       │    ▌   ○ Services    ○ Disk space    ◉ Vacuum    ○ Upgrade    ○ Compress    ○ Tags           
+   ▾ INSIGHTS            │    ▌   ○ Uninstall                                                                           
+    ▦ Dashboard          │    ▌  Give the disk space of deleted rows back (Postgres VACUUM). Do it after deleting       
+    ▟ City               │    ▌  a lot, e.g. after compressing Synapse's state.                                         
     ∿ Trends             │                                                                                              
-    ☷ Audit log         │       Kind of vacuum                                                                         
+    ▥ Audit log          │       Kind of vacuum                                                                         
     ≣ Logs               │        ◉ Complete (FULL, ANALYZE; services stop)    ○ Full (services stop)                   
    ▾ SAFETY              │        ○ Plain (services keep running)    ○ Plain + ANALYZE (services keep running)          
     ◷ Backups            │        ○ ANALYZE only (fastest)                                                              

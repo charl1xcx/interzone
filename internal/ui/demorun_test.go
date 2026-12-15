@@ -49,6 +49,20 @@ func TestDemoRun(t *testing.T) {
 					notePulse(&deploy.Health{Up: true, Took: time.Duration(60+animFrame%80) * time.Millisecond})
 				}
 			}
+		case "city":
+			openCity(a)
+			n := 0
+			d.every = func(a *App) { // a service dies, then comes back
+				dash := a.screens[a.index("Dashboard")].(*dashboardScreen)
+				switch n++; n {
+				case 150:
+					c := dash.st.Containers[1]
+					dash.gone = map[string]deploy.Container{c.Name: c}
+					dash.st.Containers[1].State, dash.st.Containers[1].Status, struckAt = "exited", "Exited (137)", time.Now()
+				case 300:
+					dash.st.Containers[1].State, dash.st.Containers[1].Status, dash.gone, struckAt = "running", "Up 4 seconds", nil, time.Time{}
+				}
+			}
 		case "federations":
 			openFederations(a)
 		case "spaces":
