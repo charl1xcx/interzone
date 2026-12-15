@@ -561,7 +561,11 @@ func (s *backupsScreen) view(w, h int) string {
 	for _, name := range slices.Sorted(maps.Keys(s.cfg.BuddyGuests)) {
 		info = append(info, "", sSub.Render("Send "+name+" this invite:"), sTitle.Render(s.cfg.BuddyInvite(name)))
 	}
-	panel := sPanel.Padding(0, 2).Width(min(w, maxFormWidth)).Render(strings.Join(info, "\n"))
+	pw, text := min(w, maxFormWidth), strings.Join(info, "\n")
+	if seal := sealLines(s.cfg.Domain); seal != nil && h >= 26 && pw >= 70 {
+		text = lipgloss.JoinHorizontal(lipgloss.Center, strings.Join(seal, "\n"), "   ", lipgloss.NewStyle().Width(pw-6-sealN-3).Render(text))
+	}
+	panel := sPanel.Padding(0, 2).Width(pw).Render(text)
 	out := s.form.View(w, h-lipgloss.Height(panel)-3) + "\n\n" + panel
 	if s.err != "" {
 		out += "\n" + sBad.Render("✗ "+s.err)

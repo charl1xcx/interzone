@@ -116,6 +116,13 @@ func (s *welcomeScreen) view(w, h int) string {
 	var tail []string
 	switch {
 	case s.installed:
+		seal, full := sealLines(s.domain), tw
+		if tw < 72 {
+			seal = nil
+		}
+		if seal != nil { // beside the choices, which make room
+			tw -= sealN + 4
+		}
 		opt := func(i int, title, desc string) string {
 			id := "welcome:" + strconv.Itoa(i)
 			if i == s.choice {
@@ -133,6 +140,10 @@ func (s *welcomeScreen) view(w, h int) string {
 			opt(0, "Manage the server", "Update, check, users, backups, dashboard, rollback, logs…"),
 			"",
 			opt(1, "Change the setup", "Walk through the wizard again with your saved answers."))
+		if seal != nil {
+			tail = []string{lipgloss.JoinHorizontal(lipgloss.Center, strings.Join(seal, "\n"), "    ", lipgloss.JoinVertical(lipgloss.Left, tail...))}
+			tw = full
+		}
 	case s.loaded:
 		tail = append(tail, sGood.Render("✓ Picked up your previous answers."), "", "", mark("key:enter", sAccent.Render("Press enter to begin ›")))
 	default:

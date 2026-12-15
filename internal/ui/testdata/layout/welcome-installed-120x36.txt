@@ -6,9 +6,8 @@
                          │                                                                                              
   ▸ Tools                │                                                                                              
                          │                                                                                              
-  ▾ Servers              │                                                                                              
-    ● example.org        │               ██                                                                             
-                         │             ▄▄▄▄   ▄▄▄▄▄▄  ▄██▄▄▄   ▄▄▄▄  ▄▄▄ ▄▄▄ ▄▄▄▄▄▄   ▄▄▄   ▄▄▄▄▄    ▄▄▄▄               
+  ▾ Servers              │               ██                                                                             
+    ● example.org        │             ▄▄▄▄   ▄▄▄▄▄▄  ▄██▄▄▄   ▄▄▄▄  ▄▄▄ ▄▄▄ ▄▄▄▄▄▄   ▄▄▄   ▄▄▄▄▄    ▄▄▄▄               
                          │               ██   ▀██▀▀█▄  ██▀   ▄██  ██  ██▀▀▀▀ ▀ ▄██  ▄█▀ ▀█▄ ██▀▀██ ▄█▀ ▀██              
                          │               ██    █   ██  ██    ██▀▀▀▀▀  ██      ▄█▀   ██   ██ ██  ██ ██▀▀▀▀▀              
                          │             ▄▄██▄▄ ███  ██   ██▄█  ▀█▄▄▄█ ▄██▄▄   ███▄██  ▀█▄█▀ ▄██▄ ██▄ ▀█▄▄▄█              
@@ -17,16 +16,17 @@
                          │                             without editing a single YAML file.                              
                          │                                                                                              
                          │                                                                                              
-                         │     ✓ This computer already set up example.org                                               
+                         │                         ✓ This computer already set up example.org                           
                          │                                                                                              
-                         │                                                                                              
-                         │     ╭──────────────────────────────────────────────────────────────────────────────────╮     
-                         │     │ ◉  Manage the server                                                             │     
-                         │     │    Update, check, users, backups, dashboard, rollback, logs…                     │     
-                         │     ╰──────────────────────────────────────────────────────────────────────────────────╯     
-                         │                                                                                              
-                         │       ○  Change the setup                                                                    
-                         │          Walk through the wizard again with your saved answers.                              
+                         │           ▄▀▀▄                                                                               
+                         │       ▀▀▀▀▀▀▀▀▀▀▀▀      ╭──────────────────────────────────────────────────────────────╮     
+                         │       ▀▀▀▀▀▀▀▀▀▀▀▀      │ ◉  Manage the server                                         │     
+                         │     ▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄    │    Update, check, users, backups, dashboard, rollback,       │     
+                         │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    │    logs…                                                     │     
+                         │       ▀▀▀▀▀▀▀▀▀▀▀▀      ╰──────────────────────────────────────────────────────────────╯     
+                         │       ▀▀▀▀▀▀▀▀▀▀▀▀                                                                           
+                         │           ▀▀▀▀            ○  Change the setup                                                
+                         │                              Walk through the wizard again with your saved answers.          
                          │                                                                                              
                          │                                                                                              
   ◫ auto (wide)  ctrl+l  │                                                                                              

@@ -395,5 +395,6 @@ func qrCardPNG(text, domain, token string, st qrStyle, w int) (image.Image, erro
 		}
 	}
 	centre(appsPage, goregular.TTF, 2.4, 146, faint)
+	drawSeal(img, domain, int(84*u), int(135*u), int(12*u))
 	return img, nil
 }

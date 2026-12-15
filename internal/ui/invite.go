@@ -67,7 +67,7 @@ func inviteHTML(c *config.Config) (string, error) {
 		fa += `<li>برای ساختن حساب، با مدیر سرور تماس بگیرید.</li>`
 		en += `<li>Ask the server's admin for an account.</li>`
 	}
-	card := `<section><h1>به <span class="ltr">` + domain + `</span> بپیوندید</h1>
+	card := `<section>` + sealSVG(c.Domain) + `<h1>به <span class="ltr">` + domain + `</span> بپیوندید</h1>
 <div class="qr">` + code + `</div><p class="url ltr">` + appsPage + `</p>
 <ol>` + fa + `</ol>
 <ol dir="ltr" lang="en" class="en">` + en + `</ol></section>`
@@ -77,7 +77,7 @@ func inviteHTML(c *config.Config) (string, error) {
 @page{size:A4;margin:8mm}body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif}
 main{display:grid;grid-template-columns:1fr 1fr;gap:0}
 section{box-sizing:border-box;height:138mm;padding:6mm;border:1px dashed #999;overflow:hidden}
-h1{font-size:15pt;margin:0 0 3mm}.qr{width:40mm;margin:0 auto}.url{text-align:center;font-size:8pt;margin:1mm 0}
+section{position:relative}.seal{position:absolute;width:16mm;top:5mm;inset-inline-end:5mm}h1{font-size:15pt;margin:0 0 3mm}.qr{width:40mm;margin:0 auto}.url{text-align:center;font-size:8pt;margin:1mm 0}
 ol{padding-inline-start:5mm;margin:2mm 0;font-size:10.5pt;line-height:1.6}.en{font-size:9pt;color:#333}
 .ltr{direction:ltr;unicode-bidi:isolate;font-family:monospace}b.ltr{font-size:12pt}
 </style></head><body><main>` + strings.Repeat(card, 4) + `</main></body></html>

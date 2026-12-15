@@ -378,6 +378,9 @@ func (s *tokensScreen) qrView(t deploy.RegToken, w, h int) string {
 	if s.style.shapeName() != "square" && lipgloss.Height(code) < 30 { // drawn in half blocks: no room for shapes
 		lines = append(lines, sFaint.Render("A taller window shows the shape."))
 	}
+	if seal := sealLines(s.cfg.Domain); seal != nil && w >= lipgloss.Width(code)+44 && len(lines)+len(seal) < h {
+		lines = append(append(seal, ""), lines...)
+	}
 	text := strings.Join(lines, "\n")
 	if w < lipgloss.Width(code)+44 {
 		return code + "\n\n" + text
