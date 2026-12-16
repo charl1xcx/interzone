@@ -33,4 +33,4 @@
   ◐ interzone  ctrl+y    │                                                                                              
   ◂ fold   ctrl+b menu   │                                                                                              
                                                                                                                         
- ↑↓ select · enter restore this · d download the server's backups · esc back · ? all keys · ctrl+c quit                 
+ ↑↓ select · enter restore this · t test this one · d download the server's backups · esc back · ? all keys             

@@ -389,7 +389,7 @@ func (s *restoreScreen) keys() [][2]string {
 	if len(s.list) == 0 {
 		return k
 	}
-	return append([][2]string{{"↑↓", "select"}, {"enter", "restore this"}}, k...)
+	return append([][2]string{{"↑↓", "select"}, {"enter", "restore this"}, {"t", "test this one"}}, k...)
 }
 
 func (s *restoreScreen) update(msg tea.Msg) tea.Cmd {
@@ -409,6 +409,10 @@ func (s *restoreScreen) update(msg tea.Msg) tea.Cmd {
 	case "b":
 		if s.cfg.BuddyRepo != "" {
 			return run(deploy.Options{Action: deploy.ActionBuddyFetch})
+		}
+	case "t":
+		if len(s.list) > 0 {
+			return run(deploy.Options{Action: deploy.ActionTestBackup, Backup: s.list[s.cursor].Path})
 		}
 	case "enter":
 		if len(s.list) > 0 {
@@ -471,7 +475,7 @@ func (s *backupsScreen) title() string        { return "Scheduled backups" }
 func (s *backupsScreen) typing() bool         { return s.form.typing() }
 func (s *backupsScreen) leave(*config.Config) {}
 func (s *backupsScreen) keys() [][2]string {
-	return [][2]string{{"↑↓", "move"}, {"space", "toggle"}, {"enter", "apply on the server"}, {"ctrl+d", "download backups now"}}
+	return [][2]string{{"↑↓", "move"}, {"space", "toggle"}, {"enter", "apply on the server"}, {"ctrl+t", "test the newest"}, {"ctrl+d", "download backups now"}}
 }
 
 func (s *backupsScreen) enter(c *config.Config) tea.Cmd {
@@ -509,8 +513,11 @@ func (s *backupsScreen) update(msg tea.Msg) tea.Cmd {
 	case formDoneMsg:
 		return s.apply()
 	case tea.KeyPressMsg:
-		if m.String() == "ctrl+d" {
+		switch m.String() {
+		case "ctrl+d":
 			return run(deploy.Options{Action: deploy.ActionFetchBackups})
+		case "ctrl+t":
+			return run(deploy.Options{Action: deploy.ActionTestBackup})
 		}
 	}
 	return s.form.Update(msg)
@@ -554,6 +561,7 @@ func (s *backupsScreen) view(w, h int) string {
 		sSub.Render("Each scheduled backup is a full pg_dumpall, the same as Manage › Back up the database."),
 		sSub.Render("Press ") + keyLink("ctrl+d") + sSub.Render(" to copy them to ") + sTitle.Render(tildePath(deploy.BackupDir())) +
 			sSub.Render("; Manage › Restore lists them there."),
+		keyLink("ctrl+t") + sSub.Render(" restores the newest into a throwaway database, to know it works."),
 	}
 	if n := len(deploy.ListBackups(s.cfg.Domain)); n > 0 {
 		info = append(info, sMuted.Render(fmt.Sprintf("%d backup(s) of %s on this computer.", n, s.cfg.Domain)))

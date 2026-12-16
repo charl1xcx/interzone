@@ -58,6 +58,7 @@ const (
 	StepHost
 	StepBuddyHost
 	StepBuddyFetch
+	StepTestBackup
 )
 
 var stepNames = map[Step]string{
@@ -93,6 +94,7 @@ var stepNames = map[Step]string{
 	StepHost:         "Host for the IPFS swarm",
 	StepBuddyHost:    "Keep friends' backups",
 	StepBuddyFetch:   "Get the newest backup from your friend",
+	StepTestBackup:   "Restore it into a throwaway database",
 }
 
 func (s Step) String() string { return stepNames[s] }
@@ -124,6 +126,7 @@ const (
 	ActionBulkUsers  // create Options.Users
 	ActionHost       // host the swarm's files on the target, no homeserver (Options.HostParts)
 	ActionBuddyFetch // bring the newest backup from the friend's server (Config.BuddyRepo)
+	ActionTestBackup // restore Options.Backup, or the server's newest, beside the real database
 )
 
 // Plan lists the steps an action runs, in order.
@@ -171,6 +174,8 @@ func Plan(a Action) []Step {
 		return []Step{StepHost}
 	case ActionBuddyFetch:
 		return []Step{StepAnsible, StepInventory, StepBuddyFetch, StepFetchBackups}
+	case ActionTestBackup:
+		return []Step{StepTestBackup}
 	case ActionMigrate:
 		return []Step{StepAnsible, StepPlaybook, StepInventory, StepRoles, StepStopOld, StepCopyData, StepMirrors, StepInstall, StepSelfCheck}
 	}
@@ -206,6 +211,8 @@ type Result struct {
 
 	WouldChange []string // dry run: the tasks that would change something
 	StoppedAt   string   // dry run: the task check mode couldn't get past
+
+	Tested *BackupTest // backup test: what the backup held
 }
 
 type NewUser struct {
@@ -220,7 +227,7 @@ type Options struct {
 	Users   []NewUser // ActionBulkUsers; Output is where their passwords were saved
 	Service string    // ActionLogs: systemd unit, e.g. matrix-synapse
 	Output  string    // ActionBundle: archive path
-	Backup  string    // ActionRestore: local dump file
+	Backup  string    // ActionRestore, ActionTestBackup: local dump file
 	// ActionMigrate: the server to move to. The run works on a copy of the
 	// config; the caller switches its own Target when the Moved event comes.
 	NewTarget config.Target
@@ -376,6 +383,7 @@ func (r *Runner) run(ctx context.Context) error {
 		StepFetchBackups: r.fetchBackups,
 		StepBuddyHost:    r.buddyHost,
 		StepBuddyFetch:   r.buddyFetch,
+		StepTestBackup:   r.testBackup,
 		StepStopOld:      r.stopOld,
 		StepCopyData:     r.copyData,
 		StepTags:         r.tags,

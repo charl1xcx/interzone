@@ -709,6 +709,7 @@ var actionTitles = map[deploy.Action][3]string{ // running, done, failed
 	deploy.ActionSchedule:     {"Setting up scheduled backups…", "Scheduled backups set", "Couldn't set up scheduled backups"},
 	deploy.ActionFetchBackups: {"Downloading backups…", "Backups downloaded", "Couldn't download the backups"},
 	deploy.ActionBuddyFetch:   {"Getting the newest backup from your friend…", "Backup from your friend downloaded", "Couldn't get the backup from your friend"},
+	deploy.ActionTestBackup:   {"Testing the backup…", "The backup works", "The backup test failed"},
 	deploy.ActionMigrate:      {"Moving the server…", "Moved to the new server ✨", "The move stopped"},
 	deploy.ActionUninstall:    {"Removing everything…", "Everything was removed", "The removal stopped"},
 	deploy.ActionDisk:         {"Measuring the disk…", "Disk usage", "Couldn't measure the disk"},
@@ -1227,6 +1228,17 @@ func (s *deployScreen) resultView(w int) string {
 		n := len(deploy.ListBackups(c.Domain))
 		return panel(cMint, sGood.Render("✓ The server's backups are in ")+sTitle.Render(res.File),
 			sMuted.Render(fmt.Sprintf("%d backup(s) of %s on this computer now.", n, c.Domain)))
+	case deploy.ActionTestBackup:
+		t := res.Tested
+		if t == nil {
+			t = &deploy.BackupTest{}
+		}
+		held := fmt.Sprintf("%s, %s", plural(t.Databases, "database"), plural(t.Tables, "table"))
+		if t.Users >= 0 {
+			held = fmt.Sprintf("%s, %s", plural(t.Users, "account"), plural(t.Rooms, "room")) + " in " + held
+		}
+		return panel(cMint, sGood.Render("✓ ")+sTitle.Render(t.File)+sGood.Render(" restores in "+t.Took.Round(time.Second).String()+"."),
+			sMuted.Render("It holds "+held+". The copy it was restored into is deleted; your database wasn't touched."))
 	case deploy.ActionLogs:
 		return ""
 	case deploy.ActionDisk:

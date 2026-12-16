@@ -31,10 +31,10 @@
    ▧  Media                              M    
    ⇩  Back up the database               b    
    ◷  Backups                            s    
+   ⚗  Test the newest backup                  
    ↺  Restore a backup                   e    
    ↶  Roll back                          z    
    ◔  Disk space                         D    
    ⌫  Vacuum the database                V    
-   ⇡  Upgrade Postgres                   P    
    ▼ more below                               
     ‹ back       ≡ menu       run ›       ⋯  

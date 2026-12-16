@@ -57,7 +57,7 @@ var manageGroups = []string{"Keep it running", "People", "Data", "Look closer", 
 var actionGroup = map[string]int{
 	"update": 0, "check": 0, "alerts": 0, "restart": 0, "services": 0, "changes": 0, "images": 0, "selfupdate": 0,
 	"user": 1, "registration": 1, "invite": 1, "users": 1, "rooms": 1, "federations": 1, "live": 1, "tokens": 1, "reports": 1,
-	"backup": 2, "schedule": 2, "restore": 2, "rollback": 2, "disk": 2, "vacuum": 2, "pgupgrade": 2, "compress": 2, "media": 2,
+	"backup": 2, "schedule": 2, "testbackup": 2, "restore": 2, "rollback": 2, "disk": 2, "vacuum": 2, "pgupgrade": 2, "compress": 2, "media": 2,
 	"dashboard": 3, "trends": 3, "audit": 3, "outside": 3, "logs": 3, "tuning": 3, "psql": 3, "tags": 3,
 	"setup": 4, "keepless": 4, "address": 4, "migrate": 4, "servers": 4, "uninstall": 4,
 }
@@ -65,7 +65,7 @@ var actionGroup = map[string]int{
 var actionIcons = map[string]string{
 	"update": "↻", "check": "✓", "alerts": "⚑", "restart": "↯", "changes": "±", "images": "▣", "selfupdate": "⇪",
 	"user": "+", "registration": "⊕", "invite": "✉", "users": "@", "rooms": "#", "federations": "⇄", "live": "◉", "media": "▧", "reports": "⚐", "outside": "◎", "tokens": "⚿",
-	"backup": "⇩", "schedule": "◷", "restore": "↺", "rollback": "↶",
+	"backup": "⇩", "schedule": "◷", "testbackup": "⚗", "restore": "↺", "rollback": "↶",
 	"dashboard": "▦", "trends": "∿", "audit": "▥", "logs": "≡", "tuning": "✎",
 	"setup": "◇", "keepless": "◌", "address": "⌖", "migrate": "⇢", "servers": "▤",
 	"services": "⏻", "disk": "◔", "vacuum": "⌫", "pgupgrade": "⇡", "compress": "⇲", "psql": "$", "tags": "#", "uninstall": "✗",
@@ -73,7 +73,7 @@ var actionIcons = map[string]string{
 
 // runsAtOnce are the Manage actions that start changing the server as
 // soon as they're chosen; a click on one needs a second click.
-var runsAtOnce = map[string]bool{"update": true, "check": true, "restart": true, "backup": true,
+var runsAtOnce = map[string]bool{"update": true, "check": true, "restart": true, "backup": true, "testbackup": true,
 	"registration": true, "images": true, "selfupdate": true}
 
 // waitable are the actions W holds until the quiet hour: those that
@@ -254,6 +254,8 @@ func (s *manageScreen) actions() []manageAction {
 			desc: "Dump the bundled Postgres database and copy it to " + tildePath(deploy.BackupDir()) + "."},
 		manageAction{id: "schedule", title: "Backups",
 			desc: "Have the server dump its database on a timer by itself, keeping the newest few."},
+		manageAction{id: "testbackup", title: "Test the newest backup",
+			desc: "Restore it into a throwaway database on the server, count the accounts and rooms in it, and delete that again. Your database isn't touched."},
 		manageAction{id: "restore", title: "Restore a backup",
 			desc: "Replace the database with one of the dumps in " + tildePath(deploy.BackupDir()) + "."},
 		manageAction{id: "rollback", title: "Roll back",
@@ -314,7 +316,7 @@ func (s *manageScreen) actions() []manageAction {
 			acts[i].disabled = "Only Synapse has state to compress."
 		case c.Components["external-postgres"] && (acts[i].id == "vacuum" || acts[i].id == "pgupgrade" || acts[i].id == "compress" || acts[i].id == "psql"):
 			acts[i].disabled = "You use an external Postgres server; maintain it where it runs."
-		case c.Components["external-postgres"] && (acts[i].id == "backup" || acts[i].id == "schedule" || acts[i].id == "restore"):
+		case c.Components["external-postgres"] && (acts[i].id == "backup" || acts[i].id == "schedule" || acts[i].id == "testbackup" || acts[i].id == "restore"):
 			acts[i].disabled = "You use an external Postgres server; back it up where it runs."
 		}
 	}
@@ -462,6 +464,8 @@ func (s *manageScreen) choose(id string) tea.Cmd {
 		return run(deploy.Options{Action: deploy.ActionRestart})
 	case "backup":
 		return run(deploy.Options{Action: deploy.ActionBackup})
+	case "testbackup":
+		return run(deploy.Options{Action: deploy.ActionTestBackup})
 	case "registration":
 		if s.cfg.Homeserver == "synapse" {
 			s.cfg.Signup = !s.cfg.Signup

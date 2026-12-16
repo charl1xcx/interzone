@@ -29,7 +29,7 @@
     ↻ What's new         │      ▧  Media                                                                        M       
     ▧ Media              │      ⇩  Back up the database                                                         b       
     ▼ more               │      ◷  Backups                                                                      s       
-  ◫ auto (wide)  ctrl+l  │      ↺  Restore a backup                                                             e       
+  ◫ auto (wide)  ctrl+l  │      ⚗  Test the newest backup                                                               
   ◐ interzone  ctrl+y    │      ▼ more below                                                                            
   ◂ fold   ctrl+b menu   │                                                                                              
                                                                                                                         

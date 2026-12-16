@@ -228,5 +228,5 @@ func actionWhat(c *config.Config, o Options) string {
 	case ActionBuddyFetch:
 		return "brought back the newest backup from the backup buddy"
 	}
-	return "" // checks, logs, images, disk, dry runs, bundles, fetching backups, self-update: nothing on the server changes
+	return "" // checks, backup tests, logs, images, disk, dry runs, bundles, fetching backups, self-update: nothing on the server changes
 }

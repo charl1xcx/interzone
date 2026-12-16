@@ -411,6 +411,12 @@ The short list is in the [README](../README.md).
   - **Scheduled backups** (off until you turn them on): a systemd timer on
     the server dumps the database by itself (`/matrix/interzone-backups`,
     keeping the newest N); download them for Restore.
+  - **Backup test:** `ctrl+t` on Backups restores the server's newest dump
+    (or, without one, this computer's) into a throwaway Postgres on the
+    server, with no network, counts the accounts and rooms in it and
+    deletes it all again; `t` on Restore tests the dump under the cursor.
+    It catches files that are damaged, cut short or empty, checks first
+    that there's room, and never touches your database.
   - **Backup buddies**, on the Backups screen: two servers keep each
     other's backups, so a seized or dead server isn't the end. Name the
     friends you keep backups for and send each the invite shown; their

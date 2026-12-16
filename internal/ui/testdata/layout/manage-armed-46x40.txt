@@ -27,6 +27,7 @@
    ▧  Media                              M    
    ⇩  Back up the database               b    
    ◷  Backups                            s    
+   ⚗  Test the newest backup                  
    ↺  Restore a backup                   e    
    ↶  Roll back                          z    
    ◔  Disk space                         D    
@@ -35,6 +36,5 @@
    ⇲  Compress Synapse's state           C    
                                               
  Look closer ──────────────────────────────── 
-   ◎  Seen from outside                  O    
    ▼ more below                               
     ‹ back       ≡ menu       run ›       ⋯  
