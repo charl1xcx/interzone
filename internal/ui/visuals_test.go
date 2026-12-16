@@ -73,7 +73,7 @@ func TestTrends(t *testing.T) {
 	a.jump(a.index("Trends"))
 	s := a.cur().(*trendsScreen)
 	s.busy, s.act = false, &deploy.Activity{Days: days, People: 40}
-	s.st = &deploy.ServerStatus{History: h, MemTotal: 8 << 30, MemAvail: 4 << 30, CPUs: 2, Load: [3]float64{0.4, 0.4, 0.4}}
+	s.st = &deploy.ServerStatus{History: h, MemTotal: 8 << 30, MemAvail: 4 << 30, CPUs: 2, CPU: 0.2, Load: [3]float64{0.4, 0.4, 0.4}}
 	if f := ansi.Strip(a.frame()); !strings.Contains(f, "Messages a day") || !strings.Contains(f, "full around") {
 		t.Fatalf("Trends:\n%s", f)
 	}

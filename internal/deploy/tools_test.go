@@ -53,6 +53,7 @@ func TestChecksumFor(t *testing.T) {
 func TestParseStatus(t *testing.T) {
 	out := `load=0.50 0.40 0.30
 cpus=4
+cpu=0.31
 uptime=93784.5
 memtotal=4000000
 memavail=1000000
@@ -74,7 +75,7 @@ labels=matrix-synapse traefik.http.routers.a.rule=Host(` + "`matrix.example.org`
 `
 	st := &ServerStatus{}
 	parseStatus(st, out)
-	if st.CPUs != 4 || st.Load[0] != 0.5 || st.Uptime.Hours() < 26 {
+	if st.CPUs != 4 || st.CPU != 0.31 || st.Load[0] != 0.5 || st.Uptime.Hours() < 26 {
 		t.Errorf("cpu/uptime: %+v", st)
 	}
 	if st.MemTotal != 4000000*1024 || st.MemAvail != 1000000*1024 {

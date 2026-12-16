@@ -22,6 +22,7 @@ import (
 type ServerStatus struct {
 	Load       [3]float64
 	CPUs       int
+	CPU        float64 // how busy they are, 0 to 1
 	Uptime     time.Duration
 	MemTotal   int64 // bytes
 	MemAvail   int64
@@ -115,7 +116,9 @@ type Cert struct {
 }
 
 // statusScript reads the server's numbers; IZ_HISTORY=true adds the history.
-const statusScript = `echo "load=$(cut -d' ' -f1-3 /proc/loadavg)"
+const statusScript = `s=$(head -n1 /proc/stat); sleep 1 # before the work below, which would count
+printf '%s\n' "$s" "$(head -n1 /proc/stat)" | awk '{i = $5+$6; t = $2+$3+$4+$5+$6+$7+$8+$9} NR == 1 {i0 = i; t0 = t} END {if (t > t0) print "cpu=" 1-(i-i0)/(t-t0)}'
+echo "load=$(cut -d' ' -f1-3 /proc/loadavg)"
 echo "cpus=$(nproc)"
 echo "uptime=$(cut -d' ' -f1 /proc/uptime)"
 awk '/^MemTotal:/{print "memtotal="$2} /^MemAvailable:/{print "memavail="$2} /^SwapTotal:/{print "swaptotal="$2} /^SwapFree:/{print "swapfree="$2}' /proc/meminfo
@@ -235,6 +238,8 @@ func parseStatus(st *ServerStatus, out string) {
 			for i := 0; i < 3 && i < len(f); i++ {
 				st.Load[i], _ = strconv.ParseFloat(f[i], 64)
 			}
+		case "cpu":
+			st.CPU, _ = strconv.ParseFloat(v, 64)
 		case "cpus":
 			st.CPUs, _ = strconv.Atoi(v)
 		case "uptime":

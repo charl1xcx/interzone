@@ -440,12 +440,7 @@ func (s *dashboardScreen) headline(w int) string {
 	return strings.Join(append(out, cur), "\n")
 }
 
-func (s *dashboardScreen) cpuFrac() float64 {
-	if s.st.CPUs == 0 {
-		return 0
-	}
-	return s.st.Load[0] / float64(s.st.CPUs)
-}
+func (s *dashboardScreen) cpuFrac() float64 { return s.st.CPU }
 
 func (s *dashboardScreen) memFrac() float64 {
 	if s.st.MemTotal == 0 {

@@ -48,7 +48,7 @@ func TestVitalSigns(t *testing.T) {
 	defer func() { vitals.st = nil }()
 	a := demoApp(t, 140, 30)
 	vitals.server = config.Active()
-	vitals.st = &deploy.ServerStatus{Taken: time.Now(), CPUs: 4, Load: [3]float64{1}, MemTotal: 100, MemAvail: 60,
+	vitals.st = &deploy.ServerStatus{Taken: time.Now(), CPUs: 4, CPU: 0.25, Load: [3]float64{1}, MemTotal: 100, MemAvail: 60,
 		Disks: []deploy.Disk{{Total: 100, Used: 40}}}
 	if h := ansi.Strip(a.header(140)); !strings.Contains(h, "cpu▃") || !strings.Contains(h, "◡‿◡") {
 		t.Errorf("header %q", h)

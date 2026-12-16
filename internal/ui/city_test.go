@@ -142,3 +142,18 @@ func TestRain(t *testing.T) {
 		t.Errorf("rained on a coloured bar: %q", got)
 	}
 }
+
+// A high load alone, as from slow disks, or a blip of CPU isn't rain.
+func TestRainNeedsBusyCPU(t *testing.T) {
+	demoApp(t, 120, 36)
+	defer func() { vitals.st = nil }()
+	for _, c := range []struct {
+		cpu, load float64
+		want      sky
+	}{{0.3, 4, skyClear}, {1, 0.5, skyClear}, {0.95, 4, skyRain}} {
+		vitals.st, vitals.server = &deploy.ServerStatus{Taken: time.Now(), CPUs: 4, CPU: c.cpu, Load: [3]float64{c.load}}, config.Active()
+		if got := skyNow(time.Now()); got != c.want {
+			t.Errorf("cpu %v, load %v: sky %v, want %v", c.cpu, c.load, got, c.want)
+		}
+	}
+}

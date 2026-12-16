@@ -58,7 +58,9 @@ func skyNow(now time.Time) sky {
 	}
 	d := &dashboardScreen{st: st}
 	_, stopped, unhealthy, _ := d.counts()
-	switch load := max(d.cpuFrac(), d.memFrac()); {
+	// The CPU is read over a second: the minute's load says it isn't a blip.
+	cpu := min(d.cpuFrac(), st.Load[0]/float64(max(1, st.CPUs)))
+	switch load := max(cpu, d.memFrac()); {
 	case load > 0.9:
 		return skyRain
 	case load > 0.75, stopped+unhealthy > 0:

@@ -249,7 +249,7 @@ func openHostMap(a *App) {
 func openDashboard(a *App) {
 	a.jump(a.index("Dashboard"))
 	ds := a.cur().(*dashboardScreen)
-	st := &deploy.ServerStatus{Load: [3]float64{1.2, 0.9, 0.7}, CPUs: 4, Uptime: 80 * time.Hour,
+	st := &deploy.ServerStatus{Load: [3]float64{1.2, 0.9, 0.7}, CPUs: 4, CPU: 0.3, Uptime: 80 * time.Hour,
 		MemTotal: 8 << 30, MemAvail: 3 << 30, SwapTotal: 2 << 30, SwapFree: 1 << 30,
 		OS: "Debian GNU/Linux 12 (bookworm)", Kernel: "6.1.0-26-amd64", Docker: "27.3.1", Hostname: "vps1",
 		Disks: []deploy.Disk{{Mount: "/", Total: 80 << 30, Used: 62 << 30, Avail: 18 << 30}},
